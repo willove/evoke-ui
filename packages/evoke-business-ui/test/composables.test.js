@@ -72,8 +72,17 @@ describe('v-permission 指令', () => {
     expect(wrapper.text()).toContain('secret')
   })
 
-  it('无权限：默认移除元素', () => {
+  it('无权限：默认隐藏元素但保留节点（锚点稳定）', () => {
     const wrapper = mountWithPermission('admin:delete')
+    const btn = wrapper.find('button')
+    expect(btn.exists()).toBe(true)
+    expect(btn.classes()).toContain('is-permission-hidden')
+    expect(btn.attributes('style')).toContain('display: none')
+  })
+
+  it('mode: remove 仍按显式声明移除', () => {
+    setPermissions([])
+    const wrapper = mountWithPermission({ has: 'admin:write', mode: 'remove' })
     expect(wrapper.find('button').exists()).toBe(false)
   })
 

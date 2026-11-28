@@ -9,6 +9,7 @@
  */
 import { provide, toRef, watchEffect, onUnmounted } from 'vue'
 import { configProviderContextKey } from '../../composables/useConfigProvider'
+import { syncProviderPermissions, clearProviderPermissions } from '../../composables/usePermission'
 import {
   setPrimaryColor,
   setSemanticColors,
@@ -55,6 +56,12 @@ provide(configProviderContextKey, {
   platform: toRef(props, 'platform'),
   permissions: toRef(props, 'permissions'),
 })
+
+// v-permission 是全局指令，钩子里没有 setup 上下文（inject 拿不到 provider），
+// 这里把 permissions 镜像到模块级栈，指令侧与组件内 usePermission 共用同一份判定
+const permissionOwner = Symbol('ebPermissionProvider')
+watchEffect(() => syncProviderPermissions(permissionOwner, props.permissions))
+onUnmounted(() => clearProviderPermissions(permissionOwner))
 
 // 主题注入作用于 documentElement（全局语义）；卸载时移除注入令牌回到样式表默认
 // persistTheme 开启时：挂载即应用持久化存档（用户上次选择优先于声明式 prop），变更自动保存

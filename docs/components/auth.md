@@ -23,12 +23,18 @@
 
 ## v-permission 指令
 
-无权限默认**移除元素**；`mode: 'disable'` 保留占位并禁用，权限热更新时实时恢复。
+无权限默认**隐藏元素**（`display: none`，节点保留）。不选「移除」是因为 Vue 把元素的
+`vnode.el` 当作插入锚点：把它从 DOM 拿走，同父级的 `v-if` 兄弟节点在下一次更新会抛
+`NotFoundError: Failed to execute 'insertBefore' on 'Node'`。
 
 ```vue
 <eb-button v-permission="'admin:write'">写操作</eb-button>
-<eb-button v-permission="{ has: 'admin:write', mode: 'disable' }">禁用形态</eb-button>
+<eb-button v-permission="{ has: 'admin:write', mode: 'disable' }">禁用形态（保留占位）</eb-button>
+<eb-button v-permission="{ has: 'admin:write', mode: 'remove' }">移除（旁边有条件渲染兄弟节点时别用）</eb-button>
 ```
+
+三种模式：`hide`（默认，隐藏但保留节点）/ `disable`（置灰禁用）/ `remove`（物理移除）。
+权限变化、以及指令上的动态权限码变化都会实时重算；隐藏模式在授权回来后能恢复显示。
 
 ## usePermission
 

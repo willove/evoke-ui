@@ -81,21 +81,29 @@ export function formatDate(date: Date | number | string, pattern = 'YYYY-MM-DD H
 }
 
 /**
- * 相对时间：3 分钟前 / 2 小时前 / 刚刚 / 昨天 14:30 / 2026-01-05
+ * 相对时间：刚刚 / 3 分钟前 / 2 小时后 / 昨天 14:30 / 明天 09:00 / 3 月 5 日 / 2026-01-05
+ * 方向由差值符号决定（过去「前」、将来「后」）；
+ * 跨天用日历日差判断昨天/明天，而不是「不足 48 小时就算昨天」——那样 47 小时前会被写成昨天。
  */
 export function formatRelativeTime(date: Date | number | string, now: Date | number = Date.now()): string {
   const d = date instanceof Date ? date : new Date(date)
   if (Number.isNaN(d.getTime())) return ''
-  const diff = now instanceof Date ? now.getTime() - d.getTime() : now - d.getTime()
+  const nowDate = now instanceof Date ? now : new Date(now)
+  if (Number.isNaN(nowDate.getTime())) return ''
+  const diff = nowDate.getTime() - d.getTime()
   const abs = Math.abs(diff)
   const MIN = 60 * 1000
   const HOUR = 60 * MIN
   const DAY = 24 * HOUR
+  const dir = diff < 0 ? '后' : '前'
   if (abs < 30 * 1000) return '刚刚'
-  if (abs < HOUR) return `${Math.round(abs / MIN)} 分钟前`
-  if (abs < DAY) return `${Math.round(abs / HOUR)} 小时前`
-  if (abs < 2 * DAY) return `昨天 ${pad(d.getHours())}:${pad(d.getMinutes())}`
-  if (d.getFullYear() === new Date(now).getFullYear()) {
+  if (abs < HOUR) return `${Math.max(1, Math.round(abs / MIN))} 分钟${dir}`
+  if (abs < DAY) return `${Math.max(1, Math.round(abs / HOUR))} 小时${dir}`
+  const dayStart = (x: Date) => new Date(x.getFullYear(), x.getMonth(), x.getDate()).getTime()
+  const dayDelta = Math.round((dayStart(d) - dayStart(nowDate)) / DAY)
+  if (dayDelta === 1) return `明天 ${pad(d.getHours())}:${pad(d.getMinutes())}`
+  if (dayDelta === -1) return `昨天 ${pad(d.getHours())}:${pad(d.getMinutes())}`
+  if (d.getFullYear() === nowDate.getFullYear()) {
     return `${d.getMonth() + 1} 月 ${d.getDate()} 日`
   }
   return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`

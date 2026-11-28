@@ -1,6 +1,8 @@
 <template>
   <div
     v-show="active"
+    :id="ids.panel"
+    :aria-labelledby="ids.tab"
     class="eb-tab-pane eb-tab-pane"
     role="tabpanel"
     :aria-hidden="!active"
@@ -63,6 +65,9 @@ const pane = {
     return slots
   },
 }
+
+// tab / panel 的 id 由 EbTabs 统一分配（两侧读同一份缓存，aria-controls 与 aria-labelledby 才能对上）
+const ids = computed(() => ctx?.idsOf?.(pane) ?? { tab: undefined, panel: undefined })
 
 onMounted(() => {
   ctx?.registerPane?.(pane)

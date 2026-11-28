@@ -205,6 +205,22 @@ size 支持 large / small；disabled 禁用整个选择器，单个 option 设�
 </eb-select>
 </DemoBlock>
 
+## 受控契约
+
+Select 是**纯受控**组件：显示值全部由 `modelValue` 派生，组件内部没有「当前显示值」的副本。
+
+`update:model-value` / `change` 是**请求**，不是状态。只写 `:model-value` 而不把新值写回时，用户点选后界面会停在旧值——这是设计，不是不同步：
+
+```vue
+<!-- 反例：点击后面板显示不会变（值没写回） -->
+<eb-select :model-value="form.status" @change="maybeConfirm" />
+
+<!-- 正例：v-model 或手动写回 -->
+<eb-select v-model="form.status" />
+```
+
+需要「先确认再落值」的交互（例如二次确认框），请用 `v-model` + 在确认回调里回滚，或自己持有 pending 值，不要指望组件内部记住待选值。
+
 ## API
 
 <ApiTable title="Select Props" :rows="[

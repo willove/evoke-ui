@@ -102,6 +102,18 @@ pane 设 `closable` 显示关闭图标，点击触发 `tab-remove`（参数为 p
   </eb-tabs>
 </DemoBlock>
 
+## 异步标签与选中条
+
+标签文字带异步数值（「开发中 3」「提交记录 8」）时，数据到达后选中条会自动跟随：组件逐个观察每个标签的盒子，尺寸一变就在同一帧内重算，不需要手动刷新。
+
+**不要**为了让选中条跟上而把 `.eb-tabs__nav` 改成 `width: fit-content`——那会改变 nav 的盒子语义。确实需要在外部时机强行对齐（例如自己接管了标签 DOM），可调用组件方法 `updateActiveBar()`。
+
+## 无障碍
+
+容器是 `role="tablist"`，页签是 `role="tab"` + `aria-selected` + `aria-controls`，面板是 `role="tabpanel"` + `aria-labelledby`，禁用项带 `aria-disabled`。
+
+键盘遵循 APG tabs pattern：Tab 键进入标签栏一次（roving tabindex，只有激活项可 Tab 到），方向键 / Home / End 在页签间移动并自动激活，Enter / Space 激活当前项。
+
 ## API
 
 <ApiTable title="Tabs Props" :rows="[
@@ -138,4 +150,5 @@ pane 设 `closable` 显示关闭图标，点击触发 `tab-remove`（参数为 p
 <ApiTable title="Tabs Methods" :rows="[
   { name: 'currentName', desc: '当前激活项标识（ref）', type: 'Ref<string | number>', default: '—' },
   { name: 'activeTab', desc: '当前激活项标识（兼容别名，同 currentName）', type: 'ComputedRef<string | number>', default: '—' },
+  { name: 'updateActiveBar', desc: '手动重算选中条几何（常规场景已由标签级 ResizeObserver 自动跟随，仅在外部接管标签 DOM 时需要）', type: '() => Promise<void>', default: '—' },
 ]" />

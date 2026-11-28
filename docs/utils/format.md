@@ -43,14 +43,17 @@ import { formatNumber, formatFileSize } from '@wil-works/evoke-business-ui'
 
 ## formatRelativeTime — 相对时间
 
-消息流、操作日志、评论区的标准展示：
+消息流、操作日志、评论区的标准展示。方向由差值符号决定：过去用「前」，将来用「后」（定时任务的「下次运行」直接可用）：
 
 <DemoBlock>
   <div style="display: flex; flex-direction: column; gap: 6px; font-size: 13px;">
     <div>30 秒内 → '{{ r1 }}'</div>
     <div>3 分钟前 → '{{ r2 }}'</div>
     <div>5 小时前 → '{{ r3 }}'</div>
+    <div>3 分钟后 → '{{ r4 }}'</div>
+    <div>明天（超 24 小时）→ '明天 09:00'（形如）</div>
     <div>昨天 → '昨天 14:30'（形如）</div>
+    <div>前天 → '11 月 26 日'（形如，按日历日判，不写「昨天」）</div>
     <div>往年 → '2025-01-05'（形如）</div>
   </div>
 </DemoBlock>
@@ -97,6 +100,7 @@ const nowTs = now.getTime()
 const r1 = formatRelativeTime(nowTs - 10 * 1000, nowTs)
 const r2 = formatRelativeTime(nowTs - 3 * 60 * 1000, nowTs)
 const r3 = formatRelativeTime(nowTs - 5 * 60 * 60 * 1000, nowTs)
+const r4 = formatRelativeTime(nowTs + 3 * 60 * 1000, nowTs)
 
 const du1 = formatDuration(205)
 const du2 = formatDuration(3723)

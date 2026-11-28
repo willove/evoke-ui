@@ -240,6 +240,19 @@ body {
   font-variant-numeric: tabular-nums;
 }
 
+/* ══════ v-permission 状态类 ══════
+   hide（默认）：元素留在 DOM 里（Vue 的插入锚点不能动），只收起盒子；
+   disable：保留占位并示弱，配合指令写入的 disabled / aria-disabled 生效。
+   指令同时写内联 display 兜住「未引入样式表」的场景，这两个类用于覆盖与调试。 */
+.is-permission-hidden {
+  display: none !important;
+}
+.is-permission-disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  filter: grayscale(1);
+}
+
 /* ══════ 双 class 规范说明 ══════
    组件根节点挂 `eb-xxx eb-xxx` 双类；数据组件内部结构类名保持稳定
    （.eb-table__row / .eb-form-item__label / .cell 等），保证消费方

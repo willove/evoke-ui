@@ -2,6 +2,52 @@
 
 本库遵循 [Semantic Versioning](https://semver.org/)。
 
+## [business-ui 0.13.0] — 2026-11-28
+
+### @wil-works/evoke-business-ui — GateDock 消费方反馈批（minor）
+
+**tabs 选中条跟随标签内容（fix）**
+`.eb-tabs__nav` 是块级 flex，宽度恒等于容器：标签文字变宽只改 `scrollWidth`，
+只观察 nav 的 ResizeObserver 永远不触发，选中条停在挂载时量出的位置（1280×800 实测：
+标签 68→87px，选中条仍 68px）。改为逐项观察 `.eb-tabs__item`，同一帧内合并重算
+`updateScrollable` + `updateActiveBar`——内容撑到溢出时也能及时进入横向滚动；
+`updateActiveBar` 进 `defineExpose`，留给数据到达后的应急手动对齐。
+
+**v-permission 默认改为隐藏（fix，行为变更）**
+原来无权限直接 `removeChild(el)`，把 Vue 的插入锚点拿走了：同父级有 `v-if` 兄弟节点时，
+下一次更新抛 `NotFoundError: Failed to execute 'insertBefore' on 'Node'`（jsdom 复现
+`DOMException: The child can not be found in the parent`）。默认模式改为 `hide`
+（`display: none` + `is-permission-hidden`，节点保留），`mode: 'remove'` 保留给确知
+旁边没有条件渲染兄弟节点的场景。顺带修两处同文件缺陷：指令钩子里 `inject` 拿不到
+ConfigProvider（控制台告警、provider 的 `permissions` 实际不生效，改为模块级权限镜像，
+`usePermission` 与指令共用同一份判定）；`binding` 只在挂载时读一次，动态权限码
+（`v-permission="cond ? 'a' : 'b'"`）改了不重算（补 `updated` 钩子换引用）。
+隐藏而非移除还有一个收益：权限热更新从不可逆变成可恢复。
+
+**dialog 长内容不再把 footer 顶出视口（fix）**
+`.eb-dialog` 没有 max-height、`.eb-dialog__body` 不滚动，内容超高时是整层遮罩被撑长：
+800px 视口里 footer 落在 2024px，首屏看不到确定/取消。改为三段式弹性布局——
+`overlay-dialog` 高度确定 → dialog `max-height` 扣掉 `--eb-dialog-margin-top` 与下边距 →
+body `flex: 1 + min-height: 0 + overflow-y: auto`，header / footer 不参与滚动；
+同一用例 footer 落回 697px。`top` prop 同步写入 `--eb-dialog-margin-top`，
+max-height 的扣减与实际外边距一致；`is-fullscreen` 显式 `max-height: none` 不受影响。
+
+**formatRelativeTime 支持将来时间（fix）**
+差值为负显示「N 后」，跨天改用日历日差判断昨天/明天。原来「不足 48 小时就算昨天」，
+把 47 小时前写成「昨天 13:00」、把 25 小时后的时间也写成「昨天」。24 小时内仍按小时
+（与过去侧对称：明天 09:00 说「21 小时后」）。
+
+**tabs 补全 APG tab pattern（feat，行为变更）**
+`role="tablist"` + `aria-orientation`、tab ↔ panel 的 `aria-controls` / `aria-labelledby`
+id 关联、装饰性选中条 `role="presentation"`、禁用项 `aria-disabled`；`tabindex` 改为
+roving（只有激活项是 0，其余 -1，方向键 / Home / End 负责移动），补 Space 激活。
+Tab 键不再逐个穿过所有标签——这是 APG 的标准行为，键盘重度用户需要知道。
+
+**select 受控契约写进文档（docs）**
+select 是纯受控组件：显示值全部由 `modelValue` 派生，没有内部副本。只写 `:model-value`
+而不接手 `update:model-value` 时，界面会停在旧值——这是设计而非缺陷。补文档与回归测试锁住，
+避免下一次再从「加个内部显示值」的方向改出双源。
+
 ## [项目调整] — 2026-10-01
 
 **@wil-works/evoke-tools-ui 自仓库移除**：该项目经验证未达预期，整体撤出 monorepo

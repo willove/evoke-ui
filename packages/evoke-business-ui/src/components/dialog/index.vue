@@ -171,7 +171,9 @@ const sizeClass = computed(() => (props.center ? 'is-center' : ''))
 const dialogStyle = computed(() => {
   if (props.fullscreen) return {}
   const width = typeof props.width === 'number' ? `${props.width}px` : props.width
-  const style = { width, maxWidth: 'calc(100% - 32px)' }
+  // --eb-dialog-margin-top 同时供 margin 与 max-height 的扣减使用，
+  // 否则 top 传 5vh 时按 15vh 算高度，长内容会白白少一截
+  const style = { width, maxWidth: 'calc(100% - 32px)', '--eb-dialog-margin-top': props.top }
   if (!props.alignCenter) {
     style.marginTop = props.top
   }

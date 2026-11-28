@@ -99,6 +99,12 @@ function guardClose(done) {
 </eb-dialog>
 </DemoBlock>
 
+## 长内容与滚动
+
+对话框默认是「头 / 身 / 脚」三段弹性布局：内容超过视口时只有正文区滚动，标题和底部按钮始终留在视口内，不需要给内容再包一层 `max-height + overflow`。
+
+高度上限是视口高度减去 `top` 与下边距（`--eb-dialog-margin-top` 会随 `top` prop 同步）；`align-center` 时按容器内边距计算。`fullscreen` 不受此限制。
+
 ## API
 
 <ApiTable title="Dialog Props" :rows="[

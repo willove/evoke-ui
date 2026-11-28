@@ -273,7 +273,8 @@ describe('EbCalendar', () => {
   })
 
   it('today 与选中标记', () => {
-    const wrapper = mount(EbCalendar, { props: { modelValue: new Date(2026, 8, 5) } })
+    // 用当天作 modelValue：早先写死 2026-09-05，进入 10 月后当月网格里就没有 is-today 了
+    const wrapper = mount(EbCalendar, { props: { modelValue: new Date() } })
     expect(wrapper.find('.eb-calendar__cell.is-today').exists()).toBe(true)
     expect(wrapper.find('.eb-calendar__cell.is-selected').exists()).toBe(true)
   })
