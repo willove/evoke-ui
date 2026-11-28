@@ -20,10 +20,23 @@ evoke-business-ui 的版本演进，最新在上。完整的变更明细（含�
 <script setup>
 const releases = [
   {
+    version: 'v0.13.0',
+    date: '2026-11-28',
+    title: '消费方反馈批：tabs 选中条跟随 / 权限隐藏语义 / 对话框内滚 / 相对时间方向',
+    latest: true,
+    bullets: [
+      'tabs 选中条现在跟随标签内容：改为逐项观察 .eb-tabs__item，异步数值（「开发中 3」）到达后自动对齐，内容撑到溢出也会及时进入横向滚动；新增 updateActiveBar() 方法作手动出口',
+      'v-permission 默认从「移除元素」改为「隐藏元素」：移除会拿走 Vue 的插入锚点，旁边有 v-if 兄弟节点时下一次更新抛 NotFoundError；mode: \'remove\' 仍保留。顺带修好 ConfigProvider 权限对指令不生效、动态权限码不重算两处问题，隐藏模式下权限回来可恢复',
+      'EbDialog 改为三段式弹性布局：内容超高时只有正文滚动，标题与底部按钮常驻视口（实测 800px 视口下 footer 从 2024px 回到 665px），不再需要消费方自己包 max-height',
+      'formatRelativeTime 支持将来时间（「3 分钟后」），跨天改按日历日差判断，47 小时前不再被写成「昨天」',
+      'tabs 补全 APG tab pattern：tablist / aria-controls / aria-labelledby / aria-disabled，tabindex 改 roving，补 Space 激活——Tab 键不再逐个穿过所有标签',
+      'select 的受控契约写进文档：显示值全部由 modelValue 派生，只写 :model-value 不写回时界面停在旧值，属设计行为',
+    ],
+  },
+  {
     version: 'v0.12.0',
     date: '2026-10-11',
     title: 'Splitter resize 来源标记 + 菜单收起图标漂移修复',
-    latest: true,
     bullets: [
       'EbSplitter 的 resize 载荷扩为 [占比数组, { source }]：user（拖拽/键盘/折叠）与 system（挂载初始化、容器重分摊的合成值）——需要把尺寸写回持久化的消费方必须过滤 system，否则慢加载下会把量测固化成声明尺寸写坏布局',
       '修复菜单收起动画期间图标被残余文字宽度推着漂移、动画末尾才落位的问题：折叠态宽度改 width:100% 跟随侧栏过渡，菜单项改 flex-start + 固定 padding-left，图标全程不动',
