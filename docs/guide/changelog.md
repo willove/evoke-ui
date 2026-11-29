@@ -20,10 +20,21 @@ evoke-business-ui 的版本演进，最新在上。完整的变更明细（含�
 <script setup>
 const releases = [
   {
+    version: 'v0.14.0',
+    date: '2026-11-30',
+    title: '暗色模式记住选择，未选择时跟随系统',
+    latest: true,
+    bullets: [
+      'useDarkMode 记住选择：切换写入 localStorage（默认键 eb-theme），刷新后保留；从未选择过时跟随系统 prefers-color-scheme，系统主题变化实时生效',
+      '初始值优先级：localStorage 记忆 → 宿主预置 html.dark → 系统偏好 → 浅色；外部脚本改 html.dark 仍会同步内部状态',
+      '新增 useDarkMode({ storageKey, followSystem }) 选项，storageKey: null 可关闭落盘；新增 initDarkMode() 供挂载前应用',
+      '升级提示：0.x 的 caret 不会自动跨 minor，依赖方需把 @wil-works/evoke-business-ui 显式升到 ^0.14.0',
+    ],
+  },
+  {
     version: 'v0.13.0',
     date: '2026-11-28',
     title: '消费方反馈批：tabs 选中条跟随 / 权限隐藏语义 / 对话框内滚 / 相对时间方向',
-    latest: true,
     bullets: [
       'tabs 选中条现在跟随标签内容：改为逐项观察 .eb-tabs__item，异步数值（「开发中 3」）到达后自动对齐，内容撑到溢出也会及时进入横向滚动；新增 updateActiveBar() 方法作手动出口',
       'v-permission 默认从「移除元素」改为「隐藏元素」：移除会拿走 Vue 的插入锚点，旁边有 v-if 兄弟节点时下一次更新抛 NotFoundError；mode: \'remove\' 仍保留。顺带修好 ConfigProvider 权限对指令不生效、动态权限码不重算两处问题，隐藏模式下权限回来可恢复',
