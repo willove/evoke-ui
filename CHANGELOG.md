@@ -2,6 +2,24 @@
 
 本库遵循 [Semantic Versioning](https://semver.org/)。
 
+## [business-ui 0.14.0] — 2026-11-30
+
+### @wil-works/evoke-business-ui — 暗色模式记忆与系统跟随（minor）
+
+**useDarkMode 记住选择，未选择时跟随系统（feat）**
+原来只切 `html.dark`：既没有 `localStorage`，也不读 `prefers-color-scheme`——顶栏切深色后刷新
+回到浅色；系统深色用户首屏仍是浅色（Chromium 实测：切换后存储为空，`reload()` 后 `html.dark`
+消失）。初始值改为「`localStorage` 记忆（`storageKey`，默认 `eb-theme`）→ 宿主预置的
+`html.dark` → 系统偏好 → 浅色」；`toggleDark` / `setDark` 视为显式选择，写入记忆并停止跟随
+系统；从未选择时监听 `matchMedia('change')` 实时跟随。新增
+`useDarkMode({ storageKey, followSystem })`（`storageKey: null` 关闭落盘）与 `initDarkMode()`
+（挂载前应用）。外部脚本改 `html.dark` 仍会同步内部状态，依赖方现有的内联引导脚本可平滑过渡。
+文档：`guide/theming`、`utils/hooks` 补默认键、优先级与选项。
+
+**文档站暗色开关状态同步（docs）**
+business / ui / charts 三站的自绘开关刷新后图标与实际主题脱节，系统深色用户还会被强行拉回
+浅色：改为无记忆时保留引导脚本按系统偏好定下的 class，图标状态一律以实际 `html.dark` 为准。
+
 ## [business-ui 0.13.0] — 2026-11-28
 
 ### @wil-works/evoke-business-ui — GateDock 消费方反馈批（minor）
