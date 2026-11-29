@@ -199,7 +199,7 @@ import {
 import { REMIX_ICON_META, REMIX_ICON_VERSION } from './components/icon/remix-meta'
 
 // ─── Composables ───
-import { useDarkMode } from './composables/useDarkMode'
+import { useDarkMode, initDarkMode } from './composables/useDarkMode'
 import { useFloating } from './composables/useFloating'
 import { useClickOutside } from './composables/useClickOutside'
 import { useFocusTrap } from './composables/useFocusTrap'
@@ -629,6 +629,7 @@ export {
   createInfiniteScrollDirective,
   // Composables
   useDarkMode,
+  initDarkMode,
   useFloating,
   useClickOutside,
   useFocusTrap,

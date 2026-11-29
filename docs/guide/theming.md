@@ -127,7 +127,19 @@ setDensity('compact')   // compact | default | loose
 ```js
 import { useDarkMode } from '@wil-works/evoke-business-ui'
 
-const { isDark, toggleDark } = useDarkMode()
+const { isDark, toggleDark, setDark } = useDarkMode()
+```
+
+初始值按「`localStorage` 记忆 → 宿主预置的 `html.dark` → 系统偏好 → 浅色」取；`toggleDark` / `setDark` 视为用户显式选择，切换即写入 `localStorage`（默认键 `eb-theme`），刷新后保留，此后不再被系统偏好覆盖。从未选择过时跟随系统 `prefers-color-scheme`，并在系统主题变化时实时切换。
+
+```js
+// 自定义记忆键 / 关闭跟随系统
+useDarkMode({ storageKey: 'my-app-theme', followSystem: false })
+// 不落盘（仅当前会话）
+useDarkMode({ storageKey: null })
+// 想在挂载前应用（选项只在首次初始化生效）
+import { initDarkMode } from '@wil-works/evoke-business-ui'
+initDarkMode()
 ```
 
 暗色下 `--eb-color-primary` 重映射为 `#4d8bff`，阴影与浅色梯度同步加深，保证对比度。图表监听暗色变更自动重绘。

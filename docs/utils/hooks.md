@@ -25,6 +25,20 @@ import { useClipboard, useDarkMode, usePermission } from '@wil-works/evoke-busin
   <eb-button :icon="isDark ? 'sun-line' : 'moon-line'" @click="toggleDark()">{{ isDark ? '切换亮色' : '切换暗色' }}</eb-button>
 </DemoBlock>
 
+切换会写入 `localStorage`（默认键 `eb-theme`），刷新后保留；从未选择过时跟随系统偏好。两个选项按需覆盖：
+
+| 选项 | 类型 | 默认 | 说明 |
+| --- | --- | --- | --- |
+| `storageKey` | `string \| null` | `'eb-theme'` | 记忆键；传 `null` 关闭落盘，仅当前会话有效 |
+| `followSystem` | `boolean` | `true` | 无显式选择时跟随 `prefers-color-scheme`，系统切换实时生效 |
+
+```js
+const { isDark, toggleDark, setDark } = useDarkMode({ storageKey: 'my-theme' })
+setDark(true)   // 显式选择：落盘，不再跟随系统
+```
+
+需要在应用挂载前就应用主题时，先调 `initDarkMode(options)`；选项只在首次初始化时生效。
+
 ## useFullscreen — 全屏
 
 控制整个页面或指定元素进入全屏。注意：进入全屏的元素**必须自带背景色**，否则会透出浏览器全屏态的黑底：

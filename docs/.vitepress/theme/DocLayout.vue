@@ -329,10 +329,14 @@ function syncDevwarnHeight() {
 
 onMounted(() => {
   try {
-    applyDark(localStorage.getItem('bd-dark') === '1')
+    const stored = localStorage.getItem('bd-dark')
+    // 无记忆时保留 VitePress 引导脚本按系统偏好定下的 class，不强行拉回浅色
+    if (stored === '1' || stored === '0') applyDark(stored === '1')
   } catch {
-    applyDark(false)
+    /* 隐私模式静默 */
   }
+  // 图标状态以实际 class 为准（含系统偏好与外部脚本）
+  isDark.value = document.documentElement.classList.contains('dark')
   syncDevwarnHeight()
   // 示例子站点（/examples/live/*）无横幅，路由切回文档页时重新挂接测量
   watch(isExampleLive, () => nextTick(syncDevwarnHeight))

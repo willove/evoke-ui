@@ -273,10 +273,14 @@ function onSearchBlur() {
 
 onMounted(() => {
   try {
-    applyDark(localStorage.getItem('cd-dark') === '1')
+    const stored = localStorage.getItem('cd-dark')
+    // 无记忆时保留 VitePress 引导脚本按系统偏好定下的 class，不强行拉回浅色
+    if (stored === '1' || stored === '0') applyDark(stored === '1')
   } catch {
-    applyDark(false)
+    /* 隐私模式静默 */
   }
+  // 图标状态以实际 class 为准（含系统偏好与外部脚本）
+  isDark.value = document.documentElement.classList.contains('dark')
   // 代码块复制（自定义主题无默认主题的 copy 处理器，事件委托覆盖所有路由）
   document.addEventListener('click', onDelegatedClick)
 })

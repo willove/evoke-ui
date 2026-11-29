@@ -46,11 +46,8 @@ const options = LIVE_EXAMPLES.map((e) => ({ label: e.name, value: e.key }))
 const isDark = ref(false)
 onMounted(() => {
   // 与 DocLayout 共用 bd-dark 存储（html.dark 类由 DocLayout 挂载时统一应用）
-  try {
-    isDark.value = localStorage.getItem('bd-dark') === '1'
-  } catch {
-    isDark.value = false
-  }
+  // 图标状态以实际 class 为准：没切过的用户跟随的是系统/站点引导结果
+  isDark.value = document.documentElement.classList.contains('dark')
 })
 
 function toggleDark() {
