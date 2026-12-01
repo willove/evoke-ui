@@ -35,6 +35,25 @@ const editRows = ref([
   { name: 'SKU-B2022', stock: 35 },
   { name: 'SKU-C0314', stock: 12 },
 ])
+const spanRows = [
+  { region: '华东', name: '设备 A', owner: '张三', amount: 12000 },
+  { region: '华东', name: '设备 B', owner: '李四', amount: 8000 },
+  { region: '华南', name: '设备 C', owner: '王五', amount: 15000 },
+  { region: '合计', name: '', owner: '—', amount: 35000 },
+]
+function spanMethod({ rowIndex, columnIndex }) {
+  // 华东两行合并区域列
+  if (columnIndex === 0 && rowIndex === 0) return [2, 1]
+  if (columnIndex === 0 && rowIndex === 1) return [0, 0]
+  // 合计行把区域 + 项目合成一格
+  if (rowIndex === 3 && columnIndex === 0) return [1, 2]
+  if (rowIndex === 3 && columnIndex === 1) return [0, 0]
+  return undefined
+}
+const lastDrag = ref('—')
+function onHeaderDragend(newWidth, oldWidth, column) {
+  lastDrag.value = `${column.label}：${oldWidth} → ${newWidth}px`
+}
 const lastChange = ref('—')
 function onCellChange({ row, prop, value, oldValue }) {
   lastChange.value = `${row.name} 的 ${prop}：${oldValue} → ${value}`
@@ -245,6 +264,33 @@ function onRemoteSortChange(e) {
 <div style="margin-top:8px;color:var(--eb-text-color-secondary);font-size:13px">最近一次提交：{{ lastChange }}</div>
 </DemoBlock>
 
+## 合并单元格
+
+`span-method` 接收 `({ row, column, rowIndex, columnIndex })`，返回 `[rowspan, colspan]` 或 `{ rowspan, colspan }`；返回 0 的单元格不渲染（由相邻单元格跨过来）。虚拟滚动下不生效——行窗口切片会切断跨行合并，控制台会提示一次。
+
+<DemoBlock>
+<eb-table :data="spanRows" :span-method="spanMethod" border>
+  <eb-table-column prop="region" label="区域" width="120" />
+  <eb-table-column prop="name" label="项目" />
+  <eb-table-column prop="owner" label="负责人" width="120" />
+  <eb-table-column prop="amount" label="金额" align="right" width="140" />
+</eb-table>
+</DemoBlock>
+
+## 列宽拖拽
+
+表格开启 `resizable` 后，表头右缘可拖动改宽；拖动结束触发 `header-dragend(newWidth, oldWidth, column, event)`。列宽只在当前会话生效，需要持久化时由消费方写入 `column-settings` 或 localStorage。
+
+<DemoBlock>
+<eb-table :data="rows" resizable border @header-dragend="onHeaderDragend">
+  <eb-table-column prop="name" label="订单" width="180" />
+  <eb-table-column prop="owner" label="负责人" width="120" />
+  <eb-table-column prop="city" label="城市" width="100" />
+  <eb-table-column prop="amount" label="金额" width="120" align="right" />
+</eb-table>
+<div style="margin-top:8px;color:var(--eb-text-color-secondary);font-size:13px">最近一次拖拽：{{ lastDrag }}</div>
+</DemoBlock>
+
 ## API
 
 <ApiTable title="Table Props" :rows="[
@@ -253,6 +299,7 @@ function onRemoteSortChange(e) {
   { name: 'maxHeight', desc: '最大高度，超出后表体滚动', type: 'string | number', default: '—' },
   { name: 'scrollX', desc: '横向滚动总宽，数字按 px，也可传 max-content 由内容撑开；列宽合计超出容器时表体横向滚动、表头同步偏移，fixed 列照常吸附，minWidth 列按声明保底', type: 'number | string', default: '—' },
   { name: 'border', desc: '边框模式', type: 'boolean', default: 'false' },
+  { name: 'resizable', desc: '列宽拖拽：表头右缘拖动改宽，结束触发 header-dragend', type: 'boolean', default: 'false' },
   { name: 'stripe', desc: '斑马纹', type: 'boolean', default: 'false' },
   { name: 'loading', desc: '表体加载遮罩，远程取数期间开启并阻断数据区交互', type: 'boolean', default: 'false' },
   { name: 'size', desc: '尺寸，缺省继承表单上下文', type: 'large | default | small', default: '' },
@@ -268,6 +315,7 @@ function onRemoteSortChange(e) {
   { name: 'selectionType', desc: '选择模式：checkbox 多选（表头全选）/ radio 单选（选中即唯一值，表头无全选框）', type: 'checkbox | radio', default: 'checkbox' },
   { name: 'emptyText', desc: '空数据文案，优先级低于 empty 插槽', type: 'string', default: '' },
   { name: 'showSummary / summaryMethod', desc: '表尾合计行；summaryMethod 缺省对全数字列求和、其余列为空，传入时接收当前（排序/筛选后）数据数组并返回以列 prop 为键的文本映射', type: 'boolean / function', default: 'false' },
+  { name: 'spanMethod', desc: '合并单元格：({ row, column, rowIndex, columnIndex }) 返回 [rowspan, colspan] 或 { rowspan, colspan }；返回 0 的格不渲染；virtual 下不生效', type: 'function', default: '—' },
   { name: 'virtual', desc: '虚拟滚动，万级行只渲染可视窗口（需配合 height / maxHeight；展开行与树形层级不参与）', type: 'boolean', default: 'false' },
   { name: 'rowHeight', desc: '虚拟模式行高，需与实际行高一致', type: 'number', default: '48' },
 ]" />
@@ -284,6 +332,7 @@ function onRemoteSortChange(e) {
   { name: 'expand-change', desc: '展开态变化（平铺展开列与树形行统一载荷；expandedKeys 为当前全部展开 key，设 rowKey 时为业务 key，树形未命中保留路径 key，未设 rowKey 时为行引用）', type: '(expandedKeys, row, expanded) => void', default: '—' },
   { name: 'current-change', desc: '当前行变化', type: '(currentRow, prevRow) => void', default: '—' },
   { name: 'header-click', desc: '表头单元格点击', type: '(column, event) => void', default: '—' },
+  { name: 'header-dragend', desc: '列宽拖拽结束（resizable 开启时）', type: '(newWidth, oldWidth, column, event) => void', default: '—' },
   { name: 'cell-change', desc: '行内编辑提交（值有变化时触发，行数据已同步更新）', type: '({ row, prop, value, oldValue, $index }) => void', default: '—' },
 ]" />
 

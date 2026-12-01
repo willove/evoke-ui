@@ -33,9 +33,11 @@
               <th
                 v-for="(col, i) in renderColumns"
                 :key="col.uid"
+                scope="col"
                 class="eb-table__cell"
                 :class="[headerCellClass(col), fixedClass(col)]"
                 :style="fixedStyle(col, i)"
+                :aria-sort="ariaSortOf(col)"
                 @click="handleHeaderClick(col, $event)"
               >
                 <div class="cell" :class="[`is-${col.headerAlign || col.align}`, col.labelClassName]">
@@ -58,26 +60,39 @@
                       :vnodes="renderHeader(col, i)"
                     />
                     <template v-else>{{ col.label }}</template>
-                    <!-- 排序指示 -->
-                    <span
+                    <!-- 排序指示：按钮语义，键盘 Enter/Space 可触发 -->
+                    <button
                       v-if="col.sortable"
+                      type="button"
                       class="eb-table__sort-wrapper"
+                      :aria-label="t('table.sort')"
                       @click.stop="handleSortClick(col)"
                     >
                       <span class="sort-caret ascending" :class="{ active: sortState.prop === col.prop && sortState.order === 'ascending' }" />
                       <span class="sort-caret descending" :class="{ active: sortState.prop === col.prop && sortState.order === 'descending' }" />
-                    </span>
+                    </button>
                     <!-- 列筛选 -->
-                    <span
+                    <button
                       v-if="col.filters && col.filters.length"
+                      type="button"
                       class="eb-table__column-filter-trigger"
                       :class="{ 'is-open': openFilterKey === col.id }"
+                      :aria-label="t('table.filter')"
+                      :aria-expanded="openFilterKey === col.id"
+                      aria-haspopup="dialog"
                       @click.stop="toggleFilter(col, $event)"
                     >
                       <eb-icon name="filter" :size="12" />
-                    </span>
+                    </button>
                   </template>
                 </div>
+                <span
+                  v-if="resizable && col.type !== 'selection' && col.type !== 'expand'"
+                  class="eb-table__resize-handle"
+                  aria-hidden="true"
+                  @mousedown.stop.prevent="startResize(col, $event)"
+                  @click.stop
+                />
               </th>
             </tr>
           </thead>
@@ -125,88 +140,91 @@
                   @mouseenter="hoverRowIndex = rowIndex"
                   @mouseleave="hoverRowIndex = -1"
                 >
-                  <td
-                    v-for="(col, i) in renderColumns"
-                    :key="col.uid"
-                    class="eb-table__cell"
-                    :class="[cellClass(col), fixedClass(col)]"
-                    :style="fixedStyle(col, i)"
-                    @click="emit('cell-click', row, colProp(col), row?.[colProp(col)], $event)"
-                  >
-                    <div
-                      class="cell"
-                      :class="[`is-${col.align}`, col.className, { 'is-ellipsis': col.showOverflowTooltip }]"
-                      :title="col.showOverflowTooltip ? textOf(col, row, rowIndex) : undefined"
+                  <template v-for="cell in cellsOfRow(row, rowIndex)" :key="cell.col.uid">
+                    <td
+                      v-if="!cell.hidden"
+                      class="eb-table__cell"
+                      :class="[cellClass(cell.col), fixedClass(cell.col)]"
+                      :style="fixedStyle(cell.col, cell.index)"
+                      :rowspan="cell.rowspan > 1 ? cell.rowspan : undefined"
+                      :colspan="cell.colspan > 1 ? cell.colspan : undefined"
+                      @click="emit('cell-click', row, colProp(cell.col), row?.[colProp(cell.col)], $event)"
                     >
-                      <!-- selection（radio 模式选中即唯一值，重复点击不触发变更） -->
-                      <template v-if="col.type === 'selection'">
-                        <eb-radio
-                          v-if="isRadioSelection"
-                          :model-value="isSelected(row)"
-                          :label="true"
-                          :disabled="col.selectable ? !col.selectable(row, rowIndex) : false"
-                          @change="toggleRowSelection(row, true, rowIndex)"
-                        />
-                        <eb-checkbox
-                          v-else
-                          :model-value="isSelected(row)"
-                          :disabled="col.selectable ? !col.selectable(row, rowIndex) : false"
-                          @change="toggleRowSelection(row, $event, rowIndex)"
-                        />
-                      </template>
-                      <!-- expand -->
-                      <template v-else-if="col.type === 'expand'">
-                        <span
-                          class="eb-table__expand-icon"
-                          :class="{ 'eb-table__expand-icon--expanded': expandedRows.has(row) }"
-                          @click.stop="toggleRowExpansion(row)"
-                        >
-                          <eb-icon name="arrow-right" :size="12" />
-                        </span>
-                      </template>
-                      <!-- index -->
-                      <template v-else-if="col.type === 'index'">
-                        {{ indexText(col, rowIndex) }}
-                      </template>
-                      <!-- 默认数据列 -->
-                      <template v-else>
-                        <template v-if="i === firstNormalColIndex && rowHasChildren(row)">
-                          <span class="eb-table__indent" :style="indentStyle(rowLevel(row))" />
+                      <div
+                        class="cell"
+                        :class="[`is-${cell.col.align}`, cell.col.className, { 'is-ellipsis': cell.col.showOverflowTooltip }]"
+                        :title="cell.col.showOverflowTooltip ? textOf(cell.col, row, rowIndex) : undefined"
+                      >
+                        <!-- selection（radio 模式选中即唯一值，重复点击不触发变更） -->
+                        <template v-if="cell.col.type === 'selection'">
+                          <eb-radio
+                            v-if="isRadioSelection"
+                            :model-value="isSelected(row)"
+                            :label="true"
+                            :disabled="cell.col.selectable ? !cell.col.selectable(row, rowIndex) : false"
+                            @change="toggleRowSelection(row, true, rowIndex)"
+                          />
+                          <eb-checkbox
+                            v-else
+                            :model-value="isSelected(row)"
+                            :disabled="cell.col.selectable ? !cell.col.selectable(row, rowIndex) : false"
+                            @change="toggleRowSelection(row, $event, rowIndex)"
+                          />
+                        </template>
+                        <!-- expand -->
+                        <template v-else-if="cell.col.type === 'expand'">
                           <span
                             class="eb-table__expand-icon"
-                            :class="{ 'eb-table__expand-icon--expanded': rowExpanded(row) }"
-                            @click.stop="toggleTreeExpand(row)"
+                            :class="{ 'eb-table__expand-icon--expanded': expandedRows.has(row) }"
+                            @click.stop="toggleRowExpansion(row)"
                           >
                             <eb-icon name="arrow-right" :size="12" />
                           </span>
                         </template>
-                        <template v-else-if="i === firstNormalColIndex && rowLevel(row) > 0">
-                          <span class="eb-table__indent" :style="indentStyle(rowLevel(row) * 18 + 14)" />
+                        <!-- index -->
+                        <template v-else-if="cell.col.type === 'index'">
+                          {{ indexText(cell.col, rowIndex) }}
                         </template>
-                        <template v-if="col.editable && !col.slots?.default">
-                          <input
-                            v-if="isEditing(rowIndex, col)"
-                            v-model="editDraft"
-                            class="eb-table__edit-input"
-                            @keydown.enter.stop.prevent="commitEdit(rowIndex, col)"
-                            @keydown.esc.stop.prevent="cancelEdit"
-                            @blur="commitEdit(rowIndex, col)"
-                            @click.stop
-                          />
-                          <span
-                            v-else
-                            class="eb-table__editable-text"
-                            :title="col.showOverflowTooltip ? textOf(col, row, rowIndex) : undefined"
-                            @click.stop="startEdit(rowIndex, col)"
-                          >{{ textOf(col, row, rowIndex) }}</span>
-                        </template>
+                        <!-- 默认数据列 -->
                         <template v-else>
-                          <vnodes v-if="col.slots?.default" :vnodes="renderCell(col, row, rowIndex)" />
-                          <template v-else>{{ textOf(col, row, rowIndex) }}</template>
+                          <template v-if="cell.index === firstNormalColIndex && rowHasChildren(row)">
+                            <span class="eb-table__indent" :style="indentStyle(rowLevel(row))" />
+                            <span
+                              class="eb-table__expand-icon"
+                              :class="{ 'eb-table__expand-icon--expanded': rowExpanded(row) }"
+                              @click.stop="toggleTreeExpand(row)"
+                            >
+                              <eb-icon name="arrow-right" :size="12" />
+                            </span>
+                          </template>
+                          <template v-else-if="cell.index === firstNormalColIndex && rowLevel(row) > 0">
+                            <span class="eb-table__indent" :style="indentStyle(rowLevel(row) * 18 + 14)" />
+                          </template>
+                          <template v-if="cell.col.editable && !cell.col.slots?.default">
+                            <input
+                              v-if="isEditing(rowIndex, cell.col)"
+                              v-model="editDraft"
+                              class="eb-table__edit-input"
+                              @keydown.enter.stop.prevent="commitEdit(rowIndex, cell.col)"
+                              @keydown.esc.stop.prevent="cancelEdit"
+                              @blur="commitEdit(rowIndex, cell.col)"
+                              @click.stop
+                            />
+                            <span
+                              v-else
+                              class="eb-table__editable-text"
+                              :title="cell.col.showOverflowTooltip ? textOf(cell.col, row, rowIndex) : undefined"
+                              @click.stop="startEdit(rowIndex, cell.col)"
+                            >{{ textOf(cell.col, row, rowIndex) }}</span>
+                          </template>
+                          <template v-else>
+                            <vnodes v-if="cell.col.slots?.default" :vnodes="renderCell(cell.col, row, rowIndex)" />
+                            <template v-else>{{ textOf(cell.col, row, rowIndex) }}</template>
+                          </template>
                         </template>
-                      </template>
-                    </div>
-                  </td>
+                      </div>
+                    </td>
+                  </template>
                 </tr>
                 <!-- 展开行 -->
                 <tr
@@ -320,6 +338,8 @@ const props = defineProps({
   height: { type: [String, Number], default: undefined },
   maxHeight: { type: [String, Number], default: undefined },
   border: { type: Boolean, default: false },
+  /** 列宽拖拽：表头右缘按住拖动调宽，结束 emit header-dragend */
+  resizable: { type: Boolean, default: false },
   stripe: { type: Boolean, default: false },
   size: { type: String, default: '' },
   fit: { type: Boolean, default: true },
@@ -339,6 +359,12 @@ const props = defineProps({
   /** 表尾合计：showSummary 开启渲染；summaryMethod(data) 返回以列 prop 为键的文本映射，缺省对数字列求和 */
   summaryMethod: { type: Function, default: null },
   showSummary: { type: Boolean, default: false },
+  /**
+   * 合并单元格：({ row, column, rowIndex, columnIndex }) =>
+   * [rowspan, colspan] | { rowspan, colspan } | undefined
+   * 返回 0 表示该格被合并掉不渲染；virtual 模式下不生效（行窗口切片会切断跨行合并）
+   */
+  spanMethod: { type: Function, default: null },
   /** 虚拟滚动：万级行只渲染可视窗口（需配合 height / maxHeight 形成滚动视口） */
   virtual: { type: Boolean, default: false },
   /** 虚拟模式行高（px），需与实际行高一致；随 size 变化时须显式对齐 */
@@ -359,7 +385,7 @@ const emit = defineEmits([
   'select',
   'select-all',
   'selection-change',
-  /** 选中受控：checkbox 发行数组，radio 发单个 key（未设 rowKey 时为行对象，未选为 null） */
+  /** 选中受控：checkbox 发数组，radio 发单个 key（未设 rowKey 时为行对象，未选为 null） */
   'update:selection',
   'cell-click',
   'row-click',
@@ -370,6 +396,8 @@ const emit = defineEmits([
   'expand-change',
   'current-change',
   'header-click',
+  /** 列宽拖拽结束：(newWidth, oldWidth, column, event) */
+  'header-dragend',
   /** 行内编辑提交：{ row, prop, value, oldValue, $index } */
   'cell-change',
 ])
@@ -380,6 +408,8 @@ const { size: formSize } = useFormItem({ size: toRef(props, 'size') })
 
 const rootRef = ref(null)
 const columns = ref([])
+/** 拖拽后的列宽覆盖：uid → px（columns 快照是普通对象，不能直接靠它触发渲染） */
+const resizedWidths = reactive({})
 const uidSeed = { n: 0 }
 
 // ─── 列注册 ───
@@ -406,6 +436,53 @@ const firstNormalColIndex = computed(() => {
   const special = new Set(['selection', 'expand', 'index'])
   return renderColumns.value.findIndex((c) => !special.has(c.type))
 })
+
+// ─── 合并单元格 ───
+let spanWarned = false
+
+function normalizeSpan(value, fallback = 1) {
+  if (value === undefined || value === null || value === '') return fallback
+  const n = Number(value)
+  if (!Number.isFinite(n) || n < 0) return fallback
+  return Math.floor(n)
+}
+
+/** 单行单元格描述：spanMethod 每格只调用一次，0 值格标记 hidden 不渲染 */
+function cellsOfRow(row, rowIndex) {
+  const virtualBlocked = props.virtual && !!props.spanMethod
+  if (virtualBlocked && !spanWarned) {
+    spanWarned = true
+    console.warn('[EbTable] virtual 模式下 span-method 不生效：行窗口切片会切断跨行合并')
+  }
+  return renderColumns.value.map((col, index) => {
+    let rowspan = 1
+    let colspan = 1
+    if (props.spanMethod && !virtualBlocked) {
+      const result = props.spanMethod({
+        row,
+        column: col,
+        rowIndex,
+        columnIndex: index,
+      })
+      if (Array.isArray(result)) {
+        rowspan = result[0]
+        colspan = result[1]
+      } else if (result && typeof result === 'object') {
+        rowspan = result.rowspan
+        colspan = result.colspan
+      }
+    }
+    rowspan = normalizeSpan(rowspan)
+    colspan = normalizeSpan(colspan)
+    return {
+      col,
+      index,
+      rowspan,
+      colspan,
+      hidden: rowspan === 0 || colspan === 0,
+    }
+  })
+}
 
 const hasExpandColumn = computed(() => columns.value.some((c) => c.type === 'expand'))
 const hasSelectionColumn = computed(() => columns.value.some((c) => c.type === 'selection'))
@@ -450,11 +527,13 @@ const toCssWidth = (w) =>
 
 function colStyle(col) {
   const style = {}
-  if (col.width === undefined && col.minWidth === undefined && SPECIAL_COL_WIDTH[col.type]) {
-    col = { ...col, width: SPECIAL_COL_WIDTH[col.type] }
+  const override = resizedWidths[col.uid]
+  let width = override ?? col.width
+  if (width === undefined && col.minWidth === undefined && SPECIAL_COL_WIDTH[col.type]) {
+    width = SPECIAL_COL_WIDTH[col.type]
   }
-  if (col.width !== undefined) {
-    style.width = toCssWidth(col.width)
+  if (width !== undefined) {
+    style.width = toCssWidth(width)
     style.minWidth = style.width
   } else if (col.minWidth !== undefined) {
     if (hasScrollX.value) {
@@ -537,8 +616,9 @@ const stickyOffsets = computed(() => {
 })
 
 function widthOf(col) {
-  if (typeof col.width === 'number') return col.width
-  if (typeof col.width === 'string' && col.width.endsWith('px')) return Number.parseFloat(col.width)
+  const raw = resizedWidths[col.uid] ?? col.width
+  if (typeof raw === 'number') return raw
+  if (typeof raw === 'string' && raw.endsWith('px')) return Number.parseFloat(raw)
   return 0
 }
 
@@ -555,6 +635,79 @@ function fixedStyle(col, index) {
   }
   return style
 }
+
+// ─── 列宽拖拽 ───
+let stopResize = null
+
+function startResize(col, event) {
+  if (!props.resizable || event.button !== 0) return
+  stopResize?.()
+  const th = event.currentTarget?.closest?.('th')
+  const startX = event.clientX
+  const cols = renderColumns.value
+  const index = cols.indexOf(col)
+  if (index < 0) return
+
+  // 冻结当前渲染宽度：table 是 width:100%，只改一列会被浏览器按比例二次拉伸。
+  // 冻结后总宽等于容器，拖拽才是 1:1。
+  const ths = rootRef.value?.querySelectorAll('.eb-table__header th') ?? []
+  cols.forEach((item, i) => {
+    const rendered = ths[i]?.getBoundingClientRect?.().width
+    if (rendered > 0) resizedWidths[item.uid] = Math.round(rendered)
+  })
+
+  // 相邻可调列同步让宽，保持总宽不变
+  let nextCol = null
+  for (let i = index + 1; i < cols.length; i++) {
+    if (cols[i].type !== 'selection' && cols[i].type !== 'expand') {
+      nextCol = cols[i]
+      break
+    }
+  }
+
+  const startWidth = resizedWidths[col.uid] ?? (Math.round(th?.getBoundingClientRect?.().width || 0) || 120)
+  const startNext = nextCol ? resizedWidths[nextCol.uid] ?? (widthOf(nextCol) || 120) : 0
+  const minWidth = Math.max(48, Number.parseInt(col.minWidth, 10) || 60)
+  const minNext = nextCol ? Math.max(48, Number.parseInt(nextCol.minWidth, 10) || 60) : 0
+  const uid = col.uid
+  const nextUid = nextCol?.uid
+
+  const onMove = (e) => {
+    const delta = e.clientX - startX
+    let width = startWidth + delta
+    let nextWidth = nextCol ? startNext - delta : 0
+    if (nextCol) {
+      if (width < minWidth) {
+        nextWidth -= minWidth - width
+        width = minWidth
+      }
+      if (nextWidth < minNext) {
+        width -= minNext - nextWidth
+        nextWidth = minNext
+      }
+      resizedWidths[nextUid] = Math.max(minNext, Math.round(nextWidth))
+    }
+    resizedWidths[uid] = Math.max(minWidth, Math.round(width))
+  }
+  const cleanup = () => {
+    document.removeEventListener('mousemove', onMove)
+    document.removeEventListener('mouseup', onUp)
+    document.body.classList.remove('eb-table-resizing')
+    stopResize = null
+  }
+  const onUp = (e) => {
+    const finalWidth = resizedWidths[uid] ?? startWidth
+    cleanup()
+    emit('header-dragend', finalWidth, startWidth, col, e)
+  }
+
+  stopResize = cleanup
+  document.body.classList.add('eb-table-resizing')
+  document.addEventListener('mousemove', onMove)
+  document.addEventListener('mouseup', onUp)
+}
+
+onBeforeUnmount(() => stopResize?.())
 
 // ─── 行 key ───
 function rowKeyOf(row, index) {
@@ -600,6 +753,12 @@ const sortState = reactive({
   prop: props.defaultSort?.prop || '',
   order: props.defaultSort?.order || '',
 })
+
+function ariaSortOf(col) {
+  if (!col.sortable) return undefined
+  if (sortState.prop !== col.prop || !sortState.order) return 'none'
+  return sortState.order
+}
 
 function handleSortClick(col) {
   const orders = col.sortOrders?.length ? col.sortOrders : ['ascending', 'descending', null]
