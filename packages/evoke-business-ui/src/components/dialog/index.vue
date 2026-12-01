@@ -23,7 +23,7 @@
               {
                 'is-fullscreen': fullscreen,
                 'is-align-center': alignCenter,
-                'is-draggable': false,
+                'is-draggable': draggable,
                 'is-glass': glass === true,
                 'no-glass': glass === false,
               },
@@ -34,7 +34,7 @@
             :aria-labelledby="(title || $slots.header) ? titleId : undefined"
             :aria-label="(title || $slots.header) ? undefined : t('common.dialog')"
           >
-            <header class="eb-dialog__header" :id="titleId">
+            <header class="eb-dialog__header" :id="titleId" @mousedown="startDrag">
               <slot name="header">
                 <span class="eb-dialog__title">{{ title }}</span>
               </slot>
@@ -76,14 +76,14 @@
       <div ref="dialogRef" class="eb-overlay-dialog" @click.self="handleOverlayClick">
         <div
           class="eb-dialog eb-dialog"
-          :class="[{ 'is-fullscreen': fullscreen, 'is-align-center': alignCenter, 'is-glass': glass === true, 'no-glass': glass === false }]"
+          :class="[{ 'is-fullscreen': fullscreen, 'is-align-center': alignCenter, 'is-draggable': draggable, 'is-glass': glass === true, 'no-glass': glass === false }]"
           :style="dialogStyle"
           role="dialog"
           aria-modal="true"
           :aria-labelledby="(title || $slots.header) ? titleId : undefined"
           :aria-label="(title || $slots.header) ? undefined : t('common.dialog')"
         >
-          <header class="eb-dialog__header" :id="titleId">
+          <header class="eb-dialog__header" :id="titleId" @mousedown="startDrag">
             <slot name="header">
               <span class="eb-dialog__title">{{ title }}</span>
             </slot>
@@ -114,7 +114,7 @@
  * EbDialog — 对话框
  * Teleport + 焦点圈禁（useFocusTrap）+ ESC/遮罩点击语义 + lock-scroll 计数式
  */
-import { computed, ref, watch, nextTick, onMounted, useId } from 'vue'
+import { computed, reactive, ref, watch, nextTick, onMounted, useId } from 'vue'
 import EbIcon from '../icon/index.vue'
 import { useFocusTrap } from '../../composables/useFocusTrap'
 import { useLockScroll } from '../../composables/useLockScroll'
@@ -149,6 +149,10 @@ const props = defineProps({
   alignCenter: { type: Boolean, default: false },
   /** 关闭前钩子：(done) => void；不调用 done 则阻止关闭 */
   beforeClose: { type: Function, default: undefined },
+  /** 可拖动：按住 header 移动对话框 */
+  draggable: { type: Boolean, default: false },
+  /** 拖动是否允许移出视口；false 时至少保留 8px 可见 */
+  overflow: { type: Boolean, default: false },
 })
 
 const emit = defineEmits([
@@ -182,8 +186,71 @@ const dialogStyle = computed(() => {
   if (!props.alignCenter) {
     style.marginTop = props.top
   }
+  if (dragOffset.x || dragOffset.y) {
+    style.transform = `translate(${dragOffset.x}px, ${dragOffset.y}px)`
+  }
   return style
 })
+
+// ─── 拖动 ───
+const dragOffset = reactive({ x: 0, y: 0 })
+const dragging = ref(false)
+/** 允许拖到贴边，但 header 与左右至少各留这么多像素，防止彻底丢出视口 */
+const MIN_VISIBLE = 40
+
+function resetDrag() {
+  dragOffset.x = 0
+  dragOffset.y = 0
+}
+
+function startDrag(e) {
+  if (!props.draggable || props.fullscreen || e.button !== 0) return
+  // 交互控件上不启动拖动（关闭按钮、header 内的输入框等）
+  if (e.target.closest?.('button, input, textarea, select, a, [data-no-drag]')) return
+  // dialogRef 是外层定位容器（铺满视口），边界要以对话框本体为准
+  const el = dialogRef.value?.querySelector?.('.eb-dialog') || dialogRef.value
+  if (!el) return
+  const rect = el.getBoundingClientRect()
+  const startX = e.clientX
+  const startY = e.clientY
+  const baseX = dragOffset.x
+  const baseY = dragOffset.y
+  dragging.value = true
+
+  const onMove = (ev) => {
+    let nx = baseX + ev.clientX - startX
+    let ny = baseY + ev.clientY - startY
+    if (!props.overflow) {
+      // 以按下时的矩形为基准做钳制，避免每帧累积误差
+      const top = rect.top + ny
+      const left = rect.left + nx
+      const right = rect.right + nx
+      if (top < 8) ny = 8 - rect.top
+      if (top > window.innerHeight - MIN_VISIBLE) ny = window.innerHeight - MIN_VISIBLE - rect.top
+      if (left > window.innerWidth - MIN_VISIBLE) nx = window.innerWidth - MIN_VISIBLE - rect.left
+      if (right < MIN_VISIBLE) nx = MIN_VISIBLE - rect.right
+    }
+    dragOffset.x = nx
+    dragOffset.y = ny
+  }
+  const onUp = () => {
+    dragging.value = false
+    document.removeEventListener('mousemove', onMove)
+    document.removeEventListener('mouseup', onUp)
+    document.body.classList.remove('eb-dialog-dragging')
+  }
+  document.body.classList.add('eb-dialog-dragging')
+  document.addEventListener('mousemove', onMove)
+  document.addEventListener('mouseup', onUp)
+}
+
+// 每次打开回到初始位置，避免上次的偏移带到新会话
+watch(
+  () => props.modelValue,
+  (v) => {
+    if (v) resetDrag()
+  }
+)
 
 const { activate, deactivate } = useFocusTrap(dialogRef, {
   escapeDeactivates: true,

@@ -177,3 +177,15 @@
     backdrop-filter: blur(var(--eb-glass-blur)) saturate(var(--eb-glass-saturate));
   }
 }
+
+/* ─── 拖动 ─── */
+.eb-dialog.eb-dialog.is-draggable .eb-dialog__header {
+  cursor: move;
+  user-select: none;
+}
+/* 拖动中统一光标，避免划过子元素时闪烁 */
+body.eb-dialog-dragging,
+body.eb-dialog-dragging * {
+  cursor: move !important;
+  user-select: none !important;
+}

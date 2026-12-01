@@ -9,6 +9,7 @@ const visible = ref(false)
 const alignVisible = ref(false)
 const topVisible = ref(false)
 const fullVisible = ref(false)
+const dragVisible = ref(false)
 const headerVisible = ref(false)
 const guardVisible = ref(false)
 const saving = ref(false)
@@ -105,6 +106,20 @@ function guardClose(done) {
 
 高度上限是视口高度减去 `top` 与下边距（`--eb-dialog-margin-top` 会随 `top` prop 同步）；`align-center` 时按容器内边距计算。`fullscreen` 不受此限制。
 
+## 拖动
+
+`draggable` 按住标题栏移动对话框，关闭重开回到初始位置；默认限制在视口内（标题栏不离顶、左右至少留 40px），`overflow` 放开限制允许拖出视口。全屏模式不参与拖动。
+
+<DemoBlock>
+  <eb-button @click="dragVisible = true">打开可拖动对话框</eb-button>
+  <eb-dialog v-model="dragVisible" title="可拖动" width="480px" draggable>
+    <p>按住标题栏拖动，拖动时页面不会选中文字。</p>
+    <template #footer>
+      <eb-button @click="dragVisible = false">关闭</eb-button>
+    </template>
+  </eb-dialog>
+</DemoBlock>
+
 ## API
 
 <ApiTable title="Dialog Props" :rows="[
@@ -125,6 +140,8 @@ function guardClose(done) {
   { name: 'glass', desc: '面板磨砂玻璃质感；缺省跟随全局（EbConfigProvider 的 glass）', type: 'boolean', default: '—' },
   { name: 'blur', desc: '面板磨砂模糊半径（px），仅磨砂生效时应用；缺省跟随 --eb-glass-blur 令牌（14px）', type: 'number | string', default: '—' },
   { name: 'before-close', desc: '关闭前拦截，不调用入参 done 则阻止关闭', type: '(done) => void', default: '—' },
+  { name: 'draggable', desc: '按住标题栏拖动对话框，打开时重置位置', type: 'boolean', default: 'false' },
+  { name: 'overflow', desc: '允许拖出视口；false 时标题栏不离顶、左右至少留 40px', type: 'boolean', default: 'false' },
 ]" />
 
 <ApiTable title="Slots" :rows="[

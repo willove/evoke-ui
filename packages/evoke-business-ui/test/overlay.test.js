@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
 import { mount, config } from '@vue/test-utils'
-import { defineComponent, h, ref, transformVNodeArgs } from 'vue'
+import { defineComponent, h, nextTick, ref, transformVNodeArgs } from 'vue'
 import EbDialog from '../src/components/dialog/index.vue'
 import { EbMessage } from '../src/components/message'
 
@@ -132,6 +132,78 @@ describe('EbDialog', () => {
       props: { modelValue: true, appendToBody: false, fullscreen: true },
     })
     expect(wrapper.find('.eb-dialog').classes()).toContain('is-fullscreen')
+    wrapper.unmount()
+  })
+
+  it('draggable 关闭：不带 is-draggable，拖动无位移', async () => {
+    const wrapper = mount(EbDialog, {
+      props: { modelValue: true, title: '固定', appendToBody: false },
+    })
+    const dialog = wrapper.find('.eb-dialog').element
+    expect(dialog.classList.contains('is-draggable')).toBe(false)
+
+    const header = dialog.querySelector('.eb-dialog__header')
+    header.dispatchEvent(new MouseEvent('mousedown', { bubbles: true, button: 0, clientX: 300, clientY: 110 }))
+    document.dispatchEvent(new MouseEvent('mousemove', { clientX: 350, clientY: 160 }))
+    await nextTick()
+    expect(dialog.getAttribute('style') || '').not.toContain('translate')
+    wrapper.unmount()
+  })
+
+  it('draggable：按住 header 移动，style 跟随位移', async () => {
+    const wrapper = mount(EbDialog, {
+      props: { modelValue: true, title: '可拖', draggable: true, appendToBody: false },
+    })
+    const dialog = wrapper.find('.eb-dialog').element
+    expect(dialog.classList.contains('is-draggable')).toBe(true)
+    dialog.getBoundingClientRect = () => ({
+      top: 100, left: 200, right: 720, bottom: 400, width: 520, height: 300, x: 200, y: 100,
+    })
+
+    const header = dialog.querySelector('.eb-dialog__header')
+    header.dispatchEvent(new MouseEvent('mousedown', { bubbles: true, button: 0, clientX: 300, clientY: 110 }))
+    document.dispatchEvent(new MouseEvent('mousemove', { clientX: 350, clientY: 160 }))
+    await nextTick()
+    expect(dialog.getAttribute('style')).toContain('translate(50px, 50px)')
+
+    document.dispatchEvent(new MouseEvent('mouseup'))
+    await nextTick()
+    expect(document.body.classList.contains('eb-dialog-dragging')).toBe(false)
+    wrapper.unmount()
+  })
+
+  it('draggable：overflow=false 时顶部至少留 8px', async () => {
+    const wrapper = mount(EbDialog, {
+      props: { modelValue: true, draggable: true, appendToBody: false },
+    })
+    const dialog = wrapper.find('.eb-dialog').element
+    dialog.getBoundingClientRect = () => ({
+      top: 100, left: 200, right: 720, bottom: 400, width: 520, height: 300, x: 200, y: 100,
+    })
+    const header = dialog.querySelector('.eb-dialog__header')
+    header.dispatchEvent(new MouseEvent('mousedown', { bubbles: true, button: 0, clientX: 300, clientY: 110 }))
+    // 向上拖出 500px：ny 被钳到 8 - 100 = -92
+    document.dispatchEvent(new MouseEvent('mousemove', { clientX: 300, clientY: -390 }))
+    await nextTick()
+    expect(dialog.getAttribute('style')).toContain('translate(0px, -92px)')
+    document.dispatchEvent(new MouseEvent('mouseup'))
+    wrapper.unmount()
+  })
+
+  it('draggable：从关闭按钮按下不进入拖动', async () => {
+    const wrapper = mount(EbDialog, {
+      props: { modelValue: true, draggable: true, appendToBody: false },
+    })
+    const dialog = wrapper.find('.eb-dialog').element
+    dialog.getBoundingClientRect = () => ({
+      top: 100, left: 200, right: 720, bottom: 400, width: 520, height: 300, x: 200, y: 100,
+    })
+    const btn = dialog.querySelector('.eb-dialog__headerbtn')
+    btn.dispatchEvent(new MouseEvent('mousedown', { bubbles: true, button: 0, clientX: 700, clientY: 120 }))
+    document.dispatchEvent(new MouseEvent('mousemove', { clientX: 760, clientY: 200 }))
+    await nextTick()
+    expect(dialog.getAttribute('style') || '').not.toContain('translate')
+    document.dispatchEvent(new MouseEvent('mouseup'))
     wrapper.unmount()
   })
 
