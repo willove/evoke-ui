@@ -37,6 +37,8 @@
   display: flex;
   align-items: center;
   background: transparent;
+  /* 根容器已承担唯一描边；内部 wrapper 不再画 inset 环 */
+  box-shadow: none;
 }
 
 .eb-input-number.eb-input-number .eb-input__inner {
@@ -143,6 +145,15 @@
 .eb-input-number.eb-input-number.is-without-controls .eb-input__inner {
   padding: 0 12px;
   text-align: left;
+}
+
+/* addon 模式：固定 180px 会把输入区挤到几像素，改为按内容撑开并保底输入宽 */
+.eb-input-number.eb-input-number.is-with-addon {
+  width: auto;
+  min-width: 180px;
+}
+.eb-input-number.eb-input-number.is-with-addon .eb-input__wrapper {
+  min-width: 56px;
 }
 
 /* ─── 框外前后缀 addon（根容器描边内拼块，中缝 1px 分隔线对齐三段式风格） ─── */

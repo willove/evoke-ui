@@ -114,14 +114,25 @@
    .eb-select__wrapper 同时覆盖 select 与 tree-select；cascader 走 .eb-input__wrapper 无需另列。 */
 .eb-form-item.eb-form-item.is-error .eb-input__wrapper,
 .eb-form-item.eb-form-item.is-error .eb-select__wrapper,
-.eb-form-item.eb-form-item.is-error .eb-textarea__inner,
-.eb-form-item.eb-form-item.is-error .eb-input-number .eb-input__wrapper {
+.eb-form-item.eb-form-item.is-error .eb-textarea__inner {
   box-shadow: 0 0 0 1px var(--eb-color-danger) inset !important;
+}
+/* InputNumber 的边框在根容器上：错误态直接改根边框，不能给内部 wrapper 再画一圈 */
+.eb-form-item.eb-form-item.is-error .eb-input-number {
+  border-color: var(--eb-color-danger) !important;
+}
+/* 通用 .eb-input__wrapper 错误环会漏进 InputNumber，显式清掉内部环 */
+.eb-form-item.eb-form-item.is-error .eb-input-number .eb-input__wrapper,
+.eb-form-item.eb-form-item.is-success .eb-input-number .eb-input__wrapper {
+  box-shadow: none !important;
 }
 .eb-form-item.eb-form-item.is-success .eb-input__wrapper,
 .eb-form-item.eb-form-item.is-success .eb-select__wrapper,
 .eb-form-item.eb-form-item.is-success .eb-textarea__inner {
   box-shadow: 0 0 0 1px var(--eb-color-success) inset;
+}
+.eb-form-item.eb-form-item.is-success .eb-input-number {
+  border-color: var(--eb-color-success);
 }
 
 /* 错误提示过渡 */

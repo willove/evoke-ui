@@ -1,6 +1,9 @@
 import { describe, it, expect } from 'vitest'
 import { mount } from '@vue/test-utils'
 import { h, ref, defineComponent } from 'vue'
+import { readFileSync } from 'node:fs'
+import { resolve, dirname } from 'node:path'
+import { fileURLToPath } from 'node:url'
 import EbRadio from '../src/components/radio/index.vue'
 import EbRadioGroup from '../src/components/radio/group.vue'
 import EbRadioButton from '../src/components/radio/button.vue'
@@ -9,6 +12,8 @@ import EbCheckboxGroup from '../src/components/checkbox/group.vue'
 import EbCheckboxButton from '../src/components/checkbox/button.vue'
 import EbSwitch from '../src/components/switch-comp/index.vue'
 import EbInputNumber from '../src/components/input-number/index.vue'
+
+const __dirname = dirname(fileURLToPath(import.meta.url))
 
 describe('EbRadio 家族', () => {
   it('双 class + 结构 DOM（input/inner/label）', () => {
@@ -352,5 +357,20 @@ describe('EbInputNumber', () => {
     expect(plain.find('.eb-input-number__addon').exists()).toBe(false)
     expect(plain.classes()).not.toContain('is-with-addon')
     plain.unmount()
+  })
+
+  it('错误/成功态只改根边框，内部 wrapper 不再画第二圈', () => {
+    const css = readFileSync(resolve(__dirname, '../src/components/form/item.css'), 'utf8')
+    expect(css).toMatch(/is-error \.eb-input-number\s*\{[^}]*border-color/)
+    expect(css).toMatch(/is-success \.eb-input-number\s*\{[^}]*border-color/)
+    expect(css).toMatch(
+      /is-error \.eb-input-number \.eb-input__wrapper[^{]*\{[^}]*box-shadow:\s*none/
+    )
+  })
+
+  it('addon 模式按内容撑开，输入区保底 56px', () => {
+    const css = readFileSync(resolve(__dirname, '../src/components/input-number/style.css'), 'utf8')
+    expect(css).toMatch(/is-with-addon\s*\{[^}]*width:\s*auto/)
+    expect(css).toMatch(/is-with-addon \.eb-input__wrapper\s*\{[^}]*min-width:\s*56px/)
   })
 })
