@@ -115,3 +115,43 @@
 .eb-tree.eb-tree .eb-tree-node.is-disabled > .eb-tree-node__content .eb-tree-node__label {
   color: var(--eb-text-color-disabled);
 }
+
+/* ─── 拖拽 ─── */
+.eb-tree.eb-tree .eb-tree-node__content {
+  position: relative;
+}
+.eb-tree.eb-tree .eb-tree-node__content[draggable='true'] {
+  cursor: grab;
+}
+.eb-tree.eb-tree.eb-tree--dragging,
+.eb-tree.eb-tree.eb-tree--dragging .eb-tree-node__content {
+  cursor: grabbing;
+}
+body.eb-tree-dragging {
+  user-select: none;
+}
+
+/* 落点指示线：从节点内容起始（缩进后）画起，避免压到父级文本 */
+.eb-tree.eb-tree .eb-tree-node__content.is-drop-prev::before,
+.eb-tree.eb-tree .eb-tree-node__content.is-drop-next::after {
+  content: '';
+  position: absolute;
+  left: var(--eb-tree-node-indent, 0);
+  right: 0;
+  height: 2px;
+  border-radius: 1px;
+  background-color: var(--eb-color-primary);
+  pointer-events: none;
+}
+.eb-tree.eb-tree .eb-tree-node__content.is-drop-prev::before {
+  top: -1px;
+}
+.eb-tree.eb-tree .eb-tree-node__content.is-drop-next::after {
+  bottom: -1px;
+}
+
+/* 落进节点内部：整行高亮 + 内描边 */
+.eb-tree.eb-tree .eb-tree-node__content.is-drop-inner {
+  background-color: var(--eb-color-primary-light-9);
+  box-shadow: inset 0 0 0 1px var(--eb-color-primary);
+}

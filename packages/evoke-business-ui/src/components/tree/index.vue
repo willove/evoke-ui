@@ -1,10 +1,18 @@
 <template>
   <div
     class="eb-tree eb-tree"
-    :class="{ 'eb-tree--highlight-current': highlightCurrent }"
+    :class="{
+      'eb-tree--highlight-current': highlightCurrent,
+      'eb-tree--dragging': draggingKey !== null,
+    }"
     role="tree"
     tabindex="0"
     @keydown="handleTreeKeydown"
+    @dragstart="handleDragStart"
+    @dragover="handleDragOver"
+    @dragleave="handleDragLeave"
+    @drop="handleDrop"
+    @dragend="handleDragEnd"
   >
     <eb-tree-node
       v-for="item in visibleRoots"
@@ -21,6 +29,8 @@
       :current-key="currentKey"
       :indent="indent"
       :filter-mode="filterActive"
+      :draggable="draggable"
+      :drag-state="dragState"
       @toggle="handleToggle"
       @check="handleCheck"
       @node-click="handleNodeClick"
@@ -74,6 +84,12 @@ const props = defineProps({
   /** lazy 模式（配合 load） */
   lazy: { type: Boolean, default: false },
   load: { type: Function, default: null },
+  /** 拖拽：开启节点拖动 */
+  draggable: { type: Boolean, default: false },
+  /** (node) => boolean，返回 false 禁止拖动该节点 */
+  allowDrag: { type: Function, default: null },
+  /** (draggingNode, dropNode, type) => boolean，type 为 prev / inner / next */
+  allowDrop: { type: Function, default: null },
 })
 
 const emit = defineEmits([
@@ -84,6 +100,12 @@ const emit = defineEmits([
   'check',
   'current-change',
   'node-contextmenu',
+  'node-drag-start',
+  'node-drag-enter',
+  'node-drag-over',
+  'node-drag-leave',
+  'node-drag-end',
+  'node-drop',
 ])
 
 const { t } = useLocale()
@@ -383,6 +405,198 @@ function handleTreeKeydown(e) {
     default:
       break
   }
+}
+
+// ─── 拖拽 ───
+/** 当前落点 { key, type }，type 为 prev / inner / next */
+const dragState = ref(null)
+/** 正在拖动的节点 key（用于 is-dragging 样式） */
+const draggingKey = ref(null)
+/** 原生 drag 事件不携带数据，用闭包变量记住拖动源 */
+let draggingNode = null
+let lastDrop = null
+
+/** 从事件目标回溯到节点模型（data-key 恒为字符串，兼容数字 key） */
+function nodeFromEvent(e) {
+  const el = e.target?.closest?.('.eb-tree-node')
+  if (!el) return null
+  const raw = el.getAttribute('data-key')
+  if (raw == null) return null
+  if (nodeMap.has(raw)) return nodeMap.get(raw)
+  const num = Number(raw)
+  return Number.isNaN(num) ? null : (nodeMap.get(num) ?? null)
+}
+
+/** target 是否为 node 的后代（拖进自身子树会成环） */
+function isDescendantOf(target, node) {
+  let p = target.parent
+  while (p) {
+    if (p === node) return true
+    p = p.parent
+  }
+  return false
+}
+
+/** 落点：上 1/4 prev、下 1/4 next、中间 inner；叶子只分上下 */
+function resolveDropType(e, node) {
+  const row = e.target?.closest?.('.eb-tree-node__content')
+  if (!row) return null
+  const rect = row.getBoundingClientRect()
+  if (!rect.height) return null
+  const y = e.clientY - rect.top
+  if (node.isLeaf) return y < rect.height / 2 ? 'prev' : 'next'
+  if (y < rect.height * 0.25) return 'prev'
+  if (y > rect.height * 0.75) return 'next'
+  return 'inner'
+}
+
+/** 落点变化时补发 enter / leave，同节点同类型不重复触发渲染 */
+function setDragState(next, e) {
+  const cur = dragState.value
+  if (cur && next && cur.key === next.key && cur.type === next.type) return
+  if (cur && (!next || cur.key !== next.key)) {
+    const prev = nodeMap.get(cur.key)
+    if (prev) emit('node-drag-leave', prev, e)
+  }
+  if (next && (!cur || cur.key !== next.key)) {
+    const target = nodeMap.get(next.key)
+    if (target) emit('node-drag-enter', target, e)
+  }
+  dragState.value = next
+}
+
+function handleDragStart(e) {
+  if (!props.draggable || filterActive.value) return
+  const node = nodeFromEvent(e)
+  if (!node) return
+  if (node.disabled || (props.allowDrag && props.allowDrag(node) === false)) {
+    e.preventDefault()
+    return
+  }
+  draggingNode = node
+  draggingKey.value = node.key
+  lastDrop = null
+  e.dataTransfer.effectAllowed = 'move'
+  // Firefox 不 setData 不会启动拖拽
+  try {
+    e.dataTransfer.setData('text/plain', String(node.key))
+  } catch {
+    /* 忽略：部分环境只读 */
+  }
+  document.body.classList.add('eb-tree-dragging')
+  emit('node-drag-start', node, e)
+}
+
+function handleDragOver(e) {
+  if (!props.draggable || !draggingNode) return
+  const target = nodeFromEvent(e)
+  if (!target || target === draggingNode || isDescendantOf(target, draggingNode)) {
+    setDragState(null, e)
+    return
+  }
+  const type = resolveDropType(e, target)
+  if (!type || (props.allowDrop && props.allowDrop(draggingNode, target, type) === false)) {
+    setDragState(null, e)
+    return
+  }
+  // 只有允许的落点才接管，光标才不会显示禁止
+  e.preventDefault()
+  e.dataTransfer.dropEffect = 'move'
+  setDragState({ key: target.key, type }, e)
+  lastDrop = { node: target, type }
+  emit('node-drag-over', target, e)
+}
+
+function handleDragLeave(e) {
+  if (!props.draggable || !draggingNode) return
+  // 子元素间移动会冒泡 dragleave，只有真正离开树才清落点
+  if (e.relatedTarget && e.currentTarget.contains(e.relatedTarget)) return
+  setDragState(null, e)
+}
+
+function clearDrag() {
+  dragState.value = null
+  draggingNode = null
+  draggingKey.value = null
+  lastDrop = null
+  document.body.classList.remove('eb-tree-dragging')
+}
+
+function handleDrop(e) {
+  if (!props.draggable || !draggingNode) return
+  const target = nodeFromEvent(e)
+  const type = dragState.value?.type || lastDrop?.type
+  if (!target || !type || target === draggingNode || isDescendantOf(target, draggingNode)) {
+    setDragState(null, e)
+    return
+  }
+  if (props.allowDrop && props.allowDrop(draggingNode, target, type) === false) {
+    setDragState(null, e)
+    return
+  }
+  e.preventDefault()
+  const moved = draggingNode
+  moveNode(moved, target, type)
+  setDragState(null, e)
+  emit('node-drop', moved, target, type, e)
+}
+
+function handleDragEnd(e) {
+  const node = draggingNode
+  const drop = lastDrop
+  clearDrag()
+  if (node) emit('node-drag-end', node, drop?.node ?? null, drop?.type ?? null, e)
+}
+
+/** 从原父级摘除；父级变空则回退为叶子并收起 */
+function detachFromParent(node) {
+  const siblings = node.parent ? node.parent.childNodes : roots.value
+  const idx = siblings.indexOf(node)
+  if (idx >= 0) siblings.splice(idx, 1)
+  if (node.parent) {
+    node.parent.childNodes = [...siblings]
+    if (!siblings.length) {
+      node.parent.isLeaf = true
+      node.parent.expandable = false
+      if (expandedSet.value.has(node.parent.key)) {
+        const exp = new Set(expandedSet.value)
+        exp.delete(node.parent.key)
+        expandedSet.value = exp
+      }
+    }
+    node.parent = null
+  } else {
+    roots.value = [...siblings]
+  }
+}
+
+/** 移动子树后整棵重算 level（缩进依赖它） */
+function applyLevel(node, level) {
+  node.level = level
+  for (const c of node.childNodes) applyLevel(c, level + 1)
+}
+
+function moveNode(dragNode, dropNode, type) {
+  if (type === 'inner') {
+    detachFromParent(dragNode)
+    dragNode.parent = dropNode
+    dropNode.childNodes = [...dropNode.childNodes, dragNode]
+    dropNode.isLeaf = false
+    dropNode.expandable = true
+    applyLevel(dragNode, dropNode.level + 1)
+    if (!expandedSet.value.has(dropNode.key)) handleToggle(dropNode)
+    return
+  }
+  detachFromParent(dragNode)
+  const siblings = dropNode.parent ? dropNode.parent.childNodes : roots.value
+  const idx = siblings.indexOf(dropNode)
+  if (idx < 0) return
+  const at = type === 'prev' ? idx : idx + 1
+  siblings.splice(at, 0, dragNode)
+  dragNode.parent = dropNode.parent
+  applyLevel(dragNode, dropNode.level)
+  if (dropNode.parent) dropNode.parent.childNodes = [...siblings]
+  else roots.value = [...siblings]
 }
 
 // ─── 数据同步 ───

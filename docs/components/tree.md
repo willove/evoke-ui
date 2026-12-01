@@ -81,6 +81,21 @@
 import { ref, nextTick, onMounted, watch } from 'vue'
 
 const clicked = ref('')
+
+// ─── 拖拽 ───
+const dragData = [
+  { id: 'd1', label: '第一章', children: [{ id: 'd1-1', label: '1.1 概述' }, { id: 'd1-2', label: '1.2 方法' }] },
+  { id: 'd2', label: '第二章', children: [{ id: 'd2-1', label: '2.1 实验' }] },
+]
+const dropInfo = ref('')
+function allowDrop(_dragging, dropNode, type) {
+  // 演示拦截：不允许把节点拖进「第二章」内部（上缘/下缘插入仍可）
+  return !(dropNode.key === 'd2' && type === 'inner')
+}
+function onNodeDrop(dragging, dropNode, type) {
+  const suffix = { prev: '之前', next: '之后', inner: '内部' }[type] || type
+  dropInfo.value = `${dragging.label} → ${dropNode.label} ${suffix}`
+}
 const data = [
   {
     id: '1',
@@ -162,6 +177,24 @@ const onFilterReset = () => filterTreeRef.value?.filter('')
 onMounted(() => nextTick(syncCheckSummary))
 </script>
 
+## 拖拽排序
+
+`draggable` 开启拖动，落点按行的位置分三种：上缘（插到前面）、下缘（插到后面）、中部（成为子节点）。`allow-drag` / `allow-drop` 分别拦截拖动源与落点，`node-drop` 拿到最终结果：
+
+<DemoBlock>
+  <div style="max-width: 340px; border: 1px solid var(--eb-border-color-lighter); border-radius: 8px; padding: 8px;">
+    <eb-tree
+      :data="dragData"
+      node-key="id"
+      draggable
+      default-expand-all
+      :allow-drop="allowDrop"
+      @node-drop="onNodeDrop"
+    />
+  </div>
+  <p style="margin-top: 8px; font-size: 12px; color: var(--eb-text-color-secondary);">最近一次放置：{{ dropInfo || '—' }}</p>
+</DemoBlock>
+
 ## 键盘操作
 
 树容器可聚焦（`tabindex="0"`，子节点不进入 Tab 序）：`↑` / `↓` 按可见顺序移动当前节点（`highlight-current` 开启时联动高亮与 `current-change`），`→` 展开当前节点、`←` 收起，`Enter` 选中（同点击语义），`Space` 在开启复选框时切换勾选（父子级联）。节点带 `role="treeitem"` 与 `aria-expanded` / `aria-selected` / `aria-checked` 标记。
@@ -186,6 +219,9 @@ onMounted(() => nextTick(syncCheckSummary))
   { name: 'indent', desc: '层级缩进像素', type: 'number', default: '16' },
   { name: 'empty-text', desc: '空数据文案', type: 'string', default: '暂无数据' },
   { name: 'lazy / load', desc: '懒加载开关与加载函数 load(node, resolve)', type: 'boolean / function', default: 'false / null' },
+  { name: 'draggable', desc: '开启节点拖拽排序', type: 'boolean', default: 'false' },
+  { name: 'allow-drag', desc: '拖动源拦截 (node) => boolean，返回 false 不可拖', type: 'function', default: 'null' },
+  { name: 'allow-drop', desc: '落点拦截 (draggingNode, dropNode, type) => boolean，type 为 prev / inner / next', type: 'function', default: 'null' },
 ]" />
 
 <ApiTable title="Tree Events" :rows="[
@@ -195,6 +231,11 @@ onMounted(() => nextTick(syncCheckSummary))
   { name: 'check-change', desc: '节点勾选状态变化', type: '(data, checked: boolean) => void', default: '—' },
   { name: 'current-change', desc: '当前高亮节点变化（需 highlight-current）', type: '(data, node) => void', default: '—' },
   { name: 'node-contextmenu', desc: '节点右键菜单', type: '(event, node) => void', default: '—' },
+  { name: 'node-drag-start', desc: '开始拖动', type: '(draggingNode, event) => void', default: '—' },
+  { name: 'node-drag-enter / node-drag-leave', desc: '进入 / 离开某个节点', type: '(node, event) => void', default: '—' },
+  { name: 'node-drag-over', desc: '在节点上移动（高频）', type: '(node, event) => void', default: '—' },
+  { name: 'node-drop', desc: '放置完成', type: '(draggingNode, dropNode, type, event) => void', default: '—' },
+  { name: 'node-drag-end', desc: '拖动结束（含取消）', type: '(draggingNode, dropNode, type, event) => void', default: '—' },
 ]" />
 
 <ApiTable title="Tree Methods（defineExpose）" :rows="[

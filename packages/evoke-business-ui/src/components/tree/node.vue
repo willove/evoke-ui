@@ -20,7 +20,16 @@
   >
     <div
       class="eb-tree-node__content"
-      :style="{ paddingLeft: `${(node.level - 1) * indent}px` }"
+      :class="{
+        'is-drop-prev': dropType === 'prev',
+        'is-drop-next': dropType === 'next',
+        'is-drop-inner': dropType === 'inner',
+      }"
+      :style="{
+        paddingLeft: `${(node.level - 1) * indent}px`,
+        '--eb-tree-node-indent': `${(node.level - 1) * indent}px`,
+      }"
+      :draggable="draggable && !node.disabled ? 'true' : undefined"
     >
       <span
         class="eb-tree-node__expand-icon"
@@ -68,6 +77,8 @@
         :current-key="currentKey"
         :indent="indent"
         :filter-mode="filterMode"
+        :draggable="draggable"
+        :drag-state="dragState"
         @toggle="$emit('toggle', $event)"
         @check="$emit('check', $event)"
         @node-click="$emit('node-click', $event)"
@@ -108,6 +119,10 @@ const props = defineProps({
   currentKey: { type: [String, Number], default: undefined },
   indent: { type: Number, default: 16 },
   filterMode: { type: Boolean, default: false },
+  /** 开启拖拽（行上设 draggable，事件由 Tree 根节点委托） */
+  draggable: { type: Boolean, default: false },
+  /** 当前落点 { key, type } */
+  dragState: { type: Object, default: null },
 })
 
 const emit = defineEmits(['toggle', 'check', 'node-click', 'node-contextmenu'])
@@ -125,6 +140,12 @@ const childrenVisible = computed(() => (props.filterMode ? true : isExpanded.val
 const ariaChecked = computed(() => {
   if (isIndeterminate.value) return 'mixed'
   return isChecked.value
+})
+/** 本节点的落点类型（prev / inner / next），非落点为空 */
+const dropType = computed(() => {
+  const s = props.dragState
+  if (!s) return null
+  return s.key === props.node.key ? s.type : null
 })
 
 function handleIconClick() {
