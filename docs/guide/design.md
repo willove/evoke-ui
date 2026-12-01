@@ -80,6 +80,13 @@
 - **例外一：键盘高亮**。Select 的 `is-hovering` / `is-active` 同时承担键盘当前位置，必须保留底色，否则键盘用户失去焦点提示；只在「指针悬浮 + 已选中」时抑制。
 - **例外二：Cascader 的 `in-active-path`**。它由指针 hover 驱动（悬停展开子树），是导航路径而非持久选中态，hover 反馈保留。
 
+## 无障碍
+
+- 语义角色按内容定：分页 `role="navigation"`；表头 `scope="col"` + `aria-sort`；浮层区分 `tooltip` / `dialog` / `alertdialog`；颜色面板是 `dialog`。
+- 可点击控件优先用原生 `<button>`：表格排序与筛选不再用 `span` 挂 click，键盘 Enter/Space 天然可用。
+- 浮层要有可访问名称：优先 `aria-labelledby` 指向标题，无标题才用通用 `aria-label`；关闭按钮文案随 locale。
+- 焦点闭环：打开进入面板，Esc 关闭，关闭后归还触发元素（Dialog / Popconfirm / ColorPicker 已按此收口）。
+
 ## 动效
 
 | 令牌 | 值 | 用途 |

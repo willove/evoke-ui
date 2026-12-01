@@ -10,6 +10,12 @@ import EbDropdownMenu from '../src/components/dropdown/menu.vue'
 import EbDropdownItem from '../src/components/dropdown/item.vue'
 import EbTable from '../src/components/table/index.vue'
 import EbTableColumn from '../src/components/table/column.vue'
+import EbPagination from '../src/components/pagination/index.vue'
+import EbDialog from '../src/components/dialog/index.vue'
+import EbTooltip from '../src/components/tooltip/index.vue'
+import EbPopover from '../src/components/popover/index.vue'
+import EbPopconfirm from '../src/components/popconfirm/index.vue'
+import EbColorPicker from '../src/components/color-picker/index.vue'
 import { useFocusTrap } from '../src/composables/useFocusTrap'
 
 const wait = (ms = 30) => new Promise((r) => setTimeout(r, ms))
@@ -376,6 +382,157 @@ describe('EbTable 行级键盘导航', () => {
     const rows = dataRows(wrapper)
     expect(rows.length).toBe(1)
     expect(rows[0].attributes('tabindex')).toBe('0')
+    wrapper.unmount()
+  })
+})
+
+// ─── A11y 硬缺陷批（2026-12-01） ───
+
+const settle = (ms = 40) => new Promise((r) => setTimeout(r, ms))
+
+describe('Pagination 语义', () => {
+  it('根节点使用合法的 navigation role，而不是不存在的 pagination role', () => {
+    const wrapper = mount(EbPagination, { props: { total: 100 } })
+    expect(wrapper.attributes('role')).toBe('navigation')
+    expect(wrapper.attributes('aria-label')).toBeTruthy()
+    wrapper.unmount()
+  })
+})
+
+describe('Table 表头语义与键盘可达', () => {
+  const mountSortable = () =>
+    mount(EbTable, {
+      props: { data: tableRows },
+      slots: {
+        default: () =>
+          h('div', [
+            h(EbTableColumn, {
+              prop: 'name',
+              label: '名称',
+              sortable: true,
+              filters: [{ text: '苹果', value: '苹果' }],
+            }),
+          ]),
+      },
+      attachTo: document.body,
+    })
+
+  it('th 有 scope=col 与 aria-sort，排序/筛选是原生按钮', async () => {
+    const wrapper = mountSortable()
+    await settle()
+    const th = wrapper.find('thead th')
+    expect(th.attributes('scope')).toBe('col')
+    expect(th.attributes('aria-sort')).toBe('none')
+
+    const sortBtn = th.find('.eb-table__sort-wrapper')
+    const filterBtn = th.find('.eb-table__column-filter-trigger')
+    expect(sortBtn.element.tagName).toBe('BUTTON')
+    expect(sortBtn.attributes('type')).toBe('button')
+    expect(filterBtn.element.tagName).toBe('BUTTON')
+    expect(filterBtn.attributes('aria-expanded')).toBe('false')
+    wrapper.unmount()
+  })
+
+  it('点击排序后 aria-sort 跟随状态；筛选按钮 aria-expanded 跟随展开', async () => {
+    const wrapper = mountSortable()
+    await settle()
+    const th = wrapper.find('thead th')
+    await th.find('.eb-table__sort-wrapper').trigger('click')
+    await nextTick()
+    expect(th.attributes('aria-sort')).toBe('ascending')
+
+    const filterBtn = th.find('.eb-table__column-filter-trigger')
+    await filterBtn.trigger('click')
+    await settle()
+    expect(filterBtn.attributes('aria-expanded')).toBe('true')
+    wrapper.unmount()
+  })
+})
+
+describe('Dialog / Tooltip / Popover / Popconfirm 语义', () => {
+  it('Dialog：aria-labelledby 指向 header，关闭按钮文案本地化', async () => {
+    const wrapper = mount(EbDialog, {
+      props: { modelValue: true, title: '标题' },
+      slots: { default: () => h('p', '内容') },
+      attachTo: document.body,
+    })
+    await settle()
+    const dialog = document.querySelector('.eb-dialog')
+    const id = dialog.getAttribute('aria-labelledby')
+    expect(id).toBeTruthy()
+    expect(document.getElementById(id)).toBe(dialog.querySelector('.eb-dialog__header'))
+    expect(dialog.querySelector('.eb-dialog__headerbtn').getAttribute('aria-label')).toBe('关闭')
+    wrapper.unmount()
+  })
+
+  it('Tooltip：浮层 role=tooltip，触发器 aria-describedby 指向浮层 id', async () => {
+    const wrapper = mount(EbTooltip, {
+      props: { content: '提示', showAfter: 0, hideAfter: 0 },
+      slots: { default: () => h('button', 'hover') },
+      attachTo: document.body,
+    })
+    const trigger = wrapper.find('.eb-popper-trigger')
+    await trigger.trigger('mouseenter')
+    await settle()
+    const popper = document.querySelector('.eb-popper')
+    expect(popper.getAttribute('role')).toBe('tooltip')
+    const id = popper.getAttribute('id')
+    expect(id).toBeTruthy()
+    expect(wrapper.find('.eb-popper-trigger button').attributes('aria-describedby')).toBe(id)
+    wrapper.unmount()
+  })
+
+  it('Popover：内容 role=dialog + 标题关联，触发器 haspopup/expanded', async () => {
+    const wrapper = mount(EbPopover, {
+      props: { title: '说明', trigger: 'click' },
+      slots: { default: () => h('button', 'open'), content: () => h('p', '内容') },
+      attachTo: document.body,
+    })
+    const trigger = wrapper.find('.eb-popper-trigger')
+    await trigger.trigger('click')
+    await settle()
+    const body = document.querySelector('.eb-popover__body')
+    expect(body.getAttribute('role')).toBe('dialog')
+    expect(document.getElementById(body.getAttribute('aria-labelledby'))).toBeTruthy()
+    const innerTrigger = wrapper.find('.eb-popper-trigger button')
+    expect(innerTrigger.attributes('aria-haspopup')).toBe('dialog')
+    expect(innerTrigger.attributes('aria-expanded')).toBe('true')
+    wrapper.unmount()
+  })
+
+  it('Popconfirm：role=alertdialog 且以标题命名', async () => {
+    const wrapper = mount(EbPopconfirm, {
+      props: { title: '确认删除' },
+      slots: { default: () => h('button', '删除') },
+      attachTo: document.body,
+    })
+    await wrapper.find('.eb-popper-trigger').trigger('click')
+    await settle()
+    const popper = document.querySelector('.eb-popconfirm')
+    expect(popper.getAttribute('role')).toBe('alertdialog')
+    expect(popper.getAttribute('aria-label')).toBe('确认删除')
+    wrapper.unmount()
+  })
+})
+
+describe('ColorPicker 面板语义与焦点', () => {
+  it('触发器 expanded 跟随面板；面板 role=dialog，Esc 关闭并归还焦点', async () => {
+    const wrapper = mount(EbColorPicker, {
+      props: { modelValue: '#ff0000' },
+      attachTo: document.body,
+    })
+    const trigger = wrapper.find('.eb-color-picker__trigger')
+    await trigger.trigger('click')
+    await settle()
+    const panel = document.querySelector('.eb-color-picker__panel')
+    expect(trigger.attributes('aria-expanded')).toBe('true')
+    expect(panel.getAttribute('role')).toBe('dialog')
+    expect(panel.getAttribute('aria-label')).toBe('颜色选择器')
+    expect(document.activeElement).toBe(panel)
+    panel.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }))
+    await settle(80)
+    expect(document.querySelector('.eb-color-picker__panel')).toBeNull()
+    expect(document.activeElement).toBe(trigger.element)
     wrapper.unmount()
   })
 })

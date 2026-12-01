@@ -4,6 +4,12 @@
 export const ja = {
   name: 'ja',
   eb: {
+    common: {
+      close: '閉じる',
+      dialog: 'ダイアログ',
+      popover: 'ポップオーバー',
+      colorPicker: 'カラーピッカー',
+    },
     colorpicker: {
       confirm: 'OK',
       clear: 'クリア',
@@ -105,6 +111,8 @@ export const ja = {
       resetFilter: 'リセット',
       clearFilter: 'すべて',
       sumText: '合計',
+      sort: '並べ替え',
+      filter: 'フィルター',
     },
     tree: {
       emptyText: 'データがありません',

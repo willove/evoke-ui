@@ -8,6 +8,8 @@
       type="button"
       class="eb-color-picker__trigger"
       :aria-label="`颜色选择器${modelValue ? '，当前 ' + modelValue : ''}`"
+      aria-haspopup="dialog"
+      :aria-expanded="panelVisible"
       :disabled="isDisabled || undefined"
       @click="togglePanel"
     >
@@ -28,6 +30,9 @@
           class="eb-color-picker__panel"
           :class="popperClass"
           :style="panelStyle"
+          role="dialog"
+          :aria-label="t('common.colorPicker')"
+          tabindex="-1"
           @keydown.esc.stop="closePanel"
         >
           <eb-color-picker-panel
@@ -59,6 +64,7 @@ import { useFloating } from '../../composables/useFloating'
 import { useZIndex } from '../../composables/useZIndex'
 import { useClickOutside } from '../../composables/useClickOutside'
 import { useFormItem } from '../../composables/useFormItem'
+import { useLocale } from '../../composables/useLocale'
 
 const props = defineProps({
   modelValue: { type: String, default: '' },
@@ -72,6 +78,7 @@ const props = defineProps({
 })
 
 const emit = defineEmits(['update:modelValue', 'change', 'active-change'])
+const { t } = useLocale()
 
 const referenceRef = ref(null)
 const floatingRef = ref(null)
@@ -125,11 +132,18 @@ function openPanel() {
   panelColor.value = props.modelValue
   panelVisible.value = true
   nextZIndex()
-  nextTick(update)
+  nextTick(() => {
+    update()
+    // 焦点进入面板，Esc/Tab 才有明确落点
+    floatingRef.value?.focus?.({ preventScroll: true })
+  })
 }
 function closePanel() {
   if (!panelVisible.value) return
   panelVisible.value = false
+  nextTick(() => {
+    referenceRef.value?.querySelector?.('.eb-color-picker__trigger')?.focus?.({ preventScroll: true })
+  })
 }
 function togglePanel() {
   panelVisible.value ? closePanel() : openPanel()

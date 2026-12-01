@@ -4,6 +4,12 @@
 export const zhTW = {
   name: 'zh-tw',
   eb: {
+    common: {
+      close: '關閉',
+      dialog: '對話框',
+      popover: '氣泡卡片',
+      colorPicker: '顏色選擇器',
+    },
     colorpicker: {
       confirm: '確定',
       clear: '清空',
@@ -105,6 +111,8 @@ export const zhTW = {
       resetFilter: '重置',
       clearFilter: '全部',
       sumText: '合計',
+      sort: '排序',
+      filter: '篩選',
     },
     tree: {
       emptyText: '暫無數據',

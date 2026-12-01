@@ -4,6 +4,12 @@
 export const en = {
   name: 'en',
   eb: {
+    common: {
+      close: 'Close',
+      dialog: 'Dialog',
+      popover: 'Popover',
+      colorPicker: 'Color picker',
+    },
     colorpicker: {
       confirm: 'OK',
       clear: 'Clear',
@@ -105,6 +111,8 @@ export const en = {
       resetFilter: 'Reset',
       clearFilter: 'All',
       sumText: 'Sum',
+      sort: 'Sort',
+      filter: 'Filter',
     },
     tree: {
       emptyText: 'No Data',

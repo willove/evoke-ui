@@ -4,6 +4,12 @@
 export const zhCN = {
   name: 'zh-cn',
   eb: {
+    common: {
+      close: '关闭',
+      dialog: '对话框',
+      popover: '气泡卡片',
+      colorPicker: '颜色选择器',
+    },
     colorpicker: {
       confirm: '确定',
       clear: '清空',
@@ -105,6 +111,8 @@ export const zhCN = {
       resetFilter: '重置',
       clearFilter: '全部',
       sumText: '合计',
+      sort: '排序',
+      filter: '筛选',
     },
     tree: {
       emptyText: '暂无数据',

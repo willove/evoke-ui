@@ -2,7 +2,7 @@
   <div
     class="eb-pagination eb-pagination"
     :class="[`eb-pagination--${computedSize}`, { 'is-background': background, 'is-disabled': disabled }]"
-    role="pagination"
+    role="navigation"
     :aria-label="t('pagination.ariaLabel', total)"
   >
     <template v-for="(part, i) in layoutParts" :key="i">

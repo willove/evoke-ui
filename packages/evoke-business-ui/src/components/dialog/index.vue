@@ -31,9 +31,10 @@
             :style="[dialogStyle, glassVars]"
             role="dialog"
             aria-modal="true"
-            :aria-label="title || 'dialog'"
+            :aria-labelledby="(title || $slots.header) ? titleId : undefined"
+            :aria-label="(title || $slots.header) ? undefined : t('common.dialog')"
           >
-            <header class="eb-dialog__header">
+            <header class="eb-dialog__header" :id="titleId">
               <slot name="header">
                 <span class="eb-dialog__title">{{ title }}</span>
               </slot>
@@ -41,7 +42,7 @@
                 v-if="showClose"
                 type="button"
                 class="eb-dialog__headerbtn"
-                aria-label="Close"
+                :aria-label="t('common.close')"
                 @click="handleClose"
               >
                 <eb-icon name="close" />
@@ -79,9 +80,10 @@
           :style="dialogStyle"
           role="dialog"
           aria-modal="true"
-          :aria-label="title || 'dialog'"
+          :aria-labelledby="(title || $slots.header) ? titleId : undefined"
+          :aria-label="(title || $slots.header) ? undefined : t('common.dialog')"
         >
-          <header class="eb-dialog__header">
+          <header class="eb-dialog__header" :id="titleId">
             <slot name="header">
               <span class="eb-dialog__title">{{ title }}</span>
             </slot>
@@ -89,7 +91,7 @@
               v-if="showClose"
               type="button"
               class="eb-dialog__headerbtn"
-              aria-label="Close"
+              :aria-label="t('common.close')"
               @click="handleClose"
             >
               <eb-icon name="close" />
@@ -112,11 +114,12 @@
  * EbDialog — 对话框
  * Teleport + 焦点圈禁（useFocusTrap）+ ESC/遮罩点击语义 + lock-scroll 计数式
  */
-import { computed, ref, watch, nextTick, onMounted } from 'vue'
+import { computed, ref, watch, nextTick, onMounted, useId } from 'vue'
 import EbIcon from '../icon/index.vue'
 import { useFocusTrap } from '../../composables/useFocusTrap'
 import { useLockScroll } from '../../composables/useLockScroll'
 import { useZIndex } from '../../composables/useZIndex'
+import { useLocale } from '../../composables/useLocale'
 
 defineOptions({ name: 'EbDialog' })
 
@@ -159,6 +162,8 @@ const emit = defineEmits([
 const dialogRef = ref(null)
 const ready = ref(false)
 const rendered = ref(false)
+const titleId = useId()
+const { t } = useLocale()
 const { zIndex } = useZIndex()
 const { lock, unlock } = useLockScroll()
 

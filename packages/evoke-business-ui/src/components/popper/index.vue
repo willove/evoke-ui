@@ -6,7 +6,13 @@
     style="display: inline-flex"
     v-bind="triggerAttrs"
   >
-    <slot name="trigger" />
+    <TriggerAria
+      :aria-haspopup="ariaHaspopup || undefined"
+      :aria-expanded="ariaHaspopup ? String(show) : undefined"
+      :aria-describedby="describedBy && show && contentId ? contentId : undefined"
+    >
+      <slot name="trigger" />
+    </TriggerAria>
   </div>
   <Teleport to="body">
     <Transition :name="transitionName" @after-leave="onAfterLeave">
@@ -16,7 +22,9 @@
         class="eb-popper"
         :class="[popperClass]"
         :style="{ zIndex }"
-        role="tooltip"
+        :role="contentRole || undefined"
+        :id="contentId || undefined"
+        :aria-label="contentAriaLabel || undefined"
       >
         <slot />
         <span v-if="showArrow" ref="arrowRef" class="eb-popper__arrow" />
@@ -31,7 +39,7 @@
  * useFloating 驱动定位；trigger 语义：hover/click/focus/contextmenu；
  * virtual-triggering 模式下外部传 virtual-ref
  */
-import { computed, onBeforeUnmount, onMounted, ref, useAttrs, watch, nextTick } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref, useAttrs, watch, nextTick, cloneVNode, defineComponent, Fragment } from 'vue'
 import { useFloating } from '../../composables/useFloating'
 import { useZIndex } from '../../composables/useZIndex'
 import { on as onEvent } from '../../utils/events'
@@ -65,9 +73,50 @@ const props = defineProps({
   offset: { type: Number, default: 8 },
   /** 浮层最小宽度跟随参考元素（Select/Dropdown） */
   matchWidth: { type: Boolean, default: false },
+  /** 浮层内容语义角色；传空串则不设 role，由内部内容自带语义 */
+  contentRole: { type: String, default: 'tooltip' },
+  /** 浮层内容 id，供 aria-describedby 指向 */
+  contentId: { type: String, default: '' },
+  /** 浮层内容无障碍名称（alertdialog / dialog 用） */
+  contentAriaLabel: { type: String, default: '' },
+  /** 触发元素 aria-haspopup，设置后自动维护 aria-expanded */
+  ariaHaspopup: { type: String, default: '' },
+  /** 打开时给触发元素挂 aria-describedby（Tooltip） */
+  describedBy: { type: Boolean, default: false },
 })
 
 const emit = defineEmits(['show', 'hide'])
+
+/**
+ * 触发元素 aria 透传：把 aria-* 合并到槽里的真实元素（button/input），
+ * 而不是留在 .eb-popper-trigger 包装层——读屏聚焦的是内部元素。
+ * 多根/文本槽无法合并时原样返回，不阻断渲染。
+ */
+const TriggerAria = defineComponent({
+  name: 'EbPopperTriggerAria',
+  inheritAttrs: false,
+  setup(_, { slots, attrs }) {
+    /** 槽首节点可能是 Fragment（多根/模板包裹），向下找到第一个真实元素 vnode */
+    function firstElement(nodes) {
+      for (const node of nodes ?? []) {
+        if (!node || typeof node === 'string' || typeof node === 'number') continue
+        if (node.type === Fragment) {
+          const found = firstElement(node.children)
+          if (found) return found
+          continue
+        }
+        return node
+      }
+      return null
+    }
+    return () => {
+      const nodes = slots.default?.() ?? []
+      const target = firstElement(nodes)
+      if (!target) return nodes
+      return cloneVNode(target, attrs, true)
+    }
+  },
+})
 
 const attrs = useAttrs()
 // trigger 容器透传 attrs（class 等），浮层不透传

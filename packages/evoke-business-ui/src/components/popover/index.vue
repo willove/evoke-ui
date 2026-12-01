@@ -7,6 +7,8 @@
     :hide-after="hideAfter"
     :show-arrow="true"
     popper-class="eb-popover eb-popover"
+    content-role=""
+    aria-haspopup="dialog"
     :virtual-triggering="virtualTriggering"
     :virtual-ref="virtualRef"
     :offset="12"
@@ -14,8 +16,14 @@
     <template #trigger>
       <slot />
     </template>
-    <div class="eb-popover__body" :style="bodyStyle">
-      <div class="eb-popover__title" v-if="title || $slots.title">
+    <div
+      class="eb-popover__body"
+      :style="bodyStyle"
+      role="dialog"
+      :aria-labelledby="(title || $slots.title) ? titleId : undefined"
+      :aria-label="(title || $slots.title) ? undefined : t('common.popover')"
+    >
+      <div class="eb-popover__title" v-if="title || $slots.title" :id="titleId">
         <slot name="title">{{ title }}</slot>
       </div>
       <div class="eb-popover__content">
@@ -29,10 +37,14 @@
 /**
  * EbPopover — 气泡卡片（.eb-popover / .eb-popover__title 结构类）
  */
-import { computed } from 'vue'
+import { computed, useId } from 'vue'
 import EbPopper from '../popper/index.vue'
+import { useLocale } from '../../composables/useLocale'
 
 defineOptions({ name: 'EbPopover' })
+
+const { t } = useLocale()
+const titleId = useId()
 
 const props = defineProps({
   title: { type: String, default: '' },

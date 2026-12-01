@@ -11,6 +11,8 @@
     :virtual-triggering="virtualTriggering"
     :virtual-ref="virtualRef"
     :offset="effect === 'dark' ? 8 : 8"
+    :content-id="tooltipId"
+    described-by
   >
     <template #trigger>
       <slot />
@@ -23,10 +25,12 @@
 /**
  * EbTooltip — 文字提示（.eb-tooltip__popper 结构类）
  */
-import { ref } from 'vue'
+import { ref, useId } from 'vue'
 import EbPopper from '../popper/index.vue'
 
 defineOptions({ name: 'EbTooltip' })
+
+const tooltipId = useId()
 
 const props = defineProps({
   content: { type: String, default: '' },

@@ -6,6 +6,7 @@
     match-width
     :offset="6"
     popper-class="eb-autocomplete__popper"
+    content-role=""
     @hide="panelVisible = false"
   >
     <template #trigger>

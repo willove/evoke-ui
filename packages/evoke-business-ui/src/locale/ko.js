@@ -4,6 +4,12 @@
 export const ko = {
   name: 'ko',
   eb: {
+    common: {
+      close: '닫기',
+      dialog: '대화상자',
+      popover: '팝오버',
+      colorPicker: '색상 선택기',
+    },
     colorpicker: {
       confirm: '확인',
       clear: '지우기',
@@ -105,6 +111,8 @@ export const ko = {
       resetFilter: '초기화',
       clearFilter: '전체',
       sumText: '합계',
+      sort: '정렬',
+      filter: '필터',
     },
     tree: {
       emptyText: '데이터 없음',

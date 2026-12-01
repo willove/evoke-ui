@@ -4,6 +4,12 @@
 export const pt = {
   name: 'pt',
   eb: {
+    common: {
+      close: 'Fechar',
+      dialog: 'Diálogo',
+      popover: 'Popover',
+      colorPicker: 'Seletor de cores',
+    },
     colorpicker: {
       confirm: 'Confirmar',
       clear: 'Limpar',
@@ -105,6 +111,8 @@ export const pt = {
       resetFilter: 'Redefinir',
       clearFilter: 'Todos',
       sumText: 'Soma',
+      sort: 'Ordenar',
+      filter: 'Filtrar',
     },
     tree: {
       emptyText: 'Sem dados',
