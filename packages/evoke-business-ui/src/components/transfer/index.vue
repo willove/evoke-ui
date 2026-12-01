@@ -36,8 +36,8 @@
               @change="toggleLeftItem(item.key)"
             />
             <span class="eb-transfer-panel__item-label">
-              <!-- 行内容作用域插槽：两栏共用，direction 区分来源面板；缺省回退 label -->
-              <slot name="item" :item="item" direction="left">{{ item.label }}</slot>
+              <!-- 行内容作用域插槽：两栏共用，direction 区分来源面板；item 为规范化项，raw 为原始数据 -->
+              <slot name="item" :item="item" :raw="item.raw" direction="left">{{ item.label }}</slot>
             </span>
           </label>
           <div v-if="filteredLeft.length === 0" class="eb-transfer-panel__empty">
@@ -110,7 +110,7 @@
               @change="toggleRightItem(item.key)"
             />
             <span class="eb-transfer-panel__item-label">
-              <slot name="item" :item="item" direction="right">{{ item.label }}</slot>
+              <slot name="item" :item="item" :raw="item.raw" direction="right">{{ item.label }}</slot>
             </span>
           </label>
           <div v-if="filteredRight.length === 0" class="eb-transfer-panel__empty">
@@ -126,7 +126,8 @@
 /**
  * EbTransfer — 穿梭框
  * 左右面板 + 中间移动按钮；checked 为面板内临时勾选（区别于 modelValue 已选项）；
- * filterable 双侧独立过滤；disabled 项不可勾选不参与移动；
+ * props 映射 { key, label, disabled }，内部统一成规范化项；
+ * filterable 双侧独立过滤；disabled 项不可勾选不参与移动；target-order 控制右侧顺序；
  * disabled 整体禁用；one-way 单向模式（隐藏回移与已选区勾选入口）；#item 行内容作用域插槽；文案经 useLocale 收口
  */
 import { ref, computed, watch } from 'vue'
@@ -138,20 +139,47 @@ import { useLocale } from '../../composables/useLocale'
 const props = defineProps({
   modelValue: { type: Array, default: () => [] },
   data: { type: Array, default: () => [] },
+  /** 字段映射 { key, label, disabled }，缺省用同名属性 */
+  props: { type: Object, default: () => ({}) },
   titles: { type: Array, default: undefined },
   filterable: { type: Boolean, default: false },
   filterPlaceholder: { type: String, default: '' },
   disabled: { type: Boolean, default: false },
   /** 单向模式：隐藏右→左回移按钮与已选区勾选入口，数据只从左向右移动 */
   oneWay: { type: Boolean, default: false },
+  /** 右侧已选顺序：original 按 data 原序；push / unshift 按移入顺序 */
+  targetOrder: { type: String, default: 'original' },
+  leftDefaultChecked: { type: Array, default: () => [] },
+  rightDefaultChecked: { type: Array, default: () => [] },
 })
 
-const emit = defineEmits(['update:modelValue', 'change'])
+const emit = defineEmits([
+  'update:modelValue',
+  'change',
+  'left-check-change',
+  'right-check-change',
+])
 
 const { t, locale } = useLocale()
 
-const leftChecked = ref([])
-const rightChecked = ref([])
+const fieldMap = computed(() => ({
+  key: props.props?.key || 'key',
+  label: props.props?.label || 'label',
+  disabled: props.props?.disabled || 'disabled',
+}))
+
+/** 统一成 { key, label, disabled, raw }，后续逻辑只认这三个字段 */
+const normalized = computed(() =>
+  props.data.map((raw) => ({
+    key: raw?.[fieldMap.value.key],
+    label: raw?.[fieldMap.value.label],
+    disabled: !!raw?.[fieldMap.value.disabled],
+    raw,
+  })),
+)
+
+const leftChecked = ref([...props.leftDefaultChecked])
+const rightChecked = ref([...props.rightDefaultChecked])
 const leftQuery = ref('')
 const rightQuery = ref('')
 
@@ -166,9 +194,15 @@ const noMatchText = computed(() => t('transfer.noMatch'))
 const noDataText = computed(() => t('transfer.noData'))
 const filterPlaceholderText = computed(() => props.filterPlaceholder || t('transfer.filterPlaceholder'))
 
-// 按 data 原序拆分左右两侧
-const leftList = computed(() => props.data.filter((d) => !props.modelValue.includes(d.key)))
-const rightList = computed(() => props.data.filter((d) => props.modelValue.includes(d.key)))
+// 左侧按 data 原序；右侧按 target-order 决定原序还是移入顺序
+const selectedSet = computed(() => new Set(props.modelValue))
+const leftList = computed(() => normalized.value.filter((d) => !selectedSet.value.has(d.key)))
+const rightList = computed(() => {
+  const picked = normalized.value.filter((d) => selectedSet.value.has(d.key))
+  if (props.targetOrder === 'original') return picked
+  const byKey = new Map(picked.map((d) => [d.key, d]))
+  return props.modelValue.map((k) => byKey.get(k)).filter(Boolean)
+})
 
 const filteredLeft = computed(() => filterList(leftList.value, leftQuery.value))
 const filteredRight = computed(() => filterList(rightList.value, rightQuery.value))
@@ -198,9 +232,11 @@ const isRightIndeterminate = computed(() =>
 
 function toggleLeftItem(key) {
   toggleItem(leftChecked, key)
+  emit('left-check-change', [...leftChecked.value], [key])
 }
 function toggleRightItem(key) {
   toggleItem(rightChecked, key)
+  emit('right-check-change', [...rightChecked.value], [key])
 }
 
 function toggleItem(listRef, key) {
@@ -211,24 +247,31 @@ function toggleItem(listRef, key) {
 
 function toggleAllLeft(checked) {
   leftChecked.value = checked ? checkableLeft.value.map((d) => d.key) : []
+  emit('left-check-change', [...leftChecked.value], [...leftChecked.value])
 }
 function toggleAllRight(checked) {
   rightChecked.value = checked ? checkableRight.value.map((d) => d.key) : []
+  emit('right-check-change', [...rightChecked.value], [...rightChecked.value])
 }
 
 // ─── 移动 ───
 function moveTo(direction) {
   if (props.disabled) return
+  const disabledKeys = new Set(normalized.value.filter((d) => d.disabled).map((d) => d.key))
   if (direction === 'right') {
     if (!leftChecked.value.length) return
-    const moved = leftChecked.value.filter((k) => !props.data.find((d) => d.key === k)?.disabled)
+    const moved = leftChecked.value.filter((k) => !disabledKeys.has(k))
     if (!moved.length) return
-    emit('update:modelValue', [...props.modelValue, ...moved])
-    emit('change', [...props.modelValue, ...moved], 'right', moved)
+    // unshift 时新移入项排到已选最前，其余情况追加
+    const next = props.targetOrder === 'unshift'
+      ? [...moved, ...props.modelValue]
+      : [...props.modelValue, ...moved]
+    emit('update:modelValue', next)
+    emit('change', next, 'right', moved)
     leftChecked.value = leftChecked.value.filter((k) => !moved.includes(k))
   } else {
     if (!rightChecked.value.length) return
-    const moved = rightChecked.value.filter((k) => !props.data.find((d) => d.key === k)?.disabled)
+    const moved = rightChecked.value.filter((k) => !disabledKeys.has(k))
     if (!moved.length) return
     const next = props.modelValue.filter((k) => !moved.includes(k))
     emit('update:modelValue', next)

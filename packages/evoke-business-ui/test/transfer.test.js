@@ -1,6 +1,7 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest'
 import { mount } from '@vue/test-utils'
 import { nextTick } from 'vue'
+import { h } from 'vue'
 import EbTransfer from '../src/components/transfer/index.vue'
 import EbConfigProvider from '../src/components/config-provider/index.vue'
 import { en } from '../src/locale'
@@ -213,6 +214,95 @@ describe('EbTransfer', () => {
     await wrapper.findAll('.eb-transfer__btn')[0].trigger('click')
     expect(wrapper.emitted('update:modelValue')[0][0]).toEqual([1])
     expect(wrapper.emitted('change')[0]).toEqual([[1], 'right', [1]])
+    wrapper.unmount()
+  })
+
+  it('props 字段映射：id / name / archived', async () => {
+    const data = [
+      { id: 'a', name: '甲' },
+      { id: 'b', name: '乙', archived: true },
+      { id: 'c', name: '丙' },
+    ]
+    const wrapper = mountTransfer({
+      data,
+      modelValue: [],
+      props: { key: 'id', label: 'name', disabled: 'archived' },
+    })
+    const left = wrapper.findAll('.eb-transfer-panel')[0]
+    expect(left.findAll('.eb-transfer-panel__item-label').map((n) => n.text())).toEqual(['甲', '乙', '丙'])
+
+    const inputs = left.findAll('.eb-transfer-panel__item input')
+    expect(inputs[1].attributes('disabled')).toBeDefined()
+    expect(inputs[0].attributes('disabled')).toBeUndefined()
+
+    await inputs[0].setValue(true)
+    await wrapper.findAll('.eb-transfer__btn')[0].trigger('click')
+    // 输出的是映射后的 key（id）
+    expect(wrapper.emitted('update:modelValue')[0][0]).toEqual(['a'])
+    wrapper.unmount()
+  })
+
+  it('target-order：unshift 移动时新项排在已选最前', async () => {
+    const data = [{ key: 1, label: 'A' }, { key: 2, label: 'B' }, { key: 3, label: 'C' }]
+    const wrapper = mountTransfer({ data, modelValue: [3], targetOrder: 'unshift' })
+    const left = wrapper.findAll('.eb-transfer-panel')[0]
+    await left.findAll('.eb-transfer-panel__item input')[0].setValue(true)
+    await wrapper.findAll('.eb-transfer__btn')[0].trigger('click')
+
+    expect(wrapper.emitted('update:modelValue')[0][0]).toEqual([1, 3])
+    wrapper.unmount()
+  })
+
+  it('target-order：unshift 按移入顺序展示，original 按 data 原序', () => {
+    const data = [{ key: 1, label: 'A' }, { key: 2, label: 'B' }, { key: 3, label: 'C' }]
+    const orderOf = (wrapper) =>
+      wrapper.findAll('.eb-transfer-panel')[1]
+        .findAll('.eb-transfer-panel__item-label').map((n) => n.text())
+
+    const unshift = mountTransfer({ data, modelValue: [3, 1], targetOrder: 'unshift' })
+    expect(orderOf(unshift)).toEqual(['C', 'A'])
+    unshift.unmount()
+
+    const original = mountTransfer({ data, modelValue: [3, 1], targetOrder: 'original' })
+    expect(orderOf(original)).toEqual(['A', 'C'])
+    original.unmount()
+  })
+
+  it('默认勾选：left-default-checked / right-default-checked', () => {
+    const wrapper = mountTransfer({
+      modelValue: [1],
+      leftDefaultChecked: [2],
+      rightDefaultChecked: [1],
+    })
+    const [left, right] = wrapper.findAll('.eb-transfer-panel')
+    expect(left.findAll('.eb-transfer-panel__item input')[0].element.checked).toBe(true)
+    expect(right.findAll('.eb-transfer-panel__item input')[0].element.checked).toBe(true)
+    wrapper.unmount()
+  })
+
+  it('勾选变更事件携带最新勾选集合', async () => {
+    const wrapper = mountTransfer()
+    const left = wrapper.findAll('.eb-transfer-panel')[0]
+    await left.findAll('.eb-transfer-panel__item input')[0].setValue(true)
+    expect(wrapper.emitted('left-check-change')[0][0]).toEqual([1])
+
+    await left.findAll('.eb-transfer-panel__item input')[1].setValue(true)
+    expect(wrapper.emitted('left-check-change')[1][0]).toEqual([1, 2])
+    wrapper.unmount()
+  })
+
+  it('item 插槽收到规范化项与原始数据', () => {
+    const wrapper = mount(EbTransfer, {
+      props: {
+        data: [{ id: 'x', name: 'X', extra: 7 }],
+        modelValue: [],
+        props: { key: 'id', label: 'name' },
+      },
+      slots: {
+        item: ({ item, raw }) => h('span', `${raw.id}:${item.label}:${raw.extra}`),
+      },
+    })
+    expect(wrapper.find('.eb-transfer-panel__item-label').text()).toBe('x:X:7')
     wrapper.unmount()
   })
 })
