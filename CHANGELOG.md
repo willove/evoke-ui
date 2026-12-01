@@ -2,6 +2,37 @@
 
 本库遵循 [Semantic Versioning](https://semver.org/)。
 
+## [business-ui 0.14.1 / evoke-ui 0.13.1] — 2026-12-01
+
+### @wil-works/evoke-business-ui — 激活项不响应 hover（patch）
+
+默认 → hover → 激活/选中是三层递进，不再互相取反：激活/选中项不接受指针 hover 的
+底色与字色改写。落地四处：
+
+- **EbSegmented**：选中项此前被 hover 灰底盖住白色滑块，唯一的选中标识消失；
+  hover 排除 `.is-selected` / `.is-disabled`。
+- **EbTimeSelect**：当前项 hover 不再叠加 `#f9fafb` 底色，主色 + 700 保留。
+- **EbMenu**：纵向菜单激活项与激活分支标题不再叠加 hover 底；横向菜单原本就透明。
+- **EbSelect**：指针悬浮已选项不再补 `is-hovering`；键盘高亮（`hoveringOption`）保留，
+  键盘用户仍有位置提示。
+
+`hover` 排除条件用 `:where()` 包裹，选择器权重不变：宿主自定义 hover 底色
+（如侧栏 `--eb-sidebar-hover-bg`）仍按原优先级生效。
+明确例外：Select 的键盘高亮、Cascader 的 `in-active-path`（由 hover 驱动展开子树，
+是导航路径而非持久选中态）。
+
+**文档**：`guide/design` 新增「交互状态」一节。
+**测试**：Segmented 2 项、TimeSelect/Menu 契约 2 项、Select 指针/键盘分离 1 项。
+
+### @wil-works/evoke-ui — 激活项不响应 hover（patch）
+
+- **EvSelect**：hover 排除 `.is-selected`，已选项保持主色与对勾；键盘 `.is-active`
+  高亮规则不动。
+- **EvAiPromptBox**：当前模型项 hover 不再叠加底色。
+- **EvTabs** 原本已是 `:hover:not(.is-active):not(.is-disabled)`，本次未动。
+
+**测试**：Select / AiPromptBox 契约 2 项。
+
 ## [business-ui 0.14.0] — 2026-11-30
 
 ### @wil-works/evoke-business-ui — 暗色模式记忆与系统跟随（minor）
