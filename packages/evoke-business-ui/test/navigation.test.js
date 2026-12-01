@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest'
 import { mount } from '@vue/test-utils'
-import { defineComponent, h, ref } from 'vue'
+import { defineComponent, h, nextTick, ref } from 'vue'
 import EbDropdown from '../src/components/dropdown/index.vue'
 import EbDropdownMenu from '../src/components/dropdown/menu.vue'
 import EbDropdownItem from '../src/components/dropdown/item.vue'
@@ -338,6 +338,118 @@ describe('EbDrawer', () => {
     document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }))
     await new Promise((r) => setTimeout(r, 30))
     expect(document.querySelector('.eb-drawer')).toBeNull()
+    wrapper.unmount()
+  })
+})
+
+describe('EbDrawer 缩放', () => {
+  const flush = (ms = 30) => new Promise((r) => setTimeout(r, ms))
+
+  const mountDrawer = (props = {}) =>
+    mount(EbDrawer, {
+      props: { modelValue: true, size: 400, ...props },
+      slots: { default: () => h('p', '内容') },
+      attachTo: document.body,
+    })
+
+  const mockRect = (el, width = 400, height = 800) => {
+    el.getBoundingClientRect = () => ({
+      width, height, top: 0, left: 1024 - width, right: 1024, bottom: height, x: 1024 - width, y: 0,
+    })
+  }
+
+  function drag(handle, from, to) {
+    handle.dispatchEvent(new MouseEvent('mousedown', { bubbles: true, button: 0, ...from }))
+    document.dispatchEvent(new MouseEvent('mousemove', to))
+  }
+
+  it('resizable 关闭时无把手', async () => {
+    const wrapper = mountDrawer()
+    await flush()
+    expect(document.querySelector('.eb-drawer__resize-handle')).toBeNull()
+    wrapper.unmount()
+  })
+
+  it('rtl：把手贴左边缘，向左拖变宽', async () => {
+    const wrapper = mountDrawer({ resizable: true, maxSize: 800 })
+    await flush()
+    const el = document.querySelector('.eb-drawer')
+    mockRect(el)
+    const handle = document.querySelector('.eb-drawer__resize-handle')
+    expect(handle.parentElement.classList.contains('eb-drawer--rtl')).toBe(true)
+
+    drag(handle, { clientX: 700, clientY: 300 }, { clientX: 600, clientY: 300 })
+    await nextTick()
+    expect(el.style.width).toBe('500px')
+    expect(wrapper.emitted('resize').at(-1)[0]).toBe(500)
+
+    document.dispatchEvent(new MouseEvent('mouseup'))
+    wrapper.unmount()
+  })
+
+  it('max / min 钳制', async () => {
+    const wrapper = mountDrawer({ resizable: true, maxSize: 600, minSize: 240 })
+    await flush()
+    const el = document.querySelector('.eb-drawer')
+    mockRect(el)
+    const handle = document.querySelector('.eb-drawer__resize-handle')
+
+    drag(handle, { clientX: 700, clientY: 300 }, { clientX: 0, clientY: 300 })
+    await nextTick()
+    expect(el.style.width).toBe('600px')
+
+    document.dispatchEvent(new MouseEvent('mouseup'))
+    await nextTick()
+    drag(handle, { clientX: 700, clientY: 300 }, { clientX: 1000, clientY: 300 })
+    await nextTick()
+    expect(el.style.width).toBe('240px')
+
+    document.dispatchEvent(new MouseEvent('mouseup'))
+    wrapper.unmount()
+  })
+
+  it('ttb：下边缘把手，向下拖变高', async () => {
+    const wrapper = mountDrawer({ resizable: true, direction: 'ttb', size: 300, maxSize: 700 })
+    await flush()
+    const el = document.querySelector('.eb-drawer')
+    mockRect(el, 1024, 300)
+    const handle = document.querySelector('.eb-drawer__resize-handle')
+
+    drag(handle, { clientX: 500, clientY: 200 }, { clientX: 500, clientY: 320 })
+    await nextTick()
+    expect(el.style.height).toBe('420px')
+
+    document.dispatchEvent(new MouseEvent('mouseup'))
+    wrapper.unmount()
+  })
+
+  it('关闭重开回到 size 声明的尺寸', async () => {
+    const visible = ref(true)
+    const wrapper = mount(defineComponent({
+      setup() {
+        return () => h(EbDrawer, {
+          modelValue: visible.value,
+          'onUpdate:modelValue': (v) => (visible.value = v),
+          resizable: true,
+          size: 400,
+          maxSize: 800,
+        }, () => h('p', '内容'))
+      },
+    }), { attachTo: document.body })
+    await flush()
+
+    const el = document.querySelector('.eb-drawer')
+    mockRect(el)
+    drag(document.querySelector('.eb-drawer__resize-handle'), { clientX: 700, clientY: 300 }, { clientX: 650, clientY: 300 })
+    await nextTick()
+    expect(el.style.width).toBe('450px')
+    document.dispatchEvent(new MouseEvent('mouseup'))
+
+    visible.value = false
+    await flush(100)
+    visible.value = true
+    await flush(120)
+    expect(document.querySelector('.eb-drawer').style.width).toBe('400px')
     wrapper.unmount()
   })
 })

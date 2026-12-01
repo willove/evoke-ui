@@ -10,6 +10,7 @@ const dirVisible = ref(false)
 const dir = ref('rtl')
 const pctVisible = ref(false)
 const pxVisible = ref(false)
+const resizeVisible = ref(false)
 const guardVisible = ref(false)
 const saving = ref(false)
 const destroyVisible = ref(false)
@@ -80,6 +81,17 @@ function guardClose(done) {
   </eb-drawer>
 </DemoBlock>
 
+## 拖拽缩放
+
+`resizable` 开启后沿内侧边缘拖拽调整尺寸（rtl / ltr 调宽，ttb / btt 调高），`min-size` / `max-size` 控制范围（数字按 px，百分比按视口对应轴），`resize` 事件返回当前像素尺寸；重新打开会回到 `size` 声明的值。
+
+<DemoBlock>
+  <eb-button @click="resizeVisible = true">打开可缩放抽屉</eb-button>
+  <eb-drawer v-model="resizeVisible" title="拖拽缩放" resizable :min-size="280" :max-size="720">
+    <p>拖动左边缘调整宽度，范围 280 – 720px。</p>
+  </eb-drawer>
+</DemoBlock>
+
 ## 拦截关闭（before-close）
 
 `before-close` 接收 done 回调，不调用 done 则阻止本次关闭，可用于未保存提示或异步校验。
@@ -121,6 +133,9 @@ function guardClose(done) {
   { name: 'glass', desc: '面板磨砂玻璃质感；缺省跟随全局（EbConfigProvider 的 glass）', type: 'boolean', default: '—' },
   { name: 'blur', desc: '面板磨砂模糊半径（px），仅磨砂生效时应用；缺省跟随 --eb-glass-blur 令牌（14px）', type: 'number | string', default: '—' },
   { name: 'before-close', desc: '关闭前拦截，调用 done() 完成关闭', type: '(done) => void', default: '—' },
+  { name: 'resizable', desc: '沿内侧边缘拖拽调整尺寸，重新打开回到 size', type: 'boolean', default: 'false' },
+  { name: 'min-size', desc: '拖拽下限（数字 px，百分比按视口对应轴）', type: 'number | string', default: '200' },
+  { name: 'max-size', desc: '拖拽上限（数字 px，百分比按视口对应轴）', type: 'number | string', default: '90%' },
 ]" />
 
 <ApiTable title="Slots" :rows="[
@@ -135,6 +150,7 @@ function guardClose(done) {
   { name: 'opened', desc: '打开动画结束后触发', type: '() => void', default: '—' },
   { name: 'close', desc: '开始关闭时触发', type: '() => void', default: '—' },
   { name: 'closed', desc: '关闭动画结束后触发', type: '() => void', default: '—' },
+  { name: 'resize', desc: '拖拽缩放时触发，返回当前像素尺寸（宽或高，随 direction）', type: '(size: number) => void', default: '—' },
 ]" />
 
 <ApiTable title="Exposes" :rows="[

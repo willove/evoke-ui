@@ -40,6 +40,12 @@
           <footer v-if="$slots.footer" class="eb-drawer__footer">
             <slot name="footer" />
           </footer>
+          <div
+            v-if="resizable"
+            class="eb-drawer__resize-handle"
+            aria-hidden="true"
+            @mousedown.prevent.stop="startResize"
+          />
         </div>
       </div>
     </Transition>
@@ -87,6 +93,12 @@ const props = defineProps({
   closeOnPressEscape: { type: Boolean, default: true },
   lockScroll: { type: Boolean, default: true },
   beforeClose: { type: Function, default: undefined },
+  /** 可沿内侧边缘拖拽调整尺寸 */
+  resizable: { type: Boolean, default: false },
+  /** 拖拽下限（数字 px，百分比按视口对应轴） */
+  minSize: { type: [Number, String], default: 200 },
+  /** 拖拽上限（数字 px，百分比按视口对应轴） */
+  maxSize: { type: [Number, String], default: '90%' },
 })
 
 const emit = defineEmits([
@@ -95,6 +107,7 @@ const emit = defineEmits([
   'opened',
   'close',
   'closed',
+  'resize',
 ])
 
 const drawerRef = ref(null)
@@ -108,13 +121,70 @@ const glassVars = useGlassVars(props)
 
 const isVertical = computed(() => props.direction === 'ttb' || props.direction === 'btt')
 
+// ─── 拖拽缩放 ───
+/** 拖拽后的尺寸（px）；null 表示沿用 size */
+const resizedSize = ref(null)
+const resizing = ref(false)
+
 const drawerStyle = computed(() => {
-  const size = typeof props.size === 'number' ? `${props.size}px` : props.size
+  const raw = resizedSize.value != null
+    ? `${resizedSize.value}px`
+    : (typeof props.size === 'number' ? `${props.size}px` : props.size)
   if (isVertical.value) {
-    return { height: size }
+    return { height: raw }
   }
-  return { width: size }
+  return { width: raw }
 })
+
+/** 数字按 px，百分比按视口对应轴换算 */
+function toPx(value, axisBase) {
+  if (typeof value === 'number') return value
+  if (typeof value === 'string' && value.trim().endsWith('%')) {
+    return (axisBase * Number.parseFloat(value)) / 100
+  }
+  return Number.parseFloat(value) || 0
+}
+
+function startResize(e) {
+  if (!props.resizable || e.button !== 0) return
+  const el = drawerRef.value
+  if (!el) return
+  const rect = el.getBoundingClientRect()
+  const vertical = isVertical.value
+  const axisBase = vertical ? window.innerHeight : window.innerWidth
+  const min = toPx(props.minSize, axisBase)
+  const max = toPx(props.maxSize, axisBase)
+  // 记录按下时指针与当前边缘的距离，拖拽按位移换算，避免跳变
+  const startX = e.clientX
+  const startY = e.clientY
+  const startSize = vertical ? rect.height : rect.width
+  const dir = props.direction
+
+  resizing.value = true
+  const onMove = (ev) => {
+    let next
+    if (dir === 'rtl') next = startSize + (startX - ev.clientX)
+    else if (dir === 'ltr') next = startSize + (ev.clientX - startX)
+    // ttb 从上滑入、把手在下缘：下拖变高；btt 反之
+    else if (dir === 'ttb') next = startSize + (ev.clientY - startY)
+    else next = startSize + (startY - ev.clientY)
+    const clamped = Math.round(Math.min(max, Math.max(min, next)))
+    if (clamped !== resizedSize.value) {
+      resizedSize.value = clamped
+      emit('resize', clamped)
+    }
+  }
+  const onUp = () => {
+    resizing.value = false
+    document.removeEventListener('mousemove', onMove)
+    document.removeEventListener('mouseup', onUp)
+    document.body.classList.remove('eb-drawer-resizing')
+    if (resizedSize.value != null) emit('resize', resizedSize.value)
+  }
+  document.body.classList.add('eb-drawer-resizing')
+  document.addEventListener('mousemove', onMove)
+  document.addEventListener('mouseup', onUp)
+}
 
 const { activate, deactivate } = useFocusTrap(drawerRef, {
   escapeDeactivates: true,
@@ -129,6 +199,8 @@ watch(
     if (val) {
       emit('open')
       rendered.value = true
+      // 每次打开回到 size 声明的尺寸，避免上次拖拽结果带到新会话
+      resizedSize.value = null
       if (props.lockScroll) lock()
       nextTick(() => activate())
     } else {

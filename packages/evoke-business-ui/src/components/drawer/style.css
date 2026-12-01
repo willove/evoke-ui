@@ -167,3 +167,46 @@
     backdrop-filter: blur(var(--eb-glass-blur)) saturate(var(--eb-glass-saturate));
   }
 }
+
+/* ─── 拖拽缩放 ─── */
+.eb-drawer.eb-drawer .eb-drawer__resize-handle {
+  position: absolute;
+  z-index: 3;
+  background: transparent;
+}
+/* 把手贴内侧边缘：rtl 左、ltr 右、ttb 下、btt 上 */
+.eb-drawer.eb-drawer--rtl .eb-drawer__resize-handle {
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 6px;
+  cursor: ew-resize;
+}
+.eb-drawer.eb-drawer--ltr .eb-drawer__resize-handle {
+  right: 0;
+  top: 0;
+  bottom: 0;
+  width: 6px;
+  cursor: ew-resize;
+}
+.eb-drawer.eb-drawer--ttb .eb-drawer__resize-handle {
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 6px;
+  cursor: ns-resize;
+}
+.eb-drawer.eb-drawer--btt .eb-drawer__resize-handle {
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 6px;
+  cursor: ns-resize;
+}
+.eb-drawer.eb-drawer .eb-drawer__resize-handle:hover {
+  background: var(--eb-color-primary-light-7);
+}
+body.eb-drawer-resizing,
+body.eb-drawer-resizing * {
+  user-select: none !important;
+}
