@@ -23,6 +23,8 @@ export const ja = {
       selectDate: '日付を選択',
       selectDateRange: '日付範囲を選択',
       selectTime: '時間を選択',
+      selectWeek: '週を選択',
+      weekFormat: 'YYYY年 第ww週',
       startDate: '開始日',
       startTime: '開始時刻',
       endDate: '終了日',

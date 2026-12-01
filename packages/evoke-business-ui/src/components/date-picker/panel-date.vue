@@ -97,6 +97,8 @@
             ref="dateTableRef"
             :view-month="viewDate"
             :selected="pickedValue"
+            :selected-dates="values"
+            :week="type === 'week'"
             :disabled-date="disabledDate"
             @pick="handleDatePick"
             @view-change="viewDate = $event"
@@ -154,8 +156,9 @@
 
 <script setup>
 /**
- * PanelDate — 单值面板（date/datetime/month/quarter/year）
+ * PanelDate — 单值面板（date/dates/datetime/month/quarter/week/year）
  * 视图切换 date → month → year；quarter 为独立 Q1-Q4 网格
+ * dates 传入 values 数组做多选累积，点选由上层 toggle（面板不关闭）
  * emit pick(dayjs)（含时间）；confirm → index 关闭
  */
 import { computed, ref, watch } from 'vue'
@@ -165,7 +168,7 @@ import BasicMonthTable from './basic-month-table.vue'
 import BasicQuarterTable from './basic-quarter-table.vue'
 import BasicYearTable from './basic-year-table.vue'
 import TimePanel from './time-panel.vue'
-import { dayjs, applyDefaultTime } from './utils'
+import { dayjs, applyDefaultTime, startOfWeekMon } from './utils'
 import { useLocale } from '../../composables/useLocale'
 
 defineOptions({ name: 'EbPanelDate' })
@@ -174,6 +177,8 @@ const props = defineProps({
   type: { type: String, default: 'date' },
   /** 当前值（dayjs|null） */
   value: { type: Object, default: null },
+  /** dates 多选选中集（dayjs[]） */
+  values: { type: Array, default: null },
   /** 空值时面板默认视图（dayjs|null） */
   defaultValue: { type: Object, default: null },
   /** datetime 默认时间 HH:mm:ss */
@@ -203,9 +208,10 @@ const dateTableRef = ref(null)
 
 // ─── 视图初始化/同步 ───
 watch(
-  () => props.value,
-  (v) => {
-    const base = v || props.defaultValue || dayjs()
+  () => [props.value, props.values],
+  ([v, list]) => {
+    // dates 无单值：以最后一个选中日期所在月为准，空则回落 defaultValue / 今天
+    const base = v || (list?.length ? list[list.length - 1] : null) || props.defaultValue || dayjs()
     viewDate.value = base.startOf('month')
   },
   { immediate: true }
@@ -272,6 +278,10 @@ const timeText = computed(() => {
 })
 
 function handleDatePick(d) {
+  if (props.type === 'week') {
+    emit('pick', startOfWeekMon(d))
+    return
+  }
   if (showTime.value) {
     // 保留已有时间 / defaultTime
     const base = pickedValue.value

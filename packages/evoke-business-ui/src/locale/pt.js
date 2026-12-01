@@ -23,6 +23,8 @@ export const pt = {
       selectDate: 'Selecionar data',
       selectDateRange: 'Selecionar intervalo de datas',
       selectTime: 'Selecionar hora',
+      selectWeek: 'Selecionar semana',
+      weekFormat: '[Semana] ww de YYYY',
       startDate: 'Data de início',
       startTime: 'Hora de início',
       endDate: 'Data de término',

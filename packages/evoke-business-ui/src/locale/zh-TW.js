@@ -23,6 +23,8 @@ export const zhTW = {
       selectDate: '選擇日期',
       selectDateRange: '選擇日期範圍',
       selectTime: '選擇時間',
+      selectWeek: '選擇週',
+      weekFormat: 'YYYY 第 ww 週',
       startDate: '開始日期',
       startTime: '開始時間',
       endDate: '結束日期',

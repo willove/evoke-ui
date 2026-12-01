@@ -23,6 +23,8 @@ export const en = {
       selectDate: 'Select date',
       selectDateRange: 'Select date range',
       selectTime: 'Select time',
+      selectWeek: 'Select week',
+      weekFormat: '[Week] ww, YYYY',
       startDate: 'Start Date',
       startTime: 'Start Time',
       endDate: 'End Date',

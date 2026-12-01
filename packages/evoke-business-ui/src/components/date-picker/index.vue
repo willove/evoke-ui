@@ -116,6 +116,7 @@
             ref="panelRef"
             :type="type"
             :value="parsedSingle"
+            :values="parsedDates"
             :default-value="parsedDefault"
             :default-time="defaultTimeResolved"
             :disabled-date="disabledDate"
@@ -165,6 +166,7 @@
                 ref="panelRef"
                 :type="type"
                 :value="parsedSingle"
+            :values="parsedDates"
                 :default-value="parsedDefault"
                 :default-time="defaultTimeResolved"
                 :disabled-date="disabledDate"
@@ -199,8 +201,8 @@
 <script setup>
 /**
  * EbDatePicker — 日期选择器（dayjs 驱动，）
- * type：date / datetime / daterange / datetimerange / month / monthrange / year
- * value-format 控制对外值格式（缺省 Date 对象）；shortcuts / disabled-date / default-time
+ * type：date / dates / datetime / daterange / datetimerange / month / monthrange / quarter / week / year
+ * value-format 控制对外值格式（缺省 Date 对象；dates 为 Date[]）；shortcuts / disabled-date / default-time
  */
 import { computed, nextTick, onBeforeUnmount, ref, toRef, watch } from 'vue'
 import EbIcon from '../icon/index.vue'
@@ -208,7 +210,7 @@ import PanelDate from './panel-date.vue'
 import PanelDateRange from './panel-date-range.vue'
 import {
   DEFAULT_FORMATS, dayjs, isRangeType, hasTime,
-  toSingleDayjs, toRangeDayjs, toOutValue,
+  toSingleDayjs, toRangeDayjs, toDatesDayjs, toOutValue, startOfWeekMon,
 } from './utils'
 import { useFloating } from '../../composables/useFloating'
 import { usePlatform } from '../../composables/usePlatform'
@@ -265,8 +267,15 @@ const emit = defineEmits([
 const { t } = useLocale()
 
 const isRange = computed(() => isRangeType(props.type))
+/** dates：多日期多选，值为数组，选完不关闭面板 */
+const isMultiple = computed(() => props.type === 'dates')
 const needConfirm = computed(() => hasTime(props.type))
-const displayFormat = computed(() => props.format || DEFAULT_FORMATS[props.type] || 'YYYY-MM-DD')
+const displayFormat = computed(() => {
+  if (props.format) return props.format
+  // 周序号文案随语言变化（Week ww, YYYY / 第 ww 周 / 주차）
+  if (props.type === 'week') return t('datepicker.weekFormat') || DEFAULT_FORMATS.week
+  return DEFAULT_FORMATS[props.type] || 'YYYY-MM-DD'
+})
 
 const { size: formSize, disabled: formDisabled, formItem } = useFormItem({
   size: toRef(props, 'size'),
@@ -281,15 +290,19 @@ const sizeClass = computed(() => {
   return ''
 })
 
-const singlePlaceholder = computed(() =>
-  props.type === 'datetime' ? t('datepicker.selectDate') + ' ' + t('datepicker.selectTime') : t('datepicker.selectDate')
-)
+const singlePlaceholder = computed(() => {
+  if (props.type === 'week') return t('datepicker.selectWeek')
+  return props.type === 'datetime'
+    ? t('datepicker.selectDate') + ' ' + t('datepicker.selectTime')
+    : t('datepicker.selectDate')
+})
 
 // 移动端 sheet 标题
 const sheetTitle = computed(() => (isRange.value ? t('datepicker.selectDateRange') : t('datepicker.selectDate')))
 
 // ─── 值解析 ───
 const parsedSingle = computed(() => toSingleDayjs(props.modelValue, props.valueFormat))
+const parsedDates = computed(() => toDatesDayjs(props.modelValue, props.valueFormat))
 const parsedRange = computed(() => toRangeDayjs(props.modelValue, props.valueFormat))
 const parsedDefault = computed(() =>
   props.defaultValue ? toSingleDayjs(props.defaultValue, props.valueFormat) : null
@@ -308,12 +321,16 @@ const hasValue = computed(() => {
     const [s, e] = parsedRange.value
     return !!(s || e)
   }
+  if (isMultiple.value) return parsedDates.value.length > 0
   return !!parsedSingle.value
 })
 
-const displayValue = computed(() =>
-  parsedSingle.value ? parsedSingle.value.format(displayFormat.value) : ''
-)
+const displayValue = computed(() => {
+  if (isMultiple.value) {
+    return parsedDates.value.map((d) => d.format(displayFormat.value)).join(', ')
+  }
+  return parsedSingle.value ? parsedSingle.value.format(displayFormat.value) : ''
+})
 
 const startDisplay = computed(() => {
   const [s] = parsedRange.value
@@ -422,7 +439,23 @@ function emitRange([s, e]) {
   triggerFormValidate(formItem, 'change')
 }
 
+function emitDates(list) {
+  const out = list.map((d) => toOutValue(d, props.valueFormat))
+  emit('update:modelValue', out)
+  emit('change', out)
+  triggerFormValidate(formItem, 'change')
+}
+
 function handleSinglePick(d) {
+  // dates：多次点选累积，同一日期再点即取消，不关闭面板
+  if (isMultiple.value) {
+    const day = d.startOf('day')
+    const kept = parsedDates.value.filter((x) => !x.isSame(day, 'day'))
+    const next = kept.length === parsedDates.value.length ? [...kept, day] : kept
+    next.sort((a, b) => a.valueOf() - b.valueOf())
+    emitDates(next)
+    return
+  }
   emitSingle(d)
   if (!needConfirm.value) closePanel()
 }
@@ -460,6 +493,10 @@ function handleClear() {
     emit('update:modelValue', [null, null])
     emit('change', [null, null])
     triggerFormValidate(formItem, 'change')
+  } else if (isMultiple.value) {
+    emit('update:modelValue', [])
+    emit('change', [])
+    triggerFormValidate(formItem, 'change')
   } else {
     emit('update:modelValue', null)
     emit('change', null)
@@ -474,6 +511,32 @@ function handleSingleInput(e) {
   const text = e.target.value?.trim()
   if (!text) {
     handleClear()
+    return
+  }
+  if (isMultiple.value) {
+    // 多日期手输：逗号（中英文）分隔，全部可解析才提交，否则回滚
+    const parts = text.split(/[,，]\s*/).filter(Boolean)
+    const parsed = parts.map((p) => dayjs(p, displayFormat.value))
+    if (parts.length && parsed.every((d) => d.isValid())) {
+      const days = parsed.map((d) => d.startOf('day'))
+      days.sort((a, b) => a.valueOf() - b.valueOf())
+      emitDates(days)
+    } else {
+      e.target.value = displayValue.value
+    }
+    return
+  }
+  // week：默认展示「第 N 周」无法反解，手输按日期（YYYY-MM-DD 或自定义 format）解析后归一到周一
+  if (props.type === 'week') {
+    const iso = dayjs(text, 'YYYY-MM-DD')
+    const custom = props.format ? dayjs(text, props.format) : null
+    const d = iso.isValid() ? iso : (custom?.isValid() ? custom : null)
+    if (d) {
+      emitSingle(startOfWeekMon(d))
+      closePanel()
+    } else {
+      e.target.value = displayValue.value
+    }
     return
   }
   const d = dayjs(text, displayFormat.value)

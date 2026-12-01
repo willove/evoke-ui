@@ -31,11 +31,12 @@
 /**
  * BasicDateTable — 日期网格（.eb-date-table / .eb-date-table-cell 结构类）
  * 单选高亮 current；区间：start-date/end-date/in-range（selecting 时 maxDate 为 hover 预览）
+ * week 类型：网格以周一为首列，整周 in-range + 首尾圆角，点任一天由上层折成周首日
  * 键盘：方向键移动一天 / ±7 天跨周，Home/End 周首尾，PageUp/PageDown 翻月（Shift 翻年），
  * Enter/Space 选中；跨出视图月时 emit view-change 让面板翻页；禁用日自动顺延跳过
  */
 import { computed, nextTick, ref, watch } from 'vue'
-import { dayjs, getDateCells, isSameDay } from './utils'
+import { dayjs, getDateCells, isSameDay, startOfWeekMon } from './utils'
 import { useLocale } from '../../composables/useLocale'
 
 defineOptions({ name: 'EbBasicDateTable' })
@@ -45,6 +46,8 @@ const props = defineProps({
   viewMonth: { type: Object, required: true },
   /** 单选选中（dayjs|null） */
   selected: { type: Object, default: null },
+  /** dates 多选选中集（dayjs[]），每项都高亮 current */
+  selectedDates: { type: Array, default: null },
   /** 区间起点（dayjs|null） */
   minDate: { type: Object, default: null },
   /** 区间终点（dayjs|null；选择中作为 hover 预览） */
@@ -52,6 +55,8 @@ const props = defineProps({
   /** 区间选择中（第二击前） */
   selecting: { type: Boolean, default: false },
   range: { type: Boolean, default: false },
+  /** 周选择：首列改为周一，整周高亮 */
+  week: { type: Boolean, default: false },
   disabledDate: { type: Function, default: null },
 })
 
@@ -63,13 +68,15 @@ const tableRef = ref(null)
 
 const weekHeaders = computed(() => {
   const weeks = locale.value?.eb?.datepicker?.weeks || {}
-  // dayjs zh-cn 周日起始：日一二三四五六
-  const keys = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat']
+  // 缺省周日为首列；week 类型周一起始，与「第 N 周」的 ISO 周口径一致
+  const keys = props.week
+    ? ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun']
+    : ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat']
   return keys.map((k, i) => weeks[k] || `${i}`)
 })
 
 const cells = computed(() =>
-  getDateCells(props.viewMonth).map((d) => ({ day: d, key: d.format('YYYY-MM-DD') }))
+  getDateCells(props.viewMonth, props.week ? 1 : 0).map((d) => ({ day: d, key: d.format('YYYY-MM-DD') }))
 )
 
 const rows = computed(() => {
@@ -94,8 +101,12 @@ function isDisabledDay(d) {
 function defaultActive(vm) {
   let base = null
   if (props.selected && props.selected.isSame(vm, 'month')) base = props.selected
-  else if (today.isSame(vm, 'month')) base = today
-  else base = vm.date(1)
+  else if (props.selectedDates?.length) {
+    const inMonth = props.selectedDates.filter((d) => d.isSame(vm, 'month'))
+    if (inMonth.length) base = inMonth[inMonth.length - 1]
+  }
+  if (!base && today.isSame(vm, 'month')) base = today
+  if (!base) base = vm.date(1)
   for (let i = 0; i < 31 && isDisabledDay(base); i++) base = base.add(1, 'day')
   return base
 }
@@ -123,6 +134,12 @@ function isSelected(cell) {
     if (min && max) return isSameDay(cell.day, min) || isSameDay(cell.day, max)
     return false
   }
+  if (props.week) {
+    return !!props.selected && startOfWeekMon(cell.day).isSame(startOfWeekMon(props.selected), 'day')
+  }
+  if (props.selectedDates?.length) {
+    return props.selectedDates.some((d) => isSameDay(cell.day, d))
+  }
   return !!(props.selected && isSameDay(cell.day, props.selected))
 }
 
@@ -138,6 +155,17 @@ function cellClass(cell) {
     cls.push('disabled')
     return cls
   }
+  if (props.week) {
+    // 整周用区间条呈现：周首 start-date、周末 end-date、中间 in-range
+    if (props.selected) {
+      const ws = startOfWeekMon(props.selected)
+      const we = ws.add(6, 'day')
+      if (cell.day.isSame(ws, 'day')) cls.push('start-date')
+      else if (cell.day.isSame(we, 'day')) cls.push('end-date')
+      else if (cell.day.isAfter(ws, 'day') && cell.day.isBefore(we, 'day')) cls.push('in-range')
+    }
+    return cls
+  }
   if (props.range) {
     const min = props.minDate
     const max = props.maxDate
@@ -150,6 +178,8 @@ function cellClass(cell) {
     } else if (min && props.selecting && isSameDay(cell.day, min)) {
       cls.push('start-date', 'end-date')
     }
+  } else if (props.selectedDates?.length) {
+    if (props.selectedDates.some((d) => isSameDay(cell.day, d))) cls.push('current')
   } else if (props.selected && isSameDay(cell.day, props.selected)) {
     cls.push('current')
   }

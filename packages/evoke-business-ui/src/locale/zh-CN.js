@@ -23,6 +23,8 @@ export const zhCN = {
       selectDate: '选择日期',
       selectDateRange: '选择日期范围',
       selectTime: '选择时间',
+      selectWeek: '选择周',
+      weekFormat: 'YYYY 第 ww 周',
       startDate: '开始日期',
       startTime: '开始时间',
       endDate: '结束日期',

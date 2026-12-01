@@ -272,6 +272,109 @@ describe('EbDatePicker quarter 类型', () => {
   })
 })
 
+describe('EbDatePicker dates（多日期）', () => {
+  const datesOf = (picker) =>
+    (picker().emitted('update:modelValue').at(-1)?.[0] ?? []).map((d) => dayjs(d).format('YYYY-MM-DD'))
+
+  it('数组值按 format 逗号拼接展示', async () => {
+    const { wrapper } = mountPicker({ type: 'dates', modelValue: ['2026-03-02', '2026-03-05'] })
+    await flush()
+    expect(wrapper.find('input').element.value).toBe('2026-03-02, 2026-03-05')
+  })
+
+  it('点选累积、再点取消，面板保持打开', async () => {
+    const { wrapper, picker } = mountPicker({ type: 'dates', modelValue: [] })
+    await openPanel(wrapper)
+    dayCell(10).click()
+    await flush()
+    expect(datesOf(picker)[0].slice(-2)).toBe('10')
+    expect(document.querySelector('.eb-picker__popper')).toBeTruthy()
+
+    dayCell(12).click()
+    await flush()
+    expect(datesOf(picker).map((d) => d.slice(-2))).toEqual(['10', '12'])
+
+    dayCell(10).click()
+    await flush()
+    expect(datesOf(picker).map((d) => d.slice(-2))).toEqual(['12'])
+    expect(document.querySelector('.eb-picker__popper')).toBeTruthy()
+  })
+
+  it('选中项在网格内高亮 current', async () => {
+    const { wrapper } = mountPicker({ type: 'dates', modelValue: [dayjs().date(8).toDate()] })
+    await openPanel(wrapper)
+    const cell = dayCell(8)
+    expect(cell.classList.contains('current')).toBe(true)
+    expect(cell.getAttribute('aria-selected')).toBe('true')
+  })
+
+  it('清空输出空数组', async () => {
+    const { wrapper, picker } = mountPicker({ type: 'dates', modelValue: ['2026-03-02'] })
+    await flush()
+    await wrapper.find('.eb-input__suffix .eb-input__icon').trigger('click')
+    await flush()
+    expect(picker().emitted('update:modelValue').at(-1)[0]).toEqual([])
+  })
+
+  it('手输中英文逗号分隔均解析，非法输入回滚', async () => {
+    const { wrapper, picker } = mountPicker({ type: 'dates', modelValue: [] })
+    const input = wrapper.find('input')
+    input.element.value = '2026-03-01，2026-03-03'
+    await input.trigger('change')
+    await flush()
+    expect(datesOf(picker)).toEqual(['2026-03-01', '2026-03-03'])
+
+    input.element.value = '2026-03-01, 乱写'
+    await input.trigger('change')
+    await flush()
+    expect(input.element.value).toBe('2026-03-01, 2026-03-03')
+  })
+})
+
+describe('EbDatePicker week 类型', () => {
+  it('展示 YYYY 第 N 周，表头以周一为首列', async () => {
+    const { wrapper } = mountPicker({ type: 'week', modelValue: '2026-12-02' })
+    await flush()
+    expect(wrapper.find('input').element.value).toBe('2026 第 49 周')
+
+    await openPanel(wrapper)
+    const headers = [...document.querySelectorAll('.eb-date-table th')].map((th) => th.textContent.trim())
+    expect(headers[0]).toBe('一')
+    expect(headers[6]).toBe('日')
+  })
+
+  it('点选周内任一天，输出该周周一', async () => {
+    const { wrapper, picker } = mountPicker({ type: 'week', modelValue: '2026-12-02' })
+    await openPanel(wrapper)
+    dayCell(9).click()
+    await flush()
+    expect(dayjs(picker().emitted('update:modelValue')[0][0]).format('YYYY-MM-DD')).toBe('2026-12-07')
+    expect(document.querySelector('.eb-picker__popper')).toBeNull()
+  })
+
+  it('整周高亮：周首 start-date、中间 in-range、周末 end-date', async () => {
+    const { wrapper } = mountPicker({ type: 'week', modelValue: '2026-12-09' })
+    await openPanel(wrapper)
+    const row = [...document.querySelectorAll('.eb-date-table tr')].find((tr) =>
+      [...tr.querySelectorAll('td')].some((td) => td.textContent.trim() === '9')
+    )
+    const tds = [...row.querySelectorAll('td')]
+    expect(tds[0].classList.contains('start-date')).toBe(true)
+    expect(tds[1].classList.contains('in-range')).toBe(true)
+    expect(tds[6].classList.contains('end-date')).toBe(true)
+    expect(tds.every((td) => td.getAttribute('aria-selected') === 'true')).toBe(true)
+  })
+
+  it('手输 YYYY-MM-DD 归一到周一', async () => {
+    const { wrapper, picker } = mountPicker({ type: 'week', modelValue: '' })
+    const input = wrapper.find('input')
+    input.element.value = '2026-12-10'
+    await input.trigger('change')
+    await flush()
+    expect(dayjs(picker().emitted('update:modelValue').at(-1)[0]).format('YYYY-MM-DD')).toBe('2026-12-07')
+  })
+})
+
 describe('EbDatePicker datetime（单值）', () => {
   it('选日期不关闭，confirm 关闭', async () => {
     const { wrapper, picker } = mountPicker({ type: 'datetime' })

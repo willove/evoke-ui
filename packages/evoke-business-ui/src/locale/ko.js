@@ -23,6 +23,8 @@ export const ko = {
       selectDate: '날짜 선택',
       selectDateRange: '날짜 범위 선택',
       selectTime: '시간 선택',
+      selectWeek: '주 선택',
+      weekFormat: 'YYYY년 ww주차',
       startDate: '시작 날짜',
       startTime: '시작 시간',
       endDate: '종료 날짜',

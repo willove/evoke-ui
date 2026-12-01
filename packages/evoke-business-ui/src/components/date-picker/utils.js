@@ -4,9 +4,12 @@
 import dayjs from 'dayjs'
 import customParseFormat from 'dayjs/plugin/customParseFormat'
 import advancedFormat from 'dayjs/plugin/advancedFormat'
+import weekOfYear from 'dayjs/plugin/weekOfYear'
 import 'dayjs/locale/zh-cn'
 
 dayjs.extend(customParseFormat)
+// ww 周序号由 advancedFormat 暴露 token，实际取值依赖 weekOfYear 的 .week()
+dayjs.extend(weekOfYear)
 dayjs.extend(advancedFormat)
 dayjs.locale('zh-cn')
 
@@ -23,7 +26,7 @@ export const DEFAULT_FORMATS = {
   monthrange: 'YYYY-MM',
   quarter: 'YYYY-[Q]Q',
   year: 'YYYY',
-  week: 'YYYY-MM-DD',
+  week: 'YYYY 第 ww 周',
 }
 
 /** 是否区间 type */
@@ -51,6 +54,14 @@ export function parseAsDayjs(value, valueFormat) {
 /** 单值 → dayjs 或 null */
 export function toSingleDayjs(value, valueFormat) {
   return parseAsDayjs(value, valueFormat)
+}
+
+/** 多值（dates）→ dayjs[]，无效项丢弃 */
+export function toDatesDayjs(value, valueFormat) {
+  if (!Array.isArray(value)) return []
+  return value
+    .map((v) => parseAsDayjs(v, valueFormat))
+    .filter(Boolean)
 }
 
 /** 区间值 → [dayjs|null, dayjs|null] */
@@ -93,15 +104,21 @@ export function applyDefaultTime(d, timeStr) {
   return d.hour(t.hour()).minute(t.minute()).second(t.second())
 }
 
-/** 生成 6×7 日期网格（以周日为一列起点） */
-export function getDateCells(viewMonth) {
+/** 生成 6×7 日期网格；weekStart：0=周日（缺省），1=周一（week 类型与 ISO 周对齐） */
+export function getDateCells(viewMonth, weekStart = 0) {
   const first = viewMonth.startOf('month')
   // dayjs day(): 0=周日
-  const offset = first.day()
+  const offset = (first.day() - weekStart + 7) % 7
   const start = first.subtract(offset, 'day')
   const cells = []
   for (let i = 0; i < 42; i++) {
     cells.push(start.add(i, 'day'))
   }
   return cells
+}
+
+/** 周一为一周起点（不受 locale weekStart 影响，与 ww 周序号一致） */
+export function startOfWeekMon(d) {
+  if (!d) return null
+  return d.subtract((d.day() + 6) % 7, 'day').startOf('day')
 }
