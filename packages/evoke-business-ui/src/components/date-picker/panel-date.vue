@@ -66,7 +66,7 @@
             @click="showYearView"
           >{{ yearLabel }}</span>
           <span
-            v-if="currentView !== 'year'"
+            v-if="currentView !== 'year' && currentView !== 'quarter'"
             class="eb-date-picker__header-label"
             :class="{ active: currentView === 'month' }"
             @click="showMonthView"
@@ -100,6 +100,13 @@
             :disabled-date="disabledDate"
             @pick="handleDatePick"
             @view-change="viewDate = $event"
+          />
+          <basic-quarter-table
+            v-else-if="currentView === 'quarter'"
+            :view-year="viewDate"
+            :selected="pickedValue"
+            :disabled-date="disabledDate"
+            @pick="handleQuarterPick"
           />
           <basic-month-table
             v-else-if="currentView === 'month'"
@@ -147,14 +154,15 @@
 
 <script setup>
 /**
- * PanelDate — 单值面板（date/datetime/month/year）
- * 视图切换 date → month → year；datetime 带时间头 + footer（此刻/确定）
+ * PanelDate — 单值面板（date/datetime/month/quarter/year）
+ * 视图切换 date → month → year；quarter 为独立 Q1-Q4 网格
  * emit pick(dayjs)（含时间）；confirm → index 关闭
  */
 import { computed, ref, watch } from 'vue'
 import EbIcon from '../icon/index.vue'
 import BasicDateTable from './basic-date-table.vue'
 import BasicMonthTable from './basic-month-table.vue'
+import BasicQuarterTable from './basic-quarter-table.vue'
 import BasicYearTable from './basic-year-table.vue'
 import TimePanel from './time-panel.vue'
 import { dayjs, applyDefaultTime } from './utils'
@@ -181,7 +189,15 @@ const { t, locale } = useLocale()
 const showTime = computed(() => props.type === 'datetime')
 
 const viewDate = ref(dayjs())
-const currentView = ref(props.type === 'month' ? 'month' : props.type === 'year' ? 'year' : 'date')
+const currentView = ref(
+  props.type === 'quarter'
+    ? 'quarter'
+    : props.type === 'month'
+      ? 'month'
+      : props.type === 'year'
+        ? 'year'
+        : 'date'
+)
 const timePanelVisible = ref(false)
 const dateTableRef = ref(null)
 
@@ -267,6 +283,10 @@ function handleDatePick(d) {
   }
 }
 
+function handleQuarterPick(q) {
+  emit('pick', q.startOf('day'))
+}
+
 function handleMonthPick(m) {
   if (props.type === 'month') {
     emit('pick', m.startOf('month'))
@@ -283,7 +303,7 @@ function handleYearPick(y) {
     return
   }
   viewDate.value = y.startOf('year')
-  currentView.value = 'month'
+  currentView.value = props.type === 'quarter' ? 'quarter' : 'month'
 }
 
 function handleTimePick(date) {
@@ -304,7 +324,14 @@ function handleNow() {
 defineExpose({
   /** 供外部（shortcut 后）重置视图 */
   resetView: () => {
-    currentView.value = props.type === 'month' ? 'month' : props.type === 'year' ? 'year' : 'date'
+    currentView.value =
+      props.type === 'quarter'
+        ? 'quarter'
+        : props.type === 'month'
+          ? 'month'
+          : props.type === 'year'
+            ? 'year'
+            : 'date'
   },
   /** 键盘入口：焦点落到日期网格活动日 */
   focusGrid: () => dateTableRef.value?.focusActive?.(),

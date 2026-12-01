@@ -446,6 +446,9 @@
   padding: 8px 0;
   position: relative;
 }
+.eb-picker__popper.eb-picker__popper .eb-quarter-table td {
+  width: 25%;
+}
 .eb-picker__popper.eb-picker__popper .eb-month-table td .eb-date-table-cell {
   box-sizing: border-box;
   height: 48px;

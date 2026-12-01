@@ -6,6 +6,7 @@ import { ref } from 'vue'
 const v = ref('')
 const vDatetime = ref('')
 const vMonth = ref('')
+const quarterV = ref('2026-04-01')
 const vYear = ref('')
 const vShort = ref('')
 const dstr = ref('')
@@ -15,7 +16,7 @@ const dr = ref([])
 </script>
 
 
-dayjs 驱动的日期选择器，`type` 覆盖日期、日期时间、月份、年份及对应区间共 7 种类型，支持快捷选项、禁用日期、value-format 与时间默认值。点击输入框打开面板，选中即回填；含时间的类型（datetime / datetimerange）面板底部有确定按钮，需确认后关闭。值变更与清空会自动触发所属表单项的 change 校验。
+dayjs 驱动的日期选择器，`type` 覆盖日期、日期时间、月份、季度、年份及对应区间共 8 种类型，支持快捷选项、禁用日期、value-format 与时间默认值。点击输入框打开面板，选中即回填；含时间的类型（datetime / datetimerange）面板底部有确定按钮，需确认后关闭。值变更与清空会自动触发所属表单项的 change 校验。
 
 ## 基础用法
 
@@ -31,12 +32,13 @@ dayjs 驱动的日期选择器，`type` 覆盖日期、日期时间、月份、�
 
 ## 选择器类型
 
-单值类型 date / datetime / month / year，区间类型 daterange / datetimerange / monthrange；展示格式缺省按 type 取默认（如 year 为 YYYY、datetime 为 YYYY-MM-DD HH:mm:ss）。
+单值类型 date / datetime / month / quarter / year，区间类型 daterange / datetimerange / monthrange；展示格式缺省按 type 取默认（如 year 为 YYYY、quarter 为 YYYY-Qn、datetime 为 YYYY-MM-DD HH:mm:ss）。
 
 <DemoBlock>
   <div class="demo-row">
     <eb-date-picker :model-value="'2026'" type="year" placeholder="选择年份" style="width: 160px;" />
     <eb-date-picker :model-value="'2026-09'" type="month" placeholder="选择月份" style="width: 160px;" />
+    <eb-date-picker v-model="quarterV" type="quarter" placeholder="选择季度" style="width: 160px;" />
     <eb-date-picker :model-value="'2026-09-01'" type="date" style="width: 180px;" />
     <eb-date-picker :model-value="'2026-09-01 12:30:45'" type="datetime" style="width: 210px;" />
   </div>
@@ -131,7 +133,7 @@ dayjs 驱动的日期选择器，`type` 覆盖日期、日期时间、月份、�
 
 <ApiTable title="DatePicker Props" :rows="[
   { name: 'v-model', desc: '绑定值，区间类型为 [start, end]', type: 'Date | string | number | array', default: 'null' },
-  { name: 'type', desc: '选择器类型', type: 'date | datetime | daterange | datetimerange | month | monthrange | year', default: 'date' },
+  { name: 'type', desc: '选择器类型', type: 'date | datetime | daterange | datetimerange | month | monthrange | quarter | year', default: 'date' },
   { name: 'placeholder', desc: '单值占位文本，datetime 缺省为 选择日期 选择时间', type: 'string', default: '' },
   { name: 'startPlaceholder / endPlaceholder', desc: '区间占位文本', type: 'string', default: '开始日期 / 结束日期' },
   { name: 'rangeSeparator', desc: '区间分隔符', type: 'string', default: '-' },

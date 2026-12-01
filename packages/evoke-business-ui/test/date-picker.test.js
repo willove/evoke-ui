@@ -238,6 +238,40 @@ describe('EbDatePicker month/year 类型', () => {
   })
 })
 
+describe('EbDatePicker quarter 类型', () => {
+  it('quarter：Q1-Q4 网格，点选输出季度首日', async () => {
+    const { wrapper, picker } = mountPicker({ type: 'quarter', modelValue: '2026-02-10' })
+    await openPanel(wrapper)
+    const table = document.querySelector('.eb-quarter-table')
+    expect(table).toBeTruthy()
+    const cells = table.querySelectorAll('td')
+    expect(cells.length).toBe(4)
+    cells[1].click() // Q2
+    await flush()
+    const emitted = dayjs(picker().emitted('update:modelValue')[0][0])
+    expect(emitted.format('YYYY-MM-DD')).toBe('2026-04-01')
+    expect(document.querySelector('.eb-picker__popper')).toBeNull()
+  })
+
+  it('quarter：输入框展示 YYYY-Qn', async () => {
+    const { wrapper } = mountPicker({ type: 'quarter', modelValue: '2026-04-01' })
+    await flush()
+    expect(wrapper.find('input').element.value).toBe('2026-Q2')
+  })
+
+  it('quarter：季度末被 disabled-date 命中时整格禁用', async () => {
+    const { wrapper } = mountPicker({
+      type: 'quarter',
+      modelValue: '2026-02-10',
+      disabledDate: (date) => dayjs(date).format('YYYY-MM-DD') === '2026-06-30',
+    })
+    await openPanel(wrapper)
+    const cells = document.querySelectorAll('.eb-quarter-table td')
+    expect(cells[1].classList.contains('disabled')).toBe(true)
+    expect(cells[0].classList.contains('disabled')).toBe(false)
+  })
+})
+
 describe('EbDatePicker datetime（单值）', () => {
   it('选日期不关闭，confirm 关闭', async () => {
     const { wrapper, picker } = mountPicker({ type: 'datetime' })

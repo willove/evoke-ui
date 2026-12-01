@@ -3,9 +3,11 @@
  */
 import dayjs from 'dayjs'
 import customParseFormat from 'dayjs/plugin/customParseFormat'
+import advancedFormat from 'dayjs/plugin/advancedFormat'
 import 'dayjs/locale/zh-cn'
 
 dayjs.extend(customParseFormat)
+dayjs.extend(advancedFormat)
 dayjs.locale('zh-cn')
 
 export { dayjs }
@@ -19,6 +21,7 @@ export const DEFAULT_FORMATS = {
   daterange: 'YYYY-MM-DD',
   month: 'YYYY-MM',
   monthrange: 'YYYY-MM',
+  quarter: 'YYYY-[Q]Q',
   year: 'YYYY',
   week: 'YYYY-MM-DD',
 }
