@@ -20,10 +20,21 @@ evoke-business-ui 的版本演进，最新在上。完整的变更明细（含�
 <script setup>
 const releases = [
   {
+    version: 'v0.14.1',
+    date: '2026-12-01',
+    title: '激活项不响应 hover：交互状态契约成文',
+    latest: true,
+    bullets: [
+      '激活/选中项不再接受指针 hover 的底色与字色改写：分段控制器、时间选择、纵向菜单、下拉选项统一收口',
+      'Select 的键盘高亮仍保留底色（键盘用户的位置提示），仅在「指针悬浮 + 已选中」时抑制',
+      'Cascader 的 in-active-path 由 hover 驱动展开，不属于持久选中态，hover 反馈保留',
+      'hover 排除条件用 :where() 包裹，选择器权重不变；宿主自定义 hover 底色（如侧栏 --eb-sidebar-hover-bg）不受影响',
+    ],
+  },
+  {
     version: 'v0.14.0',
     date: '2026-11-30',
     title: '暗色模式记住选择，未选择时跟随系统',
-    latest: true,
     bullets: [
       'useDarkMode 记住选择：切换写入 localStorage（默认键 eb-theme），刷新后保留；从未选择过时跟随系统 prefers-color-scheme，系统主题变化实时生效',
       '初始值优先级：localStorage 记忆 → 宿主预置 html.dark → 系统偏好 → 浅色；外部脚本改 html.dark 仍会同步内部状态',

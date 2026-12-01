@@ -14,6 +14,16 @@ evoke-ui 的版本演进，最新在上。完整的变更明细（含行为变�
 <script setup>
 const releases = [
   {
+    tag: 'v0.13.1',
+    date: '2026-12-01',
+    title: '激活项不响应 hover',
+    bullets: [
+      'EvSelect 已选项不再叠加 hover 底色、不再被压成常规字色，主色与对勾保留；键盘高亮不受影响',
+      'EvAiPromptBox 当前模型项不响应 hover；EvTabs 原本已按 hover:not(.is-active) 收口',
+      '交互状态契约成文：默认 / hover / 激活选中三层递进，不互相取反；键盘高亮与 Cascader 展开路径列为例外',
+    ],
+  },
+  {
     tag: 'v0.13.0',
     date: '2026-09-26',
     title: 'EvSection 默认定宽居中 · 整页组装规则成文',
