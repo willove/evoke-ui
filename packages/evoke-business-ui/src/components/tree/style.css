@@ -155,3 +155,21 @@ body.eb-tree-dragging {
   background-color: var(--eb-color-primary-light-9);
   box-shadow: inset 0 0 0 1px var(--eb-color-primary);
 }
+
+/* ─── 虚拟滚动 ─── */
+.eb-tree.eb-tree .eb-tree__virtual {
+  position: relative;
+  overflow-y: auto;
+  overflow-x: hidden;
+  /* 滚动容器自身不显示焦点框，键盘焦点仍由根节点承接 */
+  outline: none;
+}
+.eb-tree.eb-tree .eb-tree__virtual-phantom {
+  position: relative;
+  width: 100%;
+}
+.eb-tree.eb-tree .eb-tree__virtual-phantom > .eb-tree-node {
+  position: absolute;
+  left: 0;
+  right: 0;
+}

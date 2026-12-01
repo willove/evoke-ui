@@ -96,6 +96,16 @@ function onNodeDrop(dragging, dropNode, type) {
   const suffix = { prev: '之前', next: '之后', inner: '内部' }[type] || type
   dropInfo.value = `${dragging.label} → ${dropNode.label} ${suffix}`
 }
+
+// ─── 虚拟滚动 ───
+const bigData = Array.from({ length: 20 }, (_, g) => ({
+  id: `g${g}`,
+  label: `分组 ${g + 1}`,
+  children: Array.from({ length: 50 }, (_, i) => ({
+    id: `g${g}-${i}`,
+    label: `节点 ${g + 1}-${i + 1}`,
+  })),
+}))
 const data = [
   {
     id: '1',
@@ -195,6 +205,23 @@ onMounted(() => nextTick(syncCheckSummary))
   <p style="margin-top: 8px; font-size: 12px; color: var(--eb-text-color-secondary);">最近一次放置：{{ dropInfo || '—' }}</p>
 </DemoBlock>
 
+## 虚拟滚动
+
+节点量大且需要同时展开时，开启 `virtual` 走扁平渲染 + 窗口切片，只渲染视口附近的行。`height` 设容器高度，`item-height` 需与行高一致（默认 26px）：
+
+<DemoBlock>
+  <div style="max-width: 340px;">
+    <eb-tree
+      :data="bigData"
+      node-key="id"
+      virtual
+      :height="260"
+      default-expand-all
+      style="border: 1px solid var(--eb-border-color-lighter); border-radius: 8px; padding: 4px 0;"
+    />
+  </div>
+</DemoBlock>
+
 ## 键盘操作
 
 树容器可聚焦（`tabindex="0"`，子节点不进入 Tab 序）：`↑` / `↓` 按可见顺序移动当前节点（`highlight-current` 开启时联动高亮与 `current-change`），`→` 展开当前节点、`←` 收起，`Enter` 选中（同点击语义），`Space` 在开启复选框时切换勾选（父子级联）。节点带 `role="treeitem"` 与 `aria-expanded` / `aria-selected` / `aria-checked` 标记。
@@ -222,6 +249,9 @@ onMounted(() => nextTick(syncCheckSummary))
   { name: 'draggable', desc: '开启节点拖拽排序', type: 'boolean', default: 'false' },
   { name: 'allow-drag', desc: '拖动源拦截 (node) => boolean，返回 false 不可拖', type: 'function', default: 'null' },
   { name: 'allow-drop', desc: '落点拦截 (draggingNode, dropNode, type) => boolean，type 为 prev / inner / next', type: 'function', default: 'null' },
+  { name: 'virtual', desc: '虚拟滚动，扁平渲染 + 窗口切片，适合上千节点同时展开', type: 'boolean', default: 'false' },
+  { name: 'height', desc: '虚拟滚动容器高度（数字按 px）', type: 'number | string', default: '320' },
+  { name: 'item-height', desc: '虚拟滚动行高，需与 --eb-tree-node-content-height 一致', type: 'number', default: '26' },
 ]" />
 
 <ApiTable title="Tree Events" :rows="[

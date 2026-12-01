@@ -14,32 +14,74 @@
     @drop="handleDrop"
     @dragend="handleDragEnd"
   >
-    <eb-tree-node
-      v-for="item in visibleRoots"
-      :key="item.node.key"
-      :node="item.node"
-      :visible-children="item.visibleChildren"
-      :expanded-set="expandedSet"
-      :checked-set="checkedSet"
-      :half-set="halfSet"
-      :loading-set="loadingSet"
-      :show-checkbox="showCheckbox"
-      :expand-on-click-node="expandOnClickNode"
-      :check-on-click-node="checkOnClickNode"
-      :current-key="currentKey"
-      :indent="indent"
-      :filter-mode="filterActive"
-      :draggable="draggable"
-      :drag-state="dragState"
-      @toggle="handleToggle"
-      @check="handleCheck"
-      @node-click="handleNodeClick"
-      @node-contextmenu="(e, node) => emit('node-contextmenu', e, node.raw, node)"
+    <!-- 虚拟滚动：扁平渲染 + 窗口切片（行绝对定位，phantom 撑出总高） -->
+    <div
+      v-if="virtual"
+      ref="virtualRef"
+      class="eb-tree__virtual"
+      :style="{ height: virtualHeight }"
+      @scroll.passive="handleVirtualScroll"
     >
-      <template #default="{ node, data }">
-        <slot :node="node" :data="data">{{ node.label }}</slot>
-      </template>
-    </eb-tree-node>
+      <div class="eb-tree__virtual-phantom" :style="{ height: `${virtualTotalHeight}px` }">
+        <eb-tree-node
+          v-for="item in virtualNodes"
+          :key="item.node.key"
+          flat
+          :node="item.node"
+          :visible-children="EMPTY_CHILDREN"
+          :expanded-set="expandedSet"
+          :checked-set="checkedSet"
+          :half-set="halfSet"
+          :loading-set="loadingSet"
+          :show-checkbox="showCheckbox"
+          :expand-on-click-node="expandOnClickNode"
+          :check-on-click-node="checkOnClickNode"
+          :current-key="currentKey"
+          :indent="indent"
+          :filter-mode="filterActive"
+          :draggable="draggable"
+          :drag-state="dragState"
+          :style="{ top: `${item.top}px` }"
+          @toggle="handleToggle"
+          @check="handleCheck"
+          @node-click="handleNodeClick"
+          @node-contextmenu="(e, node) => emit('node-contextmenu', e, node.raw, node)"
+        >
+          <template #default="{ node, data }">
+            <slot :node="node" :data="data">{{ node.label }}</slot>
+          </template>
+        </eb-tree-node>
+      </div>
+    </div>
+
+    <template v-else>
+      <eb-tree-node
+        v-for="item in visibleRoots"
+        :key="item.node.key"
+        :node="item.node"
+        :visible-children="item.visibleChildren"
+        :expanded-set="expandedSet"
+        :checked-set="checkedSet"
+        :half-set="halfSet"
+        :loading-set="loadingSet"
+        :show-checkbox="showCheckbox"
+        :expand-on-click-node="expandOnClickNode"
+        :check-on-click-node="checkOnClickNode"
+        :current-key="currentKey"
+        :indent="indent"
+        :filter-mode="filterActive"
+        :draggable="draggable"
+        :drag-state="dragState"
+        @toggle="handleToggle"
+        @check="handleCheck"
+        @node-click="handleNodeClick"
+        @node-contextmenu="(e, node) => emit('node-contextmenu', e, node.raw, node)"
+      >
+        <template #default="{ node, data }">
+          <slot :node="node" :data="data">{{ node.label }}</slot>
+        </template>
+      </eb-tree-node>
+    </template>
     <div v-if="visibleRoots.length === 0" class="eb-tree__empty-block">
       <span class="eb-tree__empty-text">{{ emptyText || t('tree.emptyText') }}</span>
     </div>
@@ -54,7 +96,7 @@
  * expose：getNode/setCheckedKeys/getCheckedKeys/getCheckedNodes/getHalfCheckedKeys/
  *         getHalfCheckedNodes/setChecked/filter/setCurrentKey/getCurrentKey/getCurrentNode
  */
-import { computed, onMounted, ref, watch } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import EbTreeNode from './node.vue'
 import {
   buildNodes, cascadeCheck, descendantsOf, filterNodes,
@@ -90,6 +132,12 @@ const props = defineProps({
   allowDrag: { type: Function, default: null },
   /** (draggingNode, dropNode, type) => boolean，type 为 prev / inner / next */
   allowDrop: { type: Function, default: null },
+  /** 虚拟滚动：扁平渲染 + 窗口切片，适合上千节点同时展开 */
+  virtual: { type: Boolean, default: false },
+  /** 虚拟滚动容器高度（数字按 px） */
+  height: { type: [Number, String], default: 320 },
+  /** 虚拟滚动行高，需与 --eb-tree-node-content-height 一致 */
+  itemHeight: { type: Number, default: 26 },
 })
 
 const emit = defineEmits([
@@ -201,6 +249,84 @@ const visibleRoots = computed(() => {
 
 function collectAll(node) {
   return node.childNodes.map((c) => ({ node: c, visibleChildren: collectAll(c) }))
+}
+
+// ─── 虚拟滚动 ───
+const EMPTY_CHILDREN = Object.freeze([])
+const virtualRef = ref(null)
+const virtualScrollTop = ref(0)
+const virtualViewport = ref(0)
+/** 窗口上下各多渲染几行，滚动时不露白 */
+const VIRTUAL_BUFFER = 4
+
+/** 展开链上的可见节点（扁平顺序），与键盘导航的序列同口径 */
+const flatVisible = computed(() => {
+  const out = []
+  const walk = (items) => {
+    for (const item of items) {
+      out.push(item.node)
+      // 过滤态子树强制可见；普通态随展开集
+      if (item.visibleChildren.length && (filterActive.value || expandedSet.value.has(item.node.key))) {
+        walk(item.visibleChildren)
+      }
+    }
+  }
+  walk(visibleRoots.value)
+  return out
+})
+
+const virtualTotalHeight = computed(() => flatVisible.value.length * props.itemHeight)
+
+const virtualNodes = computed(() => {
+  const list = flatVisible.value
+  const start = Math.max(0, Math.floor(virtualScrollTop.value / props.itemHeight) - VIRTUAL_BUFFER)
+  const end = Math.min(
+    list.length,
+    Math.ceil((virtualScrollTop.value + virtualViewport.value) / props.itemHeight) + VIRTUAL_BUFFER
+  )
+  return list.slice(start, end).map((node, i) => ({ node, top: (start + i) * props.itemHeight }))
+})
+
+const virtualHeight = computed(() =>
+  typeof props.height === 'number' ? `${props.height}px` : props.height
+)
+
+function handleVirtualScroll(e) {
+  virtualScrollTop.value = e.target.scrollTop
+}
+
+let virtualObserver = null
+watch(
+  virtualRef,
+  (el) => {
+    virtualObserver?.disconnect()
+    virtualObserver = null
+    if (!el) return
+    virtualViewport.value = el.clientHeight
+    if (typeof ResizeObserver === 'undefined') return
+    virtualObserver = new ResizeObserver(() => {
+      virtualViewport.value = el.clientHeight
+    })
+    virtualObserver.observe(el)
+  },
+  { flush: 'post' }
+)
+
+onBeforeUnmount(() => {
+  virtualObserver?.disconnect()
+})
+
+/** 键盘移动后把目标行滚进视口 */
+function scrollKeyIntoView(key) {
+  const el = virtualRef.value
+  if (!props.virtual || !el) return
+  const idx = flatVisible.value.findIndex((n) => n.key === key)
+  if (idx < 0) return
+  const top = idx * props.itemHeight
+  const viewTop = el.scrollTop
+  const viewBottom = viewTop + el.clientHeight
+  if (top < viewTop) el.scrollTop = top
+  else if (top + props.itemHeight > viewBottom) el.scrollTop = top + props.itemHeight - el.clientHeight
 }
 
 // ─── lazy 加载 ───
@@ -360,6 +486,7 @@ function setNavCursor(key) {
     currentKey.value = key
     if (prev !== key) emit('current-change', node.raw, node)
   }
+  scrollKeyIntoView(key)
 }
 
 function moveCursor(offset) {

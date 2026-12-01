@@ -55,7 +55,7 @@
       </span>
     </div>
     <div
-      v-if="hasVisibleChildren"
+      v-if="!flat && hasVisibleChildren"
       v-show="childrenVisible"
       class="eb-tree-node__children"
       role="group"
@@ -123,6 +123,8 @@ const props = defineProps({
   draggable: { type: Boolean, default: false },
   /** 当前落点 { key, type } */
   dragState: { type: Object, default: null },
+  /** 扁平模式：只渲染本行，子级由 Tree 的虚拟列表统一输出 */
+  flat: { type: Boolean, default: false },
 })
 
 const emit = defineEmits(['toggle', 'check', 'node-click', 'node-contextmenu'])
