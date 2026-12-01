@@ -12,6 +12,25 @@ const manualRef = ref(null)
 const cardFiles = ref([])
 const cardExceeded = ref(false)
 const thumbs = ref({})
+const uploadProgress = ref(null)
+
+// 自定义上传演示：不依赖网络，模拟 5 段进度后成功
+function mockRequest({ onProgress, onSuccess }) {
+  let percent = 0
+  const timer = setInterval(() => {
+    percent = Math.min(100, percent + 20)
+    onProgress(percent)
+    if (percent >= 100) {
+      clearInterval(timer)
+      onSuccess({ url: 'https://example.com/mock-file' })
+    }
+  }, 180)
+  return { abort: () => clearInterval(timer) }
+}
+
+function onUploadProgress(percent) {
+  uploadProgress.value = percent
+}
 
 function submitManual() {
   manualRef.value?.submit()
@@ -35,6 +54,15 @@ function readThumb(file) {
 
 <DemoBlock>
   <eb-upload action="https://httpbin.org/post" multiple accept=".png,.jpg,.pdf" />
+</DemoBlock>
+
+## 自定义上传与进度
+
+`http-request` 接管上传请求，适合 OSS 直传、签名 URL、分片等场景：回调里调用 `onProgress(percent, event)` 更新进度、`onSuccess(response)` / `onError(error)` 收口；返回 `{ abort }` 时实例方法 `abort(file)` 会转调它。每次进度变化触发 `progress(percent, file, fileList, event)`。默认 XHR 走 `action`，`with-credentials` 控制是否携带 cookie。
+
+<DemoBlock>
+  <eb-upload :http-request="mockRequest" @progress="onUploadProgress" />
+  <div style="margin-top: 8px; color: var(--eb-text-color-secondary); font-size: 13px;">最近进度：{{ uploadProgress === null ? '—' : uploadProgress + '%' }}</div>
 </DemoBlock>
 
 ## 受控文件列表
@@ -131,6 +159,8 @@ function readThumb(file) {
   { name: 'accept', desc: '原生 accept 文件类型过滤', type: 'string', default: '' },
   { name: 'fileList', desc: '受控文件列表（v-model:fileList），缺省内部维护', type: 'array', default: 'undefined' },
   { name: 'beforeUpload', desc: '上传前钩子，返回 false（或抛错）取消上传', type: '(file) => boolean | Promise', default: '—' },
+  { name: 'httpRequest', desc: '自定义上传请求，返回 { abort } 或 Promise；回调 onProgress / onSuccess / onError', type: 'function', default: '—' },
+  { name: 'withCredentials', desc: '默认 XHR 是否携带 cookie', type: 'boolean', default: 'false' },
 ]" />
 
 <ApiTable title="Events" :rows="[
@@ -139,6 +169,7 @@ function readThumb(file) {
   { name: 'remove', desc: '移除文件', type: '(file, fileList) => void', default: '—' },
   { name: 'success', desc: '上传成功（HTTP 2xx）', type: '(response, file, fileList) => void', default: '—' },
   { name: 'error', desc: '上传失败（非 2xx 或网络错误）', type: '(error, file, fileList) => void', default: '—' },
+  { name: 'progress', desc: '上传进度变化', type: '(percent, file, fileList, event) => void', default: '—' },
   { name: 'exceed', desc: '超出 limit 数量', type: '(files, fileList) => void', default: '—' },
   { name: 'preview', desc: '点击文件名', type: '(file) => void', default: '—' },
 ]" />

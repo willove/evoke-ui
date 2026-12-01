@@ -82,7 +82,7 @@
  * 隐藏 input 绝对定位 opacity:0 覆盖触发区；XHR 直传 action（FormData: name 字段）；
  * limit 超限发 exceed；autoUpload=false 时用 expose.submit 手动提交
  */
-import { ref, computed, toRef } from 'vue'
+import { ref, computed, toRef, reactive } from 'vue'
 import EbIcon from '../icon/index.vue'
 import { useFormItem } from '../../composables/useFormItem'
 
@@ -105,6 +105,14 @@ const props = defineProps({
   accept: { type: String, default: '' },
   fileList: { type: Array, default: undefined },
   beforeUpload: { type: Function, default: undefined },
+  /**
+   * 自定义上传：({ action, file, filename, data, headers, withCredentials,
+   * onProgress, onSuccess, onError }) => { abort } | Promise
+   * 返回 Promise 时按 resolve/reject 收口；返回对象则保存其 abort 供实例 abort() 调用。
+   */
+  httpRequest: { type: Function, default: undefined },
+  /** 默认 XHR 是否携带 cookie */
+  withCredentials: { type: Boolean, default: false },
 })
 
 const emit = defineEmits([
@@ -113,6 +121,7 @@ const emit = defineEmits([
   'remove',
   'success',
   'error',
+  'progress',
   'exceed',
   'preview',
 ])
@@ -162,19 +171,45 @@ function handleFiles(rawFiles) {
     return
   }
   for (const raw of files) {
-    const file = {
+    // reactive：上传过程直接改 status / percentage，列表要跟着重渲染
+    const file = reactive({
       uid: ++uidSeed,
       name: raw.name,
       size: raw.size,
       status: 'ready',
       percentage: 0,
       raw,
-    }
+    })
     const next = [...fileList.value, file]
     syncFileList(next)
     emitChange(file, next)
     if (props.autoUpload) uploadFile(file)
   }
+}
+
+function reportProgress(file, percent, event) {
+  const value = Math.max(0, Math.min(100, Math.round(Number(percent) || 0)))
+  file.percentage = value
+  emit('progress', value, file, fileList.value, event)
+}
+
+function finishSuccess(file, response) {
+  file.status = 'success'
+  file.response = response
+  file.percentage = 100
+  file._xhr = null
+  file._request = null
+  emit('success', response, file, fileList.value)
+  emitChange(file, fileList.value)
+}
+
+function finishError(file, error) {
+  file.status = 'fail'
+  file.error = error
+  file._xhr = null
+  file._request = null
+  emit('error', error, file, fileList.value)
+  emitChange(file, fileList.value)
 }
 
 async function uploadFile(file) {
@@ -191,6 +226,46 @@ async function uploadFile(file) {
   file.percentage = 0
   emitChange(file, fileList.value)
 
+  let settled = false
+  const onSuccess = (response) => {
+    if (settled) return
+    settled = true
+    finishSuccess(file, response)
+  }
+  const onError = (error) => {
+    if (settled) return
+    settled = true
+    finishError(file, error)
+  }
+  const onProgress = (percent, event) => {
+    if (!settled) reportProgress(file, percent, event)
+  }
+
+  // 自定义上传：OSS 直传 / 签名 URL / 分片等场景走这里
+  if (props.httpRequest) {
+    try {
+      const result = props.httpRequest({
+        action: props.action,
+        file: file.raw,
+        filename: props.name,
+        data: { ...(props.data ?? {}) },
+        headers: { ...(props.headers ?? {}) },
+        withCredentials: props.withCredentials,
+        onProgress,
+        onSuccess,
+        onError,
+      })
+      if (result && typeof result.then === 'function') {
+        result.then(onSuccess).catch(onError)
+      } else if (result && typeof result === 'object') {
+        file._request = result
+      }
+    } catch (error) {
+      onError(error)
+    }
+    return
+  }
+
   const xhr = new XMLHttpRequest()
   const formData = new FormData()
   formData.append(props.name, file.raw)
@@ -199,27 +274,19 @@ async function uploadFile(file) {
   }
 
   xhr.upload.onprogress = (e) => {
-    if (e.lengthComputable) {
-      file.percentage = Math.round((e.loaded / e.total) * 100)
-    }
+    if (e.lengthComputable) onProgress((e.loaded / e.total) * 100, e)
   }
   xhr.onload = () => {
     if (xhr.status >= 200 && xhr.status < 300) {
-      file.status = 'success'
-      file.response = xhr.response
-      emit('success', xhr.response, file, fileList.value)
+      onSuccess(xhr.response)
     } else {
-      file.status = 'fail'
-      emit('error', new Error(`HTTP ${xhr.status}`), file, fileList.value)
+      onError(new Error(`HTTP ${xhr.status}`))
     }
-    emitChange(file, fileList.value)
   }
-  xhr.onerror = () => {
-    file.status = 'fail'
-    emit('error', new Error('network error'), file, fileList.value)
-    emitChange(file, fileList.value)
-  }
+  xhr.onerror = () => onError(new Error('network error'))
+  xhr.onabort = () => onError(new Error('aborted'))
   xhr.open('POST', props.action, true)
+  xhr.withCredentials = props.withCredentials
   for (const [k, v] of Object.entries(props.headers ?? {})) {
     xhr.setRequestHeader(k, v)
   }
@@ -248,6 +315,7 @@ function clearFiles() {
 }
 function abort(file) {
   if (file?._xhr) file._xhr.abort()
+  if (file?._request?.abort) file._request.abort()
 }
 
 defineExpose({ submit, clearFiles, abort, handleRemove })
