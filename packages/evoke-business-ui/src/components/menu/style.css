@@ -43,8 +43,8 @@
     padding var(--eb-duration-slower) cubic-bezier(0.4, 0, 0.2, 1);
 }
 
-.eb-menu.eb-menu .eb-menu-item:hover,
-.eb-menu.eb-menu .eb-sub-menu__title:hover {
+.eb-menu.eb-menu .eb-menu-item:hover:where(:not(.is-active)),
+.eb-menu.eb-menu .eb-sub-menu__title:hover:where(:not(.is-active)) {
   background-color: var(--eb-menu-hover-bg-color, var(--eb-fill-color-light));
 }
 

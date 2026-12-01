@@ -73,7 +73,7 @@
   cursor: pointer;
 }
 
-.ev-ai-prompt-box__model-item:hover {
+.ev-ai-prompt-box__model-item:hover:where(:not(.is-active)) {
   background: var(--ev-bg-soft);
 }
 

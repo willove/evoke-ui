@@ -94,7 +94,7 @@
   cursor: pointer;
   user-select: none;
 }
-.eb-time-select-dropdown .eb-time-select__item:hover:not(.is-disabled) {
+.eb-time-select-dropdown .eb-time-select__item:hover:not(.is-disabled):where(:not(.is-active)) {
   background-color: var(--eb-fill-color-light);
   color: var(--eb-color-primary);
 }

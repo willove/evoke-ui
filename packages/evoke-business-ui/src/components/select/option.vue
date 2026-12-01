@@ -45,7 +45,12 @@ const isDisabled = computed(
   // max-count 达上限的未选中项与禁用项同观感（由 Select 上下文下发）
   () => props.disabled || !!ctx?.disabled?.value || !!ctx?.isOptionLimited?.(props.value)
 )
-const isHover = computed(() => isHovering.value || ctx?.hoveringOption?.value?.value === props.value)
+// 指针悬浮选中项不叠加 hover 底色；键盘高亮（hoveringOption）仍保留焦点底色
+const isHover = computed(
+  () =>
+    (isHovering.value && !isSelected.value) ||
+    ctx?.hoveringOption?.value?.value === props.value
+)
 
 // 稳定 DOM id：注册进上下文，供 combobox 的 aria-activedescendant 指向
 const optionId = `eb-select-opt-${useId()}`

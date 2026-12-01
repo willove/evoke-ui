@@ -203,6 +203,41 @@ describe('EbSelect', () => {
     wrapper.unmount()
   })
 
+  it('指针悬浮已选项不叠加 hover，键盘高亮仍保留', async () => {
+    const wrapper = mount(EbSelect, {
+      props: { modelValue: 'a' },
+      slots: {
+        default: () => h('div', [
+          h(EbOption, { value: 'a', label: '选项A' }),
+          h(EbOption, { value: 'b', label: '选项B' }),
+        ]),
+      },
+      attachTo: document.body,
+    })
+    const trigger = wrapper.find('.eb-select__wrapper')
+    await trigger.trigger('keydown', { key: 'ArrowDown' })
+    await new Promise((r) => setTimeout(r, 30))
+    const dropdown = document.querySelector('.eb-select__dropdown')
+    const items = [...dropdown.querySelectorAll('.eb-select-dropdown__item')]
+    // 打开时高亮落在已选项
+    expect(items[0].classList.contains('is-selected')).toBe(true)
+    expect(items[0].classList.contains('is-hovering')).toBe(true)
+    // 键盘下移：高亮转给未选项 B，A 不再有 hover 底色
+    await trigger.trigger('keydown', { key: 'ArrowDown' })
+    await new Promise((r) => setTimeout(r, 30))
+    expect(items[1].classList.contains('is-hovering')).toBe(true)
+    expect(items[0].classList.contains('is-hovering')).toBe(false)
+    // 指针移入已选项 A：不得叠加 hover
+    items[0].dispatchEvent(new MouseEvent('mouseenter'))
+    await new Promise((r) => setTimeout(r, 20))
+    expect(items[0].classList.contains('is-hovering')).toBe(false)
+    // 指针移入未选项 B：hover 正常
+    items[1].dispatchEvent(new MouseEvent('mouseenter'))
+    await new Promise((r) => setTimeout(r, 20))
+    expect(items[1].classList.contains('is-hovering')).toBe(true)
+    wrapper.unmount()
+  })
+
   it('关闭态触发器键盘 Enter/Space/ArrowDown 打开下拉', async () => {
     for (const key of ['Enter', ' ', 'ArrowDown']) {
       const wrapper = mount(EbSelect, {

@@ -148,7 +148,7 @@
     color var(--ev-duration-fast) var(--ev-ease-in-out);
 }
 
-.ev-select__option:hover:not(.is-disabled),
+.ev-select__option:hover:not(.is-disabled):where(:not(.is-selected)),
 .ev-select__option.is-active:not(.is-disabled) {
   background-color: var(--ev-fill-1);
   color: var(--ev-text-primary);

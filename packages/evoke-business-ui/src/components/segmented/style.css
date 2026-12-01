@@ -115,7 +115,8 @@
   transition: color var(--eb-duration-fast) var(--eb-ease-out),
     background-color var(--eb-duration-fast) var(--eb-ease-out);
 }
-.eb-segmented__item:hover {
+/* 选中项由白色滑块承载，悬浮不再刷底色；禁用项不响应悬浮 */
+.eb-segmented__item:hover:not(.is-selected):not(.is-disabled) {
   background: var(--eb-fill-color);
 }
 .eb-segmented__item.is-selected {
