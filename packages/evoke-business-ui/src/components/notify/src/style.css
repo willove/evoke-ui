@@ -91,3 +91,39 @@
   opacity: 0;
   transform: translateX(-16px);
 }
+
+/* ─── 进度条（可选，随 duration 递减） ─── */
+.eb-notification.eb-notification .eb-notification__progress {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 100%;
+  height: 2px;
+  background-color: var(--eb-color-info);
+  transform-origin: left center;
+  animation-name: eb-notification-progress;
+  animation-timing-function: linear;
+  animation-fill-mode: forwards;
+  pointer-events: none;
+}
+.eb-notification.eb-notification.is-success .eb-notification__progress {
+  background-color: var(--eb-color-success);
+}
+.eb-notification.eb-notification.is-warning .eb-notification__progress {
+  background-color: var(--eb-color-warning);
+}
+.eb-notification.eb-notification.is-error .eb-notification__progress {
+  background-color: var(--eb-color-danger);
+}
+.eb-notification.eb-notification.is-info .eb-notification__progress {
+  background-color: var(--eb-color-info);
+}
+
+@keyframes eb-notification-progress {
+  from {
+    transform: scaleX(1);
+  }
+  to {
+    transform: scaleX(0);
+  }
+}

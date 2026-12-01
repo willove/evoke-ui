@@ -78,7 +78,9 @@ for (const file of files) {
       if (/(?<![\w-])ev-[a-z][a-z0-9]*(-[a-z0-9]+)*/.test(line)) violations.push(`${file}:${i + 1}  出现兄弟库 ev-* 命名（应使用 eb-*）: ${line.trim().slice(0, 100)}`)
       if (/\bEv[A-Z]/.test(line)) violations.push(`${file}:${i + 1}  出现兄弟库 Ev* 组件命名（应使用 Eb*）: ${line.trim().slice(0, 100)}`)
       if (/--ew-[a-z]/.test(line)) violations.push(`${file}:${i + 1}  出现兄弟库 --ew-* 令牌（应使用 --eb-*）: ${line.trim().slice(0, 100)}`)
-      if (/(?<![\w-])ew-[a-z][a-z0-9]*(-[a-z0-9]+)*/.test(line)) violations.push(`${file}:${i + 1}  出现兄弟库 ew-* 类名（应使用 eb-*）: ${line.trim().slice(0, 100)}`)
+      // cursor: ew-resize 是标准 CSS 关键字，不是兄弟库类名（ew- 前缀规则的唯一合法落点）
+      const isCssCursorKeyword = /cursor\s*:\s*ew-resize\b/.test(line)
+      if (/(?<![\w-])ew-[a-z][a-z0-9]*(-[a-z0-9]+)*/.test(line) && !isCssCursorKeyword) violations.push(`${file}:${i + 1}  出现兄弟库 ew-* 类名（应使用 eb-*）: ${line.trim().slice(0, 100)}`)
       if (/\bEw[A-Z]/.test(line)) violations.push(`${file}:${i + 1}  出现兄弟库 Ew* 组件命名: ${line.trim().slice(0, 100)}`)
     }
   })

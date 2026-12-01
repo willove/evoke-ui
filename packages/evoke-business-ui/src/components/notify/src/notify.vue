@@ -23,6 +23,12 @@
           <eb-icon name="close" :size="14" />
         </div>
       </div>
+      <div
+        v-if="progress && duration > 0"
+        class="eb-notification__progress"
+        :style="{ animationDuration: `${duration}ms` }"
+        aria-hidden="true"
+      />
     </div>
   </Transition>
 </template>
@@ -47,6 +53,8 @@ const props = defineProps({
   message: { type: String, default: '' },
   duration: { type: Number, default: 4500 },
   showClose: { type: Boolean, default: true },
+  /** 底部进度条：随 duration 走完，duration=0 时不显示 */
+  progress: { type: Boolean, default: false },
   html: { type: Boolean, default: false },
   position: {
     type: String,

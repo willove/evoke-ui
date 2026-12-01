@@ -25,6 +25,8 @@ export interface NotifyOptions {
   position?: NotifyPosition
   duration?: number
   showClose?: boolean
+  /** 底部进度条：随 duration 走完，duration=0 时不显示 */
+  progress?: boolean
   offset?: number
   onClose?: () => void
   [key: string]: unknown
@@ -127,12 +129,15 @@ function EbNotifyImpl(first: NotifyOptions | string, ...rest: unknown[]): Notify
   const type = options.type ?? 'info'
 
   const container = document.createElement('div')
+  // 容器自身也要抬到同一层级：fixed + z-index:0 会创建层叠上下文，
+  // 内部 .eb-notification 的 zIndex 只在容器内生效，遇到页面 fixed 顶栏会被盖住
+  const layerZIndex = nextZIndex()
   Object.assign(container.style, {
     position: 'fixed',
     top: '0',
     left: '0',
     pointerEvents: 'none',
-    zIndex: '0',
+    zIndex: String(layerZIndex),
   })
 
   const userOnClose = options.onClose
@@ -140,7 +145,7 @@ function EbNotifyImpl(first: NotifyOptions | string, ...rest: unknown[]): Notify
     ...options,
     type,
     position,
-    zIndex: nextZIndex(),
+    zIndex: layerZIndex,
     onClose: () => userOnClose?.(),
     onDestroy: () => destroyInstance(instance),
   })

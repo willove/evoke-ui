@@ -37,11 +37,23 @@
   </eb-space>
 </DemoBlock>
 
+## 进度条
+
+`progress: true` 在底部显示剩余时间进度条，随 `duration` 线性缩短，颜色跟随类型；`duration: 0` 的常驻通知不显示进度条。
+
+<DemoBlock>
+  <eb-space wrap>
+    <eb-button @click="$notify.success('上传完成', '3 秒后自动收起', { progress: true, duration: 3000 })">带进度（3s）</eb-button>
+    <eb-button @click="$notify.info('同步中', '进度条随剩余时间缩短', { progress: true, duration: 6000 })">带进度（6s）</eb-button>
+  </eb-space>
+</DemoBlock>
+
 <ApiTable title="Notify Options" :rows="[
   { name: 'title', desc: '通知标题', type: 'string', default: '' },
   { name: 'message', desc: '通知内容', type: 'string', default: '' },
   { name: 'type', desc: '类型，决定图标与配色', type: 'info | success | warning | error', default: 'info' },
   { name: 'duration', desc: '显示时长（毫秒），0 表示不自动关闭', type: 'number', default: '4500' },
+  { name: 'progress', desc: '底部进度条，随 duration 走完；duration=0 时不显示', type: 'boolean', default: 'false' },
   { name: 'showClose', desc: '显示关闭按钮', type: 'boolean', default: 'true' },
   { name: 'position', desc: '停靠位置（四角）', type: 'top-right | top-left | bottom-right | bottom-left', default: 'top-right' },
   { name: 'onClose', desc: '关闭回调（自动到期或手动关闭均触发）', type: '() => void', default: '—' },

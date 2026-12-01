@@ -166,6 +166,32 @@ describe('EbNotify 命令式 API', () => {
     await new Promise((r) => setTimeout(r, 320))
     expect(document.querySelector('.eb-notification')).toBeNull()
   })
+
+  it('progress：渲染进度条并按 duration 设定动画时长', () => {
+    EbNotify({ title: '带进度', duration: 3000, progress: true })
+    const bar = document.querySelector('.eb-notification__progress')
+    expect(bar).toBeTruthy()
+    expect(bar.getAttribute('style')).toContain('animation-duration: 3000ms')
+    expect(bar.getAttribute('aria-hidden')).toBe('true')
+  })
+
+  it('progress 默认关闭；duration=0 时不显示', () => {
+    EbNotify({ title: '无进度' })
+    expect(document.querySelector('.eb-notification__progress')).toBeNull()
+  })
+
+  it('progress：duration=0 常驻通知不渲染进度条', () => {
+    EbNotify({ title: '常驻', duration: 0, progress: true })
+    expect(document.querySelector('.eb-notification')).toBeTruthy()
+    expect(document.querySelector('.eb-notification__progress')).toBeNull()
+  })
+
+  it('progress：类型类决定进度条颜色', () => {
+    EbNotify.success('成功', '内容', { progress: true })
+    const el = document.querySelector('.eb-notification')
+    expect(el.classList.contains('is-success')).toBe(true)
+    expect(el.querySelector('.eb-notification__progress')).toBeTruthy()
+  })
 })
 
 describe('EbLoading 服务', () => {
