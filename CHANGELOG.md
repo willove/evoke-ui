@@ -2,7 +2,7 @@
 
 本库遵循 [Semantic Versioning](https://semver.org/)。
 
-## [未发布] — EbMenu 折叠态图标居中与文字清除
+## [business-ui 0.14.2] — 2026-12-06
 
 ### @wil-works/evoke-business-ui — 折叠菜单图标偏轴、文字残留（patch）
 

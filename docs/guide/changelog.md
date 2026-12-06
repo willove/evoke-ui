@@ -20,10 +20,21 @@ evoke-business-ui 的版本演进，最新在上。完整的变更明细（含�
 <script setup>
 const releases = [
   {
+    version: 'v0.14.2',
+    date: '2026-12-06',
+    title: '折叠菜单：图标落到中轴，文案写法不再残留',
+    latest: true,
+    bullets: [
+      '折叠态图标按 (容器宽 − 图标宽) / 2 定位，图标宽由组件实测：16/18/20/24px 都对准中轴，侧栏 64/80/自定义宽度无需配置',
+      '不用 justify-content:center——切换是瞬时的，实测折叠第一帧图标位移约 88px；padding 可过渡，收起全程与中轴漂移 ≤0.01px',
+      '菜单项文本节点（含 v-for 片段）统一归一化为 span：<eb-menu-item>文案</eb-menu-item> 与 <eb-sub-menu title="…"> 折叠后不再残留',
+      'EbAppLayout 折叠态清除菜单/logo/底部收起按钮的 10px 左右内缩，三个位置落同一条中轴；折叠态隐藏分组标题',
+    ],
+  },
+  {
     version: 'v0.14.1',
     date: '2026-12-01',
     title: '激活项不响应 hover：交互状态契约成文',
-    latest: true,
     bullets: [
       '激活/选中项不再接受指针 hover 的底色与字色改写：分段控制器、时间选择、纵向菜单、下拉选项统一收口',
       'Select 的键盘高亮仍保留底色（键盘用户的位置提示），仅在「指针悬浮 + 已选中」时抑制',
