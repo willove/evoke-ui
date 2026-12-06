@@ -13,9 +13,45 @@ scripts/.env.deploy
 **/.vitepress/cache/
 **/.vitepress/dist/
 
-# AI 工具工作目录（会话状态 / 记忆 / 计划 / 规范缓存，不随仓库发布）
+# AI 工具工作目录（会话状态 / 记忆 / 缓存 / 计划，不随仓库发布）
+#
+# 口径：只忽略各 Agent 在项目里留下的「运行时产物」。
+# 团队共享的规范与配置仍应入库，故意不忽略：
+#   AGENTS.md / CLAUDE.md / GEMINI.md / .cursor/rules / .claude/skills（.agents/ 按既有决定忽略）
+#   .github/copilot-instructions.md / .augment/rules / .mcp.json
 .mimosa/
 .workbuddy/
+.claude/settings.local.json
+.claude/projects/
+.claude/todos/
+.claude/statsig/
+.claude/shell-snapshots/
+.claude/*.log
+.codex/
+.gemini/
+.continue/
+.specstory/
+.windsurf/
+.codeium/
+.roo/
+.kiro/
+.cline/
+.zed/
+.qwen/
+.iflow/
+.openhands/
+.crush/
+.goose/
+.tabnine/
+.trae/
+.amp/
+.factory/
+.junie/
+# Aider：只忽略会话历史与索引缓存，.aider.conf.yml 属项目配置要入库
+.aider.chat.history.md
+.aider.input.history
+.aider.tags.cache.v*/
+.mcp.local.json
 
 # Playwright：测试产物不入 git（视觉基线 visual/**-snapshots/ 必须进 git）
 test-results/
