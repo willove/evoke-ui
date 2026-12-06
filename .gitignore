@@ -17,7 +17,7 @@ scripts/.env.deploy
 #
 # 口径：只忽略各 Agent 在项目里留下的「运行时产物」。
 # 团队共享的规范与配置仍应入库，故意不忽略：
-#   AGENTS.md / CLAUDE.md / GEMINI.md / .cursor/rules / .claude/skills（.agents/ 按既有决定忽略）
+#   AGENTS.md / CLAUDE.md / GEMINI.md / .cursor/rules / .claude/skills / .agents/skills
 #   .github/copilot-instructions.md / .augment/rules / .mcp.json
 .mimosa/
 .workbuddy/
@@ -64,7 +64,6 @@ coverage/
 .dev-docs/
 .zcode/
 
-.agents/
 plans/
 
 # pnpm 本地 store（自建 store-dir 时不要入库）
