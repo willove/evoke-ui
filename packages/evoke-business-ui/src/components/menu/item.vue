@@ -1,5 +1,6 @@
 <template>
   <li
+    ref="rootRef"
     class="eb-menu-item"
     :class="{ 'is-active': isActive, 'is-disabled': disabled }"
     role="menuitem"
@@ -7,7 +8,7 @@
     :aria-disabled="disabled || undefined"
     @click="handleClick"
   >
-    <slot />
+    <MenuLabel :nodes="labelNodes()" />
   </li>
 </template>
 
@@ -16,7 +17,17 @@
  * EbMenuItem — 菜单项
  * 点击 → 菜单根 select（含 indexPath）；router 模式由根负责跳转
  */
-import { inject, computed, watch } from 'vue'
+import { inject, computed, watch, useSlots, ref } from 'vue'
+import { normalizeMenuLabel, MenuLabel } from './label'
+import { useIconSize } from './iconSize'
+
+const slots = useSlots()
+/** 插槽文本统一包 span（折叠态文字收缩规则依赖 `> span`） */
+const labelNodes = () => normalizeMenuLabel(slots.default?.())
+
+// 折叠态图标居中要用图标实测宽度（写死尺寸会偏轴）
+const rootRef = ref(null)
+useIconSize(rootRef)
 
 const props = defineProps({
   index: { type: [String, Number], required: true },

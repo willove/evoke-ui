@@ -46,16 +46,23 @@ function onSelect(index, indexPath) {
 
 ## 折叠模式
 
-垂直菜单设 `collapse` 收窄为 64px 图标栏，子菜单转为右侧弹层；折叠后菜单项仅展示图标，需自备图标（子菜单同理，建议用图标替代文字标题）。运行时切换 `collapse` 后子菜单弹层方向会同步切换（展开向下、折叠向右）。
+垂直菜单设 `collapse` 收窄为图标栏，子菜单转为右侧弹层。运行时切换 `collapse` 后子菜单弹层方向会同步切换（展开向下、折叠向右）。
+
+折叠态的两条保障：
+
+- **图标落在容器中轴上**：位置按 `(内容宽 − 图标宽) / 2` 计算，图标宽由组件实测（`16 / 18 / 20 / 24` 都能居中），容器宽跟着侧栏实时宽度走——侧栏 64、80 或自定义宽度都无需额外配置。
+- **文案不用特意包 `<span>`**：菜单项的文本节点会被归一化成 `<span>` 再套用收缩规则，`<eb-sub-menu title="更多设置">` 这种只给属性的写法同样生效。折叠时文字宽度收到 0 并淡出，不会残留在图标栏里。
 
 <DemoBlock>
   <eb-menu collapse default-active="1" style="width: 64px;">
     <eb-menu-item index="1">
       <eb-icon name="home-filled" />
+      <span>工作台</span>
     </eb-menu-item>
     <eb-sub-menu index="2">
       <template #title>
         <eb-icon name="document" />
+        <span>订单管理</span>
       </template>
       <eb-menu-item index="2-1">订单列表</eb-menu-item>
       <eb-menu-item index="2-2">退款售后</eb-menu-item>

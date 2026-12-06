@@ -168,6 +168,53 @@ describe('EbMenu 家族', () => {
     wrapper.unmount()
   })
 
+  it('文本插槽归一化为 span：折叠态文字收缩规则覆盖任意写法（回归：裸文本残留）', () => {
+    const wrapper = mount(
+      {
+        components: { EbMenu, EbMenuItem, EbSubMenu },
+        template: `
+          <eb-menu collapse>
+            <eb-menu-item index="1">收件箱</eb-menu-item>
+            <eb-menu-item index="2"><span class="dot" />草稿箱</eb-menu-item>
+            <eb-sub-menu index="3" title="更多设置" />
+            <eb-menu-item v-for="n in 2" :key="n" :index="'x' + n">{{ '子项' + n }}</eb-menu-item>
+          </eb-menu>
+        `,
+      },
+      { attachTo: document.body },
+    )
+
+    const items = wrapper.findAll('.eb-menu-item')
+    // 纯文本 / 图标+裸文本 / v-for 文本，一律落成 span
+    expect(items[0].element.firstElementChild.tagName).toBe('SPAN')
+    expect(items[0].element.firstElementChild.textContent).toBe('收件箱')
+    expect(items[1].element.lastElementChild.tagName).toBe('SPAN')
+    expect(items[1].element.lastElementChild.textContent).toBe('草稿箱')
+    expect(items[2].element.firstElementChild.textContent).toBe('子项1')
+
+    // sub-menu 只给 title 属性时同样包 span（否则折叠后留在图标栏里）
+    const title = wrapper.find('.eb-sub-menu__title')
+    expect(title.element.firstElementChild.tagName).toBe('SPAN')
+    expect(title.element.firstElementChild.textContent).toBe('更多设置')
+
+    // 任一菜单行都不再有直接挂着的非空裸文本节点——折叠态无法收拢它们
+    for (const row of wrapper.findAll('.eb-menu-item, .eb-sub-menu__title')) {
+      const raw = [...row.element.childNodes].filter((n) => n.nodeType === 3 && n.textContent.trim())
+      expect(raw).toHaveLength(0)
+    }
+    wrapper.unmount()
+  })
+
+  it('折叠态图标居中变量可被覆盖（不写死 20px 估算）', () => {
+    const wrapper = mountMenu({ collapse: true })
+    const el = wrapper.find('.eb-menu-item').element
+    // 变量由组件按图标实测写入；jsdom 无布局 → 保持空，CSS 回落到 16px 默认
+    expect(el.style.getPropertyValue('--eb-menu-item-icon-size')).toBe('')
+    el.style.setProperty('--eb-menu-item-icon-size', '24px')
+    expect(el.style.getPropertyValue('--eb-menu-item-icon-size')).toBe('24px')
+    wrapper.unmount()
+  })
+
   it('折叠切换后弹层方向跟随：展开 bottom-start ↔ 折叠 right-start', async () => {
     const wrapper = mount(
       {

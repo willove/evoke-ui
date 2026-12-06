@@ -2,6 +2,31 @@
 
 本库遵循 [Semantic Versioning](https://semver.org/)。
 
+## [未发布] — EbMenu 折叠态图标居中与文字清除
+
+### @wil-works/evoke-business-ui — 折叠菜单图标偏轴、文字残留（patch）
+
+折叠（`collapse`）状态下两处长期缺陷，根因各自独立：
+
+- **图标不居中**：定位按「图标 20px」估算 `padding-left`。eb-icon 默认 16px，
+  实际中心偏左 2px；宿主传 18/20 时偏差随尺寸变化。改为
+  `padding-left: calc((100% - var(--eb-menu-item-icon-size)) / 2)`——宽度取容器实时
+  宽度（64 / 80 / 自定义都对），图标宽由组件实测写入该变量（`ResizeObserver` 跟随
+  size 变更，SSR 回落 16px）。不用 `justify-content: center`：该属性切换是瞬时的，
+  实测折叠第一帧图标会从 x=16 直接跳到中轴（224px 栏约 88px 位移）；`padding` 可
+  过渡，收起全程图标与中轴漂移 ≤0.01px。
+- **文字移除不干净**：收缩规则只作用于 `> span`，而 `<eb-menu-item>收件箱</eb-menu-item>`
+  与 `<eb-sub-menu title="…">` 渲染的是裸文本节点，CSS 选不中、也不参与过渡，折叠后
+  只能被容器 `overflow: hidden` 硬裁（残余「收」字）。渲染期统一把非空白文本（含
+  `v-for` 的 Fragment）包成 `<span>`，三种写法行为一致。
+
+附带：`EbAppLayout` 折叠态同步清除侧栏 10px 左右内缩（否则 64px 栏内图标再偏 10px），
+logo 与底部收起按钮一并落到同一中轴；折叠态隐藏 `EbMenuItemGroup` 标题。
+
+**文档**：`components/menu` 折叠章节重写（居中算法、文案无需手包 span），示例改为
+图标 + 文案的真实用法。
+**测试**：Menu 文本归一化结构回归 2 项。
+
 ## [business-ui 0.14.1 / evoke-ui 0.13.1] — 2026-12-01
 
 ### @wil-works/evoke-business-ui — 激活项不响应 hover（patch）

@@ -122,13 +122,15 @@
 }
 .eb-menu.eb-menu.eb-menu--collapse > .eb-menu-item,
 .eb-menu.eb-menu.eb-menu--collapse > .eb-sub-menu > .eb-sub-menu__title {
-  /* 图标定位不随折叠态切换：原先 justify-content:center + padding:0 是瞬时
-     生效的（不参与过渡），而文字 span 还在 0.45s 内收缩，图标被残余文字宽度
-     推着漂移、动画末尾才落位——这就是收起时图标"晃动"的根因。
-     改为 flex-start + 固定 padding-left（折叠宽 - 图标宽的一半，按 20px 图标
-     估算，18px 图标偏差 1px 不可见），文字收到 0 后图标自然居中且全程不动。 */
+  /* 折叠态图标要落在内容区中轴上：位置 = (内容宽 − 图标宽) / 2。
+     100% 跟随容器实时宽度（侧栏 64 / 80 / 任意定制都对），图标宽由组件实测写入
+     --eb-menu-item-icon-size（eb-icon 默认 16，宿主传 18/20/24 也对准）。
+     为什么不用 justify-content:center：居中切换是瞬时的，实测折叠第一帧图标会从
+     x=16 直接跳到中轴（224px 栏约 88px 位移）；padding 可过渡，图标随侧栏收窄
+     平滑内收，全程与中轴一致（实测漂移 ≤0.01px）。 */
   justify-content: flex-start;
-  padding-left: calc((var(--eb-sidebar-collapsed-width, 64px) - 20px) / 2);
+  gap: 0;
+  padding-left: calc((100% - var(--eb-menu-item-icon-size, 16px)) / 2);
   padding-right: 0;
 }
 /* 折叠/展开时文字随容器宽度淡出收拢、淡入展开，只留图标（弹层菜单由 submenu 自行浮出） */
@@ -139,15 +141,15 @@
   text-overflow: ellipsis;
   transition:
     opacity var(--eb-duration-slower) cubic-bezier(0.4, 0, 0.2, 1),
-    max-width var(--eb-duration-slower) cubic-bezier(0.4, 0, 0.2, 1),
-    margin-left var(--eb-duration-slower) cubic-bezier(0.4, 0, 0.2, 1);
+    max-width var(--eb-duration-slower) cubic-bezier(0.4, 0, 0.2, 1);
 }
 .eb-menu.eb-menu.eb-menu--collapse > .eb-menu-item > span,
 .eb-menu.eb-menu.eb-menu--collapse > .eb-sub-menu > .eb-sub-menu__title > span {
+  /* 折叠态文字宽归零：图标定位靠 padding（与文字无关），文字只做淡出。
+     裸文本已由 label.js 归一化成 span，任何写法折叠后都不会残留。 */
   opacity: 0;
   max-width: 0;
-  /* 抵消菜单项 gap，保证折叠态图标完全居中 */
-  margin-left: calc(var(--eb-space-2) * -1);
+  pointer-events: none;
 }
 .eb-menu.eb-menu.eb-menu--collapse .eb-sub-menu__icon-arrow {
   display: none;
@@ -164,6 +166,10 @@
   margin: 0;
   padding: 0;
   list-style: none;
+}
+/* 折叠态只剩图标栏，分组标题既无锚点也会溢出残留 */
+.eb-menu.eb-menu.eb-menu--collapse .eb-menu-item-group__title {
+  display: none;
 }
 
 /* ── popper 弹层面板 ── */

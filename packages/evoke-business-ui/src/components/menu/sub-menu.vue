@@ -15,7 +15,7 @@
       :tabindex="disabled ? -1 : 0"
       @click="handleTitleClick"
     >
-      <slot name="title">{{ title }}</slot>
+      <MenuLabel :nodes="titleNodes()" />
       <eb-icon class="eb-sub-menu__icon-arrow" name="arrow-down" :size="12" />
     </div>
 
@@ -52,8 +52,10 @@
  * 垂直未折叠 → inline 高度展开；水平 / 折叠垂直 → Teleport 弹层（hover/click 触发）；
  * 弹层方向随折叠态切换：折叠 → right-start，展开 → bottom-start（双定位实例按 collapse 切换）
  */
-import { inject, computed, ref, toRef, provide, watch, nextTick, onBeforeUnmount } from 'vue'
+import { inject, computed, ref, toRef, provide, watch, nextTick, onBeforeUnmount, useSlots, h } from 'vue'
 import EbIcon from '../icon/index.vue'
+import { normalizeMenuLabel, MenuLabel } from './label'
+import { useIconSize } from './iconSize'
 import { useFloating } from '../../composables/useFloating'
 import { useZIndex } from '../../composables/useZIndex'
 
@@ -68,6 +70,14 @@ const props = defineProps({
 
 const ctx = inject('menuContext', null)
 const parentPath = inject('menuPath', [])
+
+const slots = useSlots()
+/**
+ * 标题节点：有 #title 插槽用插槽（文本同样归一化），否则把 title 属性包成 span——
+ * 裸文本节点折叠时选不中、也不参与淡出，会留在 64px 栏里（历史缺陷）
+ */
+const titleNodes = () =>
+  slots.title ? normalizeMenuLabel(slots.title()) : normalizeMenuLabel([h('span', null, props.title)])
 
 const indexPath = computed(() => [...parentPath, props.index])
 const isOpen = computed(() => !!ctx?.isSubmenuOpen?.(props.index))
@@ -93,6 +103,9 @@ watch(
 const popOpen = ref(false)
 const titleRef = ref(null)
 const floatingRef = ref(null)
+
+// 折叠态标题行图标居中要用实测宽度（同 EbMenuItem）
+useIconSize(titleRef)
 
 const { zIndex, next: nextZIndex } = useZIndex()
 // useFloating 的 placement 在 setup 期一次性捕获、运行时不可变（computePosition 直读捕获值），

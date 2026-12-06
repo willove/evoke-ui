@@ -87,6 +87,26 @@
   color: var(--eb-sidebar-text-active, var(--eb-color-primary));
   font-weight: var(--eb-font-weight-semibold);
 }
+/* 折叠态必须去掉菜单左右内缩：64px 栏里再减 10px×2，图标会偏离中轴 10px */
+.eb-layout__sidebar--collapsed .eb-menu {
+  padding-left: 0;
+  padding-right: 0;
+}
+/* 同一条中轴：折叠后 logo 与底部收起按钮也不该留着展开态的左右内缩 */
+.eb-layout__sidebar--collapsed .eb-layout__logo {
+  padding-left: 0;
+  padding-right: 0;
+  justify-content: center;
+}
+.eb-layout__sidebar--collapsed .eb-layout__sidebar-footer {
+  padding-left: 0;
+  padding-right: 0;
+}
+.eb-layout__sidebar--collapsed .eb-layout__collapse-btn {
+  justify-content: center;
+  padding-left: 0;
+  padding-right: 0;
+}
 
 .eb-layout__sidebar-footer {
   padding: var(--eb-space-3) 10px;
