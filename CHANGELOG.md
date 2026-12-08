@@ -4,6 +4,27 @@
 
 ## [Unreleased]
 
+### @wil-works/evoke-charts — 类目轴末位标签
+
+- **修复**：类目轴与 K 线轴按步长抽稀标签时强制保留末位，末位不在步长网格上就会与前一个保留的标签只隔不到一步而叠字。现在离末位不足一个步长的网格标签让位，首末仍必留，相邻标签至少隔一个步长。
+
+## [business-ui 1.0.0] — 2026-12-09
+
+### @wil-works/evoke-business-ui@1.0.0 — 正式版：NG 外观成为默认主题、原版降级为 old 与大版本清理
+
+**Breaking / 迁移说明**
+
+- **NG 外观转正为 1.0 默认外观**：`ng-tokens.css` 与 `ng-base.css` 作用域由 `html.eb-ng-theme` 切换为 `html:not(.eb-old-theme)`，默认引入 `@wil-works/evoke-business-ui/styles` 即生效；原 0.x 蓝色外观保留为 `old` 兼容模式，在 `<html>` 上添加 `eb-old-theme` 类即可完整恢复。
+- **历史负债清理**：移除 `EbListy`、移除 `EvChart` 双注册（统一使用 `EbChart`）、移除 `EbLoading.fullscreen`、`EbMessage/EbNotify.closeAll`、`generatePrimaryRamp`、`applyThemeColor` 第二参元素重载；清理 `EbPagination`（`current`/`small`/对象 `v-model`）、`EbTabs`（`activeTab`）、`EbTable`（`doLayout`）、`EbCheckbox`（改名 `trueValue`/`falseValue`）、`EbText/Link/StatusTag`（`type="error"`）、`EbLink`（布尔 `underline`）、`EbTree`（`node.data`）、`v-permission`（`mode: 'remove'`）、`EbCarousel`（`type="card"`）、`EbIcon`（`:icon`/`pascalToKebab`/`iconfont`）等旧兼容接口。
+- **文档站主/旧切换**：文档站主入口（`/`）全面升级为 v1.0 新版（含交互演示首页、`⌘K` 键盘搜索、右侧本页目录、面包屑与上下篇，默认加载 NG 示例）；0.x 旧版外观与旧版示例整体迁至 `/old/` 独立存档入口（`pnpm docs:old:build` / `deploy-docs.sh business-old`）。
+
+**四轮修复与组合工作台增强**
+
+- 修复 `EbTable` 普通对象勾选/展开状态同步问题并补齐行选中高亮；`EbDataTable` 默认操作列宽 `136px`；`EbDrawer` 新增 `bordered`（圆角浮层外边框）与 `modalBlur`（遮罩虚化）属性。
+- 工作台与看板响应式增强：窄屏下 `EbDataWorkspace` 挂件区与 `EbBoard` 分列看板自动折行显示，消除横向滚动；全屏工作台默认铺满容器零外框。
+- 修复 `EbAppLayout` / `EbAppShell` / `EbMenu` 窄屏抽屉强制展开与桌面折叠态分组菜单图标对齐及选中收起 popper；修复 `EbSelect` / `EbDatePicker` 移动端底部面板 `appendToBody`、遮罩/按钮/Esc 退出与中文标签回显。
+- 应用示例建立双版隔离机制（`docs/.vitepress/example-editions.mjs` + `@example-page/<key>`），完成第 1 批（`approval` / `dashboard` / `crud-list`）NG 重构并保留旧版隔离存档。
+
 ### @wil-works/evoke-business-ui — NG 组合组件与参考实现
 
 **新增**
@@ -173,11 +194,7 @@
 - 引导组件的文档演示此前没有放引导本身，「开始引导」点了没反应；演示补成两步引导。
 - 构建产物里 14 个组件页在浏览器控制台报水合不一致（默认外观下同样出现）。除组件侧的三处修正外，文档演示里依赖当前时间、依赖浏览器状态或把块级组件包在段落里的写法已逐个改掉；116 页现在是 0 条告警。
 - 文档站第二轮与三轮反馈清理与演示修复：移除已废弃的 `List` 文档页及 7 个对话旧路径跳转桩；清理过时 API 写法并全站同步新 API（`Pagination`、`Checkbox`、`Link`/`Text`/`StatusTag`、`Tree`/`TreeSelect`、`VirtualList`、`Icon`、`StatCard`、`FloatButton`、`TablePage` 等）；修复 `Loading` / `Slider` / `Carousel` / `Backtop` / `Affix` / `Anchor` / `PageHeader` / `TablePage` 演示问题。
-- 测试：全量 2712 项通过（158 个文件），三/四轮同步清理废弃兼容用例并补齐 FloatButtonGroup 尺寸对齐、TablePage `fit=false` / 列筛选、Table 普通对象勾选、Select 失焦单占位、DatePicker 非受控选值、Statistic 按位淡变、StatCard 30 行进位翻动与 Drawer 外边框/虚化属性测试。
-
-### @wil-works/evoke-charts — 类目轴末位标签
-
-- **修复**：类目轴与 K 线轴按步长抽稀标签时强制保留末位，末位不在步长网格上就会与前一个保留的标签只隔不到一步而叠字。现在离末位不足一个步长的网格标签让位，首末仍必留，相邻标签至少隔一个步长。
+- 测试：全量 2717 项通过（158 个文件），补齐组件契约、工作台、菜单抽屉、移动端底部面板与文档站版本守卫回归用例。
 
 ## [business-ui 0.14.2] — 2026-12-06
 

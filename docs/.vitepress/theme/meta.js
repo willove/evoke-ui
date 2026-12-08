@@ -338,6 +338,6 @@ export const ALL_COMPONENTS = CATEGORIES.flatMap((c) =>
 /** 主题色与品牌 */
 export const BRAND = {
   name: 'Evoke Business UI',
-  primary: '#175DFF',
-  version: '0.14.2',
+  primary: '#5a5bdc',
+  version: '1.0.0',
 }

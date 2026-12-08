@@ -1,8 +1,6 @@
 # @wil-works/evoke-business-ui
 
-> **⚠️ 本包正在开发迭代中，尚未发布正式版：API、组件与视觉细节可能随版本调整，请勿用于生产环境。**
-
-面向中后台管理界面的 Vue 3 组件库：150+ 通用组件与 8 个业务场景组件（筛选表单 / 数据表格 / 状态标签 / 双行单元格 / 详情描述 / 导入导出面板 / 审计时间线 / 列设置），内置图标体系与暗色模式。图表能力由独立包 `@wil-works/evoke-charts` 提供，两库样式已打通主题适配。
+面向中后台管理界面的 Vue 3 组件库：150+ 基础与业务组件（含应用壳、任务工作区、分列看板、上下文面板、筛选表单、数据表格、状态标签、双行单元格、详情描述、导入导出面板、审计时间线、列设置等），内置图标与明暗双主题。图表能力由独立包 `@wil-works/evoke-charts` 提供，两库样式已打通主题适配。
 
 [![npm](https://img.shields.io/npm/v/@wil-works/evoke-business-ui.svg)](https://www.npmjs.com/package/@wil-works/evoke-business-ui) · **在线文档**：[evoke-business-ui.wil-works.com](https://evoke-business-ui.wil-works.com)
 
@@ -61,7 +59,7 @@ import '@wil-works/evoke-business-ui/styles'
 
 ## 图标
 
-内置 433 个常用单色图标（Remix 形状，`currentColor` 跟随文字色，覆盖商务/财务/品牌 Logo/开发/设备等类目）：
+内置 441 个常用单色图标（Remix 形状，`currentColor` 跟随文字色，覆盖商务/财务/品牌 Logo/开发/设备等类目）：
 
 ```vue
 <eb-icon name="search" :size="16" />
@@ -92,31 +90,32 @@ import '@wil-works/evoke-charts/styles'
 
 ## 主题与暗色
 
-默认主色为商务蓝 `#175DFF`。在全局样式中覆盖变量即可换肤，`html.dark` 类名切换暗色模式：
+1.0 起默认采用新版外观：主按钮为石墨黑，强调主色为靛蓝 `#5a5bdc`（暗色 `#7c7cf2`）。在全局样式中覆盖变量或调用 `setPrimaryColor` 即可换肤，`html.dark` 类名切换暗色模式：
 
-```css
-:root {
-  --eb-color-primary: #175dff;         /* 主色 */
-  --eb-color-primary-light-3: #5c89ff; /* hover 等状态色一并覆盖 */
-}
+```js
+import { setPrimaryColor } from '@wil-works/evoke-business-ui'
+
+setPrimaryColor('#175dff')
 ```
 
-## NG 组合组件
+如需保留 0.x 旧版外观（蓝色主按钮与旧刻度），在 `<html>` 上添加 `eb-old-theme` 类即可完整退回：
 
-NG 提供六个只负责结构的组合组件，不替代基础组件，也不拥有业务数据：
+```js
+document.documentElement.classList.add('eb-old-theme')
+```
 
-- `EbAppShell`：应用壳。浮层窗口、可分组可嵌套的侧栏导航、顶栏（返回 / 面包屑 / 搜索 / 页面动作 / 主操作）与内容区。
+## 工作区与组合组件
+
+1.0 提供六个只负责结构的组合组件，不替代基础组件，也不拥有业务数据：
+
+- `EbAppShell`：应用壳。可分组可嵌套的侧栏导航、顶栏（返回 / 面包屑 / 搜索 / 页面动作 / 主操作）与内容区。
 - `EbDataWorkspace`：任务工作区。页头、挂件区、视图切换、筛选、选择栏、加载 / 空 / 异常状态与上下文面板；桌面宽度下面板停靠在右侧，页头到主内容整体让位。
 - `EbInspector`：上下文面板。桌面停靠在内容区右侧，窄屏转为抽屉；Esc 关闭后焦点回到触发元素。
 - `EbWidget`：挂件卡。图标标题、可选说明与右上角的放大、更多，正文自行填充。
-- `EbBoard`：分列看板。列头与列体；每排列数随容器宽度决定，放不下的列整列滚动。
+- `EbBoard`：分列看板。列头与列体；窄屏自动折行显示。
 - `EbBoardCard`：看板卡片。编号与优先级、标题与补充信息、上级、截止、负责人与评论日期，点击即选中。
 
-在 `<html>` 上加 `eb-ng-theme` 类后，页面进入 NG 外观：主按钮为石墨黑，紫色只用于链接、焦点、选中与数据图形；字号、圆角、阴影、控件高度与动效时长整体换到 NG 刻度。明暗主题与紧凑密度照常切换，不加这个类时组件保持原样：
-
-```js
-document.documentElement.classList.add('eb-ng-theme')
-```
+安装并引入 `@wil-works/evoke-business-ui/styles` 后直接可用，明暗主题与紧凑密度照常切换：
 
 ```vue
 <eb-app-shell

@@ -13,6 +13,7 @@ import EvokeChat from '@wil-works/evoke-chat'
 import '@wil-works/evoke-chat/styles'
 import { EvokeCharts } from '@wil-works/evoke-charts'
 import './style.css'
+import './ng-docs.css'
 
 /**
  * 自定义主题 — 文档站布局

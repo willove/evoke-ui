@@ -298,6 +298,7 @@ export function clearThemeConfig(): void {
 
 /** 常用主题色预设，可直接生成换色选项 */
 export const EB_THEME_PRESETS: EbThemePreset[] = [
+  { name: '靛蓝', value: '#5a5bdc' },
   { name: '湛蓝', value: '#175dff' },
   { name: '翡翠绿', value: '#0fa968' },
   { name: '琥珀橙', value: '#f08c00' },

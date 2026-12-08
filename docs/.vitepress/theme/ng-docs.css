@@ -1,0 +1,1941 @@
+/* ═══════════════════════════════════════════════════════════════════════════
+   Evoke Business UI · v1.0 正式版文档站样式（html:not(.eb-old-theme) 生效）
+   双版隔离：在 html 上添加 eb-old-theme 类即退出全部规则，旧版文档站（/old/）零受影响
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+html:not(.eb-old-theme) {
+  --bd-devwarn-h: 0px;
+  --bd-primary: #5a5bdc;
+  --bd-primary-hover: #4a4bc8;
+  --bd-primary-active: #3e3fb3;
+  --bd-primary-bg: #eeecfb;
+  --bd-text: #18181b;
+  --bd-text-secondary: #52525b;
+  --bd-text-tertiary: #8b8d97;
+  --bd-border: #e4e4e9;
+  --bd-border-light: #f0f0f3;
+  --bd-bg: #ffffff;
+  --bd-bg-secondary: #fafafa;
+  --bd-bg-subtle: #f4f5f7;
+  --bd-action-bg: #1c1c1e;
+  --bd-action-hover: #2c2c30;
+  --bd-action-text: #ffffff;
+  --bd-header-h: 56px;
+  --bd-sidebar-w: 248px;
+  --bd-toc-w: 204px;
+  --bd-radius: 10px;
+}
+
+html:not(.eb-old-theme).dark {
+  --bd-primary: #7c7cf2;
+  --bd-primary-hover: #9393f7;
+  --bd-primary-active: #6868e4;
+  --bd-primary-bg: rgba(124, 124, 242, 0.14);
+  --bd-text: #f2f2f5;
+  --bd-text-secondary: #9b9ca6;
+  --bd-text-tertiary: #6e6f7a;
+  --bd-border: #2c2c34;
+  --bd-border-light: #222228;
+  --bd-bg: #0e0e11;
+  --bd-bg-secondary: #131317;
+  --bd-bg-subtle: #1a1a20;
+  --bd-action-bg: #f2f2f5;
+  --bd-action-hover: #ffffff;
+  --bd-action-text: #121215;
+}
+
+/* ── 顶部警示条：NG 下收为克制微暖中性提示，不抢首页与文档重心 ── */
+html:not(.eb-old-theme) .bd-devwarn {
+  min-height: 32px;
+  padding: 5px 16px;
+  font-size: 12px;
+  color: #6b5835;
+  background: #faf8f4;
+  border-bottom: 1px solid #ede8dd;
+}
+
+html:not(.eb-old-theme).dark .bd-devwarn {
+  color: #d4b987;
+  background: #171512;
+  border-bottom-color: #28241d;
+}
+
+/* ── 毛玻璃极简顶栏 ── */
+html:not(.eb-old-theme) .bd-header {
+  background: rgba(255, 255, 255, 0.84);
+  backdrop-filter: saturate(160%) blur(12px);
+  -webkit-backdrop-filter: saturate(160%) blur(12px);
+  border-bottom: 1px solid var(--bd-border-light);
+}
+
+html:not(.eb-old-theme).dark .bd-header {
+  background: rgba(14, 14, 17, 0.82);
+}
+
+html:not(.eb-old-theme) .bd-header__inner {
+  max-width: 1440px;
+  padding: 0 24px;
+  gap: 14px;
+}
+
+html:not(.eb-old-theme) .bd-logo {
+  gap: 8px;
+}
+
+html:not(.eb-old-theme) .bd-logo__mark {
+  width: 24px;
+  height: 24px;
+  display: inline-grid;
+  place-items: center;
+  border-radius: 7px;
+  background: linear-gradient(135deg, #5a5bdc 0%, #8f7bf2 60%, #c9a6f5 100%);
+  color: #ffffff;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  flex-shrink: 0;
+}
+
+html:not(.eb-old-theme) .bd-logo__name {
+  font-size: 14.5px;
+  font-weight: 650;
+  letter-spacing: -0.02em;
+}
+
+html:not(.eb-old-theme) .bd-logo__version {
+  padding: 1px 6px;
+  border-radius: 5px;
+  background: var(--bd-bg-subtle);
+  border: 1px solid var(--bd-border-light);
+  color: var(--bd-text-secondary);
+  font-family: var(--bd-mono);
+  font-size: 11px;
+  font-weight: 500;
+}
+
+/* 导航去冗余小图标，用克制排印与底部发丝指示器说话 */
+html:not(.eb-old-theme) .bd-nav {
+  margin-left: 16px;
+  gap: 2px;
+}
+
+html:not(.eb-old-theme) .bd-nav__icon {
+  display: none;
+}
+
+html:not(.eb-old-theme) .bd-nav__item {
+  padding: 0 11px;
+  font-size: 13.5px;
+  font-weight: 450;
+  color: var(--bd-text-secondary);
+}
+
+html:not(.eb-old-theme) .bd-nav__item:hover {
+  color: var(--bd-text);
+}
+
+html:not(.eb-old-theme) .bd-nav__item.is-active {
+  color: var(--bd-text);
+  font-weight: 600;
+}
+
+html:not(.eb-old-theme) .bd-nav__item.is-active::after {
+  left: 11px;
+  right: 11px;
+  height: 1.5px;
+  background: var(--bd-text);
+}
+
+html:not(.eb-old-theme) .bd-nav__panel {
+  padding: 6px;
+  border: 1px solid var(--bd-border);
+  border-radius: 10px;
+  box-shadow: 0 16px 40px rgba(26, 22, 44, 0.12), 0 2px 8px rgba(26, 22, 44, 0.05);
+}
+
+html:not(.eb-old-theme) .bd-nav__panel-item:hover {
+  background: var(--bd-bg-subtle);
+  color: var(--bd-text);
+}
+
+/* ── 顶栏搜索（内置 ⌘K 提示 + 方向键导航） ── */
+html:not(.eb-old-theme) .bd-search__input {
+  width: 214px;
+  height: 32px;
+  padding: 0 42px 0 30px;
+  border: 1px solid var(--bd-border-light);
+  border-radius: 7px;
+  background: var(--bd-bg-subtle);
+  font-size: 12.5px;
+}
+
+html:not(.eb-old-theme) .bd-search__input:hover {
+  border-color: var(--bd-border);
+}
+
+html:not(.eb-old-theme) .bd-search__input:focus {
+  width: 268px;
+  background: var(--bd-bg);
+  border-color: var(--bd-primary);
+  box-shadow: 0 0 0 2px var(--bd-primary-bg);
+}
+
+html:not(.eb-old-theme) .bd-search__kbd {
+  position: absolute;
+  right: 7px;
+  height: 18px;
+  padding: 0 5px;
+  display: inline-grid;
+  place-items: center;
+  border: 1px solid var(--bd-border);
+  border-radius: 4px;
+  background: var(--bd-bg);
+  color: var(--bd-text-tertiary);
+  font-family: var(--bd-font);
+  font-size: 10.5px;
+  line-height: 1;
+  pointer-events: none;
+}
+
+html:not(.eb-old-theme) .bd-search__results {
+  top: 38px;
+  min-width: 300px;
+  left: auto;
+  right: 0;
+  padding: 6px;
+  border: 1px solid var(--bd-border);
+  border-radius: 10px;
+  box-shadow: 0 16px 40px rgba(26, 22, 44, 0.14), 0 2px 8px rgba(26, 22, 44, 0.06);
+}
+
+html:not(.eb-old-theme) .bd-search__result {
+  padding: 8px 10px;
+  border-radius: 7px;
+}
+
+html:not(.eb-old-theme) .bd-search__result:hover,
+html:not(.eb-old-theme) .bd-search__result.is-selected {
+  background: var(--bd-bg-subtle);
+}
+
+html:not(.eb-old-theme) .bd-search__result.is-selected .bd-search__result-name {
+  color: var(--bd-primary);
+}
+
+/* 顶栏右侧动作按钮：克制中性描边，悬停不跳强调色 */
+html:not(.eb-old-theme) .bd-header__btn {
+  width: 30px;
+  height: 30px;
+  border-color: transparent;
+  border-radius: 7px;
+  color: var(--bd-text-secondary);
+}
+
+html:not(.eb-old-theme) .bd-header__btn:hover {
+  border-color: transparent;
+  background: var(--bd-bg-subtle);
+  color: var(--bd-text);
+}
+
+html:not(.eb-old-theme) .bd-header__ng {
+  height: 28px;
+  padding: 0 9px;
+  border-radius: 6px;
+  font-size: 11.5px;
+}
+
+/* ── 主体三栏（侧栏 + 正文 + 右侧本页目录） ── */
+html:not(.eb-old-theme) .bd-body {
+  max-width: 1440px;
+}
+
+html:not(.eb-old-theme) .bd-sidebar {
+  background: var(--bd-bg-secondary);
+  border-right: 1px solid var(--bd-border-light);
+  padding: 18px 12px 48px;
+}
+
+html:not(.eb-old-theme) .bd-sidebar__filter {
+  height: 30px;
+  padding: 0 10px;
+  margin-bottom: 14px;
+  border: 1px solid var(--bd-border-light);
+  border-radius: 6px;
+  background: var(--bd-bg);
+  font-size: 12.5px;
+}
+
+html:not(.eb-old-theme) .bd-sidebar__filter:focus {
+  border-color: var(--bd-primary);
+  box-shadow: 0 0 0 2px var(--bd-primary-bg);
+}
+
+html:not(.eb-old-theme) .bd-sidebar__group {
+  margin-bottom: 18px;
+}
+
+html:not(.eb-old-theme) .bd-sidebar__group-title {
+  padding: 4px 10px 5px;
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  text-transform: none;
+  color: var(--bd-text-tertiary);
+}
+
+html:not(.eb-old-theme) .bd-sidebar__link {
+  padding: 6px 10px;
+  border-radius: 6px;
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--bd-text-secondary);
+}
+
+html:not(.eb-old-theme) .bd-sidebar__link:hover {
+  background: var(--bd-bg-subtle);
+  color: var(--bd-text);
+}
+
+html:not(.eb-old-theme) .bd-sidebar__link.is-active {
+  background: #ececef;
+  color: var(--bd-text);
+  font-weight: 600;
+}
+
+html:not(.eb-old-theme).dark .bd-sidebar__link.is-active {
+  background: #23232a;
+  color: var(--bd-text);
+}
+
+html:not(.eb-old-theme) .bd-sidebar__link.is-active .bd-sidebar__link-en {
+  color: var(--bd-text-secondary);
+  opacity: 0.85;
+}
+
+/* 正文容器与右侧 TOC 并排 */
+html:not(.eb-old-theme) .bd-content:not(.is-home) {
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 44px;
+  padding: 32px 40px 88px;
+}
+
+html:not(.eb-old-theme) .bd-doc {
+  flex: 1 1 860px;
+  max-width: 860px;
+  min-width: 0;
+}
+
+/* ── 文档页眉：分区面包屑（左）+ 平台兼容胶囊（右）同一行 ── */
+html:not(.eb-old-theme) .ng-doc-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  min-height: 26px;
+  margin-bottom: 12px;
+}
+
+html:not(.eb-old-theme) .ng-doc-crumb {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12.5px;
+  color: var(--bd-text-tertiary);
+}
+
+html:not(.eb-old-theme) .ng-doc-meta .plat-compat {
+  margin-bottom: 0;
+  padding: 3px 10px;
+  border-color: var(--bd-border-light);
+  border-radius: 999px;
+  background: var(--bd-bg-secondary);
+}
+
+html:not(.eb-old-theme) .ng-doc-crumb__sep {
+  opacity: 0.45;
+}
+
+html:not(.eb-old-theme) .ng-doc-crumb__cur {
+  color: var(--bd-text-secondary);
+  font-weight: 500;
+}
+
+/* ── 正文排版提级 ── */
+html:not(.eb-old-theme) .bd-doc h1 {
+  margin: 0 0 10px;
+  font-size: 30px;
+  font-weight: 650;
+  letter-spacing: -0.03em;
+  line-height: 1.25;
+}
+
+html:not(.eb-old-theme) .bd-doc h2 {
+  margin: 40px 0 14px;
+  padding-bottom: 8px;
+  font-size: 19px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  border-bottom: 1px solid var(--bd-border-light);
+  scroll-margin-top: calc(var(--bd-top) + 20px);
+}
+
+html:not(.eb-old-theme) .bd-doc h3 {
+  margin: 26px 0 10px;
+  font-size: 15.5px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  scroll-margin-top: calc(var(--bd-top) + 20px);
+}
+
+html:not(.eb-old-theme) .bd-doc > p,
+html:not(.eb-old-theme) .bd-doc div > p:not([class*='eb-']) {
+  font-size: 14px;
+  line-height: 1.75;
+  color: var(--bd-text-secondary);
+}
+
+html:not(.eb-old-theme) .bd-doc blockquote {
+  margin: 14px 0 20px;
+  padding: 11px 16px;
+  border-left: 2px solid var(--bd-primary);
+  border-radius: 0 8px 8px 0;
+  background: var(--bd-bg-secondary);
+  color: var(--bd-text-secondary);
+  font-size: 13.5px;
+}
+
+html:not(.eb-old-theme) .bd-doc :not(pre) > code:not([class*='eb-']) {
+  padding: 1.5px 6px;
+  border: 1px solid var(--bd-border-light);
+  border-radius: 5px;
+  background: var(--bd-bg-subtle);
+  color: var(--bd-text);
+  font-size: 12.5px;
+}
+
+html:not(.eb-old-theme) [class*='language-'] {
+  border: 1px solid var(--bd-border-light);
+  border-radius: 10px;
+  background: var(--bd-bg-secondary);
+}
+
+/* ── 右侧 Sticky 本页目录（TOC） ── */
+html:not(.eb-old-theme) .ng-toc {
+  position: sticky;
+  top: calc(var(--bd-top) + 28px);
+  width: var(--bd-toc-w);
+  flex-shrink: 0;
+  max-height: calc(100vh - var(--bd-top) - 56px);
+  overflow-y: auto;
+  padding-left: 16px;
+  border-left: 1px solid var(--bd-border-light);
+}
+
+html:not(.eb-old-theme) .ng-toc__title {
+  margin-bottom: 10px;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--bd-text-tertiary);
+  letter-spacing: 0.02em;
+}
+
+html:not(.eb-old-theme) .ng-toc__list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+html:not(.eb-old-theme) .ng-toc__link {
+  position: relative;
+  display: block;
+  padding: 4px 0;
+  font-size: 12.5px;
+  line-height: 1.45;
+  color: var(--bd-text-tertiary);
+  text-decoration: none;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  transition: color 0.14s;
+}
+
+html:not(.eb-old-theme) .ng-toc__link.is-sub {
+  padding-left: 12px;
+  font-size: 12px;
+}
+
+html:not(.eb-old-theme) .ng-toc__link:hover {
+  color: var(--bd-text);
+}
+
+html:not(.eb-old-theme) .ng-toc__link.is-active {
+  color: var(--bd-text);
+  font-weight: 550;
+}
+
+html:not(.eb-old-theme) .ng-toc__link.is-active::before {
+  content: '';
+  position: absolute;
+  left: -17px;
+  top: 4px;
+  bottom: 4px;
+  width: 2px;
+  border-radius: 2px;
+  background: var(--bd-primary);
+}
+
+@media (max-width: 1240px) {
+  html:not(.eb-old-theme) .ng-toc {
+    display: none;
+  }
+}
+
+/* ── 页底上一篇 / 下一篇 ── */
+html:not(.eb-old-theme) .ng-pager {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 56px;
+  padding-top: 24px;
+  border-top: 1px solid var(--bd-border-light);
+}
+
+html:not(.eb-old-theme) .ng-pager__card {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 14px 16px;
+  border: 1px solid var(--bd-border-light);
+  border-radius: 10px;
+  background: var(--bd-bg);
+  text-decoration: none;
+  transition: border-color 0.15s, background-color 0.15s;
+}
+
+html:not(.eb-old-theme) .ng-pager__card:hover {
+  border-color: var(--bd-border);
+  background: var(--bd-bg-secondary);
+}
+
+html:not(.eb-old-theme) .ng-pager__card--next {
+  text-align: right;
+  grid-column: 2;
+}
+
+html:not(.eb-old-theme) .ng-pager__label {
+  font-size: 11.5px;
+  color: var(--bd-text-tertiary);
+}
+
+html:not(.eb-old-theme) .ng-pager__title {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--bd-text);
+}
+
+@media (max-width: 640px) {
+  html:not(.eb-old-theme) .ng-pager {
+    grid-template-columns: 1fr;
+  }
+  html:not(.eb-old-theme) .ng-pager__card--next {
+    grid-column: auto;
+    text-align: left;
+  }
+}
+
+/* ── DemoBlock NG 视觉提级 ── */
+html:not(.eb-old-theme) .demo-block {
+  margin: 18px 0 26px;
+  border: 1px solid var(--bd-border-light);
+  border-radius: 10px;
+  background: var(--bd-bg);
+  box-shadow: 0 1px 2px rgba(26, 22, 44, 0.03);
+}
+
+html:not(.eb-old-theme) .demo-block__preview {
+  padding: 30px 26px;
+  background: var(--bd-bg);
+}
+
+html:not(.eb-old-theme) .demo-block__source {
+  border-top: 1px solid var(--bd-border-light);
+}
+
+html:not(.eb-old-theme) .demo-block__toolbar {
+  padding: 7px 14px;
+  background: var(--bd-bg-secondary);
+  border-bottom: 0;
+}
+
+html:not(.eb-old-theme) .demo-block__toggle {
+  padding: 4px 10px;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--bd-text-secondary);
+  font-size: 12px;
+  font-weight: 500;
+}
+
+html:not(.eb-old-theme) .demo-block__toggle:hover,
+html:not(.eb-old-theme) .demo-block__toggle.is-open {
+  border-color: var(--bd-border);
+  background: var(--bd-bg);
+  color: var(--bd-text);
+}
+
+html:not(.eb-old-theme) .demo-block__btn {
+  padding: 4px 10px;
+  border-radius: 6px;
+  color: var(--bd-text-secondary);
+  font-size: 12px;
+  font-weight: 500;
+}
+
+html:not(.eb-old-theme) .demo-block__btn:hover {
+  background: var(--bd-bg-subtle);
+  color: var(--bd-text);
+}
+
+html:not(.eb-old-theme) .demo-block__source-content {
+  border-top: 1px solid var(--bd-border-light);
+}
+
+html:not(.eb-old-theme) .demo-block__pre {
+  padding: 16px 18px;
+  background: var(--bd-bg-secondary);
+  font-size: 12.5px;
+}
+
+/* ── ApiTable NG 视觉提级 ── */
+html:not(.eb-old-theme) .api-table {
+  margin: 16px 0 32px;
+}
+
+html:not(.eb-old-theme) .api-table__title {
+  margin: 0 0 10px;
+  font-size: 14.5px;
+  font-weight: 600;
+  color: var(--bd-text);
+}
+
+html:not(.eb-old-theme) .api-table__table {
+  border: 1px solid var(--bd-border-light);
+  border-radius: 10px;
+  border-collapse: separate;
+  border-spacing: 0;
+  overflow: hidden;
+  font-size: 13px;
+}
+
+html:not(.eb-old-theme) .api-table__table th {
+  padding: 10px 14px;
+  background: var(--bd-bg-secondary);
+  border-bottom: 1px solid var(--bd-border-light);
+  color: var(--bd-text-tertiary);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+html:not(.eb-old-theme) .api-table__table td {
+  padding: 11px 14px;
+  border-bottom: 1px solid var(--bd-border-light);
+  color: var(--bd-text-secondary);
+}
+
+html:not(.eb-old-theme) .api-table__table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+html:not(.eb-old-theme) .api-table__table tbody tr:hover td {
+  background: var(--bd-bg-secondary);
+}
+
+html:not(.eb-old-theme) .api-table__name {
+  color: var(--bd-text);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+html:not(.eb-old-theme) .api-table__type {
+  color: var(--bd-primary);
+  font-size: 12px;
+}
+
+html:not(.eb-old-theme) .api-table__default {
+  color: var(--bd-text-tertiary);
+  font-size: 12px;
+}
+
+/* ── 组件总览与 CompArt NG 换色 ── */
+html:not(.eb-old-theme) .comp-art {
+  --art-gray: #d4d4dc;
+  --art-blue: #5a5bdc;
+  --art-soft: #f0f0f5;
+  --art-dark: #8b8d97;
+}
+
+html:not(.eb-old-theme).dark .comp-art {
+  --art-gray: #3a3a44;
+  --art-blue: #7c7cf2;
+  --art-soft: #222229;
+  --art-dark: #6e6f7a;
+}
+
+html:not(.eb-old-theme) .ov-search__input {
+  height: 36px;
+  border: 1px solid var(--bd-border);
+  border-radius: 8px;
+  background: var(--bd-bg-secondary);
+  font-size: 13px;
+}
+
+html:not(.eb-old-theme) .ov-search__input:focus {
+  background: var(--bd-bg);
+  border-color: var(--bd-primary);
+  box-shadow: 0 0 0 2px var(--bd-primary-bg);
+}
+
+html:not(.eb-old-theme) .ov-group__title {
+  font-size: 16px;
+  font-weight: 600;
+  border-bottom: 1px solid var(--bd-border-light);
+  padding-bottom: 8px;
+}
+
+html:not(.eb-old-theme) .ov-group__count {
+  background: var(--bd-bg-subtle);
+  color: var(--bd-text-secondary);
+  font-variant-numeric: tabular-nums;
+}
+
+html:not(.eb-old-theme) .ov-card {
+  border: 1px solid var(--bd-border-light);
+  border-radius: 10px;
+  background: var(--bd-bg);
+  transition: border-color 0.16s, background-color 0.16s;
+}
+
+html:not(.eb-old-theme) .ov-card:hover {
+  border-color: var(--bd-border);
+  background: var(--bd-bg-secondary);
+  box-shadow: none;
+  transform: none;
+}
+
+html:not(.eb-old-theme) .ov-card__head {
+  border-bottom: 1px solid var(--bd-border-light);
+  font-size: 13px;
+}
+
+/* ── 兼容胶囊与示例全屏链接 ── */
+html:not(.eb-old-theme) .bd-compat {
+  border-color: var(--bd-border-light);
+  background: var(--bd-bg-secondary);
+  color: var(--bd-text-secondary);
+}
+
+html:not(.eb-old-theme) .bd-live-link {
+  color: var(--bd-action-text);
+  background: var(--bd-action-bg);
+  border-color: var(--bd-action-bg);
+  border-radius: 7px;
+}
+
+html:not(.eb-old-theme) .bd-live-link:hover {
+  color: var(--bd-action-text);
+  background: var(--bd-action-hover);
+  border-color: var(--bd-action-hover);
+}
+
+/* ── 示例子站点微型顶栏 ── */
+html:not(.eb-old-theme) .example-live__bar {
+  background: rgba(255, 255, 255, 0.88);
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--bd-border-light);
+}
+
+html:not(.eb-old-theme).dark .example-live__bar {
+  background: rgba(14, 14, 17, 0.88);
+}
+
+html:not(.eb-old-theme) .example-live__brand .bd-icon {
+  color: var(--bd-primary);
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   NG Next-Gen HomePage（NgHomePage.vue）
+   ═══════════════════════════════════════════════════════════════════════════ */
+.ng-home {
+  color: var(--bd-text);
+  background: var(--bd-bg);
+}
+
+.ng-home__container {
+  width: 100%;
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 0 32px;
+}
+
+/* ── 首屏 ── */
+.ng-hero {
+  position: relative;
+  overflow: hidden;
+  padding: 52px 0 72px;
+}
+
+.ng-hero__grid-bg {
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(to right, var(--bd-border-light) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--bd-border-light) 1px, transparent 1px);
+  background-size: 64px 64px;
+  mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.55) 0%, rgba(0, 0, 0, 0.14) 55%, transparent 92%);
+  -webkit-mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.55) 0%, rgba(0, 0, 0, 0.14) 55%, transparent 92%);
+  pointer-events: none;
+}
+
+.ng-hero .ng-home__container {
+  position: relative;
+  z-index: 1;
+}
+
+.ng-hero__top {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(260px, 0.65fr);
+  gap: 40px;
+  align-items: end;
+  margin-bottom: 40px;
+}
+
+.ng-hero__pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 28px;
+  padding: 0 11px;
+  margin-bottom: 18px;
+  border: 1px solid var(--bd-border);
+  border-radius: 999px;
+  background: var(--bd-bg);
+  color: var(--bd-text-secondary);
+  font-size: 12px;
+  font-weight: 500;
+  text-decoration: none;
+  transition: border-color 0.15s, color 0.15s;
+}
+
+.ng-hero__pill:hover {
+  border-color: var(--bd-text-tertiary);
+  color: var(--bd-text);
+}
+
+.ng-hero__pill-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--bd-primary);
+}
+
+.ng-hero__title {
+  margin: 0 0 16px;
+  font-size: 48px;
+  font-weight: 700;
+  line-height: 1.12;
+  letter-spacing: -0.04em;
+  color: var(--bd-text);
+}
+
+.ng-hero__sub {
+  max-width: 540px;
+  margin: 0 0 26px;
+  font-size: 15.5px;
+  line-height: 1.65;
+  color: var(--bd-text-secondary);
+}
+
+.ng-hero__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 18px;
+}
+
+.ng-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 38px;
+  padding: 0 18px;
+  border-radius: 7px;
+  border: 1px solid transparent;
+  font-size: 13.5px;
+  font-weight: 550;
+  text-decoration: none;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color 0.15s, border-color 0.15s, color 0.15s;
+}
+
+.ng-btn--sm {
+  height: 32px;
+  padding: 0 14px;
+  font-size: 12.5px;
+}
+
+.ng-btn--primary {
+  background: var(--bd-action-bg);
+  border-color: var(--bd-action-bg);
+  color: var(--bd-action-text);
+}
+
+.ng-btn--primary:hover {
+  background: var(--bd-action-hover);
+  border-color: var(--bd-action-hover);
+  color: var(--bd-action-text);
+}
+
+.ng-btn--ghost {
+  background: var(--bd-bg);
+  border-color: var(--bd-border);
+  color: var(--bd-text);
+}
+
+.ng-btn--ghost:hover {
+  border-color: var(--bd-text-tertiary);
+  background: var(--bd-bg-secondary);
+  color: var(--bd-text);
+}
+
+.ng-hero__install {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  max-width: 100%;
+  height: 36px;
+  padding: 0 6px 0 14px;
+  border: 1px solid var(--bd-border-light);
+  border-radius: 7px;
+  background: var(--bd-bg-secondary);
+}
+
+.ng-hero__cmd {
+  font-family: var(--bd-mono);
+  font-size: 12.5px;
+  color: var(--bd-text-secondary);
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ng-hero__copy-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+  white-space: nowrap;
+  height: 24px;
+  padding: 0 8px;
+  border: 1px solid var(--bd-border-light);
+  border-radius: 5px;
+  background: var(--bd-bg);
+  color: var(--bd-text-secondary);
+  font-family: var(--bd-font);
+  font-size: 11.5px;
+  cursor: pointer;
+  transition: border-color 0.15s, color 0.15s;
+}
+
+.ng-hero__copy-btn:hover {
+  border-color: var(--bd-border);
+  color: var(--bd-text);
+}
+
+/* 右侧紧凑规格 2×2 指标阵 */
+.ng-hero__metrics {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  border: 1px solid var(--bd-border-light);
+  border-radius: 10px;
+  background: var(--bd-bg);
+  overflow: hidden;
+}
+
+.ng-metric {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 16px 18px;
+  border-right: 1px solid var(--bd-border-light);
+  border-bottom: 1px solid var(--bd-border-light);
+}
+
+.ng-metric:nth-child(2n) {
+  border-right: 0;
+}
+
+.ng-metric:nth-last-child(-n + 2) {
+  border-bottom: 0;
+}
+
+.ng-metric strong {
+  font-size: 22px;
+  font-weight: 650;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+  color: var(--bd-text);
+}
+
+.ng-metric span {
+  font-size: 12px;
+  color: var(--bd-text-tertiary);
+}
+
+/* ── 活体 NG 工作台陈列台 ── */
+.ng-stage {
+  border: 1px solid var(--bd-border);
+  border-radius: 12px;
+  background: var(--bd-bg);
+  box-shadow: 0 18px 48px rgba(26, 22, 44, 0.08), 0 2px 10px rgba(26, 22, 44, 0.04);
+  overflow: hidden;
+}
+
+html:not(.eb-old-theme).dark .ng-stage {
+  box-shadow: 0 22px 56px rgba(0, 0, 0, 0.55), 0 2px 10px rgba(0, 0, 0, 0.35);
+}
+
+.ng-stage__chrome {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  height: 42px;
+  padding: 0 14px;
+  background: var(--bd-bg-secondary);
+  border-bottom: 1px solid var(--bd-border-light);
+}
+
+.ng-stage__dots {
+  display: inline-flex;
+  gap: 6px;
+}
+
+.ng-stage__dots span {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--bd-border);
+}
+
+.ng-stage__addr {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  color: var(--bd-text-secondary);
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+.ng-stage__addr-tag {
+  padding: 1px 6px;
+  border-radius: 4px;
+  background: var(--bd-primary-bg);
+  color: var(--bd-primary);
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.ng-stage__controls {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.ng-stage__open {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--bd-text-secondary);
+  text-decoration: none;
+}
+
+.ng-stage__open:hover {
+  color: var(--bd-text);
+}
+
+.ng-stage__body {
+  display: grid;
+  grid-template-columns: 184px minmax(0, 1fr);
+  min-height: 368px;
+}
+
+.ng-stage__sidebar {
+  display: flex;
+  flex-direction: column;
+  padding: 14px 10px;
+  background: var(--bd-bg-secondary);
+  border-right: 1px solid var(--bd-border-light);
+}
+
+.ng-stage__brand {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 2px 6px 14px;
+}
+
+.ng-stage__brand-mark {
+  width: 24px;
+  height: 24px;
+  display: grid;
+  place-items: center;
+  border-radius: 6px;
+  background: linear-gradient(135deg, #5a5bdc 0%, #8f7bf2 100%);
+  color: #fff;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.ng-stage__brand strong {
+  display: block;
+  font-size: 12.5px;
+  line-height: 1.2;
+}
+
+.ng-stage__brand small {
+  font-size: 11px;
+  color: var(--bd-text-tertiary);
+}
+
+.ng-stage__nav {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  flex: 1;
+}
+
+.ng-stage__nav-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 6px 9px;
+  border-radius: 6px;
+  font-size: 12.5px;
+  color: var(--bd-text-secondary);
+}
+
+.ng-stage__nav-item.is-active {
+  background: #ececef;
+  color: var(--bd-text);
+  font-weight: 600;
+}
+
+html:not(.eb-old-theme).dark .ng-stage__nav-item.is-active {
+  background: #23232a;
+}
+
+.ng-stage__nav-item i {
+  font-style: normal;
+  font-size: 11px;
+  color: var(--bd-text-tertiary);
+  font-variant-numeric: tabular-nums;
+}
+
+.ng-stage__user {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 6px 2px;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--bd-text-secondary);
+}
+
+/* 陈列台文字头像：柔和浅彩底配深字，对齐真实 NG 工作台头像对比度 */
+.ng-stage__avatar.eb-avatar {
+  font-weight: 600;
+  font-size: 11px;
+  flex-shrink: 0;
+}
+
+.ng-stage__avatar.is-indigo.eb-avatar {
+  background: #ecebfd;
+  color: #4849b8;
+}
+
+.ng-stage__avatar.is-amber.eb-avatar {
+  background: #fef3dc;
+  color: #b4690e;
+}
+
+.ng-stage__avatar.is-green.eb-avatar {
+  background: #e4f6ea;
+  color: #15803d;
+}
+
+.ng-stage__avatar.is-slate.eb-avatar {
+  background: #eceef2;
+  color: #3f4451;
+}
+
+html:not(.eb-old-theme).dark .ng-stage__avatar.is-indigo.eb-avatar {
+  background: rgba(124, 124, 242, 0.2);
+  color: #b7b8ff;
+}
+
+html:not(.eb-old-theme).dark .ng-stage__avatar.is-amber.eb-avatar {
+  background: rgba(245, 158, 11, 0.18);
+  color: #fbbf24;
+}
+
+html:not(.eb-old-theme).dark .ng-stage__avatar.is-green.eb-avatar {
+  background: rgba(34, 197, 94, 0.18);
+  color: #4ade80;
+}
+
+html:not(.eb-old-theme).dark .ng-stage__avatar.is-slate.eb-avatar {
+  background: rgba(148, 163, 184, 0.2);
+  color: #cbd5e1;
+}
+
+.ng-stage__main {
+  padding: 18px 20px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.ng-stage__kpis {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.ng-stage__kpi {
+  padding: 12px 14px;
+  border: 1px solid var(--bd-border-light);
+  border-radius: 8px;
+  background: var(--bd-bg);
+}
+
+.ng-stage__kpi-label {
+  display: block;
+  font-size: 11.5px;
+  color: var(--bd-text-tertiary);
+  margin-bottom: 6px;
+}
+
+.ng-stage__kpi-val {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.ng-stage__kpi-val strong {
+  font-size: 20px;
+  font-weight: 650;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+}
+
+.ng-stage__kpi-delta {
+  font-size: 11.5px;
+  color: var(--bd-text-tertiary);
+}
+
+.ng-stage__kpi-delta.is-up {
+  color: #16a34a;
+}
+
+.ng-stage__kpi-delta.is-warn {
+  color: #d97706;
+}
+
+.ng-stage__toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.ng-stage__search {
+  width: 210px;
+}
+
+.ng-stage__split {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(240px, 0.85fr);
+  gap: 14px;
+  align-items: start;
+}
+
+.ng-stage__list {
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--bd-border-light);
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.ng-stage__row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  padding: 10px 12px;
+  border: 0;
+  border-bottom: 1px solid var(--bd-border-light);
+  background: var(--bd-bg);
+  text-align: left;
+  cursor: pointer;
+  font-family: inherit;
+  transition: background-color 0.12s;
+}
+
+.ng-stage__row:last-child {
+  border-bottom: 0;
+}
+
+.ng-stage__row:hover {
+  background: var(--bd-bg-secondary);
+}
+
+.ng-stage__row.is-selected {
+  background: var(--bd-bg-subtle);
+}
+
+.ng-stage__row-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.ng-stage__row-info {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.ng-stage__row-info strong {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--bd-text);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ng-stage__row-info span {
+  font-size: 11.5px;
+  color: var(--bd-text-tertiary);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ng-stage__row-right {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+}
+
+.ng-stage__row-amount {
+  font-size: 12.5px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--bd-text);
+}
+
+.ng-stage__empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 28px 12px;
+  text-align: center;
+  font-size: 12.5px;
+  color: var(--bd-text-tertiary);
+}
+
+.ng-stage__inspector {
+  padding: 14px 16px;
+  border: 1px solid var(--bd-border-light);
+  border-radius: 8px;
+  background: var(--bd-bg-secondary);
+}
+
+.ng-stage__inspector-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 8px;
+}
+
+.ng-stage__inspector-id {
+  font-family: var(--bd-mono);
+  font-size: 11.5px;
+  color: var(--bd-text-tertiary);
+}
+
+.ng-stage__inspector-title {
+  margin: 0 0 4px;
+  font-size: 15px;
+  font-weight: 650;
+  color: var(--bd-text);
+}
+
+.ng-stage__inspector-meta {
+  margin: 0 0 14px;
+  font-size: 12px;
+  color: var(--bd-text-secondary);
+}
+
+.ng-stage__inspector-stats {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.ng-stage__inspector-stats span {
+  display: block;
+  font-size: 11px;
+  color: var(--bd-text-tertiary);
+  margin-bottom: 2px;
+}
+
+.ng-stage__inspector-stats strong {
+  font-size: 14px;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
+
+.ng-stage__inspector-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 14px;
+}
+
+/* ── 通用区块与 Bento ── */
+.ng-section {
+  padding: 56px 0;
+  border-top: 1px solid var(--bd-border-light);
+}
+
+.ng-section--compact {
+  padding: 52px 0 64px;
+}
+
+.ng-section__head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin-bottom: 22px;
+}
+
+.ng-section__head h2 {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 650;
+  letter-spacing: -0.025em;
+  color: var(--bd-text);
+}
+
+.ng-section__link {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--bd-text-secondary);
+  text-decoration: none;
+}
+
+.ng-section__link:hover {
+  color: var(--bd-text);
+}
+
+.ng-bento {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.ng-bento__card {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 22px 24px;
+  border: 1px solid var(--bd-border-light);
+  border-radius: 12px;
+  background: var(--bd-bg);
+}
+
+.ng-bento__card--wide {
+  grid-column: span 7;
+}
+
+.ng-bento__card--narrow {
+  grid-column: span 5;
+}
+
+.ng-bento__head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+.ng-bento__head h3 {
+  margin: 0 0 4px;
+  font-size: 16px;
+  font-weight: 650;
+  letter-spacing: -0.015em;
+  color: var(--bd-text);
+}
+
+.ng-bento__head p {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.55;
+  color: var(--bd-text-secondary);
+}
+
+.ng-bento__more {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--bd-text-secondary);
+  text-decoration: none;
+}
+
+.ng-bento__more:hover {
+  color: var(--bd-text);
+}
+
+.ng-bento__playground {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 18px;
+  border: 1px solid var(--bd-border-light);
+  border-radius: 9px;
+  background: var(--bd-bg-secondary);
+  flex: 1;
+  justify-content: center;
+}
+
+.ng-bento__play-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.ng-bento__play-row--slider {
+  flex-wrap: nowrap;
+  gap: 14px;
+}
+
+.ng-bento__play-label {
+  font-size: 12px;
+  color: var(--bd-text-secondary);
+  flex-shrink: 0;
+}
+
+.ng-bento__play-num {
+  width: 34px;
+  text-align: right;
+  font-family: var(--bd-mono);
+  font-size: 12px;
+  color: var(--bd-text-secondary);
+  font-variant-numeric: tabular-nums;
+}
+
+.ng-bento__chart {
+  padding: 8px 6px 2px;
+  border: 1px solid var(--bd-border-light);
+  border-radius: 9px;
+  background: var(--bd-bg-secondary);
+  min-height: 188px;
+}
+
+.ng-bento__examples {
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--bd-border-light);
+  border-radius: 9px;
+  overflow: hidden;
+}
+
+.ng-bento__ex-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 11px 14px;
+  border-bottom: 1px solid var(--bd-border-light);
+  background: var(--bd-bg);
+  text-decoration: none;
+  transition: background-color 0.14s;
+}
+
+.ng-bento__ex-item:last-child {
+  border-bottom: 0;
+}
+
+.ng-bento__ex-item:hover {
+  background: var(--bd-bg-secondary);
+}
+
+.ng-bento__ex-item strong {
+  display: block;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--bd-text);
+}
+
+.ng-bento__ex-item span {
+  font-size: 11.5px;
+  color: var(--bd-text-tertiary);
+}
+
+.ng-bento__ex-badge {
+  padding: 2px 7px;
+  border-radius: 4px;
+  background: var(--bd-bg-subtle);
+  color: var(--bd-text-secondary);
+  font-size: 11px;
+  font-weight: 600;
+  flex-shrink: 0;
+}
+
+.ng-bento__ex-badge.is-ng {
+  background: var(--bd-primary-bg);
+  color: var(--bd-primary);
+}
+
+.ng-bento__foot {
+  margin-top: auto;
+}
+
+/* 30 秒代码台 */
+.ng-codebox {
+  position: relative;
+  border: 1px solid var(--bd-border-light);
+  border-radius: 9px;
+  background: var(--bd-bg-secondary);
+  overflow: hidden;
+}
+
+.ng-codebox pre {
+  margin: 0;
+  padding: 16px 18px;
+  overflow-x: auto;
+  font-family: var(--bd-mono);
+  font-size: 12.5px;
+  line-height: 1.7;
+  color: var(--bd-text);
+}
+
+.ng-codebox__copy {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 26px;
+  padding: 0 8px;
+  border: 1px solid var(--bd-border);
+  border-radius: 6px;
+  background: var(--bd-bg);
+  color: var(--bd-text-secondary);
+  font-family: var(--bd-font);
+  font-size: 11.5px;
+  cursor: pointer;
+}
+
+.ng-codebox__copy:hover {
+  color: var(--bd-text);
+}
+
+.ng-bento__foot-note {
+  margin: auto 0 0;
+  font-size: 12.5px;
+  color: var(--bd-text-tertiary);
+}
+
+.ng-bento__foot-note a {
+  color: var(--bd-text-secondary);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.ng-bento__foot-note a:hover {
+  color: var(--bd-text);
+}
+
+/* ── 精密分区目录格（共享发丝线，无多余外阴影） ── */
+.ng-dir-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  border: 1px solid var(--bd-border-light);
+  border-radius: 12px;
+  overflow: hidden;
+  background: var(--bd-bg);
+}
+
+.ng-dir-cell {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 20px 22px;
+  border: 0;
+  border-radius: 0;
+  border-right: 1px solid var(--bd-border-light);
+  border-bottom: 1px solid var(--bd-border-light);
+  background: var(--bd-bg);
+  text-decoration: none;
+  transition: background-color 0.14s;
+}
+
+.ng-dir-cell:nth-child(3n) {
+  border-right: 0;
+}
+
+.ng-dir-cell:nth-last-child(-n + 3) {
+  border-bottom: 0;
+}
+
+.ng-dir-cell:hover {
+  background: var(--bd-bg-secondary);
+  transform: none;
+  border-color: var(--bd-border-light);
+}
+
+.ng-dir-cell__top {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.ng-dir-cell__top strong {
+  font-size: 14.5px;
+  font-weight: 600;
+  color: var(--bd-text);
+}
+
+.ng-dir-cell__count {
+  font-family: var(--bd-mono);
+  font-size: 11.5px;
+  color: var(--bd-text-tertiary);
+  font-variant-numeric: tabular-nums;
+}
+
+.ng-dir-cell__desc {
+  margin: 0;
+  padding-right: 22px;
+  font-size: 12.5px;
+  line-height: 1.55;
+  color: var(--bd-text-secondary);
+}
+
+.ng-dir-cell__arrow {
+  position: absolute;
+  right: 18px;
+  bottom: 18px;
+  color: var(--bd-text-tertiary);
+  transition: color 0.14s;
+}
+
+.ng-dir-cell:hover .ng-dir-cell__arrow {
+  color: var(--bd-text);
+}
+
+/* ── 底栏 ── */
+.ng-footer {
+  border-top: 1px solid var(--bd-border-light);
+  padding: 26px 0 40px;
+}
+
+.ng-footer__inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.ng-footer__brand {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+}
+
+.ng-footer__brand strong {
+  font-size: 13.5px;
+  font-weight: 650;
+  color: var(--bd-text);
+}
+
+.ng-footer__brand span {
+  font-size: 12.5px;
+  color: var(--bd-text-tertiary);
+}
+
+.ng-footer__links {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  flex-wrap: wrap;
+}
+
+.ng-footer__links a {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 12.5px;
+  color: var(--bd-text-secondary);
+  text-decoration: none;
+}
+
+.ng-footer__links a:hover {
+  color: var(--bd-text);
+}
+
+/* ── 首页响应式 ── */
+@media (max-width: 1024px) {
+  .ng-hero__top {
+    grid-template-columns: 1fr;
+    gap: 24px;
+  }
+
+  .ng-stage__body {
+    grid-template-columns: 1fr;
+  }
+
+  .ng-stage__sidebar {
+    display: none;
+  }
+
+  .ng-stage__split {
+    grid-template-columns: 1fr;
+  }
+
+  .ng-bento__card--wide,
+  .ng-bento__card--narrow {
+    grid-column: span 12;
+  }
+
+  .ng-dir-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .ng-dir-cell:nth-child(3n) {
+    border-right: 1px solid var(--bd-border-light);
+  }
+
+  .ng-dir-cell:nth-child(2n) {
+    border-right: 0;
+  }
+
+  .ng-dir-cell:nth-last-child(-n + 3) {
+    border-bottom: 1px solid var(--bd-border-light);
+  }
+
+  .ng-dir-cell:nth-last-child(-n + 2) {
+    border-bottom: 0;
+  }
+}
+
+@media (max-width: 640px) {
+  html:not(.eb-old-theme) .bd-devwarn {
+    height: var(--bd-devwarn-h);
+    min-height: 0;
+    padding: 0 12px;
+    font-size: 11px;
+    line-height: var(--bd-devwarn-h);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  html:not(.eb-old-theme) .bd-header__inner {
+    padding: 0 12px;
+    gap: 8px;
+  }
+
+  html:not(.eb-old-theme) .bd-logo__name {
+    font-size: 13.5px;
+  }
+
+  html:not(.eb-old-theme) .bd-logo__version,
+  html:not(.eb-old-theme) .bd-search {
+    display: none;
+  }
+
+  html:not(.eb-old-theme) .bd-content:not(.is-home) {
+    padding: 20px 18px 64px;
+  }
+
+  .ng-home__container {
+    padding: 0 18px;
+  }
+
+  .ng-hero {
+    padding: 36px 0 48px;
+  }
+
+  .ng-hero__title {
+    font-size: 34px;
+  }
+
+  .ng-stage__kpis {
+    grid-template-columns: 1fr;
+  }
+
+  .ng-stage__controls {
+    display: none;
+  }
+
+  .ng-dir-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .ng-dir-grid .ng-dir-cell {
+    border-right: 0;
+    border-bottom: 1px solid var(--bd-border-light);
+  }
+
+  .ng-dir-grid .ng-dir-cell:last-child {
+    border-bottom: 0;
+  }
+}

@@ -5,6 +5,4 @@ import '@wil-works/evoke-business-ui/styles'
 import '@wil-works/evoke-charts/styles'
 import NgOrderApproval from './pages/ng/NgOrderApproval.vue'
 
-document.documentElement.classList.add('eb-ng-theme')
-
 createApp(NgOrderApproval).use(EvokeBusinessUI).mount('#app')

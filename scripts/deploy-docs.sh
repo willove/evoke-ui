@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # 部署文档站到服务器（宝塔面板 + nginx 静态托管）
-# 用法: ./scripts/deploy-docs.sh [all|business|business-ng|ui|charts]
+# 用法: ./scripts/deploy-docs.sh [all|business|business-old|ui|charts]
 set -euo pipefail
 
 cd "$(dirname "$0")/.."
@@ -31,13 +31,13 @@ deploy() {
 case "$TARGET" in
   business)
     pnpm docs:build
-    # 根目录带 --delete 同步：NG 外观站点（/ng/）单独部署、单独更新，不随根目录一起清掉
-    deploy "Evoke Business UI 文档站" "docs/.vitepress/dist" "$DEPLOY_BUSINESS_DIR" "--exclude=ng/"
+    # 根目录带 --delete 同步：旧版外观存档（/old/）单独部署、单独更新，不随根目录一起清掉
+    deploy "Evoke Business UI 文档站" "docs/.vitepress/dist" "$DEPLOY_BUSINESS_DIR" "--exclude=old/"
     ;;
-  business-ng)
-    # NG 外观的独立入口：同一套文档挂在 /ng/ 下，产物部署到业务站的 ng/ 目录
-    pnpm docs:ng:build
-    deploy "Evoke Business UI 文档站（NG 外观 /ng/）" "docs/.vitepress/dist-ng" "$DEPLOY_BUSINESS_DIR/ng"
+  business-old)
+    # 旧版外观（v0.x）独立存档入口：挂在 /old/ 下，产物部署到业务站的 old/ 目录
+    pnpm docs:old:build
+    deploy "Evoke Business UI 文档站（旧版存档 /old/）" "docs/.vitepress/dist-old" "$DEPLOY_BUSINESS_DIR/old"
     ;;
   ui)
     pnpm docs-web:build
@@ -49,14 +49,14 @@ case "$TARGET" in
     ;;
   all)
     pnpm docs:build
-    deploy "Evoke Business UI 文档站" "docs/.vitepress/dist" "$DEPLOY_BUSINESS_DIR" "--exclude=ng/"
+    deploy "Evoke Business UI 文档站" "docs/.vitepress/dist" "$DEPLOY_BUSINESS_DIR" "--exclude=old/"
     pnpm docs-web:build
     deploy "Evoke UI 文档站" "docs-web/.vitepress/dist" "$DEPLOY_UI_DIR"
     pnpm docs-charts:build
     deploy "Evoke Charts 文档站" "docs-charts/.vitepress/dist" "$DEPLOY_CHARTS_DIR"
     ;;
   *)
-    echo "用法: $0 [all|business|business-ng|ui|charts]"
+    echo "用法: $0 [all|business|business-old|ui|charts]"
     exit 1
     ;;
 esac

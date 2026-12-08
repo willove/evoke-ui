@@ -10,14 +10,15 @@
 
     <template v-else>
     <!-- 顶栏 -->
-    <!-- 顶部开发中警示横幅：随页面滚动滚走，顶栏保持吸顶 -->
-    <div class="bd-devwarn">
-      项目正在快速迭代中，API 与视觉细节可能随版本调整，<strong>请勿用于生产环境</strong>。
+    <!-- 旧版存档提示条：正式版 v1.0 主站不再显示「请勿用于生产环境」横幅 -->
+    <div v-if="isOldSite" class="bd-devwarn">
+      当前为 v0.x 旧版外观存档，前往 v1.0 正式版请点击顶栏右上角<strong>「旧版」</strong>切回。
     </div>
 
     <header class="bd-header">
       <div class="bd-header__inner">
         <a class="bd-logo" :href="withBase('/')" @click.prevent="go('/')">
+          <span v-if="isModernSite" class="bd-logo__mark" aria-hidden="true">E</span>
           <span class="bd-logo__name">Evoke Business UI</span>
           <span class="bd-logo__version">{{ version }}</span>
         </a>
@@ -65,6 +66,7 @@
           <div class="bd-search">
             <Icon name="search" :size="14" class="bd-search__icon" />
             <input
+              ref="searchInputRef"
               v-model="keyword"
               class="bd-search__input"
               type="text"
@@ -72,12 +74,22 @@
               autocomplete="off"
               @focus="searchOpen = true"
               @blur="onSearchBlur"
-              @keydown.esc="searchOpen = false"
+              @keydown.down.prevent="moveSearch(1)"
+              @keydown.up.prevent="moveSearch(-1)"
+              @keydown.enter.prevent="confirmSearch"
+              @keydown.esc="closeSearch"
             >
+            <kbd v-if="isModernSite && !keyword" class="bd-search__kbd" aria-hidden="true">⌘K</kbd>
             <transition name="bd-pop">
               <ul v-if="searchOpen && keyword && results.length" class="bd-search__results">
-                <li v-for="r in results" :key="r.path">
-                  <button type="button" class="bd-search__result" @mousedown.prevent="go(r.path); keyword = ''">
+                <li v-for="(r, idx) in results" :key="r.path">
+                  <button
+                    type="button"
+                    class="bd-search__result"
+                    :class="{ 'is-selected': idx === activeResultIdx }"
+                    @mouseenter="activeResultIdx = idx"
+                    @mousedown.prevent="selectSearchResult(r)"
+                  >
                     <span class="bd-search__result-name">{{ r.name }}</span>
                     <span class="bd-search__result-zh">{{ r.zh }} · {{ r.category }}</span>
                   </button>
@@ -96,16 +108,16 @@
             <!-- npm 标（Remix Logos/npmjs-line）：下载箭头与「跳到包页」语义不符 -->
             <Icon name="npmjs" :size="16" />
           </a>
-          <!-- NG 入口：链接到按 NG 外观构建的另一套站点上的同一页；在 NG 站点上反色，点了回到默认站点的同一页。
-               两套站点部署在同一域名，带 target 才不会被 VitePress 的路由当成站内链接拦成单页跳转（页面壳不换，外观也就不换） -->
+          <!-- 版本入口：正式主站（/）指向旧版存档（/old/）同一页，旧版站上反色并指向主站同一页。
+               带 target="_self" 避免被 VitePress 路由当成站内链接拦成单页跳转 -->
           <a
             class="bd-header__ng"
-            :class="{ 'is-on': isNgSite }"
-            :href="ngHref"
+            :class="{ 'is-on': isOldSite }"
+            :href="peerHref"
             target="_self"
-            :aria-label="isNgSite ? '回到默认外观的文档站' : '打开 NG 外观的文档站'"
-            :title="isNgSite ? '回到默认外观的文档站' : '打开 NG 外观的文档站'"
-          >NG</a>
+            :aria-label="isOldSite ? '回到新版正式文档站' : '查看旧版外观文档站'"
+            :title="isOldSite ? '回到新版正式文档站' : '查看旧版外观文档站'"
+          >旧版</a>
           <button class="bd-header__btn" type="button" :aria-label="isDark ? '切换到浅色' : '切换到深色'" @click="toggleDark">
             <Icon :name="isDark ? 'sun' : 'moon'" :size="16" />
           </button>
@@ -152,10 +164,55 @@
 
       <!-- 内容 -->
       <main class="bd-content" :class="{ 'is-home': isHome }">
-        <article v-if="!isHome" class="bd-doc">
-          <PlatformCompat />
-          <Content />
-        </article>
+        <template v-if="!isHome">
+          <article ref="docRef" class="bd-doc">
+            <div v-if="isModernSite" class="ng-doc-meta">
+              <div v-if="docBreadcrumb" class="ng-doc-crumb" aria-label="页面所属分区">
+                <span>{{ docBreadcrumb.section }}</span>
+                <span v-if="docBreadcrumb.group" class="ng-doc-crumb__sep">/</span>
+                <span v-if="docBreadcrumb.group" class="ng-doc-crumb__cur">{{ docBreadcrumb.group }}</span>
+              </div>
+              <PlatformCompat />
+            </div>
+            <PlatformCompat v-else />
+            <Content />
+            <nav v-if="isModernSite && (pager.prev || pager.next)" class="ng-pager" aria-label="上下篇导航">
+              <a
+                v-if="pager.prev"
+                class="ng-pager__card ng-pager__card--prev"
+                :href="withBase(pager.prev.path)"
+                @click.prevent="go(pager.prev.path)"
+              >
+                <span class="ng-pager__label">← 上一篇</span>
+                <span class="ng-pager__title">{{ pager.prev.label }}</span>
+              </a>
+              <a
+                v-if="pager.next"
+                class="ng-pager__card ng-pager__card--next"
+                :href="withBase(pager.next.path)"
+                @click.prevent="go(pager.next.path)"
+              >
+                <span class="ng-pager__label">下一篇 →</span>
+                <span class="ng-pager__title">{{ pager.next.label }}</span>
+              </a>
+            </nav>
+          </article>
+
+          <aside v-if="isModernSite && tocItems.length" class="ng-toc" aria-label="本页目录">
+            <div class="ng-toc__title">本页目录</div>
+            <ul class="ng-toc__list">
+              <li v-for="item in tocItems" :key="item.id">
+                <a
+                  class="ng-toc__link"
+                  :class="{ 'is-sub': item.level === 3, 'is-active': activeTocId === item.id }"
+                  :href="`#${item.id}`"
+                  @click.prevent="scrollToHeading(item.id)"
+                >{{ item.text }}</a>
+              </li>
+            </ul>
+          </aside>
+        </template>
+        <NgHomePage v-else-if="isModernSite" />
         <Content v-else />
       </main>
     </div>
@@ -169,6 +226,7 @@ import { useRoute, useRouter, useData, withBase, Content } from 'vitepress'
 import Icon from './Icon.vue'
 import ExampleLiveBar from './ExampleLiveBar.vue'
 import PlatformCompat from './PlatformCompat.vue'
+import NgHomePage from './NgHomePage.vue'
 import { CATEGORIES, ALL_COMPONENTS, BRAND, GUIDE_NAV, CHART_NAV, ALL_CHART_PAGES, CHAT_NAV, ALL_CHAT_PAGES, EXAMPLES_NAV, ALL_EXAMPLES, MOBILE_NAV, ALL_MOBILE_PAGES } from './meta.js'
 
 const route = useRoute()
@@ -181,7 +239,12 @@ const isDark = ref(false)
 const mobileOpen = ref(false)
 const keyword = ref('')
 const searchOpen = ref(true)
+const activeResultIdx = ref(0)
+const searchInputRef = ref(null)
+const docRef = ref(null)
 const filter = ref('')
+const tocItems = ref([])
+const activeTocId = ref('')
 
 /**
  * VitePress 的 route.path 带着站点前缀（NG 站点挂在 /ng/ 下），浏览器里还带 .html。
@@ -195,13 +258,13 @@ const pagePath = computed(() => {
 })
 
 /**
- * NG 入口是另一套按 NG 外观构建的站点（挂在 /ng/ 下），不是本页的开关：
- * 顶栏徽标指向那一套上的同一页，在 NG 站点上再点一次回到默认站点的同一页。
- * 地址参数 ?ng=1 只管默认站点上的单页预览（分享链接与回归截图），不在这里处理。
+ * 双版本站点切换：正式主站（/）为 v1.0 新版，旧版存档站（/old/）为 0.x 外观。
+ * 顶栏徽标指向对端站点的同一页。
  */
-const isNgSite = computed(() => Boolean(site.value.themeConfig?.ngSite))
-const ngEntry = computed(() => site.value.themeConfig?.ngEntry ?? '/ng')
-const ngHref = computed(() => ngEntry.value + pagePath.value)
+const isOldSite = computed(() => Boolean(site.value.themeConfig?.oldSite))
+const isModernSite = computed(() => !isOldSite.value)
+const peerEntry = computed(() => site.value.themeConfig?.peerEntry ?? (isOldSite.value ? '' : '/old'))
+const peerHref = computed(() => peerEntry.value + pagePath.value)
 
 const isHome = computed(() => pagePath.value === '/')
 const isGuide = computed(() => pagePath.value.startsWith('/guide'))
@@ -287,6 +350,139 @@ const results = computed(() => {
   ).slice(0, 8)
 })
 
+watch(keyword, () => {
+  activeResultIdx.value = 0
+})
+
+function moveSearch(delta) {
+  if (!results.value.length) return
+  searchOpen.value = true
+  const len = results.value.length
+  activeResultIdx.value = (activeResultIdx.value + delta + len) % len
+}
+
+function selectSearchResult(r) {
+  go(r.path)
+  keyword.value = ''
+  searchOpen.value = false
+  searchInputRef.value?.blur?.()
+}
+
+function confirmSearch() {
+  const target = results.value[activeResultIdx.value] || results.value[0]
+  if (target) selectSearchResult(target)
+}
+
+function closeSearch() {
+  searchOpen.value = false
+  searchInputRef.value?.blur?.()
+}
+
+/** 文档页眉分区面包屑与页底上一篇/下一篇（基于当前侧栏分组） */
+const docSectionLabel = computed(() => {
+  if (isGuide.value) return '指南'
+  if (isChart.value) return '图表'
+  if (isChat.value) return 'AI 对话'
+  if (isExamples.value) return '示例'
+  if (isMobileDocs.value) return '移动端'
+  return '组件'
+})
+
+const flatSectionItems = computed(() =>
+  sidebarGroups.value.flatMap((cat) =>
+    cat.components.map((item) => ({ ...item, groupName: cat.name })),
+  ),
+)
+
+const docBreadcrumb = computed(() => {
+  if (isHome.value) return null
+  const hit = flatSectionItems.value.find((item) => isActive(item.path))
+  return {
+    section: docSectionLabel.value,
+    group: hit?.groupName && hit.groupName !== docSectionLabel.value ? hit.groupName : '',
+  }
+})
+
+const pager = computed(() => {
+  if (isHome.value || filter.value.trim()) return { prev: null, next: null }
+  const list = flatSectionItems.value
+  const idx = list.findIndex((item) => isActive(item.path))
+  if (idx === -1) return { prev: null, next: null }
+  return {
+    prev: idx > 0 ? list[idx - 1] : null,
+    next: idx < list.length - 1 ? list[idx + 1] : null,
+  }
+})
+
+/* ── 右侧本页目录（TOC）采集与滚动跟踪 ── */
+function collectToc() {
+  if (!isModernSite.value || isHome.value || isExampleLive.value || typeof document === 'undefined') {
+    tocItems.value = []
+    activeTocId.value = ''
+    return
+  }
+  const root = docRef.value
+  if (!root) {
+    tocItems.value = []
+    return
+  }
+  const headings = [...root.querySelectorAll('h2, h3')].filter((el) => !el.closest('.demo-block, .api-table, .ng-pager'))
+  const items = []
+  headings.forEach((el, idx) => {
+    // 标题里夹带的计数徽标等装饰节点不进目录
+    const clone = el.cloneNode(true)
+    clone.querySelectorAll('[aria-hidden], .ov-group__count, .eb-tag, .eb-badge').forEach((n) => n.remove())
+    // Markdown 标题锚点留下的零宽字符不进目录
+    const raw = (clone.textContent || '').replace(/[\u200b\u200c\u200d\ufeff]/g, '').replace(/\s*#\s*$/, '').trim()
+    if (!raw) return
+    if (!el.id) el.id = `sec-${idx}`
+    items.push({ id: el.id, text: raw, level: el.tagName === 'H3' ? 3 : 2 })
+  })
+  tocItems.value = items
+  activeTocId.value = items[0]?.id || ''
+}
+
+let tocRaf = 0
+function syncActiveToc() {
+  if (!tocItems.value.length || typeof window === 'undefined') return
+  const offset = 128
+  let current = tocItems.value[0].id
+  for (const item of tocItems.value) {
+    const el = document.getElementById(item.id)
+    if (!el) continue
+    if (el.getBoundingClientRect().top <= offset) current = item.id
+  }
+  activeTocId.value = current
+}
+
+function onWindowScroll() {
+  if (tocRaf) return
+  tocRaf = requestAnimationFrame(() => {
+    tocRaf = 0
+    syncActiveToc()
+  })
+}
+
+function scrollToHeading(id) {
+  const el = document.getElementById(id)
+  if (!el) return
+  activeTocId.value = id
+  el.scrollIntoView({ behavior: 'smooth', block: 'start' })
+}
+
+function onGlobalKeydown(e) {
+  if (!isModernSite.value || isExampleLive.value) return
+  const isK = (e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k'
+  const tag = (e.target?.tagName || '').toLowerCase()
+  const inEditable = tag === 'input' || tag === 'textarea' || e.target?.isContentEditable
+  const isSlash = e.key === '/' && !inEditable && !e.metaKey && !e.ctrlKey && !e.altKey
+  if (isK || isSlash) {
+    e.preventDefault()
+    searchInputRef.value?.focus?.()
+    searchOpen.value = true
+  }
+}
+
 function isActive(path) {
   return pagePath.value === path.replace(/\/$/, '') || pagePath.value === path
 }
@@ -346,7 +542,11 @@ function syncDevwarnHeight() {
   devwarnResize?.disconnect()
   devwarnResize = null
   const banner = document.querySelector('.bd-devwarn')
-  if (!banner || typeof ResizeObserver === 'undefined') return
+  if (!banner) {
+    document.documentElement.style.setProperty('--bd-devwarn-h', '0px')
+    return
+  }
+  if (typeof ResizeObserver === 'undefined') return
   const apply = () => {
     document.documentElement.style.setProperty('--bd-devwarn-h', `${banner.offsetHeight}px`)
   }
@@ -368,12 +568,18 @@ onMounted(() => {
   syncDevwarnHeight()
   // 示例子站点（/examples/live/*）无横幅，路由切回文档页时重新挂接测量
   watch(isExampleLive, () => nextTick(syncDevwarnHeight))
+  watch(pagePath, () => nextTick(() => setTimeout(collectToc, 30)), { immediate: true })
+  window.addEventListener('scroll', onWindowScroll, { passive: true })
+  document.addEventListener('keydown', onGlobalKeydown)
   // 代码块复制（自定义主题无默认主题的 copy 处理器，事件委托覆盖所有路由）
   document.addEventListener('click', onDelegatedClick)
 })
 
 onBeforeUnmount(() => {
   devwarnResize?.disconnect()
+  if (tocRaf) cancelAnimationFrame(tocRaf)
+  window.removeEventListener('scroll', onWindowScroll)
+  document.removeEventListener('keydown', onGlobalKeydown)
   document.removeEventListener('click', onDelegatedClick)
 })
 

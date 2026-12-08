@@ -10,9 +10,11 @@ dist/
 scripts/.env.deploy
 
 # VitePress：只忽略构建产物与缓存，config / theme / 插件源码必须进 git
-# （*-ng 是 NG 外观站点的那一份，挂在站点的 /ng/ 下）
+# （*-old 是 v0.x 旧版存档站，挂在 /old/；*-ng 兼容本地遗留缓存目录）
 **/.vitepress/cache/
 **/.vitepress/dist/
+**/.vitepress/cache-old/
+**/.vitepress/dist-old/
 **/.vitepress/cache-ng/
 **/.vitepress/dist-ng/
 

@@ -114,10 +114,10 @@
   --eb-ng-focus-ring: var(--eb-focus-ring);
 }
 
-/* NG 页面对基础令牌的整体映射，只挂在 html.eb-ng-theme 上，旧主题不受影响：
-   色板、表面、文字、描边换成 NG 语义色；字号、圆角、阴影、控件高度、动效时长换到 NG 刻度。
-   挂在 html 上，Teleport 到 body 的对话框、下拉、消息才与页面内保持同一套外观 */
-html.eb-ng-theme {
+/* 1.0 默认外观对基础令牌的整体映射（在 html 上加 eb-old-theme 类可切回 0.x 旧版外观）：
+   色板、表面、文字、描边采用新版语义色；字号、圆角、阴影、控件高度、动效时长采用新版刻度。
+   挂在 html:not(.eb-old-theme) 上，Teleport 到 body 的对话框、下拉、消息与页面保持一致 */
+html:not(.eb-old-theme) {
   --eb-color-primary: #5a5bdc;
   --eb-color-primary-light-3: #7f80e6;
   --eb-color-primary-light-5: #9d9dee;
@@ -227,11 +227,11 @@ html.eb-ng-theme {
 
 /* 基础密度规则的权重低于上面那段，NG 的档位值在这里重申：
    紧凑 30 / 大号 32，宽松 36 / 大号 40 */
-html.eb-ng-theme[data-eb-density='compact'] {
+html:not(.eb-old-theme)[data-eb-density='compact'] {
   --eb-component-size-large: 32px;
 }
 
-html.eb-ng-theme[data-eb-density='loose'] {
+html:not(.eb-old-theme)[data-eb-density='loose'] {
   --eb-component-size: 36px;
   --eb-component-size-large: 40px;
 }
@@ -280,7 +280,7 @@ html.dark {
   --eb-ng-shadow-overlay: 0 20px 25px -5px rgba(0, 0, 0, 0.6), 0 8px 10px -6px rgba(0, 0, 0, 0.5);
 }
 
-html.eb-ng-theme.dark {
+html:not(.eb-old-theme).dark {
   --eb-color-primary: #7c7cf2;
   --eb-color-primary-light-3: #6a6ad4;
   --eb-color-primary-light-5: #5050a3;

@@ -12,35 +12,35 @@ const chartsRoot = resolve(__dirname, '../../packages/evoke-charts')
 const examplesRoot = resolve(__dirname, '../../examples')
 
 /**
- * NG 外观的独立入口
+ * 双版本文档站入口（v1.0 主站 + /old/ 旧版存档）
  *
- * 同一套文档按 NG 外观再出一份，挂在站点的 /ng/ 下：站内每个链接都带着 /ng/ 前缀，
- * 从一页点到另一页不会落回默认外观。两份产物部署在同一域名：dist 在根，dist-ng 在 /ng/ 目录。
+ * - 默认构建（pnpm docs:build）：v1.0 正式版（NG 默认外观、新版首页与 NG 示例），挂在根路径 `/`（dist）
+ * - 旧版构建（pnpm docs:old:build，EB_DOCS_SITE=old）：0.x 旧版外观存档（html.eb-old-theme + 旧版示例），
+ *   挂在 `/old/`（dist-old），站内所有链接带 `/old/` 前缀，两份产物同域部署互不干扰。
  *
- * 开发时两套各起一个服务器（pnpm docs:dev 与 pnpm docs:ng:dev），端口不同就是两个源，
- * 顶栏的 NG 徽标要跳到另一套的源下，所以开发态默认填了对端的地址；构建产物同域，留空即可。
+ * 开发时两套各起一个服务器（pnpm docs:dev 与 pnpm docs:old:dev），顶栏切换徽标跳到对端源；构建产物同域留空即可。
  */
-const NG_SITE = process.env.EB_DOCS_SITE === 'ng'
-/** 应用示例版本：NG 站优先消费 NG 重构版，默认站隔离保留旧版；未来 NG 转 main 时仅需反转此映射 */
-const EXAMPLE_EDITION = NG_SITE ? 'ng' : 'legacy'
+const OLD_SITE = process.env.EB_DOCS_SITE === 'old'
+/** 应用示例版本：正式主站优先消费 NG 版，旧版存档隔离保留 legacy 版 */
+const EXAMPLE_EDITION = OLD_SITE ? 'legacy' : 'ng'
 const DEV = process.env.NODE_ENV !== 'production'
 const PEER_ORIGIN = (
   process.env.EB_DOCS_PEER_ORIGIN ??
-  (DEV ? (NG_SITE ? 'http://localhost:5173' : 'http://localhost:5174') : '')
+  (DEV ? (OLD_SITE ? 'http://localhost:5173' : 'http://localhost:5174') : '')
 ).replace(/\/+$/, '')
 
-/** 默认站点的单页预览：地址带 ?ng=1 时，在首屏绘制前挂上 NG 外观的类（分享链接与回归截图用） */
-const NG_PREVIEW_BOOTSTRAP =
-  "try{if(new URLSearchParams(location.search).get('ng')==='1'){document.documentElement.classList.add('eb-ng-theme')}}catch(e){}"
+/** 主站单页预览旧版外观：地址带 ?old=1 时在首屏绘制前挂上 eb-old-theme 类 */
+const OLD_PREVIEW_BOOTSTRAP =
+  "try{if(new URLSearchParams(location.search).get('old')==='1'){document.documentElement.classList.add('eb-old-theme')}}catch(e){}"
 
-/** NG 站点的页面带着外观类直接输出：构建时写进静态页，开发时写进页面壳，不靠脚本 */
-const withNgHtmlClass = (html: string) => html.replace(/<html(\s|>)/, '<html class="eb-ng-theme"$1')
-const ngHtmlClassPlugin = NG_SITE
+/** 旧版存档站的页面带着 eb-old-theme 类直接输出：构建时写进静态页，开发时写进页面壳 */
+const withOldHtmlClass = (html: string) => html.replace(/<html(\s|>)/, '<html class="eb-old-theme"$1')
+const oldHtmlClassPlugin = OLD_SITE
   ? {
-      name: 'evoke-ng-html-class',
+      name: 'evoke-old-html-class',
       transformIndexHtml: {
         order: 'pre' as const,
-        handler: withNgHtmlClass,
+        handler: withOldHtmlClass,
       },
     }
   : null
@@ -50,7 +50,7 @@ const ngHtmlClassPlugin = NG_SITE
  * Markdown 写法 `[文字](/…)` 的链接由 VitePress 自己处理
  */
 function siteBaseAnchors(md) {
-  const base = NG_SITE ? '/ng' : ''
+  const base = OLD_SITE ? '/old' : ''
   md.core.ruler.after('inline', 'evoke-site-base-anchors', (state) => {
     if (!base) return
     const rewrite = (token) => {
@@ -64,8 +64,8 @@ function siteBaseAnchors(md) {
   })
 }
 
-const head: HeadConfig[] = [['link', { rel: 'icon', type: 'image/svg+xml', href: `${NG_SITE ? '/ng' : ''}/logo.svg` }]]
-if (!NG_SITE) head.push(['script', { type: 'text/javascript' }, NG_PREVIEW_BOOTSTRAP])
+const head: HeadConfig[] = [['link', { rel: 'icon', type: 'image/svg+xml', href: `${OLD_SITE ? '/old' : ''}/logo.svg` }]]
+if (!OLD_SITE) head.push(['script', { type: 'text/javascript' }, OLD_PREVIEW_BOOTSTRAP])
 
 /**
  * 底座组件子路径（`@wil-works/evoke-business-ui/icon` …）→ 源码文件。
@@ -117,12 +117,12 @@ export default defineConfig({
   description: '面向中后台管理界面的 Vue3 组件库：通用组件、业务组件与 Canvas 自绘图表',
   head,
 
-  base: NG_SITE ? '/ng/' : '/',
-  outDir: NG_SITE ? '.vitepress/dist-ng' : '.vitepress/dist',
-  cacheDir: NG_SITE ? '.vitepress/cache-ng' : '.vitepress/cache',
+  base: OLD_SITE ? '/old/' : '/',
+  outDir: OLD_SITE ? '.vitepress/dist-old' : '.vitepress/dist',
+  cacheDir: OLD_SITE ? '.vitepress/cache-old' : '.vitepress/cache',
 
-  /** NG 站点的每一页在输出时带上外观类 */
-  transformHtml: NG_SITE ? withNgHtmlClass : undefined,
+  /** 旧版存档站的每一页在输出时带上 eb-old-theme 外观类 */
+  transformHtml: OLD_SITE ? withOldHtmlClass : undefined,
 
   /**
    * NG 的需求、设计与原型是内部工作稿，不进站点：既不生成页面，也不进 llms 汇总。
@@ -131,8 +131,8 @@ export default defineConfig({
   srcExclude: ['ng/**'],
 
   vite: {
-    // llms 汇总只出默认站点那一份
-    plugins: [...(NG_SITE ? [] : [llmstxt()]), baseSourceAlias(), exampleEditionAlias(), ngHtmlClassPlugin].filter(Boolean),
+    // llms 汇总只出正式主站那一份
+    plugins: [...(OLD_SITE ? [] : [llmstxt()]), baseSourceAlias(), exampleEditionAlias(), oldHtmlClassPlugin].filter(Boolean),
     resolve: {
       alias: [
         {
@@ -174,9 +174,9 @@ export default defineConfig({
 
   themeConfig: {
     // 完全自定义主题（theme/index.ts 渲染 DocLayout）
-    /** 这一份是不是 NG 站点 */
-    ngSite: NG_SITE,
-    /** 顶栏 NG 徽标指向的另一套站点：默认站点上是 NG 站点的地址，NG 站点上是默认站点的地址 */
-    ngEntry: `${PEER_ORIGIN}${NG_SITE ? '' : '/ng'}`,
+    /** 这一份是不是旧版（v0.x）外观存档站 */
+    oldSite: OLD_SITE,
+    /** 顶栏版本切换徽标指向的对端站点：正式主站指向 /old，旧版存档站指向 / */
+    peerEntry: `${PEER_ORIGIN}${OLD_SITE ? '' : '/old'}`,
   },
 })

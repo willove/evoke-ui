@@ -4,17 +4,17 @@
 
 ## 主色
 
-默认主色为天亮蓝 `#175DFF`，通过 `--eb-color-primary` 暴露，附带 5 档浅色与 1 档深色梯度：
+1.0 起默认强调主色为靛蓝 `#5a5bdc`（暗色 `#7c7cf2`），主按钮采用石墨黑；`--eb-color-primary` 附带 5 档浅色与 1 档深色梯度。如需保留 0.x 旧版蓝色外观，可在 `<html>` 上添加 `eb-old-theme` 类。
 
 ```css
-:root {
-  --eb-color-primary:         #175DFF;
-  --eb-color-primary-light-3: #5c89ff;
-  --eb-color-primary-light-5: #8baeff;
-  --eb-color-primary-light-7: #b9d2ff;
-  --eb-color-primary-light-8: #d0e1ff;
-  --eb-color-primary-light-9: #e8f0ff;
-  --eb-color-primary-dark-2:  #124acc;
+html {
+  --eb-color-primary:         #5a5bdc;
+  --eb-color-primary-light-3: #7f80e6;
+  --eb-color-primary-light-5: #9d9dee;
+  --eb-color-primary-light-7: #bcbdf4;
+  --eb-color-primary-light-8: #cdcdf8;
+  --eb-color-primary-light-9: #eeecfb;
+  --eb-color-primary-dark-2:  #4a4bd0;
 }
 ```
 

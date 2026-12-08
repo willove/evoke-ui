@@ -148,21 +148,21 @@ describe('NG contract — 对旧组件的 NG 映射', () => {
     [...css.replace(/\/\*[\s\S]*?\*\//g, '').matchAll(/([^{}]+)\{([^{}]*)\}/g)]
       .map((m) => ({ selectors: m[1].split(',').map((s) => s.trim()).filter(Boolean), body: m[2] }))
       .filter((rule) => rule.body.trim())
-  const scoped = (rule) => rule.selectors.every((s) => /^html\.eb-ng-theme(?![\w-])/.test(s))
+  const scoped = (rule) => rule.selectors.every((s) => /^html:not\(\.eb-old-theme\)(?![\w-])/.test(s))
 
-  it('ng-base.css 的每条规则都挂在 html.eb-ng-theme 下，旧主题不受影响', () => {
+  it('ng-base.css 的每条规则都挂在 html:not(.eb-old-theme) 下，加 eb-old-theme 可完整退回旧版', () => {
     const unscoped = rules(read('styles/ng-base.css')).filter((rule) => !scoped(rule))
     expect(unscoped.map((rule) => rule.selectors.join(', '))).toEqual([])
   })
 
-  it('ng-tokens.css 里改写基础令牌的规则只出现在 html.eb-ng-theme 下', () => {
+  it('ng-tokens.css 里改写基础令牌的规则只出现在 html:not(.eb-old-theme) 下', () => {
     const rewrites = rules(read('styles/ng-tokens.css')).filter((rule) => /--eb-(?!ng-)[\w-]+\s*:/.test(rule.body))
     expect(rewrites.length).toBeGreaterThan(0)
     expect(rewrites.filter((rule) => !scoped(rule)).map((rule) => rule.selectors.join(', '))).toEqual([])
   })
 
   it('映射覆盖字号、圆角、阴影、时长、控件高度、焦点环与壳的令牌', () => {
-    const main = rules(read('styles/ng-tokens.css')).find((rule) => rule.selectors.includes('html.eb-ng-theme') && !rule.selectors.some((s) => s.includes('dark')))
+    const main = rules(read('styles/ng-tokens.css')).find((rule) => rule.selectors.includes('html:not(.eb-old-theme)') && !rule.selectors.some((s) => s.includes('dark')))
     const names = new Set([...main.body.matchAll(/(--eb-[\w-]+)\s*:/g)].map((m) => m[1]))
     for (const name of [
       '--eb-font-size-xs', '--eb-font-size-sm', '--eb-font-size-base', '--eb-font-size-lg',
@@ -183,12 +183,12 @@ describe('NG contract — 对旧组件的 NG 映射', () => {
   it('三种密度都有 NG 的控件高度档位', () => {
     const css = read('styles/ng-tokens.css')
     expect(css).toMatch(/html\[data-eb-density='compact'\]\s*\{[^}]*--eb-ng-control-h:\s*30px/)
-    expect(css).toMatch(/html\.eb-ng-theme\[data-eb-density='compact'\]\s*\{[^}]*--eb-component-size-large:\s*32px/)
-    expect(css).toMatch(/html\.eb-ng-theme\[data-eb-density='loose'\]\s*\{[^}]*--eb-component-size:\s*36px[^}]*--eb-component-size-large:\s*40px/)
+    expect(css).toMatch(/html\:not\(\.eb-old-theme\)\[data-eb-density='compact'\]\s*\{[^}]*--eb-component-size-large:\s*32px/)
+    expect(css).toMatch(/html\:not\(\.eb-old-theme\)\[data-eb-density='loose'\]\s*\{[^}]*--eb-component-size:\s*36px[^}]*--eb-component-size-large:\s*40px/)
   })
 
   it('应用壳样式不再承担全局映射，映射只写在 styles 里', () => {
-    expect(read('components/app-shell/style.css')).not.toMatch(/^html\.eb-ng-theme/m)
+    expect(read('components/app-shell/style.css')).not.toMatch(/^html\:not\(\.eb-old-theme\)/m)
   })
 
   it('表单控件的大号字号走令牌，不再写死 14px', () => {
@@ -227,7 +227,7 @@ describe('NG contract — 对旧组件的 NG 映射', () => {
       '.eb-transfer.eb-transfer .eb-transfer__btn:hover:not(.is-disabled):not(:disabled)',
       '.eb-slider.eb-slider .eb-slider__button-wrapper:hover:not(.is-dragging):not(:focus-visible) .eb-slider__button',
     ]) {
-      expect(selectors.includes(`html.eb-ng-theme ${selector}`), selector).toBe(true)
+      expect(selectors.includes(`html:not(.eb-old-theme) ${selector}`), selector).toBe(true)
     }
   })
 
@@ -246,7 +246,7 @@ describe('NG contract — 对旧组件的 NG 映射', () => {
     // 同一选择器出现多条时全部拼起来断言，免得后一条把前一条盖掉而测试照样通过
     const bodyOf = (selector) =>
       ngRules
-        .filter((rule) => rule.selectors.includes(`html.eb-ng-theme ${selector}`))
+        .filter((rule) => rule.selectors.includes(`html:not(.eb-old-theme) ${selector}`))
         .map((rule) => rule.body)
         .join('\n')
     expect(bodyOf('.eb-rate.eb-rate:not(.is-disabled):not(.is-readonly) .eb-rate__item:hover .eb-rate__icon--active')).toMatch(/transform:\s*none/)
@@ -303,8 +303,8 @@ describe('NG contract — 对旧组件的 NG 映射', () => {
 
   it('NG 圆角三档：标签 4、控件 6、面板 8；紧凑档面板收到 6', () => {
     const css = read('styles/ng-tokens.css')
-    // NG 自有变量定义在 :root，基础令牌的映射写在 html.eb-ng-theme 上，两处合起来查
-    const roots = rules(css).filter((rule) => rule.selectors.every((s) => s === 'html.eb-ng-theme' || s === ':root'))
+    // NG 自有变量定义在 :root，基础令牌的映射写在 html:not(.eb-old-theme) 上，两处合起来查
+    const roots = rules(css).filter((rule) => rule.selectors.every((s) => s === 'html:not(.eb-old-theme)' || s === ':root'))
     const value = (name) => roots.map((rule) => rule.body.match(new RegExp(`${name}:\\s*([^;]+);`))?.[1]).find(Boolean)?.trim()
     expect(value('--eb-ng-radius-mini')).toBe('4px')
     expect(value('--eb-ng-radius-small')).toBe('4px')
@@ -326,7 +326,7 @@ describe('NG contract — 对旧组件的 NG 映射', () => {
     const ngRules = rules(read('styles/ng-base.css'))
     const bodyOf = (selector) =>
       ngRules
-        .filter((rule) => rule.selectors.includes(`html.eb-ng-theme ${selector}`))
+        .filter((rule) => rule.selectors.includes(`html:not(.eb-old-theme) ${selector}`))
         .map((rule) => rule.body)
         .join('\n')
     const transparent = [
@@ -370,7 +370,7 @@ describe('NG contract — 对旧组件的 NG 映射', () => {
   it('线：表格、日历、描述列表只留阅读要用的线；浮层不描边', () => {
     const bodyOf = (selector) =>
       rules(read('styles/ng-base.css'))
-        .filter((rule) => rule.selectors.includes(`html.eb-ng-theme ${selector}`))
+        .filter((rule) => rule.selectors.includes(`html:not(.eb-old-theme) ${selector}`))
         .map((rule) => rule.body)
         .join('\n')
     const transparent = [
@@ -398,7 +398,7 @@ describe('NG contract — 对旧组件的 NG 映射', () => {
   })
 
   it('线：表达层级的线保留，不被顺手去掉', () => {
-    const bodyOf = (selector) => rules(read('styles/ng-base.css')).find((rule) => rule.selectors.includes(`html.eb-ng-theme ${selector}`))?.body ?? ''
+    const bodyOf = (selector) => rules(read('styles/ng-base.css')).find((rule) => rule.selectors.includes(`html:not(.eb-old-theme) ${selector}`))?.body ?? ''
     // 行线、星期行与每行的横线：竖线规则里不能捎带上 border-bottom
     for (const selector of [
       '.eb-table.eb-table--border.eb-table .eb-table__body .eb-table__cell:not(:last-child)',
@@ -423,11 +423,11 @@ describe('NG contract — 对旧组件的 NG 映射', () => {
     const ngRules = rules(read('styles/ng-base.css'))
     const bodyOf = (selector) =>
       ngRules
-        .filter((rule) => rule.selectors.includes(`html.eb-ng-theme ${selector}`))
+        .filter((rule) => rule.selectors.includes(`html:not(.eb-old-theme) ${selector}`))
         .map((rule) => rule.body)
         .join('\n')
     // 应用壳的线交给壳的令牌：侧栏不画线，顶栏留最浅的一条
-    const mapping = rules(read('styles/ng-tokens.css')).find((rule) => rule.selectors.includes('html.eb-ng-theme'))?.body ?? ''
+    const mapping = rules(read('styles/ng-tokens.css')).find((rule) => rule.selectors.includes('html:not(.eb-old-theme)'))?.body ?? ''
     expect(mapping).toMatch(/--eb-sidebar-border:\s*transparent/)
     expect(mapping).toMatch(/--eb-header-border:\s*var\(--eb-ng-border\)/)
     // 品牌块不带主色光晕
@@ -447,12 +447,12 @@ describe('NG contract — 对旧组件的 NG 映射', () => {
   })
 
   it('第四批：贴底的整宽面板统一成一档圆角', () => {
-    const roots = rules(read('styles/ng-tokens.css')).filter((rule) => rule.selectors.every((s) => s === 'html.eb-ng-theme' || s === ':root'))
+    const roots = rules(read('styles/ng-tokens.css')).filter((rule) => rule.selectors.every((s) => s === 'html:not(.eb-old-theme)' || s === ':root'))
     const sheet = roots.map((rule) => rule.body.match(/--eb-ng-radius-sheet:\s*([^;]+);/)?.[1]).find(Boolean)?.trim()
     expect(sheet).toBe('12px')
     const bodyOf = (selector) =>
       rules(read('styles/ng-base.css'))
-        .filter((rule) => rule.selectors.includes(`html.eb-ng-theme ${selector}`))
+        .filter((rule) => rule.selectors.includes(`html:not(.eb-old-theme) ${selector}`))
         .map((rule) => rule.body)
         .join('\n')
     for (const selector of [
@@ -490,7 +490,7 @@ describe('NG contract — 对旧组件的 NG 映射', () => {
   it('复合组件的 NG 规则：表格圆角对齐面板、导入导出不画竖线、堆叠只有顶卡投影', () => {
     const bodyOf = (selector) =>
       rules(read('styles/ng-base.css'))
-        .filter((rule) => rule.selectors.includes(`html.eb-ng-theme ${selector}`))
+        .filter((rule) => rule.selectors.includes(`html:not(.eb-old-theme) ${selector}`))
         .map((rule) => rule.body)
         .join('\n')
     // 表格作为一块独立内容，圆角与卡片、面板同一档，不再跟控件一档
@@ -540,22 +540,22 @@ describe('NG contract — 对旧组件的 NG 映射', () => {
 
     const base = rules(read('styles/ng-base.css'))
     const bodyOf = (selector) => base.find((rule) => rule.selectors.includes(selector))?.body
-    expect(bodyOf('html.eb-ng-theme .eb-timeline')).toMatch(/--eb-timeline-tail-color:\s*var\(--eb-ng-border\)/)
+    expect(bodyOf('html:not(.eb-old-theme) .eb-timeline')).toMatch(/--eb-timeline-tail-color:\s*var\(--eb-ng-border\)/)
   })
 
   it('时间滚轮的选中带贯通各列且不压住数字；滑块的数值提示贴近手柄', () => {
     const base = rules(read('styles/ng-base.css'))
     const bodyOf = (selector) => base.find((rule) => rule.selectors.includes(selector))?.body
-    expect(bodyOf('html.eb-ng-theme .eb-time-spinner__wrapper::before')).toMatch(/left:\s*0/)
-    expect(bodyOf('html.eb-ng-theme .eb-time-spinner__wrapper::before')).toMatch(/right:\s*0/)
-    expect(bodyOf('html.eb-ng-theme .eb-time-spinner__wrapper::before')).toMatch(/background-color:\s*var\(--eb-ng-surface-subtle\)/)
-    expect(bodyOf('html.eb-ng-theme .eb-time-spinner__wrapper:first-child::before')).toMatch(/border-radius:\s*var\(--eb-ng-radius-small\) 0 0 var\(--eb-ng-radius-small\)/)
-    expect(bodyOf('html.eb-ng-theme .eb-time-spinner__wrapper:last-child::before')).toMatch(/border-radius:\s*0 var\(--eb-ng-radius-small\) var\(--eb-ng-radius-small\) 0/)
-    expect(bodyOf('html.eb-ng-theme .eb-time-spinner__list')).toMatch(/z-index:\s*1/)
+    expect(bodyOf('html:not(.eb-old-theme) .eb-time-spinner__wrapper::before')).toMatch(/left:\s*0/)
+    expect(bodyOf('html:not(.eb-old-theme) .eb-time-spinner__wrapper::before')).toMatch(/right:\s*0/)
+    expect(bodyOf('html:not(.eb-old-theme) .eb-time-spinner__wrapper::before')).toMatch(/background-color:\s*var\(--eb-ng-surface-subtle\)/)
+    expect(bodyOf('html:not(.eb-old-theme) .eb-time-spinner__wrapper:first-child::before')).toMatch(/border-radius:\s*var\(--eb-ng-radius-small\) 0 0 var\(--eb-ng-radius-small\)/)
+    expect(bodyOf('html:not(.eb-old-theme) .eb-time-spinner__wrapper:last-child::before')).toMatch(/border-radius:\s*0 var\(--eb-ng-radius-small\) var\(--eb-ng-radius-small\) 0/)
+    expect(bodyOf('html:not(.eb-old-theme) .eb-time-spinner__list')).toMatch(/z-index:\s*1/)
     // 滑块数值提示贴近手柄：垂直模式同时把 bottom 复回 auto，避免与 top: 50% 夹扁成横线
-    expect(bodyOf('html.eb-ng-theme .eb-slider.eb-slider .eb-slider__tooltip')).toMatch(/bottom:\s*calc\(100% - 5px\)/)
-    expect(bodyOf('html.eb-ng-theme .eb-slider.eb-slider.is-vertical .eb-slider__tooltip')).toMatch(/bottom:\s*auto/)
-    expect(bodyOf('html.eb-ng-theme .eb-slider.eb-slider.is-vertical .eb-slider__tooltip')).toMatch(/left:\s*calc\(100% - 5px\)/)
+    expect(bodyOf('html:not(.eb-old-theme) .eb-slider.eb-slider .eb-slider__tooltip')).toMatch(/bottom:\s*calc\(100% - 5px\)/)
+    expect(bodyOf('html:not(.eb-old-theme) .eb-slider.eb-slider.is-vertical .eb-slider__tooltip')).toMatch(/bottom:\s*auto/)
+    expect(bodyOf('html:not(.eb-old-theme) .eb-slider.eb-slider.is-vertical .eb-slider__tooltip')).toMatch(/left:\s*calc\(100% - 5px\)/)
   })
 
   it('两套外观一起修的缺陷：加载遮罩按明暗取色、勾选框对勾居中、半选横线收小、起止格白字、时间面板中间列不再错位', () => {

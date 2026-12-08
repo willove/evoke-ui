@@ -8,10 +8,11 @@
 
 | 令牌 | 值 | 用途 |
 | --- | --- | --- |
-| `--eb-color-primary` | #175DFF | 主操作、选中态、链接 |
-| `--eb-color-success` | #16a34a | 成功、通过、在线 |
-| `--eb-color-warning` | #d97706 | 警告、待处理、风险提示 |
-| `--eb-color-danger` | #dc2626 | 错误、失败、危险操作 |
+| `--eb-ng-action` | #1c1c1e | 主操作按钮（暗色反转为 #f5f5f5） |
+| `--eb-color-primary` | #5a5bdc | 选中态、焦点、链接与数据图形（旧版外观 `eb-old-theme` 为 `#175DFF`） |
+| `--eb-color-success` | #18a85a | 成功、通过、在线 |
+| `--eb-color-warning` | #f2811d | 警告、待处理、风险提示 |
+| `--eb-color-danger` | #e03a4e | 错误、失败、危险操作 |
 | `--eb-color-info` | #64748b | 中性信息、说明 |
 
 每个语义色带 `light-3 / light-5 / light-7 / light-8 / light-9` 浅色梯度（Tag / Alert / 进度等组件的内层用色）与 `-rgb` 三元组（透明度派生用）。运行时换色用 `setPrimaryColor(hex)` / `setSemanticColors()`，全库梯度自动重派生。
