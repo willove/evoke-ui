@@ -8,8 +8,11 @@
  * 结果分两路：interim（随时在变的临时结果）与 final（已定稿片段）。
  * 中间结果交给调用方自己决定怎么用——多数场景是覆盖填充输入框，
  * 定稿时才追加，这样光标不会跳。
+ *
+ * 能力检测在组件挂载后完成：服务端渲染与浏览器水合的首帧都按「不支持」输出，两端一致；
+ * 在组件外调用时立即检测。
  */
-import { computed, onBeforeUnmount, ref } from 'vue'
+import { computed, getCurrentInstance, onBeforeUnmount, onMounted, ref } from 'vue'
 import type { ComputedRef, Ref } from 'vue'
 import { inBrowser } from '@wil-works/evoke-business-ui'
 
@@ -56,13 +59,16 @@ export function useSpeechInput(options: UseSpeechInputOptions = {}): {
   stop: () => void
   toggle: () => void
 } {
-  const Ctor = getCtor()
-  const supported = computed(() => !!Ctor)
+  const inComponent = !!getCurrentInstance()
+  const detected = ref(!inComponent)
+  if (inComponent) onMounted(() => { detected.value = true })
+  const supported = computed(() => detected.value && !!getCtor())
   const listening = ref(false)
   const error = ref('')
   let rec: RecognitionLike | null = null
 
   function ensure(): RecognitionLike | null {
+    const Ctor = getCtor()
     if (!Ctor) return null
     if (rec) return rec
     rec = new Ctor()
@@ -122,15 +128,17 @@ export function useSpeechInput(options: UseSpeechInputOptions = {}): {
     else start()
   }
 
-  onBeforeUnmount(() => {
-    // 卸载时用 abort：stop 会让识别跑完当前这句再回调，组件已经不在了
-    try {
-      rec?.abort?.()
-    } catch {
-      // 忽略
-    }
-    rec = null
-  })
+  if (inComponent) {
+    onBeforeUnmount(() => {
+      // 卸载时用 abort：stop 会让识别跑完当前这句再回调，组件已经不在了
+      try {
+        rec?.abort?.()
+      } catch {
+        // 忽略
+      }
+      rec = null
+    })
+  }
 
   return { supported, listening, error, start, stop, toggle }
 }

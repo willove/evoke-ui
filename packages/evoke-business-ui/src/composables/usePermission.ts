@@ -15,6 +15,7 @@ import { computed, inject, ref } from 'vue'
 import type { ComputedRef, Ref } from 'vue'
 import { configProviderContextKey } from './useConfigProvider'
 import type { ConfigProviderContext } from './useConfigProvider'
+import { inBrowser } from '../utils/dom'
 
 /** 权限判定入参：精确码 / 任一满足的码表 / 自定义判定 */
 export type PermissionRequirement =
@@ -49,8 +50,12 @@ function recomputeProviderPermissions(): void {
 /**
  * 同步一个 ConfigProvider 的权限码表（组件 setup 内调用，响应式跟随）。
  * 未传 permissions 的 provider 不入栈顶，避免遮住外层已声明的码表。
+ *
+ * 只在浏览器里入栈：镜像服务的是 v-permission 指令，指令没有服务端钩子；而服务端渲染
+ * 不会卸载组件、栈永远不出，入栈会让同一进程里后面的渲染读到别的页面（或别的请求）的权限码表。
  */
 export function syncProviderPermissions(id: symbol, list?: string[] | null): void {
+  if (!inBrowser()) return
   const next = Array.isArray(list) ? list : undefined
   const idx = providerStack.findIndex((entry) => entry.id === id)
   if (idx >= 0) providerStack[idx].list = next

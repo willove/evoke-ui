@@ -26,7 +26,7 @@
   <div style="max-width: 640px">
     <eb-calendar v-model="plannedDate" :disabled-date="blockWeekend" :range="weekRange" />
     <p style="margin-top: 8px; font-size: 12px; color: var(--eb-text-color-secondary);">
-      本周（{{ weekRange[0].toLocaleDateString('zh-CN') }} 至 {{ weekRange[1].toLocaleDateString('zh-CN') }}）高亮，周末不可选
+      选中日所在的一周（{{ weekRange[0].toLocaleDateString('zh-CN') }} 至 {{ weekRange[1].toLocaleDateString('zh-CN') }}）高亮，周末不可选
     </p>
   </div>
 </DemoBlock>
@@ -43,7 +43,7 @@
       <eb-button @click="calBackToday">回到今天</eb-button>
       <eb-text size="small" type="info">当前面板：{{ calPanel }}</eb-text>
     </eb-space>
-    <eb-calendar ref="modeCalRef" :events="events" @panel-change="onCalPanel" />
+    <eb-calendar ref="modeCalRef" v-model="modeDate" :events="events" @panel-change="onCalPanel" />
   </div>
 </DemoBlock>
 
@@ -66,11 +66,12 @@
 <script setup>
 import { ref } from 'vue'
 
-const now = new Date()
+// 演示日期写死在 2026-12-09：页面在构建时预渲染，取真实时钟的话，换一天打开就对不上预渲染结果
+const now = new Date(2026, 11, 9)
 const ymd = (day) => `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`
 
 // 基础用法：事件标记与点击
-const date = ref(new Date())
+const date = ref(new Date(now))
 const events = [
   { date: ymd(5), content: '版本发布', type: 'primary' },
   { date: ymd(12), content: '季度评审', type: 'warning' },
@@ -82,7 +83,7 @@ const onEventClick = (evt) => {
 }
 
 // 禁用日期与范围高亮
-const plannedDate = ref(new Date())
+const plannedDate = ref(new Date(now))
 const blockWeekend = (d) => d.getDay() === 0 || d.getDay() === 6
 const monday = new Date(now)
 monday.setDate(now.getDate() - ((now.getDay() + 6) % 7))
@@ -92,6 +93,7 @@ const weekRange = [monday, sunday]
 
 // 年视图与实例方法
 const modeCalRef = ref(null)
+const modeDate = ref(new Date(now))
 const calPanel = ref(`${now.getFullYear()} 年 ${now.getMonth() + 1} 月`)
 const onCalPanel = ({ year, month }) => {
   calPanel.value = `${year} 年 ${month} 月`
@@ -101,7 +103,7 @@ const showCalMonth = () => modeCalRef.value?.setMode('month')
 const calBackToday = () => modeCalRef.value?.today()
 
 // 自定义单元格
-const markedDate = ref(new Date())
+const markedDate = ref(new Date(now))
 const payDay = ymd(10)
 const reviewDay = ymd(24)
 </script>

@@ -8,6 +8,16 @@
 
 - **修复**：类目轴与 K 线轴按步长抽稀标签时强制保留末位，末位不在步长网格上就会与前一个保留的标签只隔不到一步而叠字。现在离末位不足一个步长的网格标签让位，首末仍必留，相邻标签至少隔一个步长。
 
+### @wil-works/evoke-chat — 语音能力检测改到挂载后
+
+- **修复**：`useSpeech` / `useSpeechInput` 的 `supported` 在组件内改为挂载后才反映浏览器能力。此前在 setup 阶段就读 `window.speechSynthesis` / `SpeechRecognition`，服务端渲染一律按「不支持」输出，浏览器水合时却是「支持」，朗读钮与口述钮对不上并报水合不一致。在组件外调用时仍然立即检测。
+- 用法提示：挂载前 `supported` 恒为 `false`，「浏览器不支持」的提示等挂载后再显示。
+
+### @wil-works/evoke-business-ui — 服务端渲染下权限码表不再跨页残留
+
+- **修复**：`EbConfigProvider` 同步给 `v-permission` 指令的权限码表只在浏览器里登记。服务端渲染不会卸载组件，此前登记后一直留在进程里，同一进程接着渲染的页面（SSR 服务里即后续请求）会读到上一个页面或请求的权限码表。
+- 行为变化：服务端渲染时 `hasPermission()` 读不到 `EbConfigProvider` 的 `permissions`，组件内请改用 `usePermission()`（经 provide/inject 取得，两端结果一致）。
+
 ## [business-ui 1.0.0] — 2026-12-09
 
 ### @wil-works/evoke-business-ui@1.0.0 — 正式版：NG 外观成为默认主题、原版降级为 old 与大版本清理

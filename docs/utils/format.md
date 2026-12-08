@@ -34,9 +34,9 @@ import { formatNumber, formatFileSize } from '@wil-works/evoke-business-ui'
 
 <DemoBlock>
   <div style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-family: monospace;">
-    <div>formatDate(now, 'YYYY-MM-DD') → '{{ d1 }}'</div>
-    <div>formatDate(now, 'HH:mm:ss') → '{{ d2 }}'（日志时间戳）</div>
-    <div>formatDate(now, 'MM月DD日 HH:mm') → '{{ d3 }}'</div>
+    <div>formatDate(sample, 'YYYY-MM-DD') → '{{ d1 }}'</div>
+    <div>formatDate(sample, 'HH:mm:ss') → '{{ d2 }}'（日志时间戳）</div>
+    <div>formatDate(sample, 'MM月DD日 HH:mm') → '{{ d3 }}'</div>
     <div>formatDate('not-a-date') → '{{ d4 }}'（非法输入返回空串）</div>
   </div>
 </DemoBlock>
@@ -79,7 +79,8 @@ import {
   formatPercent,
 } from '@wil-works/evoke-business-ui'
 
-const now = new Date()
+// 样例时间写死：显示结果不随构建时刻或打开页面的时刻变化
+const sample = new Date('2026-12-09T14:30:05')
 
 const demo1 = formatNumber(1234567.891, { precision: 2 })
 const demo2 = formatNumber(1000, { separator: '' })
@@ -91,16 +92,16 @@ const f512 = formatFileSize(512)
 const f1536 = formatFileSize(1536)
 const f1g = formatFileSize(1024 ** 3)
 
-const d1 = formatDate(now, 'YYYY-MM-DD')
-const d2 = formatDate(now, 'HH:mm:ss')
-const d3 = formatDate(now, 'MM月DD日 HH:mm')
+const d1 = formatDate(sample, 'YYYY-MM-DD')
+const d2 = formatDate(sample, 'HH:mm:ss')
+const d3 = formatDate(sample, 'MM月DD日 HH:mm')
 const d4 = formatDate('not-a-date')
 
-const nowTs = now.getTime()
-const r1 = formatRelativeTime(nowTs - 10 * 1000, nowTs)
-const r2 = formatRelativeTime(nowTs - 3 * 60 * 1000, nowTs)
-const r3 = formatRelativeTime(nowTs - 5 * 60 * 60 * 1000, nowTs)
-const r4 = formatRelativeTime(nowTs + 3 * 60 * 1000, nowTs)
+const sampleTs = sample.getTime()
+const r1 = formatRelativeTime(sampleTs - 10 * 1000, sampleTs)
+const r2 = formatRelativeTime(sampleTs - 3 * 60 * 1000, sampleTs)
+const r3 = formatRelativeTime(sampleTs - 5 * 60 * 60 * 1000, sampleTs)
+const r4 = formatRelativeTime(sampleTs + 3 * 60 * 1000, sampleTs)
 
 const du1 = formatDuration(205)
 const du2 = formatDuration(3723)

@@ -6,8 +6,11 @@
  *
  * 单实例单次朗读：同一 composable 内再次 speak 会先停掉上一条，
  * 避免多条消息同时念。
+ *
+ * 能力检测在组件挂载后完成：服务端渲染与浏览器水合的首帧都按「不支持」输出，两端一致；
+ * 在组件外调用时立即检测。
  */
-import { computed, onBeforeUnmount, ref } from 'vue'
+import { computed, getCurrentInstance, onBeforeUnmount, onMounted, ref } from 'vue'
 import type { ComputedRef, Ref } from 'vue'
 import { inBrowser } from '@wil-works/evoke-business-ui'
 
@@ -24,18 +27,24 @@ export interface UseSpeechOptions {
   onEnd?: () => void
 }
 
+function detect(): boolean {
+  return (
+    inBrowser() &&
+    typeof window.speechSynthesis !== 'undefined' &&
+    typeof window.SpeechSynthesisUtterance !== 'undefined'
+  )
+}
+
 export function useSpeech(options: UseSpeechOptions = {}): {
   supported: ComputedRef<boolean>
   speaking: Ref<boolean>
   speak: (text: string, overrides?: Partial<UseSpeechOptions>) => boolean
   stop: () => void
 } {
-  const supported = computed(
-    () =>
-      inBrowser() &&
-      typeof window.speechSynthesis !== 'undefined' &&
-      typeof window.SpeechSynthesisUtterance !== 'undefined',
-  )
+  const inComponent = !!getCurrentInstance()
+  const detected = ref(!inComponent)
+  if (inComponent) onMounted(() => { detected.value = true })
+  const supported = computed(() => detected.value && detect())
   const speaking = ref(false)
   let current: SpeechSynthesisUtterance | null = null
 
@@ -82,7 +91,7 @@ export function useSpeech(options: UseSpeechOptions = {}): {
     }
   }
 
-  onBeforeUnmount(stop)
+  if (inComponent) onBeforeUnmount(stop)
 
   return { supported, speaking, speak, stop }
 }

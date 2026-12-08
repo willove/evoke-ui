@@ -1,6 +1,7 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
 import { mount } from '@vue/test-utils'
-import { nextTick, defineComponent, h } from 'vue'
+import { nextTick, defineComponent, h, onBeforeMount } from 'vue'
+import { renderToString } from 'vue/server-renderer'
 import ChatSpeak from '../src/components/chatbot/ChatSpeak.vue'
 import ChatVoiceInput from '../src/components/chatbot/ChatVoiceInput.vue'
 import ChatMessage from '../src/components/chatbot/ChatMessage.vue'
@@ -13,8 +14,9 @@ import { chatLabels } from '../src/components/chatbot/labels'
  * 批 I：语音朗读与口述输入
  *
  * 两条能力都按 Web Speech API 的能力检测决定给不给入口，不支持时安全降级。
- * jsdom 里没有这些 API，用例自己注入 mock——注意必须在挂载/调用 composable
- * 之前装好：useSpeechInput 在建实例时就读构造器。
+ * jsdom 里没有这些 API，用例自己注入 mock——注意必须在挂载之前装好：
+ * 检测在组件挂载时才做（服务端渲染与水合首帧都按「不支持」输出），
+ * 所以断言按钮存在的用例要先等一次 nextTick 让挂载后的更新落地。
  */
 
 // ── TTS mock ──
@@ -211,6 +213,7 @@ describe('ChatSpeak 按钮', () => {
   it('点一次开始朗读并抛 start，再点停止并抛 stop', async () => {
     installSynthesis()
     const w = mount(ChatSpeak, { props: { text: '念我' } })
+    await nextTick()
     const btn = w.find('.eb-chat-speak')
     expect(btn.attributes('aria-pressed')).toBe('false')
     expect(btn.attributes('aria-label')).toBe(chatLabels.speech.speak)
@@ -226,6 +229,7 @@ describe('ChatSpeak 按钮', () => {
   it('空文本点了不朗读', async () => {
     installSynthesis()
     const w = mount(ChatSpeak, { props: { text: '  ' } })
+    await nextTick()
     await w.find('.eb-chat-speak').trigger('click')
     expect(w.emitted('start')).toBeUndefined()
     expect(spoken).toHaveLength(0)
@@ -240,6 +244,7 @@ describe('ChatVoiceInput 按钮', () => {
   it('点击开始/停止，临时与定稿分别抛出', async () => {
     installRecognition()
     const w = mount(ChatVoiceInput, { props: { lang: 'zh-CN' } })
+    await nextTick()
     const btn = w.find('.eb-chat-voice')
     expect(btn.attributes('aria-label')).toBe(chatLabels.speech.startListening)
     await btn.trigger('click')
@@ -267,11 +272,12 @@ describe('speech 开关链', () => {
     expect(w.find('.eb-chat-speak').exists()).toBe(false)
   })
 
-  it('开了 speech 时助手消息有、用户消息没有', () => {
+  it('开了 speech 时助手消息有、用户消息没有', async () => {
     installSynthesis()
     const a = mount(ChatMessage, { props: { message: ASSISTANT, speech: true } })
-    expect(a.find('.eb-chat-speak').exists()).toBe(true)
     const u = mount(ChatMessage, { props: { message: { id: 'u1', role: 'user', content: '问', status: 'done' }, speech: true } })
+    await nextTick()
+    expect(a.find('.eb-chat-speak').exists()).toBe(true)
     expect(u.find('.eb-chat-speak').exists()).toBe(false)
   })
 
@@ -285,5 +291,45 @@ describe('speech 开关链', () => {
   it('浏览器不支持时即便开了 speech 也不渲染朗读钮', () => {
     const w = mount(ChatMessage, { props: { message: ASSISTANT, speech: true } })
     expect(w.find('.eb-chat-speak').exists()).toBe(false)
+  })
+})
+
+describe('能力检测的时机（服务端渲染与水合首帧一致）', () => {
+  it('服务端渲染不读浏览器能力：有 speechSynthesis 也不输出按钮', async () => {
+    installRecognition()
+    installSynthesis()
+    const speak = await renderToString(h(ChatSpeak, { text: '念我' }))
+    expect(speak).not.toContain('eb-chat-speak')
+    const voice = await renderToString(h(ChatVoiceInput))
+    expect(voice).not.toContain('eb-chat-voice')
+  })
+
+  it('挂载前 supported 为 false（与服务端同一输出），挂载后才按实际能力变 true', () => {
+    installSynthesis()
+    installRecognition()
+    const seen = {}
+    let tts
+    let stt
+    mount(defineComponent({
+      setup() {
+        tts = useSpeech()
+        stt = useSpeechInput()
+        onBeforeMount(() => {
+          seen.tts = tts.supported.value
+          seen.stt = stt.supported.value
+        })
+        return () => h('div')
+      },
+    }))
+    expect(seen).toEqual({ tts: false, stt: false })
+    expect(tts.supported.value).toBe(true)
+    expect(stt.supported.value).toBe(true)
+  })
+
+  it('在组件外调用时没有挂载时机，直接按当前环境检测', () => {
+    installSynthesis()
+    expect(useSpeech().supported.value).toBe(true)
+    removeSynthesis()
+    expect(useSpeech().supported.value).toBe(false)
   })
 })

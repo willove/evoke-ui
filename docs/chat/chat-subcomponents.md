@@ -384,7 +384,7 @@ ANSI 只认 8/16 色前景与加粗，其余码忽略（不认识的样式宁可
 
 ## 语音：朗读与口述
 
-两个 composable 提供能力，两个按钮组件提供入口。**都按 Web Speech API 的能力检测决定给不给入口**——Firefox 目前没有 `SpeechRecognition`，Safari 部分版本只认 `webkit` 前缀；不支持时 `supported` 为 `false`、按钮整个不渲染，调用 `speak` / `start` 也是安全空操作。
+两个 composable 提供能力，两个按钮组件提供入口。**都按 Web Speech API 的能力检测决定给不给入口**——Firefox 目前没有 `SpeechRecognition`，Safari 部分版本只认 `webkit` 前缀；不支持时 `supported` 为 `false`、按钮整个不渲染，调用 `speak` / `start` 也是安全空操作。`supported` 在组件挂载后才反映真实能力（服务端渲染与水合首帧都是 `false`），「浏览器不支持」的提示等挂载后再显示。
 
 ### 朗读（`useSpeech` · `EbChatSpeak`）
 
@@ -435,7 +435,7 @@ const { supported, listening, error, start, stop, toggle } = useSpeechInput({
 
 <DemoBlock>
   <eb-chatbot v-model="speechMsgs" speech height="420px" :show-tip="false" />
-  <div style="margin-top: 8px; font-size: 12px; color: var(--eb-text-color-secondary);">
+  <div v-if="speechHint" style="margin-top: 8px; font-size: 12px; color: var(--eb-text-color-secondary);">
     {{ speechHint }}
   </div>
 </DemoBlock>
@@ -972,30 +972,33 @@ iframe + 截图双模式。**有一个绕不过去的硬限制**：目标站返�
 子组件的文案同样来自本包语言包（`src/locale/{zh-CN,en}.js`，`en` 全量；其余语言或缺失的键回退 `zh-CN`），经 `useChatLabels()` 取用，因此单独挂载子组件时也认 `EbConfigProvider` 的 `locale`——只要它在 Provider 子树里（语言名由底座给，译文由本包查）。宿主可传入的文案（如 `EbChatSender` 的 `placeholder`、`EbChatMessage` 的 `user-name`）优先于译文。
 
 <script setup>
-import { ref } from 'vue'
+import { computed, onMounted, ref } from 'vue'
 
 // ─── 结构 / 过程 / 输入类案例的数据（全部静态，不引计时器） ───
 const demoDraft = ref('')
 const demoLog = ref('')
 
+// 消息时间写死一个基准点：服务端渲染与浏览器水合得到同一份时间标签
+const DEMO_T0 = new Date('2026-12-09T10:18:00').getTime()
+
 const DEMO_LIST_MSGS = [
-  { id: 'l1', role: 'user', content: '这个库支持消息虚拟滚动吗？', status: 'done', createdAt: Date.now() - 120000 },
+  { id: 'l1', role: 'user', content: '这个库支持消息虚拟滚动吗？', status: 'done', createdAt: DEMO_T0 - 120000 },
   {
     id: 'l2',
     role: 'assistant',
     content: '支持。`ChatList` 的 `virtual` 打开后超过阈值（默认 60 条）只渲染可视窗口，长会话不再拖慢页面。',
     status: 'done',
-    createdAt: Date.now() - 90000,
+    createdAt: DEMO_T0 - 90000,
   },
 ]
-const DEMO_MSG_USER = { id: 'm-u', role: 'user', content: '四种消息形态分别是？', status: 'done', createdAt: Date.now() - 60000 }
+const DEMO_MSG_USER = { id: 'm-u', role: 'user', content: '四种消息形态分别是？', status: 'done', createdAt: DEMO_T0 - 60000 }
 const DEMO_MSG_ASSISTANT = {
   id: 'm-a',
   role: 'assistant',
   content: 'user / assistant 是双方气泡，system 与 notice 是居中弱化的系统提示。',
   status: 'done',
   duration: 1800,
-  createdAt: Date.now() - 30000,
+  createdAt: DEMO_T0 - 30000,
   // 观测性深链：给了 traceId，动作条才按 traceUrl 模板渲染「查看调用链」
   traceId: '8f2c1d',
 }
@@ -1193,13 +1196,17 @@ const longMsgs = ref(buildLongMessages())
 const longHint = ref(`${LONG_COUNT} 条消息：DOM 里只有可视窗口那十几条，滚动条长度按估算高度撑开`)
 
 // ─── 语音演示 ───
-const speechSupported = typeof window !== 'undefined'
-  && typeof window.speechSynthesis !== 'undefined'
-const speechHint = ref(
-  speechSupported
+// 能力在挂载后才检测得出：挂载前不下结论，否则支持语音的浏览器在加载瞬间会先看到「不支持」
+const speechSupported = ref(null)
+onMounted(() => {
+  speechSupported.value = typeof window.speechSynthesis !== 'undefined' && typeof window.SpeechSynthesisUtterance !== 'undefined'
+})
+const speechHint = computed(() => {
+  if (speechSupported.value === null) return ''
+  return speechSupported.value
     ? '悬停助手消息，动作条里多了一颗喇叭——点它会用系统语音念出这条回复'
     : '当前浏览器没有 speechSynthesis，朗读钮不会渲染（能力检测生效）'
-)
+})
 const speechMsgs = ref([
   { id: 'v-1', role: 'user', content: '用一句话介绍这个组件库', status: 'done' },
   {

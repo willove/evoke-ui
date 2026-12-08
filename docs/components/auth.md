@@ -5,20 +5,22 @@
 ## EbAuth 组件
 
 <DemoBlock>
-  <eb-space size="middle">
-    <eb-auth has="admin:write">
-      <eb-button type="primary">需要 admin:write 的操作</eb-button>
-    </eb-auth>
-    <eb-auth :has="['admin:delete', 'admin:write']">
-      <eb-button>任一满足即可见</eb-button>
-    </eb-auth>
-    <eb-auth has="admin:danger">
-      <eb-button type="danger">无权限看不到</eb-button>
-      <template #fallback>
-        <eb-tag type="info">fallback 插槽：权限不足</eb-tag>
-      </template>
-    </eb-auth>
-  </eb-space>
+  <eb-config-provider :permissions="userPermissions">
+    <eb-space size="middle">
+      <eb-auth has="admin:write">
+        <eb-button type="primary">需要 admin:write 的操作</eb-button>
+      </eb-auth>
+      <eb-auth :has="['admin:delete', 'admin:write']">
+        <eb-button>任一满足即可见</eb-button>
+      </eb-auth>
+      <eb-auth has="admin:danger">
+        <eb-button type="danger">无权限看不到</eb-button>
+        <template #fallback>
+          <eb-tag type="info">fallback 插槽：权限不足</eb-tag>
+        </template>
+      </eb-auth>
+    </eb-space>
+  </eb-config-provider>
 </DemoBlock>
 
 ## v-permission 指令
@@ -59,8 +61,6 @@ has((perms) => perms.length > 0)      // 自定义判定
 
 <script setup>
 import { ref } from 'vue'
-import { setPermissions } from '@wil-works/evoke-business-ui'
 
 const userPermissions = ref(['admin:write', 'report:read'])
-setPermissions(userPermissions.value)
 </script>

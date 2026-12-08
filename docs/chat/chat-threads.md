@@ -12,14 +12,16 @@
 
 <DemoBlock>
   <div style="height: 560px">
-    <eb-ai-console
-      :sessions="sessions"
-      :welcome="{ title: '多会话工作台', highlight: '多会话', subtitle: '左上角新建，右侧提问；切走再切回，回答不会丢' }"
-      placeholder="问点什么，首条消息会自动成为会话名"
-      stoppable
-      show-tip
-      chat-height="320"
-    />
+    <ClientOnly>
+      <eb-ai-console
+        :sessions="sessions"
+        :welcome="{ title: '多会话工作台', highlight: '多会话', subtitle: '左上角新建，右侧提问；切走再切回，回答不会丢' }"
+        placeholder="问点什么，首条消息会自动成为会话名"
+        stoppable
+        show-tip
+        chat-height="320"
+      />
+    </ClientOnly>
   </div>
   <div style="margin-top: 8px; display: flex; gap: 8px; font-size: 12px; color: var(--eb-text-color-secondary);">
     <span>会话数：{{ sessions.threads.value.length }}</span>
@@ -34,17 +36,19 @@
 
 <DemoBlock>
   <div style="height: 420px; border: 1px solid var(--eb-border-color-light); border-radius: 8px; overflow: hidden;">
-    <eb-chat-threads
-      :threads="sessions.threads.value"
-      :active="sessions.activeId.value"
-      :streaming="sessions.streamingIds.value"
-      @select="sessions.select"
-      @create="sessions.create"
-      @rename="sessions.rename"
-      @remove="sessions.remove"
-      @pin="sessions.pin"
-      @archive="sessions.archive"
-    />
+    <ClientOnly>
+      <eb-chat-threads
+        :threads="sessions.threads.value"
+        :active="sessions.activeId.value"
+        :streaming="sessions.streamingIds.value"
+        @select="sessions.select"
+        @create="sessions.create"
+        @rename="sessions.rename"
+        @remove="sessions.remove"
+        @pin="sessions.pin"
+        @archive="sessions.archive"
+      />
+    </ClientOnly>
   </div>
 </DemoBlock>
 
@@ -126,6 +130,7 @@ import { ref } from 'vue'
 import { useChatSessions } from '@wil-works/evoke-chat'
 
 const lastChange = ref('—')
+// 两个演示包在 ClientOnly 里：会话的分组与时间都相对「现在」，而页面是构建时预渲染的，跨天就对不上
 
 function mockReply(prompt) {
   return `关于「${prompt}」：这是模拟回复。真实场景在 transport 里接你的接口，用 engine.appendContent 逐步回写。`
