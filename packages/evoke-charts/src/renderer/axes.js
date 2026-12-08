@@ -175,8 +175,11 @@ function renderXAxis(ctx, centerAlign = false) {
     interval = Math.min(interval, Math.max(1, labels.length - 1));
   }
   const canTruncate = interval === 1 && rotate === 0 && typeof xAxisConfig.interval !== "number";
+  // 首末必留。末位不在步长网格上时，离它不足一个步长的网格标签让位：
+  // 否则末位与前一个保留标签相距不到一步，照样相撞
+  const lastIndex = labels.length - 1;
   labels.forEach((label, i) => {
-    if (i % interval !== 0 && i !== labels.length - 1) return;
+    if (i !== 0 && i !== lastIndex && (i % interval !== 0 || lastIndex - i < interval)) return;
     const x = centerAlign ? plotArea.x + (i + 0.5) * step : plotArea.x + i * step;
     drawAxisTick(canvasCtx, xAxisConfig, theme, x, plotArea.y + plotArea.height, 0, 1);
     const formattedLabel = xAxisConfig.formatter ? xAxisConfig.formatter(label) : label;

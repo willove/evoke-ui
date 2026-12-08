@@ -819,8 +819,10 @@ function renderCandleChart(ctx, yRange) {
   canvasCtx.textAlign = "center";
   canvasCtx.textBaseline = "top";
   const interval = Math.ceil(candleData.length / 10);
+  // 与类目轴同一规则：首末必留，离末位不足一个步长的网格标签让位
+  const lastIndex = candleData.length - 1;
   candleData.forEach((candle, i) => {
-    if (i % interval !== 0 && i !== candleData.length - 1) return;
+    if (i !== 0 && i !== lastIndex && (i % interval !== 0 || lastIndex - i < interval)) return;
     const x = plotArea.x + (i + 0.5) * categoryWidth;
     canvasCtx.fillText(candle.label, x, plotArea.y + plotArea.height + 8);
   });

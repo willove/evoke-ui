@@ -214,10 +214,33 @@ describe('x 轴拥挤优化（抽稀 → 截断）', () => {
   it('标签放不下自动抽稀：步距 ≥ 标签宽 + 12，首末必留', () => {
     const labels = Array.from({ length: 20 }, (_, i) => `类目名称${i}`)
     const texts = renderAxis(labels, { x: 0, y: 0, width: 400, height: 200 })
-    // 步距 = ceil((40+12)/21) = 3 → i=0,3,6,9,12,15,18 + 末位 19 = 8 个
-    expect(texts.length).toBe(8)
-    expect(texts).toContain(labels[0])
-    expect(texts).toContain(labels[labels.length - 1])
+    // 步距 = ceil((40+12)/21) = 3 → i=0,3,6,9,12,15 + 末位 19 = 7 个；
+    // 18 离末位只有一步，让位给末位，两个标签不会相撞
+    expect(texts).toEqual([0, 3, 6, 9, 12, 15, 19].map((i) => labels[i]))
+  })
+
+  it('末位落在步长网格上时不多丢标签', () => {
+    const labels = Array.from({ length: 19 }, (_, i) => `类目名称${i}`)
+    const texts = renderAxis(labels, { x: 0, y: 0, width: 400, height: 200 })
+    // 步距 3，18 在网格上 → 0,3,…,18 全保留
+    expect(texts).toEqual([0, 3, 6, 9, 12, 15, 18].map((i) => labels[i]))
+  })
+
+  it('相邻两个保留标签至少隔一个步长', () => {
+    // 逐个宽度扫一遍：任何宽度下保留的标签序号两两相差都不小于当时的步长
+    for (let width = 60; width <= 900; width += 7) {
+      const labels = Array.from({ length: 14 }, (_, i) => `12-${String(i + 1).padStart(2, '0')}`)
+      const texts = renderAxis(labels, { x: 0, y: 0, width, height: 120 })
+      const indexes = texts.map((text) => labels.indexOf(text))
+      expect(indexes[0]).toBe(0)
+      expect(indexes[indexes.length - 1]).toBe(labels.length - 1)
+      for (let k = 1; k < indexes.length; k++) {
+        const step = indexes[k] - indexes[k - 1]
+        const slot = width / (labels.length - 1)
+        // 步长由标签宽（5 字 × 8 = 40）决定：ceil(52 / 每格宽)
+        expect(step).toBeGreaterThanOrEqual(Math.max(1, Math.ceil(52 / slot - 1e-9)))
+      }
+    }
   })
 
   it('标签稀疏时全量展示', () => {
