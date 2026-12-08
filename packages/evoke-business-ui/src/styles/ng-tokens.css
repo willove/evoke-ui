@@ -71,7 +71,7 @@
   --eb-ng-space-8: 32px;
 
   /* ── 形状 ── */
-  --eb-ng-radius-shell: 22px;
+  --eb-ng-radius-shell: 0px;
   --eb-ng-radius-panel: 8px;
   --eb-ng-radius-control: 6px;
   --eb-ng-radius-small: 4px;
@@ -88,8 +88,8 @@
   --eb-ng-workspace-max: 1680px;
   --eb-ng-content-pad: 24px;
   --eb-ng-content-pad-x: 24px;
-  /* 窗口四周的画布留白：只为衬出浮层，不留多——每一边都直接占用视野 */
-  --eb-ng-shell-gap: 20px;
+  /* 工作台默认铺满全部可用空间，不额外留外围画布边框；需要浮层窗时可由宿主覆盖 */
+  --eb-ng-shell-gap: 0px;
   --eb-ng-widget-h: 152px;
   --eb-ng-widget-head-pad: 11px;
   --eb-ng-widget-tool-h: 26px;

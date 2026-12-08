@@ -60,7 +60,7 @@
             <div class="mb-form">
               <div class="mb-form__item">
                 <label class="mb-form__label">费用类型</label>
-                <eb-select v-model="form.type" placeholder="请选择费用类型" style="width: 100%">
+                <eb-select v-model="form.type" :append-to-body="false" placeholder="请选择费用类型" style="width: 100%">
                   <eb-option label="差旅费" value="travel" />
                   <eb-option label="交通费" value="transport" />
                   <eb-option label="餐饮招待" value="meal" />
@@ -68,7 +68,7 @@
               </div>
               <div class="mb-form__item">
                 <label class="mb-form__label">发生日期</label>
-                <eb-date-picker v-model="form.date" type="date" placeholder="选择日期" style="width: 100%" />
+                <eb-date-picker v-model="form.date" :append-to-body="false" type="date" placeholder="选择日期" style="width: 100%" />
               </div>
             </div>
           </eb-config-provider>
@@ -317,8 +317,14 @@ function switchTab(key) {
   nextTick(() => applyScrollTop(scrollMemories[key] ?? 0))
 }
 
-/* ── 首页：快速登记 ── */
+/* ── 首页：快速登记与待办处理 ── */
 const form = reactive({ type: '', date: '' })
+
+function handleTodo(item) {
+  const idx = todos.findIndex((t) => t.id === item.id)
+  if (idx !== -1) todos.splice(idx, 1)
+  EbMessage.success(`已处理：${item.title}`)
+}
 
 /* ── 订单页 ── */
 const orderKeyword = ref('')

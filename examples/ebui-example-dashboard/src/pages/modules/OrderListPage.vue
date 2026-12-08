@@ -81,7 +81,7 @@ function onSearch() {
 }
 
 const columns = [
-  { prop: 'orderNo', label: '订单号', width: 175 },
+  { prop: 'orderNo', label: '订单号', minWidth: 180 },
   { prop: 'buyer', label: '买家', width: 90 },
   { prop: 'channel', label: '渠道', width: 115 },
   { prop: 'amount', label: '金额（元）', align: 'right', width: 105 },

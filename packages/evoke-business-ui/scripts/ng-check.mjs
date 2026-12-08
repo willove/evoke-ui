@@ -1,8 +1,22 @@
 #!/usr/bin/env node
-import { checkPaths, loadContract } from './ng/lib.mjs'
+import { existsSync, readdirSync } from 'node:fs'
+import { resolve } from 'node:path'
+import { checkPaths, loadContract, REPO_ROOT } from './ng/lib.mjs'
+
+function defaultNgExamplePaths() {
+  const examplesDir = resolve(REPO_ROOT, 'examples')
+  if (!existsSync(examplesDir)) return ['examples/ebui-example-approval/src/pages/ng']
+  const found = []
+  for (const entry of readdirSync(examplesDir, { withFileTypes: true })) {
+    if (!entry.isDirectory() || !entry.name.startsWith('ebui-example-')) continue
+    const rel = `examples/${entry.name}/src/pages/ng`
+    if (existsSync(resolve(REPO_ROOT, rel))) found.push(rel)
+  }
+  return found.length ? found.sort() : ['examples/ebui-example-approval/src/pages/ng']
+}
 
 const args = process.argv.slice(2)
-const paths = args.length ? args : ['examples/ebui-example-approval/src/pages/ng']
+const paths = args.length ? args : defaultNgExamplePaths()
 const { registry } = loadContract()
 const { files, findings } = checkPaths(paths, registry)
 

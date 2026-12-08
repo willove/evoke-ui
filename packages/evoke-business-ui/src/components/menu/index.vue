@@ -40,6 +40,7 @@ const routerInjection = inject('router', null)
 
 const activeIndex = ref(props.defaultActive)
 const openedMenus = ref([...props.defaultOpeneds])
+const selectSeq = ref(0)
 
 watch(
   () => props.defaultActive,
@@ -56,6 +57,7 @@ provide('menuContext', {
   router: routerInjection,
   activeIndex,
   openedMenus,
+  selectSeq,
   isSubmenuOpen: (index) => openedMenus.value.includes(index),
   openSubmenu(index) {
     if (openedMenus.value.includes(index)) return
@@ -70,6 +72,7 @@ provide('menuContext', {
   },
   select(index, indexPath, route) {
     activeIndex.value = index
+    selectSeq.value += 1
     emit('select', index, indexPath)
     if (props.router) {
       const target = route ?? index

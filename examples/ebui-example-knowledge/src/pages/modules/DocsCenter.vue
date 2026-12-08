@@ -11,7 +11,7 @@
 
     <eb-row :gutter="16" class="dc-block">
       <!-- 左：目录树 -->
-      <eb-col :xs="24" :sm="8" :lg="6">
+      <eb-col :xs="24" :sm="7" :lg="5">
         <eb-section-card title="知识目录" :padding="false" class="dc-tree-card">
           <div class="dc-tree-search">
             <eb-input v-model="keyword" placeholder="搜索目录 / 文档">
@@ -38,7 +38,7 @@
       </eb-col>
 
       <!-- 右：文章列表 -->
-      <eb-col :xs="24" :sm="16" :lg="18">
+      <eb-col :xs="24" :sm="17" :lg="19">
         <eb-section-card :padding="false" class="dc-list-card">
           <template #header>
             <div class="dc-list-title">
@@ -57,6 +57,7 @@
           <eb-data-table
             :columns="columns"
             :data="filteredArticles"
+            :operations-width="124"
             :show-pagination="false"
             :show-total="false"
             stripe
@@ -88,8 +89,10 @@
               <eb-status-tag :value="row.status" :statuses="ARTICLE_STATUS" />
             </template>
             <template #operations="{ row }">
-              <eb-button text type="primary" size="small" @click="EbMessage.info(`示例：阅读「${row.title}」`)">阅读</eb-button>
-              <eb-button text size="small" @click="EbMessage.info(`示例：编辑「${row.title}」`)">编辑</eb-button>
+              <div class="dc-ops">
+                <eb-button text type="primary" size="small" @click="EbMessage.info(`示例：阅读「${row.title}」`)">阅读</eb-button>
+                <eb-button text size="small" @click="EbMessage.info(`示例：编辑「${row.title}」`)">编辑</eb-button>
+              </div>
             </template>
           </eb-data-table>
         </eb-section-card>
@@ -165,12 +168,12 @@ function categoryNames(id) {
 }
 
 const columns = [
-  { prop: 'title', label: '文档标题', slot: 'title', minWidth: 320 },
-  { prop: 'category', label: '分类', slot: 'category', width: 110 },
-  { prop: 'author', label: '作者', slot: 'author', width: 120 },
-  { prop: 'views', label: '浏览量', slot: 'views', align: 'right', width: 90 },
-  { prop: 'status', label: '状态', slot: 'status', width: 96 },
-  // 操作列由 data-table 依 #operations 插槽自动追加，勿在 columns 重复声明
+  { prop: 'title', label: '文档标题', slot: 'title', minWidth: 190 },
+  { prop: 'category', label: '分类', slot: 'category', width: 98 },
+  { prop: 'author', label: '作者', slot: 'author', width: 102 },
+  { prop: 'views', label: '浏览量', slot: 'views', align: 'right', width: 82 },
+  { prop: 'status', label: '状态', slot: 'status', width: 84 },
+  // 操作列由 data-table 依 #operations 插槽自动追加，固定 124px，把剩余全部宽度留给文档标题列
 ]
 </script>
 
@@ -200,6 +203,12 @@ const columns = [
 }
 .dc-views {
   font-variant-numeric: tabular-nums;
+}
+.dc-ops {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  white-space: nowrap;
 }
 .dc-doc__main {
   display: flex;

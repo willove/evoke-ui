@@ -247,6 +247,28 @@ describe('EbDataTable', () => {
     wrapper.unmount()
   })
 
+  it('操作列默认使用固定窄宽（136px），不以 auto 抢占标题列剩余空间', async () => {
+    const wrapper = mount(EbDataTable, {
+      props: {
+        columns: [
+          { prop: 'name', label: '标题', minWidth: 240 },
+          { prop: 'amount', label: '金额', width: 100 },
+        ],
+        data: ROWS,
+        showPagination: false,
+        showTotal: false,
+      },
+      slots: { operations: '<button>编辑</button>' },
+      attachTo: document.body,
+    })
+    await nextTick()
+    const cols = wrapper.findAll('.eb-table__header colgroup col')
+    expect(cols).toHaveLength(3)
+    expect(cols[0].element.style.width).toBe('auto')
+    expect(cols[2].element.style.width).toBe('136px')
+    wrapper.unmount()
+  })
+
   it('operations 插槽渲染操作列', async () => {
     const wrapper = mountTable(
       { showPagination: false },

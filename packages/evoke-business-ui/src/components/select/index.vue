@@ -3,7 +3,6 @@
     v-bind="$attrs"
     class="eb-select"
     :class="[{ 'is-disabled': isDisabled, 'is-multiple': multiple, 'is-filterable': filterable, 'is-focus': isFocused, 'eb-ripple-off': ripple === false }, sizeClass]"
-    @click="handleClick"
     @mouseenter="hovering = true"
     @mouseleave="hovering = false"
   >
@@ -18,6 +17,7 @@
       :aria-controls="dropdownVisible ? listboxId : undefined"
       :aria-activedescendant="activeDescendantId"
       :aria-disabled="isDisabled || undefined"
+      @click="handleClick"
       @keydown="handleTriggerKeydown"
       @focusin="handleFocusIn"
       @focusout="handleFocusOut"
@@ -84,8 +84,8 @@
     <Teleport to="body">
       <Transition name="eb-select-dropdown">
         <div
-          v-if="popperMounted"
-          v-show="dropdownVisible && !isMobilePlatform"
+          v-if="popperMounted && !isMobilePlatform"
+          v-show="dropdownVisible"
           ref="floatingRef"
           class="eb-select__popper eb-popper eb-select__dropdown"
           :style="dropdownStyle"
@@ -149,25 +149,27 @@
         </div>
       </Transition>
     </Teleport>
-    <!-- 未展开过前，选项寄存在隐藏容器内保持注册：
+    <!-- 未展开过前（移动端为面板关闭态），选项寄存在隐藏容器内保持注册：
          关闭状态下选中项也能显示 option label 而非原始 value -->
-    <div v-if="!popperMounted" class="eb-select__options-holder" aria-hidden="true">
+    <div v-if="isMobilePlatform ? !dropdownVisible : !popperMounted" class="eb-select__options-holder" aria-hidden="true">
       <slot />
     </div>
 
     <!-- 移动端（platform=mobile）：底部弹出选择面板 -->
-    <Teleport to="body">
+    <Teleport to="body" :disabled="!appendToBody">
       <Transition name="eb-select-sheet">
         <div
           v-if="dropdownVisible && isMobilePlatform"
           class="eb-select__sheet-mask"
           :style="{ zIndex: zIndex }"
-          @click="closeDropdown"
+          @click.stop="closeDropdown"
         >
-          <div class="eb-select__sheet" @click.stop>
+          <div ref="sheetRef" class="eb-select__sheet" @click.stop>
             <div class="eb-select__sheet-head">
               <span class="eb-select__sheet-title">{{ props.placeholder || t('select.placeholder') }}</span>
-              <eb-icon name="close" @click="closeDropdown" />
+              <button type="button" class="eb-select__sheet-close" aria-label="关闭" @click.stop="closeDropdown">
+                <eb-icon name="close" />
+              </button>
             </div>
             <div class="eb-select__sheet-list">
               <slot />
@@ -234,6 +236,8 @@ const props = defineProps({
   name: { type: String, default: undefined },
   /** 激活涟漪动效开关（聚焦时实体色影向内收拢消散）；Form 上可批量关闭，全局见 setRipple */
   ripple: { type: Boolean, default: true },
+  /** 移动端底部弹层是否挂载至 body；放入手机演示壳内时可设为 false 以约束在屏内 */
+  appendToBody: { type: Boolean, default: true },
 })
 
 const emit = defineEmits([
@@ -252,6 +256,7 @@ const { t } = useLocale()
 
 const referenceRef = ref(null)
 const floatingRef = ref(null)
+const sheetRef = ref(null)
 const inputRef = ref(null)
 const dropdownListRef = ref(null)
 const virtualListRef = ref(null)
@@ -419,7 +424,7 @@ function registerOption(item) {
 }
 
 function unregisterOption(item) {
-  optionItems.value = optionItems.value.filter((o) => o.value !== item.value)
+  optionItems.value = optionItems.value.filter((o) => o !== item)
 }
 
 provideSelectContext({
@@ -506,13 +511,36 @@ function handleTriggerKeydown(e) {
   }
 }
 
-// 点击外部关闭
+// 点击外部关闭（移动端底板一并纳入目标，避免点击选项/关闭钮时被 pointerdown 抢先关闭）
 const { stop: stopClickOutside } = useClickOutside(
-  [referenceRef, floatingRef],
+  [referenceRef, floatingRef, sheetRef],
   () => closeDropdown(),
   true
 )
 onBeforeUnmount(stopClickOutside)
+
+// 移动端底板展开时支持 Esc 关闭
+let offMobileEsc = null
+watch(
+  () => dropdownVisible.value && isMobilePlatform.value,
+  (open) => {
+    if (offMobileEsc) {
+      offMobileEsc()
+      offMobileEsc = null
+    }
+    if (open && typeof document !== 'undefined') {
+      offMobileEsc = onEvent(document, 'keydown', (e) => {
+        if (e.key === 'Escape') closeDropdown()
+      })
+    }
+  },
+)
+onBeforeUnmount(() => {
+  if (offMobileEsc) {
+    offMobileEsc()
+    offMobileEsc = null
+  }
+})
 
 // ─── 选择逻辑 ───
 /** label-in-value 组包：原始 value 包成 { value, label } */

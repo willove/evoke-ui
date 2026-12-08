@@ -7,24 +7,14 @@
 
 .eb-ng-board__track {
   --eb-ng-board-gap: 16px;
-  /* fit：当前宽度下一排放得下的列数（每列不窄于 200px，由下方容器查询给出）；
-     实际每排列数取它与总列数中较小的一个，多出的列整列滚动，视野里不留半截列 */
+  /* fit：当前容器宽度下一排放得下的列数，由下方容器查询给出；
+     实际每排列数取它与总列数中较小的一个，超出自动折行纵向排布，无需横向拖拽 */
   --eb-ng-board-fit: 1;
   --eb-ng-board-page: min(var(--eb-ng-board-cols, 4), var(--eb-ng-board-fit));
   display: grid;
-  grid-template-columns: repeat(
-    var(--eb-ng-board-cols, 4),
-    calc((100% - (var(--eb-ng-board-page) - 1) * var(--eb-ng-board-gap)) / var(--eb-ng-board-page))
-  );
-  gap: var(--eb-ng-board-gap);
+  grid-template-columns: repeat(var(--eb-ng-board-page), minmax(0, 1fr));
+  gap: 28px var(--eb-ng-board-gap);
   align-items: start;
-  overflow-x: auto;
-  /* 轨道是滚动容器，会裁掉溢出：上下先垫一圈内边距再用负外边距拉回，
-     选中卡片的阴影不被切，首列仍与页头同边。左右不垫，滚动位置才能正好落在列的边界上 */
-  margin: -16px 0 -48px;
-  padding: 16px 0 48px;
-  scroll-snap-type: x proximity;
-  scrollbar-width: thin;
 }
 
 .eb-ng-board__column {
@@ -32,11 +22,6 @@
   display: flex;
   flex-direction: column;
   gap: 16px;
-  scroll-snap-align: start;
-}
-
-.eb-ng-board__column:last-child {
-  scroll-snap-align: end;
 }
 
 .eb-ng-board__column-header {
@@ -148,28 +133,22 @@
   text-align: center;
 }
 
-/* 每排放得下几列（列宽 ≥ 200px）：2 列 416px、3 列 624px、4 列 848px。
-   更窄时每列保底 236px，露出下一列的一角提示可以横向滚动 */
-@container (min-width: 416px) {
+/* 每排放得下几列：窄屏单列、中窄屏 2 列（4 列看板规整折为 2×2，3 列看板在 ≥624px 直接 3 列一行）、宽屏 4 列一行 */
+@container (min-width: 460px) {
   .eb-ng-board__track {
     --eb-ng-board-fit: 2;
   }
 }
 
 @container (min-width: 624px) {
-  .eb-ng-board__track {
+  .eb-ng-board__track:not([data-cols='4']) {
     --eb-ng-board-fit: 3;
   }
 }
 
 @container (min-width: 848px) {
-  .eb-ng-board__track {
+  .eb-ng-board__track,
+  .eb-ng-board__track[data-cols='4'] {
     --eb-ng-board-fit: 4;
-  }
-}
-
-@container (max-width: 415px) {
-  .eb-ng-board__track {
-    grid-template-columns: repeat(var(--eb-ng-board-cols, 4), minmax(236px, 1fr));
   }
 }

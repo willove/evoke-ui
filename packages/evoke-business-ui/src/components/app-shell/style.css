@@ -1,11 +1,12 @@
 /* EbAppShell — NG 应用壳（浮层窗口 / 分组侧栏 / 三段顶栏） */
 
-html:has(.eb-ng-app-shell),
-body:has(.eb-ng-app-shell) {
+/* 仅当应用壳作为独立顶层应用挂载时接管页面画布与根滚动；嵌入文档站演示块时不干预宿主滚动 */
+html:has(> body > #app > .eb-ng-app-shell),
+body:has(> #app > .eb-ng-app-shell) {
   background: var(--eb-ng-canvas);
 }
 
-#app:has(.eb-ng-app-shell) {
+#app:has(> .eb-ng-app-shell) {
   display: flow-root;
   height: 100%;
   overflow: hidden;
@@ -48,9 +49,9 @@ body:has(.eb-ng-app-shell) {
   margin: var(--eb-ng-shell-gap);
   overflow: hidden;
   background: var(--eb-ng-page);
-  border: 1px solid var(--eb-ng-border);
+  border: 0;
   border-radius: var(--eb-ng-radius-shell);
-  box-shadow: var(--eb-ng-shadow-shell);
+  box-shadow: none;
   color: var(--eb-ng-text);
   font-size: var(--eb-ng-font-body);
 }
@@ -368,6 +369,17 @@ body:has(.eb-ng-app-shell) {
 }
 
 .eb-ng-app-shell .eb-layout__sidebar--collapsed .eb-ng-app-shell__brand-copy {
+  display: none;
+}
+
+.eb-ng-app-shell .eb-layout__sidebar--collapsed .eb-menu.eb-menu--collapse .eb-menu-item,
+.eb-ng-app-shell .eb-layout__sidebar--collapsed .eb-menu.eb-menu--collapse .eb-sub-menu__title {
+  gap: 0;
+  padding-left: calc((100% - var(--eb-menu-item-icon-size, 16px)) / 2);
+  padding-right: 0;
+}
+
+.eb-ng-app-shell .eb-layout__sidebar--collapsed .eb-ng-app-shell__nav-count {
   display: none;
 }
 

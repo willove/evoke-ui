@@ -121,7 +121,9 @@
   max-width: 100%;
 }
 .eb-menu.eb-menu.eb-menu--collapse > .eb-menu-item,
-.eb-menu.eb-menu.eb-menu--collapse > .eb-sub-menu > .eb-sub-menu__title {
+.eb-menu.eb-menu.eb-menu--collapse > .eb-sub-menu > .eb-sub-menu__title,
+.eb-menu.eb-menu.eb-menu--collapse > .eb-menu-item-group > .eb-menu-item-group__list > .eb-menu-item,
+.eb-menu.eb-menu.eb-menu--collapse > .eb-menu-item-group > .eb-menu-item-group__list > .eb-sub-menu > .eb-sub-menu__title {
   /* 折叠态图标要落在内容区中轴上：位置 = (内容宽 − 图标宽) / 2。
      100% 跟随容器实时宽度（侧栏 64 / 80 / 任意定制都对），图标宽由组件实测写入
      --eb-menu-item-icon-size（eb-icon 默认 16，宿主传 18/20/24 也对准）。
@@ -144,7 +146,9 @@
     max-width var(--eb-duration-slower) cubic-bezier(0.4, 0, 0.2, 1);
 }
 .eb-menu.eb-menu.eb-menu--collapse > .eb-menu-item > span,
-.eb-menu.eb-menu.eb-menu--collapse > .eb-sub-menu > .eb-sub-menu__title > span {
+.eb-menu.eb-menu.eb-menu--collapse > .eb-sub-menu > .eb-sub-menu__title > span,
+.eb-menu.eb-menu.eb-menu--collapse > .eb-menu-item-group > .eb-menu-item-group__list > .eb-menu-item > span,
+.eb-menu.eb-menu.eb-menu--collapse > .eb-menu-item-group > .eb-menu-item-group__list > .eb-sub-menu > .eb-sub-menu__title > span {
   /* 折叠态文字宽归零：图标定位靠 padding（与文字无关），文字只做淡出。
      裸文本已由 label.js 归一化成 span，任何写法折叠后都不会残留。 */
   opacity: 0;
@@ -167,8 +171,9 @@
   padding: 0;
   list-style: none;
 }
-/* 折叠态只剩图标栏，分组标题既无锚点也会溢出残留 */
-.eb-menu.eb-menu.eb-menu--collapse .eb-menu-item-group__title {
+/* 折叠态只剩图标栏，分组标题与内联子菜单一律收起（子菜单改由弹层承接） */
+.eb-menu.eb-menu.eb-menu--collapse .eb-menu-item-group__title,
+.eb-menu.eb-menu.eb-menu--collapse .eb-menu--inline {
   display: none;
 }
 

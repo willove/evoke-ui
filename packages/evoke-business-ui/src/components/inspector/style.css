@@ -112,9 +112,9 @@
 @media (min-width: 1221px) {
   .eb-ng-inspector.is-docked {
     position: fixed;
-    top: calc(var(--eb-ng-shell-gap) + var(--eb-ng-header-h) + var(--eb-ng-content-pad) + 1px);
-    right: calc(var(--eb-ng-shell-gap) + var(--eb-ng-content-pad-x) + 1px);
-    bottom: calc(var(--eb-ng-shell-gap) + var(--eb-ng-content-pad) + 1px);
+    top: calc(var(--eb-ng-shell-gap) + var(--eb-ng-header-h) + var(--eb-ng-content-pad));
+    right: calc(var(--eb-ng-shell-gap) + var(--eb-ng-content-pad-x));
+    bottom: calc(var(--eb-ng-shell-gap) + var(--eb-ng-content-pad));
     z-index: 60;
     width: var(--eb-ng-inspector-w);
     max-height: none;

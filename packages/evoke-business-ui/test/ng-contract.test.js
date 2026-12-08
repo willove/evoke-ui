@@ -310,7 +310,7 @@ describe('NG contract — 对旧组件的 NG 映射', () => {
     expect(value('--eb-ng-radius-small')).toBe('4px')
     expect(value('--eb-ng-radius-control')).toBe('6px')
     expect(value('--eb-ng-radius-panel')).toBe('8px')
-    expect(value('--eb-ng-radius-shell')).toBe('22px')
+    expect(value('--eb-ng-radius-shell')).toBe('0px')
     // 基础圆角令牌随三档走：旧的 xs 不再被映射到别处
     expect(value('--eb-radius-sm')).toBe('var(--eb-ng-radius-small)')
     expect(value('--eb-radius-md')).toBe('var(--eb-ng-radius-control)')

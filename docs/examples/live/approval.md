@@ -1,6 +1,6 @@
 <script setup>
-// 全屏示例子站点 — 报销与审批中心（骨架型：AppLayout 自带侧栏与顶栏，撑满舞台高度）
-import ApprovalConsole from '../../../examples/ebui-example-approval/src/pages/ApprovalConsole.vue'
+// 全屏示例子站点 — 审批中心（按站点版本自动隔离加载旧版或 NG 重构版）
+import ApprovalExample from '@example-page/approval'
 </script>
 
-<ApprovalConsole class="example-live__app--shell" />
+<ApprovalExample class="example-live__app--shell" />

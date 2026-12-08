@@ -202,7 +202,7 @@ const receiverItems = [
 
 /* ---------------- 商品明细 / 发货记录 ---------------- */
 const goodsColumns = [
-  { prop: 'name', label: '商品', slot: 'name', width: 220 },
+  { prop: 'name', label: '商品', slot: 'name', minWidth: 220 },
   { prop: 'price', label: '单价', align: 'right', width: 90 },
   { prop: 'count', label: '数量', align: 'right', width: 70 },
   { prop: 'subtotal', label: '小计', align: 'right', width: 100 },
@@ -211,7 +211,7 @@ const goodsColumns = [
 const shipColumns = [
   { prop: 'batch', label: '包裹', width: 80 },
   { prop: 'company', label: '承运商', width: 100 },
-  { prop: 'trackingNo', label: '运单号', slot: 'trackingNo', width: 165 },
+  { prop: 'trackingNo', label: '运单号', slot: 'trackingNo', minWidth: 180 },
   { prop: 'count', label: '件数', align: 'right', width: 64 },
   { prop: 'status', label: '状态', slot: 'status', width: 88 },
   { prop: 'planAt', label: '预计出库', width: 130 },

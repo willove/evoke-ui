@@ -3,19 +3,25 @@
     <!-- 侧边栏 -->
     <aside
       class="eb-layout__sidebar"
-      :class="{ 'eb-layout__sidebar--collapsed': isCollapsed, 'eb-layout__sidebar--mobile-open': mobileMenuOpen }"
+      :class="{ 'eb-layout__sidebar--collapsed': effectiveCollapsed, 'eb-layout__sidebar--mobile-open': mobileMenuOpen }"
     >
       <slot name="sidebar-logo">
         <div class="eb-layout__logo">
           <div class="eb-layout__logo-mark">{{ logoText }}</div>
           <transition name="eb-layout__label-fade">
-            <span v-show="!isCollapsed" class="eb-layout__logo-label">{{ title }}</span>
+            <span v-show="!effectiveCollapsed" class="eb-layout__logo-label">{{ title }}</span>
           </transition>
         </div>
       </slot>
 
       <eb-scrollbar class="eb-layout__sidebar-scroll">
-        <eb-menu :default-active="activeMenu" :default-openeds="defaultOpeneds" :collapse="isCollapsed" router>
+        <eb-menu
+          :default-active="activeMenu"
+          :default-openeds="defaultOpeneds"
+          :collapse="effectiveCollapsed"
+          router
+          @select="handleMenuSelect"
+        >
           <slot name="menu" />
         </eb-menu>
       </eb-scrollbar>
@@ -23,9 +29,9 @@
       <div class="eb-layout__sidebar-footer">
         <slot name="sidebar-footer">
           <button type="button" class="eb-layout__collapse-btn" @click="toggleCollapse">
-            <eb-icon :name="isCollapsed ? 'expand' : 'fold'" :size="18" />
+            <eb-icon :name="isDrawerMode ? 'close' : (effectiveCollapsed ? 'expand' : 'fold')" :size="18" />
             <transition name="eb-layout__label-fade">
-              <span v-show="!isCollapsed">收起</span>
+              <span v-show="!effectiveCollapsed">{{ isDrawerMode ? '关闭' : '收起' }}</span>
             </transition>
           </button>
         </slot>
@@ -77,7 +83,7 @@
  * 内部由本库的 EbScrollbar / EbMenu / EbIcon / EbBreadcrumb 组合而成。
  * 菜单 router 模式依赖外部 provide('router')（vue-router 注入）。
  */
-import { ref, computed } from 'vue'
+import { ref, computed, onMounted, onBeforeUnmount, watch } from 'vue'
 import EbIcon from '../icon/index.vue'
 import EbScrollbar from '../scrollbar/index.vue'
 import EbMenu from '../menu/index.vue'
@@ -97,21 +103,56 @@ const props = defineProps({
 
 const emit = defineEmits(['update:collapsed', 'toggle'])
 
+// 窄屏（≤1024px，与 CSS 媒体查询一致）侧栏以 260px 抽屉弹出，始终完整展开，不沿用桌面图标栏折叠态
+const isDrawerMode = ref(false)
+let drawerMql = null
+function syncDrawerMode(e) {
+  isDrawerMode.value = Boolean(e?.matches)
+}
+onMounted(() => {
+  if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return
+  drawerMql = window.matchMedia('(max-width: 1024px)')
+  isDrawerMode.value = drawerMql.matches
+  drawerMql.addEventListener?.('change', syncDrawerMode)
+})
+onBeforeUnmount(() => {
+  drawerMql?.removeEventListener?.('change', syncDrawerMode)
+  drawerMql = null
+})
+
 // 受控折叠状态
 const isCollapsed = computed({
   get: () => props.collapsed,
   set: (val) => emit('update:collapsed', val),
 })
+const effectiveCollapsed = computed(() => (isDrawerMode.value ? false : isCollapsed.value))
 
 const mobileMenuOpen = ref(false)
+watch(isDrawerMode, (drawer) => {
+  if (!drawer) mobileMenuOpen.value = false
+})
+
+function closeMobileMenu() {
+  mobileMenuOpen.value = false
+}
+
+function handleMenuSelect() {
+  if (isDrawerMode.value) mobileMenuOpen.value = false
+}
 
 function toggleCollapse() {
+  if (isDrawerMode.value) {
+    mobileMenuOpen.value = false
+    return
+  }
   isCollapsed.value = !isCollapsed.value
 }
 
 function toggle() {
   emit('toggle')
 }
+
+defineExpose({ isDrawerMode, closeMobileMenu })
 </script>
 
 <style src="./style.css"></style>

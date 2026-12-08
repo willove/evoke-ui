@@ -7,6 +7,7 @@ import EbPopconfirm from '../src/components/popconfirm/index.vue'
 import EbSelect from '../src/components/select/index.vue'
 import EbOption from '../src/components/select/option.vue'
 import EbOptionGroup from '../src/components/select/option-group.vue'
+import { setPlatform } from '../src/composables/usePlatform'
 
 describe('EbTooltip', () => {
   it('trigger 容器渲染默认插槽', () => {
@@ -577,5 +578,50 @@ describe('EbSelect', () => {
     )
     expect(enabled.every((el) => !el.classList.contains('is-disabled'))).toBe(true)
     wrapper.unmount()
+  })
+
+  it('移动端 appendToBody=false：点遮罩/关闭钮能彻底收起不反弹，选中后回显选项文案', async () => {
+    setPlatform('mobile')
+    const MobileHarness = defineComponent({
+      setup() {
+        const value = ref('')
+        return () => h(EbSelect, {
+          modelValue: value.value,
+          'onUpdate:modelValue': (v) => (value.value = v),
+          appendToBody: false,
+          placeholder: '请选择费用类型',
+        }, () => [
+          h(EbOption, { value: 'travel', label: '差旅费' }),
+          h(EbOption, { value: 'meal', label: '餐饮招待' }),
+        ])
+      },
+    })
+    const wrapper = mount(MobileHarness, { attachTo: document.body })
+    try {
+      await wrapper.find('.eb-select__wrapper').trigger('click')
+      await new Promise((r) => setTimeout(r, 30))
+      expect(wrapper.find('.eb-select__sheet-mask').exists()).toBe(true)
+
+      // 点击遮罩关闭：事件不冒泡回 .eb-select 触发二次打开
+      await wrapper.find('.eb-select__sheet-mask').trigger('click')
+      await new Promise((r) => setTimeout(r, 30))
+      expect(wrapper.find('.eb-select__sheet-mask').exists()).toBe(false)
+
+      // 再次打开，底板内 pointerdown 不提前关闭，点选选项后关闭并回显中文 label
+      await wrapper.find('.eb-select__wrapper').trigger('click')
+      await new Promise((r) => setTimeout(r, 30))
+      const firstOpt = wrapper.find('.eb-select__sheet-list .eb-select-dropdown__item')
+      firstOpt.element.dispatchEvent(new Event('pointerdown', { bubbles: true }))
+      await new Promise((r) => setTimeout(r, 20))
+      expect(wrapper.find('.eb-select__sheet-mask').exists()).toBe(true)
+
+      await firstOpt.trigger('click')
+      await new Promise((r) => setTimeout(r, 30))
+      expect(wrapper.find('.eb-select__sheet-mask').exists()).toBe(false)
+      expect(wrapper.find('.eb-select__selected-item-text').text()).toBe('差旅费')
+    } finally {
+      wrapper.unmount()
+      setPlatform('auto')
+    }
   })
 })

@@ -116,7 +116,8 @@ const props = defineProps({
   indexWidth: { type: [String, Number], default: 56 },
   /** 操作列 */
   operationsLabel: { type: String, default: '操作' },
-  operationsWidth: { type: [String, Number], default: undefined },
+  /** 操作列按钮数量通常固定，默认固定宽度 136px（足以单行容纳两枚常规操作按钮），把表格剩余空间留给标题等主体内容列 */
+  operationsWidth: { type: [String, Number], default: 136 },
   operationsFixed: { type: [Boolean, String], default: 'right' },
   // 分页
   page: { type: Number, default: 1 },

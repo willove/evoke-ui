@@ -537,7 +537,7 @@ const inviteEmail = ref('')
 const commandVisible = ref(false)
 const loading = ref(false)
 const loadError = ref(false)
-const forcedState = new URLSearchParams(window.location.search).get('state')
+const forcedState = typeof window !== 'undefined' ? new URLSearchParams(window.location.search).get('state') : null
 const updatedAt = '11:20'
 const unread = 7
 const members = ['蒋', '周', '林', '陈']

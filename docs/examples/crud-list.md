@@ -1,6 +1,6 @@
 <script setup>
-import MemberListPage from '../../examples/ebui-example-crud-list/src/pages/MemberListPage.vue'
-import memberListSource from '../../examples/ebui-example-crud-list/src/pages/MemberListPage.vue?raw'
+import MemberListPage from '@example-page/crud-list'
+import memberListSource from '@example-page/crud-list?raw'
 </script>
 
 # 标准 CRUD 列表

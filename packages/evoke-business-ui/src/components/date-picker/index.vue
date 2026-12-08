@@ -149,18 +149,20 @@
     </Teleport>
 
     <!-- 移动端（platform=mobile）：底部弹出日历面板 -->
-    <Teleport to="body">
+    <Teleport to="body" :disabled="!appendToBody">
       <Transition name="eb-picker-sheet">
         <div
           v-if="pickerVisible && isMobilePlatform"
           class="eb-picker__sheet-mask"
           :style="{ zIndex: zIndex }"
-          @click="closePanel"
+          @click.stop="closePanel"
         >
-          <div class="eb-picker__sheet" @click.stop>
+          <div ref="sheetRef" class="eb-picker__sheet" @click.stop>
             <div class="eb-picker__sheet-head">
               <span class="eb-picker__sheet-title">{{ sheetTitle }}</span>
-              <eb-icon name="close" @click="closePanel" />
+              <button type="button" class="eb-picker__sheet-close" aria-label="关闭" @click.stop="closePanel">
+                <eb-icon name="close" />
+              </button>
             </div>
             <!-- 面板内部的样式都挂在 .eb-picker__popper 作用域下，底部面板沿用同一个作用域 -->
             <div class="eb-picker__sheet-panel eb-picker__popper">
@@ -169,7 +171,7 @@
                 ref="panelRef"
                 :type="type"
                 :value="parsedSingle"
-            :values="parsedDates"
+                :values="parsedDates"
                 :default-value="parsedDefault"
                 :default-time="defaultTimeResolved"
                 :disabled-date="disabledDate"
@@ -177,6 +179,7 @@
                 @pick="handleSinglePick"
                 @confirm="handleConfirm"
                 @shortcut="handleShortcut"
+                @esc="closePanel(true)"
               />
               <panel-date-range
                 v-else
@@ -192,6 +195,7 @@
                 @confirm="handleConfirm"
                 @shortcut="handleShortcut"
                 @calendar-change="handleCalendarChange"
+                @esc="closePanel(true)"
               />
             </div>
           </div>
@@ -221,6 +225,7 @@ import { useZIndex } from '../../composables/useZIndex'
 import { useClickOutside } from '../../composables/useClickOutside'
 import { useFormItem, triggerFormValidate } from '../../composables/useFormItem'
 import { useLocale } from '../../composables/useLocale'
+import { on as onEvent } from '../../utils/events'
 
 defineOptions({ name: 'EbDatePicker', inheritAttrs: false })
 
@@ -255,6 +260,8 @@ const props = defineProps({
   prefixIcon: { type: String, default: 'calendar' },
   /** 激活涟漪动效开关（聚焦时实体色影向内收拢消散）；Form 上可批量关闭，全局见 setRipple */
   ripple: { type: Boolean, default: true },
+  /** 移动端底部弹层是否挂载至 body；放入手机演示壳内时可设为 false 以约束在屏内 */
+  appendToBody: { type: Boolean, default: true },
 })
 
 const emit = defineEmits([
@@ -352,6 +359,7 @@ const endDisplay = computed(() => {
 // ─── 弹层 ───
 const referenceRef = ref(null)
 const floatingRef = ref(null)
+const sheetRef = ref(null)
 const inputRef = ref(null)
 const panelRef = ref(null)
 const pickerVisible = ref(false)
@@ -421,11 +429,34 @@ function handleWrapperClick() {
 }
 
 const { stop: stopClickOutside } = useClickOutside(
-  [referenceRef, floatingRef],
+  [referenceRef, floatingRef, sheetRef],
   () => closePanel(),
   true
 )
 onBeforeUnmount(stopClickOutside)
+
+// 移动端底板展开时支持 Esc 关闭
+let offMobileEsc = null
+watch(
+  () => pickerVisible.value && isMobilePlatform.value,
+  (open) => {
+    if (offMobileEsc) {
+      offMobileEsc()
+      offMobileEsc = null
+    }
+    if (open && typeof document !== 'undefined') {
+      offMobileEsc = onEvent(document, 'keydown', (e) => {
+        if (e.key === 'Escape') closePanel()
+      })
+    }
+  },
+)
+onBeforeUnmount(() => {
+  if (offMobileEsc) {
+    offMobileEsc()
+    offMobileEsc = null
+  }
+})
 
 function handleFocus() {
   emit('focus')

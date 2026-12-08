@@ -23,10 +23,22 @@ export default defineConfig({
         find: /^@wil-works\/evoke-business-ui\/styles$/,
         replacement: resolve(pkgRoot, 'src/styles/index.css'),
       },
+      {
+        find: /^@wil-works\/evoke-charts\/styles$/,
+        replacement: resolve(pkgRoot, 'node_modules/@wil-works/evoke-charts/dist/evoke-charts.css'),
+      },
     ],
   },
   server: {
     port: 8621,
     fs: { allow: [pkgRoot, examplesRoot, __dirname] },
+  },
+  build: {
+    rollupOptions: {
+      input: {
+        main: resolve(__dirname, 'index.html'),
+        ng: resolve(__dirname, 'ng.html'),
+      },
+    },
   },
 })

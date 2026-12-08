@@ -228,8 +228,25 @@
   font-weight: var(--eb-font-weight-semibold);
   color: var(--eb-text-color-primary);
 }
-.eb-select__sheet-head .eb-icon {
+.eb-select__sheet-close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  border-radius: var(--eb-radius-sm);
   color: var(--eb-text-color-secondary);
+  cursor: pointer;
+}
+.eb-select__sheet-close:hover {
+  background: var(--eb-fill-color-light);
+  color: var(--eb-text-color-primary);
+}
+.eb-select__sheet-head .eb-icon {
+  color: inherit;
   cursor: pointer;
 }
 .eb-select__sheet-list {

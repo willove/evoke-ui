@@ -9,6 +9,14 @@ import mobileSource from '../../examples/ebui-example-mobile/src/pages/MobileHom
 
 <a class="bd-live-link" href="/examples/live/mobile">在全屏示例中心打开「移动端 H5」</a>
 
+## 在线预览
+
+<DocExample :code="mobileSource">
+  <MobileStage :status-bar="true" :indicator="false" :height="740">
+    <MobileHome />
+  </MobileStage>
+</DocExample>
+
 ## 页面结构
 
 | 区块 | 实现 |

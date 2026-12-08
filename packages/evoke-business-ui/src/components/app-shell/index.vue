@@ -1,5 +1,6 @@
 <template>
   <eb-app-layout
+    ref="layoutRef"
     class="eb-ng-app-shell"
     :title="title"
     :logo-text="logoText"
@@ -25,11 +26,11 @@
           v-if="collapsible"
           class="eb-ng-app-shell__collapse"
           type="button"
-          :aria-label="collapsed ? '展开侧栏' : '收起侧栏'"
-          :aria-expanded="!collapsed"
-          @click="emit('update:collapsed', !collapsed)"
+          :aria-label="isDrawerMode ? '关闭菜单' : (effectiveCollapsed ? '展开侧栏' : '收起侧栏')"
+          :aria-expanded="isDrawerMode ? true : !effectiveCollapsed"
+          @click="handleSidebarToggle"
         >
-          <eb-icon :name="collapsed ? 'expand' : 'fold'" :size="15" />
+          <eb-icon :name="isDrawerMode ? 'close' : (effectiveCollapsed ? 'expand' : 'fold')" :size="15" />
         </button>
       </div>
     </template>
@@ -42,17 +43,17 @@
       <nav
         v-if="$slots['sidebar-utility']"
         class="eb-ng-app-shell__utility"
-        :class="{ 'is-collapsed': collapsed }"
+        :class="{ 'is-collapsed': effectiveCollapsed }"
         aria-label="辅助导航"
       >
-        <slot name="sidebar-utility" :collapsed="collapsed" />
+        <slot name="sidebar-utility" :collapsed="effectiveCollapsed" />
       </nav>
       <div
         v-if="$slots['sidebar-footer']"
         class="eb-ng-app-shell__account"
-        :class="{ 'is-collapsed': collapsed }"
+        :class="{ 'is-collapsed': effectiveCollapsed }"
       >
-        <slot name="sidebar-footer" :collapsed="collapsed" />
+        <slot name="sidebar-footer" :collapsed="effectiveCollapsed" />
       </div>
     </template>
 
@@ -109,7 +110,7 @@
  * 复用 EbAppLayout 的响应式与折叠能力，把 NG 页面收敛到稳定槽位契约：
  * 侧栏（品牌 / 导航 / 辅助入口 / 账户）+ 顶栏（返回 / 面包屑 / 搜索 / 页面动作 / 主操作）+ 内容区。
  */
-import { computed } from 'vue'
+import { computed, ref } from 'vue'
 import EbAppLayout from '../app-layout/index.vue'
 import EbBreadcrumb from '../breadcrumb/index.vue'
 import EbIcon from '../icon/index.vue'
@@ -136,6 +137,18 @@ const props = defineProps({
 })
 
 const emit = defineEmits(['update:collapsed', 'toggle', 'back', 'search'])
+
+const layoutRef = ref(null)
+const isDrawerMode = computed(() => Boolean(layoutRef.value?.isDrawerMode))
+const effectiveCollapsed = computed(() => (isDrawerMode.value ? false : props.collapsed))
+
+function handleSidebarToggle() {
+  if (isDrawerMode.value) {
+    layoutRef.value?.closeMobileMenu?.()
+    return
+  }
+  emit('update:collapsed', !props.collapsed)
+}
 
 const resolvedBreadcrumb = computed(() => {
   if (props.breadcrumbItems.length) return props.breadcrumbItems

@@ -19,9 +19,9 @@
       <eb-icon class="eb-sub-menu__icon-arrow" name="arrow-down" :size="12" />
     </div>
 
-    <!-- inline 展开模式（垂直未折叠） -->
+    <!-- inline 展开模式（仅垂直未折叠时渲染；折叠态与水平模式走上方 Teleport 弹层） -->
     <transition name="eb-sub-menu-collapse" @enter="onEnter" @after-enter="onAfterEnter" @leave="onLeave">
-      <ul v-show="isOpen" class="eb-menu eb-menu--inline" role="menu">
+      <ul v-show="!usePopper && isOpen" class="eb-menu eb-menu--inline" role="menu">
         <slot />
       </ul>
     </transition>
@@ -178,6 +178,7 @@ function openPopper() {
   nextTick(() => activeFloat.value.show())
 }
 function closePopper() {
+  clearTimers()
   popOpen.value = false
   activeFloat.value.hide()
 }
@@ -189,11 +190,20 @@ watch(collapse, (collapsed) => {
   ;(collapsed ? floatBottom : floatRight).hide()
 })
 
+// 选中任意菜单项后立刻收起悬浮子菜单，避免弹层残留遮挡内容
+watch(
+  () => ctx?.selectSeq?.value,
+  () => {
+    if (popOpen.value) closePopper()
+  },
+)
+
 function handleEnter() {
   notifyAncestorPopper?.()
   if (props.disabled || !usePopper.value) return
   if ((ctx?.menuTrigger?.value ?? 'hover') !== 'hover') return
   clearTimers()
+  if (popOpen.value) return
   enterTimer = setTimeout(openPopper, props.showTimeout)
 }
 function handleLeave() {

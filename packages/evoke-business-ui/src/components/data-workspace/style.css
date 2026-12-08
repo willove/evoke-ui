@@ -156,6 +156,15 @@
   margin-left: auto;
 }
 
+/* 工作区自身已通过 selection-actions 承接批量选择，避免内嵌 DataTable 再出现第二条已选徽标 */
+.eb-ng-workspace .eb-data-table__selection-badge {
+  display: none;
+}
+
+.eb-ng-workspace .eb-data-table__toolbar:not(:has(.eb-data-table__title, .eb-data-table__total, .eb-data-table__actions)) {
+  display: none;
+}
+
 .eb-ng-workspace__content {
   min-width: 0;
 }
@@ -177,7 +186,7 @@
   padding: 0;
 }
 
-/* ── 响应式：挂件区按自身宽度（已扣除停靠面板）决定排法 ── */
+/* ── 响应式：挂件区按自身宽度（已扣除停靠面板）自动折行，避免窄宽下需要左右拖拽 ── */
 /* 一排放不下宽挂件时，它换到第二行铺满 */
 @container workspace (max-width: 859px) {
   .eb-ng-workspace__widgets {
@@ -190,12 +199,34 @@
   }
 }
 
+/* 中窄屏（约 420–599px）：自动折为 2 列网格，宽挂件一并按 1 格排布成规整 2×2，不再横向滚动 */
+@container workspace (max-width: 599px) {
+  .eb-ng-workspace__widgets {
+    grid-auto-flow: row;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-auto-columns: auto;
+    overflow-x: visible;
+  }
+
+  .eb-ng-workspace__widgets > .is-wide {
+    grid-column: auto;
+  }
+}
+
+/* 极窄屏（≤ 419px）：单列纵向排布，保证每个挂件信息完整可读且无横向滚动 */
+@container workspace (max-width: 419px) {
+  .eb-ng-workspace__widgets {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
 /* 面板停靠期间（断点同上）行高不变，看板不上下跳：放不下的宽挂件先让位，小挂件仍排成一行 */
 @media (min-width: 1221px) {
   @container workspace (max-width: 859px) {
     .eb-ng-workspace:has(.eb-ng-workspace__body.is-inspected) .eb-ng-workspace__widgets {
       grid-auto-flow: column;
       grid-template-columns: none;
+      grid-auto-columns: minmax(0, 1fr);
     }
 
     .eb-ng-workspace:has(.eb-ng-workspace__body.is-inspected) .eb-ng-workspace__widgets > .is-wide {
@@ -206,6 +237,8 @@
   @container workspace (max-width: 599px) {
     /* 面板停靠后只剩很窄一段：只留前两个挂件并排铺满，不出滚动条 */
     .eb-ng-workspace:has(.eb-ng-workspace__body.is-inspected) .eb-ng-workspace__widgets {
+      grid-auto-flow: column;
+      grid-template-columns: none;
       grid-auto-columns: minmax(0, 1fr);
       overflow-x: visible;
     }
@@ -213,33 +246,6 @@
     .eb-ng-workspace:has(.eb-ng-workspace__body.is-inspected) .eb-ng-workspace__widgets > :nth-child(n + 3) {
       display: none;
     }
-  }
-}
-
-/* 手机：一行横向滑动，每个挂件固定宽度，宽挂件占两格 */
-@container workspace (max-width: 599px) {
-  .eb-ng-workspace__widgets {
-    grid-auto-flow: column;
-    grid-template-columns: none;
-    grid-auto-columns: 176px;
-    overflow-x: auto;
-    scroll-snap-type: x proximity;
-    scrollbar-width: none;
-  }
-
-  .eb-ng-workspace__widgets > * {
-    scroll-snap-align: start;
-  }
-
-  .eb-ng-workspace__widgets > .is-wide {
-    grid-column: span 2;
-  }
-
-  /* 叠纸边挂在挂件下方，滚动容器会把它裁掉：垫出它的高度，再把下外边距等量收回来 */
-  .eb-ng-workspace__widgets:has(> .eb-ng-widget.is-stacked),
-  [data-eb-ng-stack='on'] .eb-ng-workspace__widgets {
-    padding-bottom: calc(var(--eb-ng-stack-h) + 1px);
-    margin-bottom: calc(var(--eb-ng-space-6) - var(--eb-ng-stack-h) - 1px);
   }
 }
 

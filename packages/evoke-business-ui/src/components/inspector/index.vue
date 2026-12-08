@@ -97,6 +97,7 @@ function close() {
 watch(
   () => props.modelValue,
   async (open) => {
+    if (typeof document === 'undefined') return
     if (open) {
       previouslyFocused = document.activeElement
       await nextTick()
@@ -131,7 +132,7 @@ onMounted(() => {
 })
 
 onBeforeUnmount(() => {
-  document.removeEventListener('keydown', onKeydown)
+  if (typeof document !== 'undefined') document.removeEventListener('keydown', onKeydown)
   mediaQuery?.removeEventListener?.('change', syncMobile)
   if (usingTrap.value) deactivate()
 })

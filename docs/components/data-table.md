@@ -133,7 +133,7 @@ const dtPageRows = Array.from({ length: 23 }, (_, i) => ({ name: '订单 B-' + (
   { name: 'selectable', desc: '显示多选列', type: 'boolean', default: 'false' },
   { name: 'showIndex', desc: '显示序号列', type: 'boolean', default: 'false' },
   { name: 'indexWidth', desc: '序号列宽度', type: 'number | string', default: '56' },
-  { name: 'operationsLabel / operationsWidth', desc: '操作列标题 / 宽度', type: 'string / number', default: '操作 / —' },
+  { name: 'operationsLabel / operationsWidth', desc: '操作列标题 / 宽度', type: 'string / number', default: '操作 / 136' },
   { name: 'operationsFixed', desc: '操作列固定方向', type: 'boolean | string', default: 'right' },
   { name: 'page / pageSize', desc: '分页受控', type: 'number', default: '1 / 10' },
   { name: 'total', desc: '总条数（计数角标与分页）', type: 'number', default: '0' },

@@ -5,6 +5,7 @@ import EbMenu from '../src/components/menu/index.vue'
 import EbMenuItem from '../src/components/menu/item.vue'
 import EbSubMenu from '../src/components/menu/sub-menu.vue'
 import EbMenuItemGroup from '../src/components/menu/item-group.vue'
+import EbAppLayout from '../src/components/app-layout/index.vue'
 import EbTimeline from '../src/components/timeline/index.vue'
 import EbTimelineItem from '../src/components/timeline/item.vue'
 import EbResult from '../src/components/result/index.vue'
@@ -281,6 +282,30 @@ describe('EbMenu 家族', () => {
     wrapper.unmount()
   })
 
+  it('带 defaultOpeneds 的子菜单在折叠态下隐藏内联列表，不在窄栏漏出子项', async () => {
+    const wrapper = mount(
+      {
+        components: { EbMenu, EbMenuItem, EbSubMenu },
+        props: ['collapse'],
+        template: `
+          <eb-menu mode="vertical" :collapse="collapse" :default-openeds="['1']">
+            <eb-sub-menu index="1">
+              <template #title>订单</template>
+              <eb-menu-item index="1-1">待审批</eb-menu-item>
+              <eb-menu-item index="1-2">已通过</eb-menu-item>
+            </eb-sub-menu>
+          </eb-menu>
+        `,
+      },
+      { props: { collapse: false }, attachTo: document.body },
+    )
+    const inline = wrapper.find('.eb-menu--inline')
+    expect(inline.element.style.display).not.toBe('none')
+    await wrapper.setProps({ collapse: true })
+    expect(inline.element.style.display).toBe('none')
+    wrapper.unmount()
+  })
+
   it('uniqueOpened 互斥展开', async () => {
     const wrapper = mount(
       {
@@ -311,6 +336,40 @@ describe('EbMenu 家族', () => {
     await items_click(wrapper, '首页')
     expect(wrapper.findComponent(EbMenu).emitted('select')).toBeTruthy()
     wrapper.unmount()
+  })
+
+  it('EbAppLayout 窄屏抽屉模式（≤1024px）自动忽略桌面 collapsed，子菜单保持内联不退化成 popper', async () => {
+    const origMatchMedia = window.matchMedia
+    window.matchMedia = vi.fn().mockReturnValue({
+      matches: true,
+      addEventListener: vi.fn(),
+      removeEventListener: vi.fn(),
+    })
+    try {
+      const wrapper = mount(
+        {
+          components: { EbAppLayout, EbMenuItem, EbSubMenu },
+          template: `
+            <eb-app-layout :collapsed="true" :default-openeds="['orders']">
+              <template #menu>
+                <eb-sub-menu index="orders">
+                  <template #title>订单</template>
+                  <eb-menu-item index="orders-1">待审批</eb-menu-item>
+                </eb-sub-menu>
+              </template>
+            </eb-app-layout>
+          `,
+        },
+        { attachTo: document.body },
+      )
+      await nextTick()
+      expect(wrapper.find('.eb-layout__sidebar').classes()).not.toContain('eb-layout__sidebar--collapsed')
+      expect(wrapper.find('.eb-menu').classes()).not.toContain('eb-menu--collapse')
+      expect(wrapper.find('.eb-menu--inline').element.style.display).not.toBe('none')
+      wrapper.unmount()
+    } finally {
+      window.matchMedia = origMatchMedia
+    }
   })
 })
 

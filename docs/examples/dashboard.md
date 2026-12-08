@@ -1,6 +1,6 @@
 <script setup>
-import DashboardConsole from '../../examples/ebui-example-dashboard/src/pages/DashboardConsole.vue'
-import dashboardSource from '../../examples/ebui-example-dashboard/src/pages/DashboardConsole.vue?raw'
+import DashboardConsole from '@example-page/dashboard'
+import dashboardSource from '@example-page/dashboard?raw'
 </script>
 
 # 工作台 Dashboard

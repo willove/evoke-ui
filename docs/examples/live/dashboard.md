@@ -1,6 +1,6 @@
 <script setup>
-// 全屏示例子站点 — 工作台（骨架型：AppLayout 自带侧栏与顶栏，撑满舞台高度）
-import DashboardConsole from '../../../examples/ebui-example-dashboard/src/pages/DashboardConsole.vue'
+// 全屏示例子站点 — 工作台（按站点版本自动隔离加载旧版或 NG 重构版）
+import DashboardExample from '@example-page/dashboard'
 </script>
 
-<DashboardConsole class="example-live__app--shell" />
+<DashboardExample class="example-live__app--shell" />

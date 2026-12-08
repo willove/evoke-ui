@@ -197,8 +197,8 @@ const channelOptions = {
 
 /* ---------------- 最新订单 ---------------- */
 const orderColumns = [
-  { prop: 'orderNo', label: '订单号', width: 165 },
-  { prop: 'buyer', label: '买家', width: 80 },
+  { prop: 'orderNo', label: '订单号', minWidth: 175 },
+  { prop: 'buyer', label: '买家', width: 90 },
   { prop: 'channel', label: '渠道', width: 110 },
   { prop: 'amount', label: '金额（元）', align: 'right', width: 100 },
   { prop: 'status', label: '状态', slot: 'status', width: 88 },

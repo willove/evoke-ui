@@ -22,8 +22,11 @@ const Harness = defineComponent({
   },
 })
 
+const mountedWrappers = []
+
 function mountPicker(props = {}) {
   const wrapper = mount(Harness, { props, attachTo: document.body })
+  mountedWrappers.push(wrapper)
   return { wrapper, picker: () => wrapper.findComponent(EbDatePicker) }
 }
 
@@ -58,6 +61,9 @@ function yearCellInDecade(year) {
 }
 
 afterEach(() => {
+  while (mountedWrappers.length) {
+    mountedWrappers.pop().unmount()
+  }
   document.body.innerHTML = ''
 })
 
@@ -753,6 +759,25 @@ describe('EbDatePicker 移动端底部面板', () => {
     expect(scope.classList.contains('eb-picker__popper')).toBe(true)
     expect(scope.querySelectorAll('.eb-date-table').length).toBe(2)
     expect(scope.querySelectorAll('.eb-date-table td').length).toBe(84)
+  })
+
+  it('移动端 appendToBody=false：底板内 pointerdown 不误关闭，点遮罩/关闭钮正常关闭', async () => {
+    setPlatform('mobile')
+    const { wrapper } = mountPicker({ appendToBody: false })
+    try {
+      await openPanel(wrapper)
+      const mask = wrapper.find('.eb-picker__sheet-mask')
+      expect(mask.exists()).toBe(true)
+      const nextBtn = wrapper.find('.eb-picker__sheet .eb-picker-panel__icon-btn')
+      nextBtn.element.dispatchEvent(new Event('pointerdown', { bubbles: true }))
+      await flush()
+      expect(wrapper.find('.eb-picker__sheet-mask').exists()).toBe(true)
+      await wrapper.find('.eb-picker__sheet-close').trigger('click')
+      await flush()
+      expect(wrapper.find('.eb-picker__sheet-mask').exists()).toBe(false)
+    } finally {
+      wrapper.unmount()
+    }
   })
 
   it('未传 v-model（非受控）仍可正常点选并回填输入框', async () => {

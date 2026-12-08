@@ -2,6 +2,7 @@
   <div class="eb-ng-board" :data-eb-ng-stack="stacked ? 'on' : undefined">
     <div
       class="eb-ng-board__track"
+      :data-cols="columns.length"
       :style="{ '--eb-ng-board-cols': columns.length }"
       role="list"
     >

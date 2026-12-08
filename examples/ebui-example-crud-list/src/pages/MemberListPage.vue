@@ -154,7 +154,7 @@ const filterFields = [
 
 /* ---------------- 列配置与列设置 ---------------- */
 const allColumns = [
-  { prop: 'name', label: '会员姓名', width: 110 },
+  { prop: 'name', label: '会员姓名', minWidth: 140 },
   { prop: 'phone', label: '手机号', width: 130 },
   { prop: 'level', label: '等级', slot: 'level', width: 92 },
   { prop: 'owner', label: '负责人', stack: (row) => row.dept, width: 110 },

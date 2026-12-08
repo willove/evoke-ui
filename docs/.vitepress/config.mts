@@ -3,6 +3,7 @@ import type { HeadConfig } from 'vitepress'
 import { resolve } from 'node:path'
 import llmstxt from 'vitepress-plugin-llms'
 import { demoSourcePlugin } from './demo-source.mjs'
+import { resolveExamplePath } from './example-editions.mjs'
 import { getComponentEntries } from '../../packages/evoke-business-ui/scripts/component-entries.mjs'
 
 const pkgRoot = resolve(__dirname, '../../packages/evoke-business-ui')
@@ -20,6 +21,8 @@ const examplesRoot = resolve(__dirname, '../../examples')
  * 顶栏的 NG 徽标要跳到另一套的源下，所以开发态默认填了对端的地址；构建产物同域，留空即可。
  */
 const NG_SITE = process.env.EB_DOCS_SITE === 'ng'
+/** 应用示例版本：NG 站优先消费 NG 重构版，默认站隔离保留旧版；未来 NG 转 main 时仅需反转此映射 */
+const EXAMPLE_EDITION = NG_SITE ? 'ng' : 'legacy'
 const DEV = process.env.NODE_ENV !== 'production'
 const PEER_ORIGIN = (
   process.env.EB_DOCS_PEER_ORIGIN ??
@@ -89,6 +92,20 @@ function baseSourceAlias() {
   }
 }
 
+function exampleEditionAlias() {
+  return {
+    name: 'evoke-example-edition-alias',
+    enforce: 'pre' as const,
+    resolveId(source: string) {
+      const m = /^@example-page\/([a-z0-9-]+)(\?raw)?$/.exec(source)
+      if (!m) return null
+      const rel = resolveExamplePath(m[1], EXAMPLE_EDITION)
+      if (!rel) return null
+      return resolve(examplesRoot, rel) + (m[2] || '')
+    },
+  }
+}
+
 /**
  * Evoke Business UI 文档站
  * 自定义布局（layout: false 于主题内控制），源码级消费组件库（改动即时生效）
@@ -115,7 +132,7 @@ export default defineConfig({
 
   vite: {
     // llms 汇总只出默认站点那一份
-    plugins: [...(NG_SITE ? [] : [llmstxt()]), baseSourceAlias(), ngHtmlClassPlugin].filter(Boolean),
+    plugins: [...(NG_SITE ? [] : [llmstxt()]), baseSourceAlias(), exampleEditionAlias(), ngHtmlClassPlugin].filter(Boolean),
     resolve: {
       alias: [
         {

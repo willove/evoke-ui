@@ -1239,13 +1239,91 @@ html.dark .api-table__type {
   min-height: 100%;
 }
 
-/* 骨架型示例（AppLayout 100vh）：让出顶栏高度，避免舞台内多出 44px 滚动 */
-.example-live__stage .example-live__app--shell {
+/* 骨架型示例（旧版 AppLayout 100vh）：让出顶栏高度，避免舞台内多出 44px 滚动 */
+.example-live__stage .example-live__app--shell:not(.eb-ng-app-shell) {
   height: calc(100vh - var(--live-bar-h)) !important;
 }
 
-/* 流式页面示例：撑满舞台即可，滚动交给舞台 */
-.example-live__stage .example-live__app--flow {
+/* NG 应用壳（EbAppShell）在全屏示例舞台中：铺满全部空间并创建 fixed 包含块，避免 Inspector 盖住微型顶栏 */
+.example-live__stage:has(.eb-ng-app-shell) {
+  position: relative;
+  display: flow-root;
+  overflow: hidden;
+  background: var(--eb-ng-page);
+  transform: translateZ(0);
+}
+
+.example-live__stage:has(.eb-ng-app-shell) > div {
+  display: flow-root;
+  height: 100%;
+  min-height: 0;
+}
+
+.example-live__stage .eb-ng-app-shell {
+  --eb-ng-shell-gap: 0px;
+  --eb-ng-radius-shell: 0px;
+  --eb-app-layout-height: calc(100vh - var(--live-bar-h));
+}
+
+@media (max-width: 768px) {
+  .example-live__stage .eb-ng-app-shell {
+    height: calc(100vh - var(--live-bar-h));
+  }
+}
+
+/* NG 应用壳在文档页内嵌预览块（<DocExample>）中：铺满预览区并屏蔽 .bd-doc 排版渗透 */
+.demo-block__preview:has(.eb-ng-app-shell) {
+  position: relative;
+  display: flow-root;
+  padding: 0;
+  overflow: hidden;
+  background: var(--eb-ng-page);
+  transform: translateZ(0);
+}
+
+.demo-block__preview .eb-ng-app-shell {
+  --eb-ng-shell-gap: 0px;
+  --eb-ng-radius-shell: 0px;
+  --eb-ng-sidebar-w: 196px;
+  --eb-ng-content-pad-x: 18px;
+  --eb-app-layout-height: 760px;
+}
+
+.demo-block__preview .eb-ng-app-shell .eb-breadcrumb {
+  white-space: nowrap;
+}
+
+.demo-block__preview .eb-ng-app-shell__search {
+  width: var(--eb-ng-control-h);
+  padding: 0;
+  justify-content: center;
+  background: transparent;
+}
+
+.demo-block__preview .eb-ng-app-shell__search-text,
+.demo-block__preview .eb-ng-app-shell__kbd {
+  display: none;
+}
+
+.bd-doc .demo-block .eb-ng-app-shell h1,
+.bd-doc .demo-block .eb-ng-app-shell h2,
+.bd-doc .demo-block .eb-ng-app-shell h3 {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  line-height: inherit;
+}
+
+.bd-doc .demo-block .eb-ng-app-shell ul,
+.bd-doc .demo-block .eb-ng-app-shell ol {
+  margin: 0;
+  padding-left: 0;
+  list-style: none;
+  line-height: inherit;
+}
+
+/* 流式页面示例：撑满舞台即可，滚动交给舞台（NG 应用壳自己控制浮层高度） */
+.example-live__stage .example-live__app--flow:not(.eb-ng-app-shell) {
   min-height: 100%;
 }
 
@@ -1669,10 +1747,62 @@ html.dark .ov-card__art {
   pointer-events: none;
 }
 /* 舞台内弹层遮罩用 absolute 贴合屏幕层：fixed 在 transform 容器内不随文档页滚动跟随（Chrome 行为），
-   absolute 则始终盖住「手机屏幕」；真机（Teleport 到 body）不受此规则影响 */
+   absolute 则始终盖住「手机屏幕」；Select / DatePicker 的移动底板位于自身 relative 容器内，保留原 fixed 即可直接以 .mob-stage__device 的 transform 为包含块贴满整屏 */
 .mob-stage .eb-overlay.eb-overlay,
 .mob-stage .eb-action-sheet__overlay.eb-action-sheet__overlay {
   position: absolute;
+}
+
+/* 移动端案例全屏舞台：桌面端用手机 UI 容器居中展示，真机窄屏自动卸壳全宽渲染 */
+.example-live__phone-stage {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: calc(100vh - var(--live-bar-h));
+  padding: 20px 16px;
+  box-sizing: border-box;
+  background: var(--eb-bg-color-page, #f5f6f8);
+}
+
+.example-live__phone-stage .mob-stage {
+  height: min(792px, calc(100vh - var(--live-bar-h) - 40px));
+}
+
+.example-live__phone-stage .mob-stage__device,
+.demo-block__preview .mob-stage__device {
+  aspect-ratio: auto;
+}
+
+.mob-stage .mb-shell {
+  max-width: 100%;
+  min-height: 100%;
+}
+
+@media (max-width: 560px) {
+  .example-live__phone-stage {
+    display: block;
+    padding: 0;
+  }
+
+  .example-live__phone-stage .mob-stage {
+    width: 100%;
+    height: auto;
+    padding: 0;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+  }
+
+  .example-live__phone-stage .mob-stage__device {
+    border-radius: 0;
+    overflow: visible;
+    transform: none;
+  }
+
+  .example-live__phone-stage .mob-stage__status,
+  .example-live__phone-stage .mob-stage__indicator {
+    display: none;
+  }
 }
 
 /* 舞台内全屏对话框：absolute 贴合已含在舞台内的 eb-overlay-dialog，

@@ -1,6 +1,6 @@
 <script setup>
-import ApprovalConsole from '../../examples/ebui-example-approval/src/pages/ApprovalConsole.vue'
-import approvalSource from '../../examples/ebui-example-approval/src/pages/ApprovalConsole.vue?raw'
+import ApprovalConsole from '@example-page/approval'
+import approvalSource from '@example-page/approval?raw'
 </script>
 
 # 报销审批
@@ -8,6 +8,12 @@ import approvalSource from '../../examples/ebui-example-approval/src/pages/Appro
 面向「报销审批、申请流转」的协作办公场景：双视角演示 —— 「我的申请」（提交、跟踪、撤回）与「审批中心」（待审队列 + 审批工作区）。审批流节点（提交 → 部门经理 → 财务 → 出纳）贯穿两个视角，Steps 可视化进度、AuditTimeline 留痕可追溯。
 
 <a class="bd-live-link" href="/examples/live/approval">在全屏示例中心打开「报销审批」</a>
+
+## 在线预览
+
+<DocExample :code="approvalSource">
+  <ApprovalConsole />
+</DocExample>
 
 ## 组件构成
 

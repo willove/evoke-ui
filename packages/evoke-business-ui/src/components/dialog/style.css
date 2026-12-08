@@ -120,6 +120,10 @@
   flex: 1 1 auto;
   /* flex 子项默认 min-height:auto 会撑破 max-height，必须归零才肯让出滚动 */
   min-height: 0;
+  /* 四周 6px 内外对冲缓冲：吸收输入组件聚焦涟漪（4–6px）且不改变排版位置，避免触发异常横纵滚动条 */
+  margin: -6px;
+  padding: 6px;
+  overflow-x: hidden;
   overflow-y: auto;
   color: var(--eb-text-color-regular);
   font-size: var(--eb-font-size-base);

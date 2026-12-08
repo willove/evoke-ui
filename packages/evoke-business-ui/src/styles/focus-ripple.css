@@ -57,18 +57,19 @@
   --eb-field-ring-color: var(--eb-color-success);
 }
 
-/* 定位锚点：涟漪环静态就位在框体外 spread，默认透明不占视觉 */
+/* 定位锚点：静置态严格贴合框体（inset: 0 / border-width: 0），避免在 overflow: auto 弹窗等容器里撑出 4px 异常滚动条；
+   激活态由 @keyframes eb-field-ring 驱动外扩至 spread 后收拢回 0 */
 .eb-input__wrapper::before,
 .eb-select__wrapper::before,
 .eb-textarea__wrapper::before,
 .eb-mention::before {
   content: '';
   position: absolute;
-  inset: calc(var(--eb-field-ring-spread, 4px) * -1);
+  inset: 0;
   border-style: solid;
-  border-width: var(--eb-field-ring-spread, 4px);
+  border-width: 0;
   border-color: color-mix(in srgb, var(--eb-field-ring-color, var(--eb-color-primary)) 20%, transparent);
-  border-radius: calc(var(--eb-input-border-radius, var(--eb-radius-md)) + var(--eb-field-ring-spread, 4px));
+  border-radius: var(--eb-input-border-radius, var(--eb-radius-md));
   opacity: 0;
   pointer-events: none;
 }

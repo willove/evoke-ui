@@ -75,7 +75,7 @@ import { goods, GOODS_CATEGORY } from '../mock.js'
 const SAFE_STOCK = 10
 
 const columns = [
-  { prop: 'name', label: '商品', slot: 'name', width: 230 },
+  { prop: 'name', label: '商品', slot: 'name', minWidth: 230 },
   { prop: 'category', label: '分类', slot: 'category', width: 110 },
   { prop: 'price', label: '售价（元）', align: 'right', width: 100 },
   { prop: 'stock', label: '库存', slot: 'stock', width: 120 },
