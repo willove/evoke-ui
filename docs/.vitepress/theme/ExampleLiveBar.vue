@@ -1,6 +1,6 @@
 <template>
   <header class="example-live__bar">
-    <a class="example-live__back" :href="withBase('/examples/')" @click.prevent="go('/examples/')">
+    <a class="example-live__back" :href="pageHref('/examples/')" @click.prevent="go('/examples/')">
       <Icon name="back" :size="14" />
       返回文档站
     </a>
@@ -33,6 +33,7 @@
 import { onMounted, ref } from 'vue'
 import { useRouter, withBase } from 'vitepress'
 import Icon from './Icon.vue'
+import { pageHref } from './pageHref.js'
 import { LIVE_EXAMPLES } from './meta.js'
 
 const props = defineProps({
@@ -65,7 +66,7 @@ function onChange(key) {
   if (target && target.key !== props.current) go(target.path)
 }
 
-/** 站内跳转带上站点前缀（NG 站点挂在 /ng/ 下，裸路径会跳回默认站点） */
+/** 站内单页跳转带上站点前缀（旧版存档站挂在 /old/ 下，裸路径会跳回正式主站） */
 function go(path) {
   router.go(withBase(path))
 }

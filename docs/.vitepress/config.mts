@@ -4,6 +4,7 @@ import { resolve } from 'node:path'
 import llmstxt from 'vitepress-plugin-llms'
 import { demoSourcePlugin } from './demo-source.mjs'
 import { resolveExamplePath } from './example-editions.mjs'
+import { withHtml } from './withHtml.mjs'
 import { getComponentEntries } from '../../packages/evoke-business-ui/scripts/component-entries.mjs'
 
 const pkgRoot = resolve(__dirname, '../../packages/evoke-business-ui')
@@ -46,16 +47,18 @@ const oldHtmlClassPlugin = OLD_SITE
   : null
 
 /**
- * 页面里写死的站内地址（HTML 块或行内 HTML 里的 `<a href="/…">`）在编译时补上站点前缀；
- * Markdown 写法 `[文字](/…)` 的链接由 VitePress 自己处理
+ * 页面里写死的站内地址（HTML 块或行内 HTML 里的 `<a href="/…">`）在编译时补上 .html 与站点前缀，
+ * 与主题里的 pageHref 同一写法；Markdown 写法 `[文字](/…)` 的链接由 VitePress 自己处理
  */
 function siteBaseAnchors(md) {
   const base = OLD_SITE ? '/old' : ''
   md.core.ruler.after('inline', 'evoke-site-base-anchors', (state) => {
-    if (!base) return
     const rewrite = (token) => {
       if (token.type === 'html_block' || token.type === 'html_inline') {
-        token.content = token.content.replace(/(<a\b[^>]*?\shref=")(\/(?!\/)[^"]*)/g, `$1${base}$2`)
+        token.content = token.content.replace(
+          /(<a\b[^>]*?\shref=")(\/(?!\/)[^"]*)/g,
+          (_, head, href) => head + base + withHtml(href),
+        )
       }
       // 段落里的行内 HTML（`<a …>文字</a>` 整行）是 inline 令牌的子令牌
       for (const child of token.children ?? []) rewrite(child)

@@ -6,7 +6,7 @@
       <div class="ng-home__container">
         <div class="ng-hero__top">
           <div class="ng-hero__copy">
-            <a class="ng-hero__pill" :href="withBase('/guide/changelog')" @click.prevent="go('/guide/changelog')">
+            <a class="ng-hero__pill" :href="pageHref('/guide/changelog')" @click.prevent="go('/guide/changelog')">
               <span class="ng-hero__pill-dot" aria-hidden="true" />
               <span>v{{ version }}</span>
               <Icon name="arrow-right" :size="12" />
@@ -23,7 +23,7 @@
             <div class="ng-hero__actions">
               <a
                 class="bd-hero__btn ng-btn ng-btn--primary"
-                :href="withBase('/guide/getting-started')"
+                :href="pageHref('/guide/getting-started')"
                 @click.prevent="go('/guide/getting-started')"
               >
                 快速开始
@@ -31,14 +31,14 @@
               </a>
               <a
                 class="bd-hero__btn ng-btn ng-btn--ghost"
-                :href="withBase('/components/overview')"
+                :href="pageHref('/components/overview')"
                 @click.prevent="go('/components/overview')"
               >
                 组件总览
               </a>
               <a
                 class="bd-hero__btn ng-btn ng-btn--ghost"
-                :href="withBase('/examples/live/approval')"
+                :href="pageHref('/examples/live/approval')"
                 @click.prevent="go('/examples/live/approval')"
               >
                 在线工作台
@@ -100,7 +100,7 @@
               />
               <a
                 class="ng-stage__open"
-                :href="withBase('/examples/live/approval')"
+                :href="pageHref('/examples/live/approval')"
                 @click.prevent="go('/examples/live/approval')"
               >
                 全屏打开
@@ -267,7 +267,7 @@
       <div class="ng-home__container">
         <div class="ng-section__head">
           <h2>模块与接入</h2>
-          <a class="ng-section__link" :href="withBase('/guide/design')" @click.prevent="go('/guide/design')">
+          <a class="ng-section__link" :href="pageHref('/guide/design')" @click.prevent="go('/guide/design')">
             设计规范
             <Icon name="arrow-right" :size="13" />
           </a>
@@ -281,7 +281,7 @@
                 <h3>基础与业务组件</h3>
                 <p>统一尺寸，支持浅色与深色模式</p>
               </div>
-              <a class="ng-bento__more" :href="withBase('/components/overview')" @click.prevent="go('/components/overview')">
+              <a class="ng-bento__more" :href="pageHref('/components/overview')" @click.prevent="go('/components/overview')">
                 全部组件
                 <Icon name="arrow-right" :size="12" />
               </a>
@@ -316,7 +316,7 @@
                 <h3>Canvas 图表</h3>
                 <p>内置 29 种图型，不依赖第三方图表库</p>
               </div>
-              <a class="ng-bento__more" :href="withBase('/chart')" @click.prevent="go('/chart')">
+              <a class="ng-bento__more" :href="pageHref('/chart/')" @click.prevent="go('/chart/')">
                 图表文档
                 <Icon name="arrow-right" :size="12" />
               </a>
@@ -339,7 +339,7 @@
                 v-for="ex in featuredExamples"
                 :key="ex.path"
                 class="ng-bento__ex-item"
-                :href="withBase(ex.path)"
+                :href="pageHref(ex.path)"
                 @click.prevent="go(ex.path)"
               >
                 <div>
@@ -352,7 +352,7 @@
             <div class="ng-bento__foot">
               <a
                 class="bd-banner__btn ng-btn ng-btn--primary ng-btn--sm"
-                :href="withBase('/examples/live/approval')"
+                :href="pageHref('/examples/live/approval')"
                 @click.prevent="go('/examples/live/approval')"
               >
                 打开示例中心
@@ -388,9 +388,9 @@
             </div>
 
             <p class="bd-quickstart__more ng-bento__foot-note">
-              <a :href="withBase('/guide/getting-started')" @click.prevent="go('/guide/getting-started')">快速开始</a> ·
-              <a :href="withBase('/guide/theming')" @click.prevent="go('/guide/theming')">主题定制</a> ·
-              <a :href="withBase('/components/overview')" @click.prevent="go('/components/overview')">组件总览</a>
+              <a :href="pageHref('/guide/getting-started')" @click.prevent="go('/guide/getting-started')">快速开始</a> ·
+              <a :href="pageHref('/guide/theming')" @click.prevent="go('/guide/theming')">主题定制</a> ·
+              <a :href="pageHref('/components/overview')" @click.prevent="go('/components/overview')">组件总览</a>
             </p>
           </div>
         </div>
@@ -402,7 +402,7 @@
       <div class="ng-home__container">
         <div class="ng-section__head">
           <h2>组件分区</h2>
-          <a class="ng-section__link" :href="withBase('/components/overview')" @click.prevent="go('/components/overview')">
+          <a class="ng-section__link" :href="pageHref('/components/overview')" @click.prevent="go('/components/overview')">
             全部 {{ totalDocPages }} 页
             <Icon name="arrow-right" :size="13" />
           </a>
@@ -413,7 +413,7 @@
             v-for="cat in directoryItems"
             :key="cat.path"
             class="bd-cat ng-dir-cell"
-            :href="withBase(cat.path)"
+            :href="pageHref(cat.path)"
             @click.prevent="go(cat.path)"
           >
             <div class="ng-dir-cell__top">
@@ -459,6 +459,7 @@
 import { computed, reactive, ref } from 'vue'
 import { useRouter, withBase } from 'vitepress'
 import Icon from './Icon.vue'
+import { pageHref } from './pageHref.js'
 import { BRAND, CATEGORIES } from './meta.js'
 
 const router = useRouter()
@@ -589,6 +590,6 @@ const directoryItems = [
   { title: '通用与布局', count: `${countOf('general', 'layout')} 个`, desc: '按钮、卡片、应用框架、分隔面板', path: '/components/button' },
   { title: '数据录入', count: `${countOf('input')} 个`, desc: '表单、选择器、日期时间、上传', path: '/components/form' },
   { title: '数据展示', count: `${countOf('display')} 个`, desc: '表格、描述列表、树形、指标卡', path: '/components/table' },
-  { title: 'Canvas 图表', count: '29 种', desc: '折线、柱状、环形、热力、K 线', path: '/chart' },
+  { title: 'Canvas 图表', count: '29 种', desc: '折线、柱状、环形、热力、K 线', path: '/chart/' },
 ]
 </script>

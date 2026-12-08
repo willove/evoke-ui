@@ -96,7 +96,7 @@ layout: home
     <a class="bd-cat" href="/components/table">
       <strong>数据展示</strong><span>表格 / 描述列表 / 时间轴…</span>
     </a>
-    <a class="bd-cat" href="/chart">
+    <a class="bd-cat" href="/chart/">
       <strong>图表</strong><span>折线 / 饼图 / 热力 / K 线…</span>
     </a>
   </div>

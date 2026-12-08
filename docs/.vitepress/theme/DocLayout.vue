@@ -10,14 +10,15 @@
 
     <template v-else>
     <!-- 顶栏 -->
-    <!-- 旧版存档提示条：正式版 v1.0 主站不再显示「请勿用于生产环境」横幅 -->
+    <!-- 旧版存档提示条：只在旧版存档站出现，链接直接切回正式主站的同一页（正式主站不再有任何横幅）。
+         带 target="_self" 与顶栏按钮同理：两份产物各自独立，不能让路由当成单页跳转 -->
     <div v-if="isOldSite" class="bd-devwarn">
-      当前为 v0.x 旧版外观存档，前往 v1.0 正式版请点击顶栏右上角<strong>「旧版」</strong>切回。
+      <span>当前为 v0.x 旧版外观存档 · <a :href="peerHref" target="_self">切回 v1.0 正式版</a></span>
     </div>
 
     <header class="bd-header">
       <div class="bd-header__inner">
-        <a class="bd-logo" :href="withBase('/')" @click.prevent="go('/')">
+        <a class="bd-logo" :href="pageHref('/')" @click.prevent="go('/')">
           <span v-if="isModernSite" class="bd-logo__mark" aria-hidden="true">E</span>
           <span class="bd-logo__name">Evoke Business UI</span>
           <span class="bd-logo__version">{{ version }}</span>
@@ -48,7 +49,7 @@
             <a
               v-else
               :class="['bd-nav__item', { 'is-active': item.active }]"
-              :href="item.external ? item.path : withBase(item.path)"
+              :href="item.external ? item.path : pageHref(item.path)"
               :target="item.external ? '_blank' : undefined"
               :rel="item.external ? 'noopener' : undefined"
               @click="onNavClick(item, $event)"
@@ -108,16 +109,17 @@
             <!-- npm 标（Remix Logos/npmjs-line）：下载箭头与「跳到包页」语义不符 -->
             <Icon name="npmjs" :size="16" />
           </a>
-          <!-- 版本入口：正式主站（/）指向旧版存档（/old/）同一页，旧版站上反色并指向主站同一页。
-               带 target="_self" 避免被 VitePress 路由当成站内链接拦成单页跳转 -->
+          <!-- 版本入口：按钮文案写对端站点的名字，点击整页跳到对端同一页。
+               正式主站（/）的按钮是「旧版」→ 旧版存档（/old/）；旧版存档站上是「正式版」→ 主站。
+               带 target="_self" 避免被 VitePress 路由当成站内链接拦成单页跳转；
+               这是整页跳转，href 必须是服务器能直接响应的地址（带 .html） -->
           <a
             class="bd-header__ng"
-            :class="{ 'is-on': isOldSite }"
             :href="peerHref"
             target="_self"
             :aria-label="isOldSite ? '回到新版正式文档站' : '查看旧版外观文档站'"
             :title="isOldSite ? '回到新版正式文档站' : '查看旧版外观文档站'"
-          >旧版</a>
+          >{{ isOldSite ? '正式版' : '旧版' }}</a>
           <button class="bd-header__btn" type="button" :aria-label="isDark ? '切换到浅色' : '切换到深色'" @click="toggleDark">
             <Icon :name="isDark ? 'sun' : 'moon'" :size="16" />
           </button>
@@ -140,7 +142,7 @@
               v-for="item in mobileNavItems"
               :key="item.path"
               :class="['bd-sidebar__link', { 'is-active': item.active }]"
-              :href="item.external ? item.path : withBase(item.path)"
+              :href="item.external ? item.path : pageHref(item.path)"
               :target="item.external ? '_blank' : undefined"
               :rel="item.external ? 'noopener' : undefined"
               @click="onMobileNav(item, $event)"
@@ -153,7 +155,7 @@
               v-for="item in cat.components"
               :key="item.path"
               :class="['bd-sidebar__link', { 'is-active': isActive(item.path) }]"
-              :href="withBase(item.path)"
+              :href="pageHref(item.path)"
               @click.prevent="go(item.path); mobileOpen = false"
             >{{ item.label }}<span v-if="item.suffix" class="bd-sidebar__link-en">{{ item.suffix }}</span></a>
           </div>
@@ -180,7 +182,7 @@
               <a
                 v-if="pager.prev"
                 class="ng-pager__card ng-pager__card--prev"
-                :href="withBase(pager.prev.path)"
+                :href="pageHref(pager.prev.path)"
                 @click.prevent="go(pager.prev.path)"
               >
                 <span class="ng-pager__label">← 上一篇</span>
@@ -189,7 +191,7 @@
               <a
                 v-if="pager.next"
                 class="ng-pager__card ng-pager__card--next"
-                :href="withBase(pager.next.path)"
+                :href="pageHref(pager.next.path)"
                 @click.prevent="go(pager.next.path)"
               >
                 <span class="ng-pager__label">下一篇 →</span>
@@ -227,6 +229,8 @@ import Icon from './Icon.vue'
 import ExampleLiveBar from './ExampleLiveBar.vue'
 import PlatformCompat from './PlatformCompat.vue'
 import NgHomePage from './NgHomePage.vue'
+import { pageHref } from './pageHref.js'
+import { withHtml } from '../withHtml.mjs'
 import { CATEGORIES, ALL_COMPONENTS, BRAND, GUIDE_NAV, CHART_NAV, ALL_CHART_PAGES, CHAT_NAV, ALL_CHAT_PAGES, EXAMPLES_NAV, ALL_EXAMPLES, MOBILE_NAV, ALL_MOBILE_PAGES } from './meta.js'
 
 const route = useRoute()
@@ -247,7 +251,7 @@ const tocItems = ref([])
 const activeTocId = ref('')
 
 /**
- * VitePress 的 route.path 带着站点前缀（NG 站点挂在 /ng/ 下），浏览器里还带 .html。
+ * VitePress 的 route.path 带着站点前缀（旧版存档站挂在 /old/ 下），浏览器里还带 .html。
  * 这里换成不带前缀、不带 .html 的页面路径，页面判断与跨站链接都按它来。
  */
 const pagePath = computed(() => {
@@ -259,12 +263,12 @@ const pagePath = computed(() => {
 
 /**
  * 双版本站点切换：正式主站（/）为 v1.0 新版，旧版存档站（/old/）为 0.x 外观。
- * 顶栏徽标指向对端站点的同一页。
+ * 顶栏徽标指向对端站点的同一页。目录首页的 pagePath 以 / 结尾，其余页面补 .html。
  */
 const isOldSite = computed(() => Boolean(site.value.themeConfig?.oldSite))
 const isModernSite = computed(() => !isOldSite.value)
 const peerEntry = computed(() => site.value.themeConfig?.peerEntry ?? (isOldSite.value ? '' : '/old'))
-const peerHref = computed(() => peerEntry.value + pagePath.value)
+const peerHref = computed(() => peerEntry.value + withHtml(pagePath.value))
 
 const isHome = computed(() => pagePath.value === '/')
 const isGuide = computed(() => pagePath.value.startsWith('/guide'))
@@ -327,7 +331,7 @@ const navItems = computed(() => [
   { key: 'guide', label: '指南', icon: 'book', path: '/guide/getting-started', active: isGuide.value },
   { key: 'components', label: '组件', icon: 'box', path: '/components/overview', active: pagePath.value.startsWith('/components') },
   { key: 'chat', label: 'AI 对话', icon: 'chat', path: '/chat/chatbot', active: isChat.value },
-  { key: 'charts', label: '图表', icon: 'chart', path: '/chart', active: isChart.value },
+  { key: 'charts', label: '图表', icon: 'chart', path: '/chart/', active: isChart.value },
   { key: 'mobile', label: '移动端', icon: 'smartphone', path: '/mobile/', active: isMobileDocs.value },
   { key: 'examples', label: '示例', icon: 'play', path: '/examples/', active: isExamples.value },
   {
@@ -509,7 +513,7 @@ function onMobileNav(item, event) {
   mobileOpen.value = false
 }
 
-/** 站内跳转一律带上站点前缀（NG 站点挂在 /ng/ 下，裸路径会跳回默认站点） */
+/** 站内单页跳转带上站点前缀（旧版存档站挂在 /old/ 下，裸路径会跳回正式主站） */
 function go(path) {
   router.go(withBase(path))
 }

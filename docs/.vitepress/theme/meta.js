@@ -234,7 +234,7 @@ export const CHART_NAV = [
     name: '图表',
     key: 'chart',
     components: [
-      { name: '使用指引', zh: '', path: '/chart' },
+      { name: '使用指引', zh: '', path: '/chart/' },
     ],
   },
 ]

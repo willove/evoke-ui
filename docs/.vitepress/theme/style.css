@@ -60,8 +60,11 @@ html.dark {
   background: #fff7e6;
   border-bottom: 1px solid #f0e2bd;
 }
-.bd-devwarn strong {
+.bd-devwarn a {
+  color: inherit;
   font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 html.dark .bd-devwarn {
   color: #e5b969;
@@ -353,7 +356,7 @@ body.eb-scroll-locked .bd-header {
 .bd-header__menu-btn {
   display: none;
 }
-/* NG 入口：与图标按钮同高同圆角的文字徽标，悬停只把描边与文字加深一档；在 NG 站点上反色 */
+/* 版本入口：与图标按钮同高同圆角的文字徽标，悬停只把描边与文字加深一档；文案是对端站点的名字 */
 .bd-header__ng {
   display: inline-flex;
   align-items: center;
@@ -376,12 +379,6 @@ body.eb-scroll-locked .bd-header {
 .bd-header__ng:hover {
   border-color: var(--bd-text-tertiary);
   color: var(--bd-text);
-}
-.bd-header__ng.is-on,
-.bd-header__ng.is-on:hover {
-  background: var(--bd-text);
-  border-color: var(--bd-text);
-  color: var(--bd-bg);
 }
 
 /* ══════ 主体两栏 ══════ */
@@ -1029,6 +1026,16 @@ html.dark .api-table__type {
 .bd-hero__btn--ghost:hover {
   color: var(--bd-primary);
   border-color: var(--bd-primary);
+}
+
+/* 旧版外观专属：窄屏下首屏按钮放不下时整颗换行，文字不折行（正式主站的首屏按钮由 ng-docs.css 负责） */
+@media (max-width: 640px) {
+  html.eb-old-theme .bd-hero__actions {
+    flex-wrap: wrap;
+  }
+  html.eb-old-theme .bd-hero__btn {
+    white-space: nowrap;
+  }
 }
 
 .bd-features {

@@ -2,6 +2,7 @@
 import { computed, ref } from 'vue'
 import { useRouter, withBase } from 'vitepress'
 import CompArt from '../.vitepress/theme/CompArt.vue'
+import { pageHref } from '../.vitepress/theme/pageHref.js'
 import { CATEGORIES } from '../.vitepress/theme/meta.js'
 
 const router = useRouter()
@@ -20,7 +21,7 @@ const groups = computed(() => {
 
 const total = CATEGORIES.reduce((n, cat) => n + cat.components.length, 0)
 
-/** 站内跳转带上站点前缀（NG 站点挂在 /ng/ 下，裸路径会跳回默认站点） */
+/** 站内单页跳转带上站点前缀（旧版存档站挂在 /old/ 下，裸路径会跳回正式主站） */
 function go(path) {
   router.go(withBase(path))
 }
@@ -44,7 +45,7 @@ Evoke Business UI 目前提供 **{{ total }} 个组件**，按「业务组件、
       v-for="c in cat.components"
       :key="c.path"
       class="ov-card"
-      :href="withBase(c.path)"
+      :href="pageHref(c.path)"
       @click.prevent="go(c.path)"
     >
       <span class="ov-card__head">{{ c.name }}<i v-if="c.zh" class="ov-card__zh">{{ c.zh }}</i></span>
