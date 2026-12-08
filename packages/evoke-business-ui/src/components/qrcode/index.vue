@@ -1,7 +1,7 @@
 <template>
   <canvas
     ref="canvasRef"
-    class="eb-qrcode eb-qrcode"
+    class="eb-qrcode"
     role="img"
     :aria-label="`QR Code: ${value}`"
     :style="{ width: size + 'px', height: size + 'px' }"

@@ -80,7 +80,7 @@
   gap: var(--eb-space-4);
   height: 44px;
   color: #fff;
-  font-size: 14px;
+  font-size: var(--eb-font-size-base);
 }
 /* 操作栏 action：原生 button 重置，观感对齐原图标 */
 .eb-image-viewer__wrapper.eb-image-viewer .eb-image-viewer__action {

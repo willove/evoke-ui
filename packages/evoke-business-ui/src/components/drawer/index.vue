@@ -7,13 +7,13 @@
     >
       <div
         v-if="visible"
-        class="eb-overlay eb-overlay eb-overlay--drawer"
+        class="eb-overlay eb-overlay--drawer"
         :style="{ zIndex }"
         @click.self="handleOverlayClick"
       >
         <div
           ref="drawerRef"
-          class="eb-drawer eb-drawer"
+          class="eb-drawer"
           :class="[`eb-drawer--${direction}`, { 'is-with-header': withHeader, 'is-glass': glass === true, 'no-glass': glass === false }]"
           :style="[drawerStyle, glassVars]"
           role="dialog"

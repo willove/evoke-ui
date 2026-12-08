@@ -1,8 +1,10 @@
 <template>
   <div
+    ref="rootRef"
     class="eb-stack"
     :class="[`eb-stack--${variant}`, `eb-stack--dir-${direction}`]"
     :style="containerStyle"
+    role="group"
     @pointerenter="onStackEnter"
     @pointerleave="onStackLeave"
   >
@@ -13,6 +15,7 @@
         class="eb-stack__item"
         :class="{
           'is-top': index === 0,
+          'is-actionable': isInteractive(index),
           'is-peeled': hoverPeel && peelIndex === index,
           'is-above-peeled': hoverPeel && peelIndex !== null && index < peelIndex,
           'is-leaving': leavingKey === item._key,
@@ -20,7 +23,11 @@
           'is-entering': enteringKey === item._key,
         }"
         :style="getItemStyle(index)"
+        role="button"
+        :tabindex="isInteractive(index) ? 0 : -1"
+        :aria-hidden="isInteractive(index) ? undefined : 'true'"
         @click="handleClick(index)"
+        @keydown="handleKeydown($event, index)"
         @mouseenter="hoverEnter(index)"
         @mouseleave="hoverLeave(index)"
       >
@@ -32,6 +39,7 @@
                 width: `${size}px`,
                 height: `${size}px`,
                 '--eb-stack-card-scale': getCardScale(index),
+                '--eb-stack-text-size': `${Math.max(12, Math.round(size / 2.4))}px`,
               }"
             >
               <img
@@ -58,20 +66,22 @@
 <script setup>
 /**
  * EbStack — 堆叠卡片
- * 八方向堆叠 + hover 揭开（peel）+ 顶卡 cycle/remove 飞出动效；
- * emits: cycle/remove/promote；expose: items/cycle/remove/promoteToTop
+ * 八方向堆叠 + hover 揭开（peel）+ 顶卡 cycle/remove；
+ * emits: cycle/remove/promote；expose: items/cycle/remove/promoteToTop。
+ * 占位等于这摞卡片的可见范围；点击后离开的卡片会越出这个范围，外层会裁切时用 padding 留出位置。
+ * 顶卡可聚焦，Enter / 空格等同点击。
  */
 import { ref, computed, nextTick, onBeforeUnmount, watch } from 'vue'
 
 const DIRECTION_AXIS = {
-  top: { mainSignX: 0, mainSignY: -1, flyOutX: 0, flyOutY: -48, enterX: 0, enterY: 24, hoverX: 0, hoverY: -2, rotate: 8 },
-  bottom: { mainSignX: 0, mainSignY: 1, flyOutX: 0, flyOutY: 48, enterX: 0, enterY: -24, hoverX: 0, hoverY: 2, rotate: -8 },
-  left: { mainSignX: -1, mainSignY: 0, flyOutX: -48, flyOutY: 0, enterX: 24, enterY: 0, hoverX: -2, hoverY: 0, rotate: -8 },
-  right: { mainSignX: 1, mainSignY: 0, flyOutX: 48, flyOutY: 0, enterX: -24, enterY: 0, hoverX: 2, hoverY: 0, rotate: 8 },
-  'top-left': { mainSignX: -1, mainSignY: -1, flyOutX: -48, flyOutY: -48, enterX: 24, enterY: 24, hoverX: -2, hoverY: -2, rotate: 8 },
-  'top-right': { mainSignX: 1, mainSignY: -1, flyOutX: 48, flyOutY: -48, enterX: -24, enterY: 24, hoverX: 2, hoverY: -2, rotate: 8 },
-  'bottom-left': { mainSignX: -1, mainSignY: 1, flyOutX: -48, flyOutY: 48, enterX: 24, enterY: -24, hoverX: -2, hoverY: 2, rotate: -8 },
-  'bottom-right': { mainSignX: 1, mainSignY: 1, flyOutX: 48, flyOutY: 48, enterX: -24, enterY: -24, hoverX: 2, hoverY: 2, rotate: -8 },
+  top: { mainSignX: 0, mainSignY: -1, flyOutX: 0, flyOutY: -24, enterX: 0, enterY: 12, rotateSign: 1 },
+  bottom: { mainSignX: 0, mainSignY: 1, flyOutX: 0, flyOutY: 24, enterX: 0, enterY: -12, rotateSign: -1 },
+  left: { mainSignX: -1, mainSignY: 0, flyOutX: -24, flyOutY: 0, enterX: 12, enterY: 0, rotateSign: -1 },
+  right: { mainSignX: 1, mainSignY: 0, flyOutX: 24, flyOutY: 0, enterX: -12, enterY: 0, rotateSign: 1 },
+  'top-left': { mainSignX: -1, mainSignY: -1, flyOutX: -24, flyOutY: -24, enterX: 12, enterY: 12, rotateSign: 1 },
+  'top-right': { mainSignX: 1, mainSignY: -1, flyOutX: 24, flyOutY: -24, enterX: -12, enterY: 12, rotateSign: 1 },
+  'bottom-left': { mainSignX: -1, mainSignY: 1, flyOutX: -24, flyOutY: 24, enterX: 12, enterY: -12, rotateSign: -1 },
+  'bottom-right': { mainSignX: 1, mainSignY: 1, flyOutX: 24, flyOutY: 24, enterX: -12, enterY: -12, rotateSign: -1 },
 }
 
 const props = defineProps({
@@ -98,15 +108,21 @@ const props = defineProps({
   hoverPeel: { type: Boolean, default: false },
   scaleStep: { type: Number, default: 0.06 },
   offset: { type: Number, default: undefined },
+  /** circular 的直径（px） */
   size: { type: Number, default: 40 },
+  /** card 的宽、高（px）；插槽内容铺满这个尺寸 */
+  width: { type: Number, default: 220 },
+  height: { type: Number, default: 100 },
+  /** 这摞卡片四周的留白（px）：外层会裁切时，给离开的卡片留出路径 */
+  padding: { type: Number, default: 0 },
+  /** 离开与进入的卡片旋转的度数，0 表示不旋转 */
+  rotate: { type: Number, default: 0 },
   duration: { type: Number, default: 450 },
 })
 
 const emit = defineEmits(['cycle', 'remove', 'promote'])
 
-const CARD_W = 220
-const CARD_H = 100
-const SAFE_PAD = 48
+const rootRef = ref(null)
 
 const items = ref(
   props.items.map((data, index) => ({
@@ -121,6 +137,7 @@ watch(
   (val) => {
     // 外部整体替换 items 时同步（引用变化才同步，避免打断动画）
     if (val && val !== propsRefValue) {
+      propsRefValue = val
       items.value = val.map((data, index) => ({
         _key: `stack-${index}-${Math.random().toString(36).slice(2, 8)}`,
         data,
@@ -148,20 +165,18 @@ const effectiveOffset = computed(() => {
 const totalItems = computed(() => items.value.length)
 const axis = computed(() => DIRECTION_AXIS[props.direction])
 
+/** 这摞卡片沿堆叠方向摊开的距离：顶卡在最前，其余每张退后一个 offset */
+const stackSpan = computed(() => Math.max(0, totalItems.value - 1) * effectiveOffset.value)
+
 const containerSize = computed(() => {
-  const n = totalItems.value
-  const offset = effectiveOffset.value
   const a = axis.value
-  const safe = SAFE_PAD
-  if (props.variant === 'circular') {
-    const s = props.size
-    const dx = a.mainSignX !== 0 ? (n - 1) * offset : 0
-    const dy = a.mainSignY !== 0 ? (n - 1) * offset : 0
-    return { w: s + dx + 2 * safe + 4, h: s + dy + 2 * safe + 4 }
+  const pad = props.padding * 2
+  const w = (props.variant === 'circular' ? props.size : props.width) + pad
+  const h = (props.variant === 'circular' ? props.size : props.height) + pad
+  return {
+    w: w + (a.mainSignX !== 0 ? stackSpan.value : 0),
+    h: h + (a.mainSignY !== 0 ? stackSpan.value : 0),
   }
-  const xStep = a.mainSignX !== 0 ? (n - 1) * offset : 0
-  const yStep = a.mainSignY !== 0 ? (n - 1) * offset : 0
-  return { w: xStep + CARD_W + 2 * safe, h: yStep + CARD_H + 2 * safe }
 })
 
 const containerStyle = computed(() => {
@@ -179,9 +194,7 @@ const containerStyle = computed(() => {
     '--eb-stack-fly-y': `${a.flyOutY}px`,
     '--eb-stack-enter-x': `${a.enterX}px`,
     '--eb-stack-enter-y': `${a.enterY}px`,
-    '--eb-stack-hover-x': `${a.hoverX}px`,
-    '--eb-stack-hover-y': `${a.hoverY}px`,
-    '--eb-stack-rotate': `${a.rotate}deg`,
+    '--eb-stack-rotate': `${a.rotateSign * props.rotate}deg`,
     '--eb-stack-peel-x': `${a.mainSignX * 24}px`,
     '--eb-stack-peel-y': `${a.mainSignY * 24}px`,
   }
@@ -196,33 +209,30 @@ function getItemProp(item, prop, fallback) {
   return fallback ?? item
 }
 
+/** 顶卡始终可操作；开了 hover 揭开时，压在下面的卡片也能被提上来 */
+function isInteractive(index) {
+  return index === 0 || props.hoverPeel
+}
+
 function getItemStyle(index) {
-  const zIndex = totalItems.value - index
   const offset = effectiveOffset.value
   const a = axis.value
-  const safe = SAFE_PAD
+  const span = stackSpan.value
 
-  const cs = containerSize.value
-  const boxW = props.variant === 'circular' ? props.size : CARD_W
-  const boxH = props.variant === 'circular' ? props.size : CARD_H
+  // 顶卡落在堆叠方向的最前（朝右、朝下时即最右、最下），其余卡片依次退后
+  const baseTop = a.mainSignY === 1 ? span : 0
+  const baseLeft = a.mainSignX === 1 ? span : 0
 
-  const baseTop = a.mainSignY === -1 ? safe : a.mainSignY === 1 ? cs.h - safe - boxH : safe
-  const baseLeft = a.mainSignX === -1 ? safe : a.mainSignX === 1 ? cs.w - safe - boxW : safe
-
-  const itemTop = baseTop - index * offset * a.mainSignY
-  const itemLeft = baseLeft - index * offset * a.mainSignX
-
-  const shadow = index === 0 ? 'var(--eb-shadow-2)' : 'var(--eb-shadow-1)'
+  const peeled = props.hoverPeel && peelIndex.value === index
 
   return {
     position: 'absolute',
-    top: `${itemTop}px`,
-    left: `${itemLeft}px`,
-    width: `${boxW}px`,
-    height: `${boxH}px`,
-    zIndex,
-    cursor: index === 0 ? 'pointer' : 'default',
-    '--eb-stack-item-shadow': shadow,
+    top: `${props.padding + baseTop - index * offset * a.mainSignY}px`,
+    left: `${props.padding + baseLeft - index * offset * a.mainSignX}px`,
+    width: `${props.variant === 'circular' ? props.size : props.width}px`,
+    height: `${props.variant === 'circular' ? props.size : props.height}px`,
+    zIndex: peeled ? totalItems.value + 1 : totalItems.value - index,
+    '--eb-stack-item-shadow': index === 0 ? 'var(--eb-shadow-2)' : 'var(--eb-shadow-1)',
   }
 }
 
@@ -235,6 +245,25 @@ function handleClick(index) {
     if (props.clickMode === 'remove') remove()
     else cycle()
   }
+}
+
+function handleKeydown(event, index) {
+  if (event.key !== 'Enter' && event.key !== ' ') return
+  event.preventDefault()
+  handleClick(index)
+  // 顶卡被换掉或移除后，焦点交给新的顶卡，不至于掉回页面
+  refocusTop(Math.round(props.duration * 0.6) + 40)
+}
+
+function refocusTop(delay) {
+  setTimeout(() => {
+    // 焦点还在堆里，或已经落到页面别处，都不接管
+    const active = document.activeElement
+    const root = rootRef.value
+    if (!root || root.contains(active) || (active !== document.body && active?.isConnected)) return
+    const top = root.querySelector('.eb-stack__item.is-top')
+    if (top) top.focus({ preventScroll: true })
+  }, delay)
 }
 
 function schedulePeel(index) {

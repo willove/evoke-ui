@@ -2,11 +2,17 @@
   <div class="eb-time-panel eb-popper" :class="{ 'is-disabled': disabled }">
     <div class="eb-time-panel__content" :class="{ 'has-seconds': showSeconds }">
       <div class="eb-time-spinner" :class="{ 'has-seconds': showSeconds }">
-        <div v-for="col in columns" :key="col.key" class="eb-time-spinner__wrapper">
-          <ul class="eb-time-spinner__list">
+        <div
+          v-for="col in columns"
+          :key="col.key"
+          :ref="(el) => setColumnEl(col.key, el)"
+          class="eb-time-spinner__wrapper"
+        >
+          <ul class="eb-time-spinner__list" @scroll.passive="handleScroll(col.key, $event)">
             <li
               v-for="item in col.items"
               :key="item.value"
+              :data-value="item.value"
               class="eb-time-spinner__item"
               :class="{
                 'is-active': item.value === col.active,
@@ -34,10 +40,10 @@
 <script setup>
 /**
  * TimePanel — 时间滚轮面板（.eb-time-panel / .eb-time-spinner 结构类）
- * 三列（时/分/秒），点击项即时 emit pick；底部 取消/确定
+ * 三列（时/分/秒），点击或滚动到某一格即时 emit pick；底部 取消/确定
  * 供 EbDatePicker（datetime 系列头部）与 EbTimePicker 复用
  */
-import { computed, watch } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, watch } from 'vue'
 import { useLocale } from '../../composables/useLocale'
 
 defineOptions({ name: 'EbTimePanel' })
@@ -103,6 +109,87 @@ const columns = computed(() => {
   return cols
 })
 
+/** 滚动停下多久算停（触控板的惯性滚动会一直推后这个时机） */
+const SCROLL_SETTLE = 120
+
+const columnEls = new Map()
+const settleTimers = new Map()
+
+function setColumnEl(key, el) {
+  if (el) columnEls.set(key, el)
+  else columnEls.delete(key)
+}
+
+/** 某一列的滚动口：列表自己滚动，外层只负责定位选中带 */
+function scrollerOf(key) {
+  return columnEls.get(key)?.querySelector('.eb-time-spinner__list') ?? null
+}
+
+/** 让一项的中心停在滚动口中线上需要的滚动位置 */
+function alignOffset(item, scroller) {
+  const itemRect = item.getBoundingClientRect()
+  const boxRect = scroller.getBoundingClientRect()
+  const center = itemRect.top - boxRect.top - scroller.clientTop + scroller.scrollTop + itemRect.height / 2
+  return center - scroller.clientHeight / 2
+}
+
+/** 把一列滚到当前值停在选中带里 */
+function scrollToActive(key) {
+  const item = columnEls.get(key)?.querySelector('.eb-time-spinner__item.is-active')
+  const scroller = scrollerOf(key)
+  if (!item || !scroller) return
+  scroller.scrollTop = alignOffset(item, scroller)
+}
+
+function scrollToAll() {
+  for (const col of columns.value) scrollToActive(col.key)
+}
+
+/**
+ * 滚动停下后，停在选中带里的那一格成为当前值；
+ * 那一格不可选（禁用、或面板整体禁用）时滚回当前值
+ */
+function handleScroll(key, event) {
+  const scroller = event.currentTarget
+  clearTimeout(settleTimers.get(key))
+  settleTimers.set(
+    key,
+    setTimeout(() => {
+      settleTimers.delete(key)
+      settleScroll(key, scroller)
+    }, SCROLL_SETTLE)
+  )
+}
+
+function settleScroll(key, scroller) {
+  const col = columns.value.find((c) => c.key === key)
+  if (!col || !scroller.isConnected) return
+  const boxTop = scroller.getBoundingClientRect().top + scroller.clientTop
+  const middle = scroller.clientHeight / 2
+  let nearest = null
+  let bestDist = Infinity
+  for (const el of scroller.querySelectorAll('.eb-time-spinner__item')) {
+    const rect = el.getBoundingClientRect()
+    const dist = Math.abs(rect.top - boxTop + rect.height / 2 - middle)
+    if (dist < bestDist) {
+      bestDist = dist
+      nearest = el
+    }
+  }
+  const item = col.items.find((it) => it.value === Number(nearest?.dataset.value))
+  if (!item || item.disabled || props.disabled || item.value === col.active) {
+    scrollToActive(key)
+    return
+  }
+  scroller.scrollTop = alignOffset(nearest, scroller)
+  handleItemClick(key, item)
+  // 写入没有被接受（宿主只读绑定等）时滚回当前值，选中带不停在没选中的格子上
+  nextTick(() => {
+    const now = columns.value.find((c) => c.key === key)
+    if (now && now.active !== item.value) scrollToActive(key)
+  })
+}
+
 function handleItemClick(colKey, item) {
   if (item.disabled || props.disabled) return
   const next = new Date(props.modelValue || new Date())
@@ -149,4 +236,13 @@ function yieldDisabledValue() {
 
 // 生成初始值 / 外部更新落在禁用集内时自动让位
 watch(() => props.modelValue, yieldDisabledValue, { immediate: true })
+
+// 打开面板、当前值变化（含外部写入与区间面板切换左右两侧）后，各列滚到当前值
+onMounted(scrollToAll)
+watch(columns, () => nextTick(scrollToAll))
+
+onBeforeUnmount(() => {
+  for (const timer of settleTimers.values()) clearTimeout(timer)
+  settleTimers.clear()
+})
 </script>

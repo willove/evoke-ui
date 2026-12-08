@@ -1,6 +1,6 @@
 <template>
   <div
-    class="eb-date-editor eb-time-select eb-time-select"
+    class="eb-date-editor eb-time-select"
     :class="[sizeClass, { 'is-disabled': isDisabled, 'eb-ripple-off': ripple === false }]"
   >
     <div
@@ -42,7 +42,7 @@
         <div
           v-if="dropdownVisible"
           ref="floatingRef"
-          class="eb-time-select-dropdown eb-popper eb-time-select-dropdown"
+          class="eb-time-select-dropdown eb-popper"
           :style="popperStyle"
         >
           <div class="eb-time-select__wrap">

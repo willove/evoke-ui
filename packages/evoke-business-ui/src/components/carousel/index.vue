@@ -1,7 +1,7 @@
 <template>
   <div
-    class="eb-carousel eb-carousel"
-    :class="[`eb-carousel--${direction}`, { 'is-card': type === 'card' }]"
+    class="eb-carousel"
+    :class="`eb-carousel--${direction}`"
     @mouseenter="pauseOnHover && pause()"
     @mouseleave="pauseOnHover && restart()"
   >
@@ -32,7 +32,11 @@
     </div>
 
     <!-- 指示器 -->
-    <ul v-if="itemCount > 1" class="eb-carousel__indicators" :class="[`is-${direction}`]">
+    <ul
+      v-if="itemCount > 1 && indicatorPosition !== 'none'"
+      class="eb-carousel__indicators"
+      :class="[`is-${direction}`, { 'is-outside': indicatorPosition === 'outside' }]"
+    >
       <li
         v-for="i in itemCount"
         :key="i"
@@ -44,6 +48,7 @@
           class="eb-carousel__button"
           :aria-label="`切换到第 ${i} 张`"
           @click="setActiveItem(i - 1)"
+          @mouseenter="trigger === 'hover' && setActiveItem(i - 1)"
         />
       </li>
     </ul>
@@ -54,7 +59,6 @@
 /**
  * EbCarousel — 走马灯
  * 子项 EbCarouselItem 注册取序；autoplay/loop/arrow/指示器；expose setActiveItem/prev/next
- * type="card" 暂未实现，prop 预留
  */
 import { ref, reactive, computed, provide, watch, onMounted, onBeforeUnmount } from 'vue'
 import EbIcon from '../icon/index.vue'
@@ -78,11 +82,6 @@ const props = defineProps({
     type: String,
     default: 'hover',
     validator: (v) => ['always', 'hover', 'never'].includes(v),
-  },
-  type: {
-    type: String,
-    default: '',
-    validator: (v) => ['', 'card'].includes(v),
   },
   loop: { type: Boolean, default: true },
   direction: {

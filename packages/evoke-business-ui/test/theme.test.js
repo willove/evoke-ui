@@ -5,7 +5,6 @@ import {
   rgbToHex,
   mixHex,
   generateColorRamp,
-  generatePrimaryRamp,
   setPrimaryColor,
   setSemanticColors,
   setSeriesPalette,
@@ -48,8 +47,8 @@ describe('theme utils — 颜色基础', () => {
 })
 
 describe('theme utils — 主色梯度', () => {
-  it('generatePrimaryRamp：输出 9 个令牌，浅档单调趋白、深档趋黑', () => {
-    const ramp = generatePrimaryRamp('#175DFF')
+  it('generateColorRamp：输出 8 个令牌，浅档单调趋白、深档趋黑', () => {
+    const ramp = generateColorRamp('#175DFF')
     expect(ramp['--eb-color-primary']).toBe('#175dff')
     expect(ramp['--eb-color-primary-rgb']).toBe('23, 93, 255')
     expect(Object.keys(ramp)).toHaveLength(8)
@@ -57,7 +56,7 @@ describe('theme utils — 主色梯度', () => {
     expect(ramp['--eb-color-primary-light-9']).toBe('#e8efff')
     expect(ramp['--eb-color-primary-dark-2']).toBe('#124acc')
     // 非法输入
-    expect(generatePrimaryRamp('nope')).toBeNull()
+    expect(generateColorRamp('nope')).toBeNull()
   })
 
   it('setPrimaryColor：注入 documentElement 并派发主题变更事件', () => {
@@ -224,7 +223,7 @@ describe('theme utils — 持久化', () => {
   it('EB_THEME_PRESETS：预设色板可用作 setPrimaryColor 输入', () => {
     expect(EB_THEME_PRESETS.length).toBeGreaterThanOrEqual(5)
     for (const preset of EB_THEME_PRESETS) {
-      expect(generatePrimaryRamp(preset.value)).not.toBeNull()
+      expect(generateColorRamp(preset.value)).not.toBeNull()
       expect(typeof preset.name).toBe('string')
     }
   })

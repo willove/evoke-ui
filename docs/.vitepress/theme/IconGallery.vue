@@ -4,7 +4,7 @@
  * 原生命名）点击按钮按需加载后纳入搜索与展示。点击任意图标复制其名称。
  * 数据来自组件库导出的 REMIX_ICON_META（由 generate-remix-icons.mjs 生成）。
  */
-import { computed, ref } from 'vue'
+import { computed, onMounted, ref } from 'vue'
 import {
   getIconByNameSync,
   getIconNames,
@@ -40,8 +40,13 @@ const CATEGORY_LABELS = {
 const keyword = ref('')
 const copied = ref('')
 const fullLoading = ref(false)
-const fullLoaded = ref(isFullIconsLoaded())
+// 服务端一律按「未加载」输出，挂载后再看浏览器里是否已加载过全量库，两端首帧一致
+const fullLoaded = ref(false)
 const renderTick = ref(0)
+
+onMounted(() => {
+  fullLoaded.value = isFullIconsLoaded()
+})
 
 async function handleLoadFull() {
   fullLoading.value = true

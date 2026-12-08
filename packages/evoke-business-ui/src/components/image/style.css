@@ -47,6 +47,35 @@
   font-size: var(--eb-font-size-xs);
 }
 
+/* 默认的加载占位：淡底上一枚图片图标，外加一道缓慢扫过的高光，说明图片还在路上 */
+.eb-image.eb-image .eb-image__placeholder.is-default {
+  container-type: size;
+  overflow: hidden;
+}
+.eb-image.eb-image .eb-image__placeholder-icon {
+  display: inline-flex;
+  font-size: 20px;
+  /* 图标跟着占位块的大小走：大图里大一些，头像、缩略图里收到 16px */
+  font-size: clamp(16px, min(10cqi, 16cqb), 40px);
+  line-height: 1;
+  opacity: 0.7;
+}
+.eb-image.eb-image .eb-image__placeholder.is-default::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, transparent, var(--eb-fill-color-blank), transparent);
+  animation: eb-image-shimmer 1.6s ease-in-out infinite;
+}
+@keyframes eb-image-shimmer {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(100%);
+  }
+}
+
 .eb-image.eb-image .eb-image__placeholder + .eb-image__inner {
   position: relative;
 }

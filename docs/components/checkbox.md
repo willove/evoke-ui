@@ -20,7 +20,7 @@ function handleCityChange() {
 </script>
 
 
-可多选的勾选控件：在 `eb-checkbox-group` 中放置若干 `eb-checkbox`（或按钮风格的 `eb-checkbox-button`），绑定值为选中 label 组成的数组；独立使用时支持 boolean / 数组 / true-label 等值语义。在 eb-form 中 change 时机自动触发校验。
+可多选的勾选控件：在 `eb-checkbox-group` 中放置若干 `eb-checkbox`（或按钮风格的 `eb-checkbox-button`），绑定值为选中 label 组成的数组；独立使用时支持 boolean / 数组 / true-value 等值语义。在 eb-form 中 change 时机自动触发校验。
 
 ## 基础用法
 
@@ -104,10 +104,10 @@ handleCheckAll / handleCityChange 定义见页面顶部 script：全选时写入
 ]" />
 
 <ApiTable title="Checkbox Props" :rows="[
-  { name: 'v-model', desc: '独立使用时的绑定值（boolean / 数组 / true-label 值；group 内由 group 接管）', type: 'boolean | array | string | number', default: '—' },
+  { name: 'v-model', desc: '独立使用时的绑定值（boolean / 数组 / true-value 值；group 内由 group 接管）', type: 'boolean | array | string | number', default: '—' },
   { name: 'label', desc: '选项值（group 内必填）；无插槽内容时兼作显示文案', type: 'string | number | boolean', default: '—' },
   { name: 'indeterminate', desc: '半选态（只影响样式，不改变实际选中值），常用于全选控制', type: 'boolean', default: 'false' },
-  { name: 'true-label / false-label', desc: '选中 / 未选中时写入绑定值的替代值', type: 'string | number', default: '—' },
+  { name: 'true-value / false-value', desc: '选中 / 未选中时写入绑定值的自定义值', type: 'string | number', default: '—' },
   { name: 'checked', desc: 'modelValue 缺省时的初始选中态', type: 'boolean', default: '—' },
   { name: 'disabled', desc: '禁用（叠加 group disabled 与数量限制判定）', type: 'boolean', default: 'false' },
   { name: 'border', desc: '卡片描边样式', type: 'boolean', default: 'false' },

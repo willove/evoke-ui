@@ -1,6 +1,6 @@
 <template>
   <div
-    class="eb-input-number eb-input-number"
+    class="eb-input-number"
     :class="[
       sizeClass,
       {

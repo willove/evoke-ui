@@ -4,7 +4,7 @@
     :placement="placement"
     trigger="click"
     :show-arrow="true"
-    popper-class="eb-popconfirm eb-popconfirm"
+    popper-class="eb-popconfirm"
     content-role="alertdialog"
     :content-aria-label="title"
     aria-haspopup="dialog"

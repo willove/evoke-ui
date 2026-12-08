@@ -506,7 +506,7 @@ describe('EbEmptyState', () => {
     expect(wrapper.find('.eb-empty-state').exists()).toBe(true)
     expect(wrapper.find('.eb-empty-state').classes()).toContain('eb-empty-state--default')
     expect(wrapper.find('.eb-empty-state__title').text()).toBe('没有数据')
-    expect(wrapper.find('.eb-empty-state__icon .eb-iconfont, .eb-empty-state__icon .eb-icon').exists()).toBe(true)
+    expect(wrapper.find('.eb-empty-state__icon .eb-icon').exists()).toBe(true)
   })
 
   it('description 与 actions 插槽', () => {
@@ -584,7 +584,7 @@ describe('EbSegmented', () => {
     const wrapper = mount(EbSegmented, {
       props: { options: [{ value: 1, icon: 'search' }] },
     })
-    expect(wrapper.find('.eb-segmented__item .eb-iconfont, .eb-segmented__item .eb-icon').exists()).toBe(true)
+    expect(wrapper.find('.eb-segmented__item .eb-icon').exists()).toBe(true)
   })
 
   it('纯图标项（label 缺省不渲染文字）', () => {

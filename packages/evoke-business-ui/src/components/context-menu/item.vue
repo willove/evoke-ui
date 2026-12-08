@@ -1,7 +1,7 @@
 <template>
   <li
     ref="rootRef"
-    class="eb-context-menu__item eb-context-menu__item"
+    class="eb-context-menu__item"
     :class="itemClasses"
     role="menuitem"
     :tabindex="item.disabled ? -1 : 0"
@@ -29,7 +29,7 @@
         <li
           v-for="(child, index) in item.children"
           :key="index"
-          class="eb-context-menu__item eb-context-menu__item"
+          class="eb-context-menu__item"
           :class="{
             'is-disabled': child.disabled,
             'is-divided': child.divided,

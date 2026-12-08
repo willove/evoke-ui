@@ -1,6 +1,6 @@
 <template>
   <div
-    class="eb-select eb-tree-select eb-select eb-tree-select"
+    class="eb-select eb-tree-select"
     :class="[sizeClass, { 'is-disabled': isDisabled, 'is-multiple': multiple, 'is-filterable': filterable, 'eb-ripple-off': ripple === false }]"
     @mouseenter="hovering = true"
     @mouseleave="hovering = false"
@@ -82,7 +82,7 @@
         <div
           v-if="dropdownVisible"
           ref="floatingRef"
-          class="eb-select__popper eb-popper eb-select__dropdown eb-select__dropdown eb-tree-select__popper eb-tree-select__popper"
+          class="eb-select__popper eb-popper eb-select__dropdown eb-tree-select__popper"
           :style="dropdownStyle"
         >
           <div class="eb-tree-select__content">
@@ -157,7 +157,6 @@ const props = defineProps({
   filterMethod: { type: Function, default: null },
   collapseTags: { type: Boolean, default: false },
   maxCollapseTags: { type: Number, default: 1 },
-  collapseTagsTooltip: { type: Boolean, default: false },
   showCheckbox: { type: Boolean, default: false },
   checkStrictly: { type: Boolean, default: false },
   /** 复选回传值归约策略：child 只存叶子 key / parent 只存子级全选中的最上层父 key / all 全存勾选 key */

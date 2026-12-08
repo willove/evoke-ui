@@ -168,9 +168,8 @@ const SelectHarness = defineComponent({
 })
 
 describe('EbSelect', () => {
-  it('双 class + 结构 DOM（wrapper/placeholder/caret）', () => {
+  it('结构 DOM（wrapper/placeholder/caret）', () => {
     const wrapper = mount(EbSelect)
-    expect(wrapper.classes()).toContain('eb-select')
     expect(wrapper.classes()).toContain('eb-select')
     expect(wrapper.find('.eb-select__wrapper').exists()).toBe(true)
     expect(wrapper.find('.eb-select__placeholder').exists()).toBe(true)

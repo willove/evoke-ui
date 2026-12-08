@@ -14,7 +14,7 @@
  * - reset()：恢复 defaultParams 并回到第 1 页
  * - 过期响应自动丢弃（快速翻页/连续搜索不串数据）
  */
-import { reactive, ref, watch } from 'vue'
+import { getCurrentInstance, onMounted, reactive, ref, watch } from 'vue'
 import type { Ref } from 'vue'
 import { inBrowser } from '../utils/dom'
 
@@ -144,8 +144,16 @@ export function useTable<T = Record<string, unknown>>(
     )
   }
 
-  // 首查（immediate 默认开；SSR 环境由业务方自行调用 run）
-  if (immediate && inBrowser()) run()
+  // 首查（immediate 默认开；SSR 环境由业务方自行调用 run）。
+  // 首帧就是加载态：服务端渲染不发请求，也输出同一个状态，水合首帧才对得上，不会先闪一下空状态。
+  // 请求在浏览器里、组件挂载后才发；组件外调用仍然立即发
+  if (immediate && typeof fetchFn === 'function') {
+    loading.value = true
+    if (inBrowser()) {
+      if (getCurrentInstance()) onMounted(() => { run() })
+      else run()
+    }
+  }
 
   return {
     data,

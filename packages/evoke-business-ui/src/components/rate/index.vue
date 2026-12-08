@@ -1,6 +1,6 @@
 <template>
   <div
-    class="eb-rate eb-rate"
+    class="eb-rate"
     :class="[sizeClass, { 'is-disabled': disabled, 'is-readonly': readonly }]"
     role="slider"
     :aria-valuenow="modelValue"

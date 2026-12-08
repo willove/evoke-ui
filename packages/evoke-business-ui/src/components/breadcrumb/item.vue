@@ -1,5 +1,5 @@
 <template>
-  <span class="eb-breadcrumb__item eb-breadcrumb__item">
+  <span class="eb-breadcrumb__item">
     <span
       class="eb-breadcrumb__inner"
       :class="{ 'is-link': !!to }"

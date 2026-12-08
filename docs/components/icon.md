@@ -176,7 +176,6 @@ loadFullIcons() // 幂等；完成后全部 Remix 原生名称可同步渲染
 
 <ApiTable title="Icon Props" :rows="[
   { name: 'name', desc: '图标名称（kebab-case）或图标组件；支持 custom: 前缀显式指定自定义图标', type: 'string | Component', default: '—' },
-  { name: 'icon', desc: '同 name，兼容 icon=Plus 旧写法的回退来源，name 优先', type: 'string | Component', default: '—' },
   { name: 'size', desc: '图标大小，数字按 px', type: 'string | number', default: '16' },
   { name: 'color', desc: '图标颜色，默认继承上下文 currentColor', type: 'string', default: '—' },
 ]" />

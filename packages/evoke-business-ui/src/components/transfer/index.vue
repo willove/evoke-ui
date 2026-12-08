@@ -1,7 +1,7 @@
 <template>
-  <div class="eb-transfer eb-transfer" :class="{ 'is-disabled': disabled }">
+  <div class="eb-transfer" :class="{ 'is-disabled': disabled }">
     <!-- 左面板：待选 -->
-    <div class="eb-transfer-panel eb-transfer-panel">
+    <div class="eb-transfer-panel">
       <div class="eb-transfer-panel__header">
         <eb-checkbox
           :model-value="isAllLeftChecked"
@@ -73,7 +73,7 @@
     </div>
 
     <!-- 右面板：已选 -->
-    <div class="eb-transfer-panel eb-transfer-panel">
+    <div class="eb-transfer-panel">
       <div class="eb-transfer-panel__header">
         <eb-checkbox
           v-if="!oneWay"

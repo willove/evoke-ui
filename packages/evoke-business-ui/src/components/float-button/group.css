@@ -1,7 +1,7 @@
 /* EbFloatButtonGroup — 悬浮按钮组 */
 .eb-float-button-group {
   display: flex;
-  align-items: flex-end;
+  align-items: center;
   gap: var(--eb-space-2);
   z-index: var(--eb-z-index-popper);
 }
@@ -57,11 +57,28 @@
   transform: translateY(-12px) scale(0.85);
 }
 
-/* ─── 触发主按钮：展开时旋转图标 ─── */
+/* ─── 触发主按钮：与悬浮子按钮同宽同高、居中对齐、带悬浮阴影 ─── */
+.eb-float-button-group__trigger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.eb-float-button-group__trigger .eb-button.eb-button {
+  width: var(--eb-float-btn-size, 44px);
+  height: var(--eb-float-btn-size, 44px);
+  padding: 0;
+  box-shadow: var(--eb-shadow-2);
+}
+
+.eb-float-button-group__trigger .eb-button.eb-button:not(.is-circle) {
+  border-radius: var(--eb-radius-md);
+}
+
 .eb-float-button-group__trigger .eb-button .eb-button__icon {
   transition: transform var(--eb-duration-base) var(--eb-ease-out-back);
 }
 
 .eb-float-button-group.is-open .eb-float-button-group__trigger .eb-button .eb-button__icon {
-  transform: rotate(135deg);
+  transform: rotate(90deg);
 }

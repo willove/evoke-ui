@@ -1,5 +1,5 @@
 <template>
-  <div class="eb-empty eb-empty">
+  <div class="eb-empty">
     <div class="eb-empty__image" :style="imageStyle">
       <slot name="image">
         <svg viewBox="0 0 160 120" xmlns="http://www.w3.org/2000/svg" class="eb-empty__image-svg" aria-hidden="true">

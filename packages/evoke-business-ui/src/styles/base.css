@@ -253,8 +253,7 @@ body {
   filter: grayscale(1);
 }
 
-/* ══════ 双 class 规范说明 ══════
-   组件根节点挂 `eb-xxx eb-xxx` 双类；数据组件内部结构类名保持稳定
-   （.eb-table__row / .eb-form-item__label / .cell 等），保证消费方
-   既有 .eb-* CSS 覆盖在新库下继续生效。详见 docs/COMPONENT_GUIDE.md
-   ═══════════════════════════════════ */
+/* ══════ 类名约定 ══════
+   所有组件根节点与内部结构统一使用 eb-* 前缀（.eb-table__row / .eb-form-item__label 等）；
+   选择器在必要处重复类名以抵消宿主文档样式渗透。
+   ══════════════════════ */

@@ -6,6 +6,7 @@
   "description": "Evoke Business UI 企业示例 — 报销与审批中心",
   "scripts": {
     "dev": "vite",
+    "dev:ng": "vite --open /ng.html",
     "build": "vite build",
     "preview": "vite preview"
   },

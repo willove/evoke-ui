@@ -1,6 +1,6 @@
 <template>
   <div
-    class="eb-divider eb-divider"
+    class="eb-divider"
     :class="[`eb-divider--${direction}`, lineClass]"
     role="separator"
   >

@@ -1,0 +1,151 @@
+/* EbInspector — NG 上下文面板 */
+
+.eb-ng-inspector {
+  position: sticky;
+  top: var(--eb-ng-content-pad);
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  max-height: calc(100vh - var(--eb-ng-content-pad) * 2);
+  overflow: hidden;
+  background: var(--eb-ng-surface);
+  border: 1px solid var(--eb-ng-border);
+  border-radius: var(--eb-ng-radius-panel);
+  box-shadow: var(--eb-ng-shadow-card);
+  color: var(--eb-ng-text);
+}
+
+.eb-ng-inspector:focus {
+  outline: none;
+}
+
+.eb-ng-inspector__backdrop {
+  display: none;
+}
+
+.eb-ng-inspector__header {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--eb-ng-space-2);
+  padding: 14px 12px 12px 18px;
+  border-bottom: 1px solid var(--eb-ng-border);
+}
+
+.eb-ng-inspector__heading {
+  min-width: 0;
+  flex: 1;
+}
+
+.eb-ng-inspector__title {
+  margin: 0;
+  color: var(--eb-ng-text);
+  font-size: 15px;
+  line-height: 1.35;
+  font-weight: 650;
+  letter-spacing: -0.01em;
+}
+
+.eb-ng-inspector__subtitle {
+  margin: 3px 0 0;
+  color: var(--eb-ng-text-muted);
+  font-size: var(--eb-ng-font-small);
+}
+
+.eb-ng-inspector__close {
+  width: 28px;
+  height: 28px;
+  display: inline-grid;
+  place-items: center;
+  flex: 0 0 auto;
+  margin-top: -2px;
+  padding: 0;
+  color: var(--eb-ng-text-muted);
+  background: transparent;
+  border: 0;
+  border-radius: var(--eb-ng-radius-small);
+  cursor: pointer;
+  transition:
+    background-color var(--eb-ng-duration-fast) var(--eb-ng-ease),
+    color var(--eb-ng-duration-fast) var(--eb-ng-ease);
+}
+
+.eb-ng-inspector__close:hover {
+  color: var(--eb-ng-text);
+  background: var(--eb-ng-surface-hover);
+}
+
+.eb-ng-inspector__close:focus-visible {
+  outline: none;
+  box-shadow: var(--eb-ng-focus-ring);
+}
+
+.eb-ng-inspector__body {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  padding: 18px;
+}
+
+.eb-ng-inspector__footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--eb-ng-space-2);
+  padding: 12px 14px;
+  background: var(--eb-ng-surface);
+  border-top: 1px solid var(--eb-ng-border);
+}
+
+.eb-ng-inspector-enter-active,
+.eb-ng-inspector-leave-active {
+  transition:
+    opacity var(--eb-ng-duration-base) var(--eb-ng-ease),
+    transform var(--eb-ng-duration-slow) var(--eb-ng-ease);
+}
+
+.eb-ng-inspector-enter-from,
+.eb-ng-inspector-leave-to {
+  opacity: 0;
+  transform: translateX(16px);
+}
+
+/* 停靠态：贴着 NG 应用壳右缘浮在内容之上，位置由壳的留白令牌推出 */
+@media (min-width: 1221px) {
+  .eb-ng-inspector.is-docked {
+    position: fixed;
+    top: calc(var(--eb-ng-shell-gap) + var(--eb-ng-header-h) + var(--eb-ng-content-pad) + 1px);
+    right: calc(var(--eb-ng-shell-gap) + var(--eb-ng-content-pad-x) + 1px);
+    bottom: calc(var(--eb-ng-shell-gap) + var(--eb-ng-content-pad) + 1px);
+    z-index: 60;
+    width: var(--eb-ng-inspector-w);
+    max-height: none;
+    box-shadow: var(--eb-ng-shadow-panel);
+  }
+}
+
+@media (max-width: 1220px) {
+  .eb-ng-inspector {
+    position: fixed;
+    inset: 0 0 0 auto;
+    z-index: 120;
+    width: min(420px, 100%);
+    max-height: none;
+    border-radius: 0;
+    box-shadow: var(--eb-ng-shadow-overlay);
+  }
+
+  .eb-ng-inspector__backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 110;
+    display: block;
+    padding: 0;
+    background: rgba(11, 18, 30, 0.38);
+    border: 0;
+    cursor: default;
+  }
+
+  .eb-ng-inspector-enter-from,
+  .eb-ng-inspector-leave-to {
+    transform: translateX(24px);
+  }
+}

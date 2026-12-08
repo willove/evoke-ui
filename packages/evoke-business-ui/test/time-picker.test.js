@@ -1,8 +1,9 @@
-import { describe, it, expect, afterEach } from 'vitest'
+import { describe, it, expect, afterEach, vi } from 'vitest'
 import { mount } from '@vue/test-utils'
-import { defineComponent, h, ref } from 'vue'
+import { defineComponent, h, nextTick, ref } from 'vue'
 import EbTimePicker from '../src/components/time-picker/index.vue'
 import EbTimeSelect from '../src/components/time-select/index.vue'
+import TimePanel from '../src/components/date-picker/time-panel.vue'
 import { dayjs } from '../src/components/date-picker/utils'
 
 function mountWith(comp, props = {}) {
@@ -36,7 +37,7 @@ async function openPanel(wrapper) {
 }
 
 function spinnerItem(colIndex, label) {
-  const cols = document.querySelectorAll('.eb-time-spinner__wrapper')
+  const cols = document.querySelectorAll('.eb-time-spinner__list')
   return [...cols[colIndex].querySelectorAll('.eb-time-spinner__item')].find((li) =>
     li.textContent.trim() === label
   )
@@ -76,7 +77,7 @@ describe('EbTimePicker 单值', () => {
     const { wrapper, comp } = mountWith(EbTimePicker)
     await openPanel(wrapper)
     expect(document.querySelector('.eb-time-panel')).toBeTruthy()
-    const cols = document.querySelectorAll('.eb-time-spinner__wrapper')
+    const cols = document.querySelectorAll('.eb-time-spinner__list')
     expect(cols.length).toBe(3)
     expect(cols[0].querySelectorAll('.eb-time-spinner__item').length).toBe(24)
     expect(cols[1].querySelectorAll('.eb-time-spinner__item').length).toBe(60)
@@ -105,7 +106,7 @@ describe('EbTimePicker 单值', () => {
   it('format 无秒 → 两列', async () => {
     const { wrapper } = mountWith(EbTimePicker, { format: 'HH:mm' })
     await openPanel(wrapper)
-    expect(document.querySelectorAll('.eb-time-spinner__wrapper').length).toBe(2)
+    expect(document.querySelectorAll('.eb-time-spinner__list').length).toBe(2)
   })
 
   it('手动输入合法时间，非法回滚', async () => {
@@ -238,10 +239,150 @@ describe('EbTimePicker 禁用时间', () => {
   })
 })
 
+/**
+ * 时间滚轮：打开时各列滚到当前值；滚动停下后停在选中带里的那一格成为当前值。
+ * jsdom 没有布局，按浏览器的实际几何伪造：列表高 190、每格 32、列表上方垫 79。
+ */
+const ROW = 32
+const INSET = 79
+const isItem = (el) => el.classList?.contains('eb-time-spinner__item')
+const indexOf = (el) => Array.prototype.indexOf.call(el.parentElement.children, el)
+function fakeSpinnerGeometry() {
+  const realRect = HTMLElement.prototype.getBoundingClientRect
+  Object.defineProperties(HTMLElement.prototype, {
+    clientHeight: {
+      configurable: true,
+      get() {
+        return this.classList?.contains('eb-time-spinner__list') ? 190 : 0
+      },
+    },
+    getBoundingClientRect: {
+      configurable: true,
+      writable: true,
+      value() {
+        if (isItem(this)) {
+          const top = INSET + ROW * indexOf(this) - this.parentElement.scrollTop
+          return { top, bottom: top + ROW, height: ROW, left: 0, right: 0, width: 0, x: 0, y: top }
+        }
+        return { top: 0, bottom: 0, height: 0, left: 0, right: 0, width: 0, x: 0, y: 0 }
+      },
+    },
+  })
+  return () => {
+    delete HTMLElement.prototype.clientHeight
+    HTMLElement.prototype.getBoundingClientRect = realRect
+  }
+}
+const scrollTops = () => [...document.querySelectorAll('.eb-time-spinner__list')].map((col) => col.scrollTop)
+const settle = () => vi.advanceTimersByTimeAsync(200)
+
+describe('EbTimePicker 滚轮对齐与滚动选值', () => {
+  let restore = () => {}
+  afterEach(() => {
+    restore()
+    vi.useRealTimers()
+  })
+
+  it('打开面板时各列把当前值滚到选中带里', async () => {
+    restore = fakeSpinnerGeometry()
+    const { wrapper } = mountWith(EbTimePicker, {
+      modelValue: dayjs().hour(13).minute(30).second(45).toDate(),
+    })
+    await openPanel(wrapper)
+    expect(scrollTops()).toEqual([ROW * 13, ROW * 30, ROW * 45])
+  })
+
+  it('面板开着时当前值从外面变了，各列跟着滚', async () => {
+    restore = fakeSpinnerGeometry()
+    const wrapper = mount(TimePanel, {
+      props: { modelValue: dayjs().hour(13).minute(30).second(45).toDate() },
+      attachTo: document.body,
+    })
+    await nextTick()
+    expect(scrollTops()).toEqual([ROW * 13, ROW * 30, ROW * 45])
+    await wrapper.setProps({ modelValue: dayjs().hour(18).minute(5).second(0).toDate() })
+    await nextTick()
+    await nextTick()
+    expect(scrollTops()).toEqual([ROW * 18, ROW * 5, 0])
+    wrapper.unmount()
+  })
+
+  it('滚动停下后，停在选中带里的那一格成为当前值', async () => {
+    restore = fakeSpinnerGeometry()
+    const { wrapper, comp } = mountWith(EbTimePicker, {
+      modelValue: dayjs().hour(13).minute(30).second(45).toDate(),
+    })
+    await openPanel(wrapper)
+    vi.useFakeTimers()
+    const hourCol = document.querySelectorAll('.eb-time-spinner__list')[0]
+    hourCol.scrollTop = ROW * 16
+    hourCol.dispatchEvent(new Event('scroll'))
+    // 还没停稳时不写入
+    await vi.advanceTimersByTimeAsync(60)
+    expect(comp().emitted('update:modelValue')).toBeUndefined()
+    await settle()
+    await nextTick()
+    expect(dayjs(comp().emitted('update:modelValue').at(-1)[0]).format('HH:mm:ss')).toBe('16:30:45')
+    expect(hourCol.querySelector('.is-active').textContent.trim()).toBe('16')
+    expect(scrollTops()).toEqual([ROW * 16, ROW * 30, ROW * 45])
+  })
+
+  it('停在禁用格上时值不变，滚回当前值', async () => {
+    restore = fakeSpinnerGeometry()
+    const { wrapper, comp } = mountWith(EbTimePicker, {
+      modelValue: dayjs().hour(9).minute(30).second(0).toDate(),
+      disabledHours: () => [0, 1, 2, 3, 4, 5, 6, 7],
+    })
+    await openPanel(wrapper)
+    vi.useFakeTimers()
+    const hourCol = document.querySelectorAll('.eb-time-spinner__list')[0]
+    hourCol.scrollTop = ROW * 2
+    hourCol.dispatchEvent(new Event('scroll'))
+    await settle()
+    expect(comp().emitted('update:modelValue')).toBeUndefined()
+    expect(scrollTops()[0]).toBe(ROW * 9)
+  })
+
+  it('宿主只读绑定时：面板跟着待确认的值走，输入框仍是原值', async () => {
+    restore = fakeSpinnerGeometry()
+    const fixed = dayjs().hour(12).minute(30).second(45).toDate()
+    const wrapper = mount(EbTimePicker, { props: { modelValue: fixed }, attachTo: document.body })
+    await openPanel(wrapper)
+    vi.useFakeTimers()
+    const hourCol = document.querySelectorAll('.eb-time-spinner__list')[0]
+    hourCol.scrollTop = ROW * 15
+    hourCol.dispatchEvent(new Event('scroll'))
+    await settle()
+    await nextTick()
+    expect(wrapper.emitted('update:modelValue').at(-1)[0].getHours()).toBe(15)
+    expect(hourCol.querySelector('.is-active').textContent.trim()).toBe('15')
+    expect(scrollTops()[0]).toBe(ROW * 15)
+    expect(wrapper.find('.eb-input__inner').element.value).toBe('12:30:45')
+    wrapper.unmount()
+  })
+
+  it('日期面板把写入挡回去时滚回当前值，选中带不留空', async () => {
+    restore = fakeSpinnerGeometry()
+    const fixed = dayjs().hour(12).minute(30).second(45).toDate()
+    // 不接 pick：模拟日期面板在没有选中日期时丢弃时间写入
+    const wrapper = mount(TimePanel, { props: { modelValue: fixed }, attachTo: document.body })
+    await nextTick()
+    vi.useFakeTimers()
+    const hourCol = document.querySelectorAll('.eb-time-spinner__list')[0]
+    hourCol.scrollTop = ROW * 15
+    hourCol.dispatchEvent(new Event('scroll'))
+    await settle()
+    await nextTick()
+    await nextTick()
+    expect(wrapper.emitted('pick').at(-1)[0].getHours()).toBe(15)
+    expect(scrollTops()[0]).toBe(ROW * 12)
+    wrapper.unmount()
+  })
+})
+
 describe('EbTimeSelect', () => {
-  it('双 class + 编辑器结构', () => {
+  it('编辑器结构', () => {
     const { wrapper } = mountWith(EbTimeSelect)
-    expect(wrapper.classes()).toContain('eb-time-select')
     expect(wrapper.classes()).toContain('eb-time-select')
     expect(wrapper.find('.eb-input__inner').attributes('placeholder')).toBe('选择时间')
   })

@@ -3,7 +3,7 @@
  */
 import { inject, provide } from 'vue'
 
-export const dropdownContextKey = Symbol('evDropdownContext')
+export const dropdownContextKey = Symbol('ebDropdownContext')
 
 export function useDropdownContext() {
   return inject(dropdownContextKey, null)

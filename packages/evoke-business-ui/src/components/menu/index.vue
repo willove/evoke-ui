@@ -1,6 +1,6 @@
 <template>
   <ul
-    class="eb-menu eb-menu"
+    class="eb-menu"
     :class="[`eb-menu--${mode}`, { 'eb-menu--collapse': collapse, 'is-collapsed': collapse }]"
     role="menubar"
   >

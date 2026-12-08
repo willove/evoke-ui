@@ -73,7 +73,7 @@ import {
 }
 ```
 
-梯度派生算法与默认主题一致（sRGB 线性插值：light-N = 向白混 N×10%，dark-2 = 向黑混 20%），需要自行生成时可用导出的 `generatePrimaryRamp(hex)`。
+梯度派生算法与默认主题一致（sRGB 线性插值：light-N = 向白混 N×10%，dark-2 = 向黑混 20%），需要自行生成时可用导出的 `generateColorRamp(hex)`。
 
 ## 语义色与扩展分类色
 
@@ -150,7 +150,7 @@ initDarkMode()
 
 ## 样式覆盖
 
-组件根节点均为 `eb-*` 双 class（语义化 class 与结构类共存），可按相同方式覆盖样式：
+组件根节点统一使用 `eb-*` 前缀类名，可按标准选择器或覆写 `--eb-*` 令牌定制样式：
 
 ```css
 .eb-button {

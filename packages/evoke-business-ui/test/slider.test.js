@@ -27,9 +27,8 @@ describe('EbSlider', () => {
     document.body.innerHTML = ''
   })
 
-  it('双 class + runway/bar/button 结构', () => {
+  it('runway/bar/button 结构', () => {
     const wrapper = mount(EbSlider, { props: { modelValue: 30 } })
-    expect(wrapper.classes()).toContain('eb-slider')
     expect(wrapper.classes()).toContain('eb-slider')
     expect(wrapper.find('.eb-slider__runway').exists()).toBe(true)
     expect(wrapper.find('.eb-slider__bar').exists()).toBe(true)
@@ -99,11 +98,20 @@ describe('EbSlider', () => {
     wrapper.unmount()
   })
 
-  it('vertical：bar 高度反映值', () => {
-    const wrapper = mount(EbSlider, { props: { modelValue: 40, vertical: true, height: '200px' } })
+  it('vertical：bar 高度反映值且拖拽提交', async () => {
+    const wrapper = mount(EbSlider, { props: { modelValue: 40, vertical: true, height: '200px' }, attachTo: document.body })
     expect(wrapper.classes()).toContain('is-vertical')
     expect(wrapper.find('.eb-slider__bar').attributes('style')).toContain('height: 40%')
     expect(wrapper.find('.eb-slider__runway').attributes('style')).toContain('height: 200px')
+    mockRunwayRect(wrapper, { top: 0, width: 6, height: 200 })
+    await wrapper.find('.eb-slider__button-wrapper').trigger('mousedown', { clientY: 120, button: 0 })
+    expect(wrapper.classes()).toContain('is-dragging')
+    window.dispatchEvent(new MouseEvent('mousemove', { clientY: 40 }))
+    await wrapper.vm.$nextTick()
+    expect(wrapper.find('.eb-slider__button-wrapper').attributes('style')).toContain('bottom: 80%')
+    window.dispatchEvent(new MouseEvent('mouseup', {}))
+    expect(wrapper.emitted('update:modelValue')).toEqual([[80]])
+    wrapper.unmount()
   })
 
   it('show-stops 渲染挡点', () => {
@@ -149,9 +157,8 @@ describe('EbSlider', () => {
 })
 
 describe('EbColorPickerPanel', () => {
-  it('双 class + SV/色相条结构', () => {
+  it('SV/色相条结构', () => {
     const wrapper = mount(EbColorPickerPanel, { props: { modelValue: '#ff0000' } })
-    expect(wrapper.classes()).toContain('eb-color-dropdown')
     expect(wrapper.classes()).toContain('eb-color-dropdown')
     expect(wrapper.find('.eb-color-svpanel').exists()).toBe(true)
     expect(wrapper.find('.eb-color-hue-slider').exists()).toBe(true)
@@ -210,9 +217,8 @@ describe('EbColorPickerPanel', () => {
 })
 
 describe('EbColorPicker', () => {
-  it('双 class + trigger 结构 + 空值图标', () => {
+  it('trigger 结构 + 空值图标', () => {
     const wrapper = mount(EbColorPicker)
-    expect(wrapper.classes()).toContain('eb-color-picker')
     expect(wrapper.classes()).toContain('eb-color-picker')
     expect(wrapper.find('.eb-color-picker__trigger').exists()).toBe(true)
     expect(wrapper.find('.eb-color-picker__icon').exists()).toBe(true)

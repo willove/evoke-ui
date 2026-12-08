@@ -1,4 +1,4 @@
-/* EbStack — 堆叠卡片（设计令牌驱动） */
+/* EbStack — 堆叠卡片 */
 
 .eb-stack {
   position: relative;
@@ -10,27 +10,38 @@
   inset: 0;
 }
 
+/* 占位与卡片同尺寸；圆角跟着卡片，焦点环贴着卡片走 */
 .eb-stack__item {
-  will-change: transform;
-  transition:
-    top var(--eb-stack-duration, 450ms) var(--eb-ease-in-out),
-    left var(--eb-stack-duration, 450ms) var(--eb-ease-in-out);
-}
+  --eb-stack-item-border: var(--eb-border-color-light);
 
-/* 顶卡 hover 微位移 */
-.eb-stack__item.is-top {
+  border-radius: var(--eb-radius-md);
   transition:
     top var(--eb-stack-duration, 450ms) var(--eb-ease-in-out),
     left var(--eb-stack-duration, 450ms) var(--eb-ease-in-out),
-    transform calc(var(--eb-stack-duration) / 2) var(--eb-ease-out);
+    transform var(--eb-stack-duration, 450ms) var(--eb-ease-in-out);
 }
-.eb-stack__item.is-top:hover {
-  transform: translate(var(--eb-stack-hover-x, 0px), var(--eb-stack-hover-y, -2px));
+.eb-stack--circular .eb-stack__item {
+  border-radius: var(--eb-radius-full);
+}
+/* 每个圆外圈留一道页面底色的细边，和后面被压住的圆分开 */
+.eb-stack--circular .eb-stack__circle {
+  box-shadow:
+    0 0 0 2px var(--eb-bg-color),
+    var(--eb-stack-item-shadow, var(--eb-shadow-1));
+}
+
+/* 可操作的卡片：指针 + 悬停只把描边加深一档，不位移 */
+.eb-stack__item.is-actionable {
+  cursor: pointer;
+  -webkit-user-select: none;
+  user-select: none;
+}
+.eb-stack__item.is-actionable:hover {
+  --eb-stack-item-border: var(--eb-border-color-dark);
 }
 
 /* hover peel：被提升的卡浮出，其上卡片沿 direction 错位让位 */
 .eb-stack__item.is-peeled {
-  z-index: calc(var(--eb-stack-total, 10) + 2) !important;
   transform: translate(0, 0);
 }
 .eb-stack__item.is-above-peeled {
@@ -43,10 +54,11 @@
 }
 .eb-stack__item.is-leaving-active {
   opacity: 0;
-  transform: translate(var(--eb-stack-fly-x, 0px), var(--eb-stack-fly-y, -48px)) rotate(var(--eb-stack-rotate, 8deg));
+  transform: translate(var(--eb-stack-fly-x, 0px), var(--eb-stack-fly-y, -24px)) rotate(var(--eb-stack-rotate, 0deg));
+  /* 文字先于位移淡出，缩短与下一张卡文字叠影的时间 */
   transition:
     transform var(--eb-stack-duration-leave, 270ms) var(--eb-ease-in-out),
-    opacity var(--eb-stack-duration-leave, 270ms) var(--eb-ease-in-out);
+    opacity calc(var(--eb-stack-duration-leave, 270ms) * 0.6) var(--eb-ease-in);
 }
 
 /* 新顶卡进入 */
@@ -57,11 +69,26 @@
 @keyframes eb-stack-enter {
   from {
     opacity: 0;
-    transform: translate(var(--eb-stack-enter-x, 0px), var(--eb-stack-enter-y, 24px)) rotate(calc(var(--eb-stack-rotate, 8deg) / -2));
+    transform: translate(var(--eb-stack-enter-x, 0px), var(--eb-stack-enter-y, 12px)) rotate(calc(var(--eb-stack-rotate, 0deg) / -2));
   }
   to {
     opacity: 1;
     transform: translate(0, 0) rotate(0deg);
+  }
+}
+
+/* 减少动效：卡片不飞出、不淡入，换位时直接落到新位置 */
+@media (prefers-reduced-motion: reduce) {
+  .eb-stack__item,
+  .eb-stack__item.is-leaving-active {
+    transition: none;
+  }
+  .eb-stack__item.is-leaving-active {
+    opacity: 1;
+    transform: none;
+  }
+  .eb-stack__item.is-entering {
+    animation: none;
   }
 }
 
@@ -73,7 +100,7 @@
   padding: var(--eb-space-3);
   border-radius: var(--eb-radius-md);
   background-color: var(--eb-bg-color);
-  border: 1px solid var(--eb-border-color-light);
+  border: 1px solid var(--eb-stack-item-border);
   box-shadow: var(--eb-stack-item-shadow, var(--eb-shadow-1));
   color: var(--eb-text-color-primary);
   font-size: var(--eb-font-size-base);
@@ -82,6 +109,7 @@
   transform: scale(var(--eb-stack-card-scale, 1));
   transform-origin: center;
   overflow: hidden;
+  transition: border-color var(--eb-duration-fast) var(--eb-ease-out);
 }
 
 /* circular 变体 */
@@ -89,13 +117,14 @@
   box-sizing: border-box;
   border-radius: var(--eb-radius-full);
   background-color: var(--eb-fill-color-light);
-  border: 1px solid var(--eb-border-color-light);
+  border: 1px solid var(--eb-stack-item-border);
   box-shadow: var(--eb-stack-item-shadow, var(--eb-shadow-1));
   display: flex;
   align-items: center;
   justify-content: center;
   overflow: hidden;
   transform: scale(var(--eb-stack-card-scale, 1));
+  transition: border-color var(--eb-duration-fast) var(--eb-ease-out);
 }
 .eb-stack__circle img {
   width: 100%;
@@ -103,6 +132,6 @@
   object-fit: cover;
 }
 .eb-stack__circle .eb-stack__text {
-  font-size: var(--eb-font-size-xs);
+  font-size: var(--eb-stack-text-size, var(--eb-font-size-xs));
   color: var(--eb-text-color-regular);
 }

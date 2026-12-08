@@ -1,6 +1,6 @@
 <template>
   <label
-    class="eb-checkbox-button eb-checkbox-button"
+    class="eb-checkbox-button"
     :class="[sizeClass, { 'is-checked': isChecked, 'is-disabled': isDisabled }]"
     role="checkbox"
     :aria-checked="isChecked"

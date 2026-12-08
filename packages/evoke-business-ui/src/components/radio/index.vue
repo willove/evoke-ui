@@ -1,6 +1,6 @@
 <template>
   <label
-    class="eb-radio eb-radio"
+    class="eb-radio"
     :class="[
       sizeClass,
       {

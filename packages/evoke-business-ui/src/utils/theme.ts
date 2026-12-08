@@ -62,13 +62,6 @@ function isDarkMode(): boolean {
   return typeof document !== 'undefined' && document.documentElement.classList.contains('dark')
 }
 
-/** 归一化第二参数：兼容旧签名 setPrimaryColor(hex, targetElement) */
-function normalizeOptions(options?: RuntimeThemeOptions | HTMLElement | null): RuntimeThemeOptions {
-  if (options == null) return {}
-  if (typeof options === 'object' && 'nodeType' in options) return { target: options }
-  return options
-}
-
 /**
  * 生成任意颜色的完整梯度（8 令牌）
  * @param hex 基色（非法输入返回 null）
@@ -96,13 +89,6 @@ export function generateColorRamp(
     ramp[`${prefix}-${name}`] = mixHex(base, away, t)!
   }
   return ramp
-}
-
-/**
- * 生成主色完整梯度（兼容入口，等同 generateColorRamp(hex, options)）
- */
-export function generatePrimaryRamp(hex: unknown, options?: ThemeRampOptions) {
-  return generateColorRamp(hex, options)
 }
 
 // ─── 运行时注入状态（暗色自适应跟随用） ───
@@ -162,14 +148,13 @@ function stopDarkObserver(): void {
 /**
  * 运行时换主色：一条语句完成全部 7 档梯度 + rgb 三元组注入；
  * 暗色模式下梯度自动反向，且后续 html.dark 切换会跟随重注入
- * @param options 兼容旧签名直接传 HTMLElement（视为 target）
  * @returns 实际注入的令牌表（非法输入返回 null）
  */
 export function setPrimaryColor(
   hex: string,
-  options?: RuntimeThemeOptions | HTMLElement | null,
+  options?: RuntimeThemeOptions | null,
 ): Record<string, string> | null {
-  const opts = normalizeOptions(options)
+  const opts = options ?? {}
   const dark = typeof opts.dark === 'boolean' ? opts.dark : isDarkMode()
   const ramp = generateColorRamp(hex, { dark })
   if (!ramp) return null
@@ -187,10 +172,10 @@ export function setPrimaryColor(
  */
 export function setSemanticColors(
   colors: Partial<Record<SemanticColorKey, string>> | null | undefined,
-  options?: RuntimeThemeOptions | HTMLElement | null,
+  options?: RuntimeThemeOptions | null,
 ): Partial<Record<SemanticColorKey, string>> | null {
   if (!colors || typeof colors !== 'object') return null
-  const opts = normalizeOptions(options)
+  const opts = options ?? {}
   const dark = typeof opts.dark === 'boolean' ? opts.dark : isDarkMode()
   const injected: Partial<Record<SemanticColorKey, string>> = {}
   for (const key of SEMANTIC_KEYS) {
@@ -213,9 +198,9 @@ export function setSemanticColors(
  */
 export function setSeriesPalette(
   colors: (string | undefined | null)[] | null | undefined,
-  options?: RuntimeThemeOptions | HTMLElement | null,
+  options?: RuntimeThemeOptions | null,
 ): Record<number, string> | null {
-  const opts = normalizeOptions(options)
+  const opts = options ?? {}
   const el = opts.target ?? (typeof document !== 'undefined' ? document.documentElement : null)
   if (!el || !Array.isArray(colors)) return null
   const injected: Record<number, string> = {}
@@ -235,8 +220,8 @@ export function setSeriesPalette(
 /**
  * 清除图表系列色板，回到 evoke-charts 内置成套色板
  */
-export function clearSeriesPalette(options?: RuntimeThemeOptions | HTMLElement | null): void {
-  const opts = normalizeOptions(options)
+export function clearSeriesPalette(options?: RuntimeThemeOptions | null): void {
+  const opts = options ?? {}
   const el = opts.target ?? (typeof document !== 'undefined' ? document.documentElement : null)
   if (!el || typeof el.style === 'undefined') return
   for (let i = 1; i <= 8; i++) el.style.removeProperty(`--ev-color-series-${i}`)
@@ -345,6 +330,19 @@ export function setDensity(mode: DensityMode): boolean {
 export function getDensity(): DensityMode {
   if (typeof document === 'undefined') return 'default'
   return (document.documentElement.getAttribute('data-eb-density') as DensityMode) || 'default'
+}
+
+/** 全局堆叠卡片开关：html[data-eb-ng-stack]，NG 挂件与看板卡片的叠纸边据此生效 */
+export function setStacked(on: boolean): boolean {
+  if (typeof document === 'undefined') return false
+  if (on) document.documentElement.setAttribute('data-eb-ng-stack', 'on')
+  else document.documentElement.removeAttribute('data-eb-ng-stack')
+  return true
+}
+
+export function isStacked(): boolean {
+  if (typeof document === 'undefined') return false
+  return document.documentElement.getAttribute('data-eb-ng-stack') === 'on'
 }
 
 /** 全局激活涟漪开关：html[data-eb-ripple]，关闭后所有输入类组件聚焦不再播放涟漪。

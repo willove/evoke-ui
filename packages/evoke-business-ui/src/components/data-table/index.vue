@@ -22,6 +22,7 @@
         :height="fitHeight || undefined"
         @selection-change="emit('selection-change', $event)"
         @sort-change="emit('sort-change', $event)"
+        @filter-change="emit('filter-change', $event)"
         @row-click="emit('row-click', $event)"
         @cell-click="emit('cell-click', $event)"
         @cell-change="emit('cell-change', $event)"
@@ -37,6 +38,8 @@
           :min-width="col.minWidth"
           :fixed="col.fixed"
           :sortable="col.sortable"
+          :filters="col.filters"
+          :filter-method="col.filterMethod"
           :align="col.align"
           :show-overflow-tooltip="col.showOverflowTooltip !== false"
           :editable="col.editable"
@@ -65,12 +68,12 @@
     <!-- 分页 -->
     <div v-if="showPagination" class="eb-data-table__pagination">
       <eb-pagination
-        :model-value="{ page: page, size: pageSize }"
+        :current-page="page"
         :total="total"
         :page-size="pageSize"
         :page-sizes="pageSizes"
         :layout="paginationLayout"
-        @update:model-value="handlePageChange"
+        @change="handlePageChange"
       />
     </div>
   </div>
@@ -130,6 +133,7 @@ const emit = defineEmits([
   'page-change',
   'selection-change',
   'sort-change',
+  'filter-change',
   'row-click',
   'cell-click',
   'cell-change',
@@ -182,10 +186,10 @@ watch(
 )
 
 function handlePageChange(val) {
-  // 分页组件对象形态为 { page, size }，数字形态为页码
-  const next = typeof val === 'number'
-    ? { page: val, pageSize: props.pageSize }
-    : { page: val.page, pageSize: val.size ?? val.pageSize ?? props.pageSize }
+  const next = {
+    page: val.current ?? props.page,
+    pageSize: val.pageSize ?? props.pageSize,
+  }
   if (next.page !== props.page) emit('update:page', next.page)
   if (next.pageSize !== props.pageSize) emit('update:pageSize', next.pageSize)
   emit('page-change', { page: next.page, pageSize: next.pageSize })

@@ -3,7 +3,7 @@
  */
 import { inject, provide } from 'vue'
 
-export const tabsContextKey = Symbol('evTabsContext')
+export const tabsContextKey = Symbol('ebTabsContext')
 
 export function useTabsContext() {
   return inject(tabsContextKey, null)

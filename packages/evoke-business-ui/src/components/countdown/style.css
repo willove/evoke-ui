@@ -20,7 +20,7 @@
 }
 
 .eb-countdown__value {
-  font-size: 24px;
+  font-size: var(--eb-font-size-xl);
   font-weight: 600;
   color: var(--eb-text-color-primary);
   line-height: 1.3;

@@ -12,7 +12,7 @@ import EbImageViewer from '../src/components/image-viewer/index.vue'
 const PagerHarness = defineComponent({
   props: ['modelValue', 'total', 'pageSize', 'layout'],
   setup(props) {
-    const inner = ref(props.modelValue ?? { page: 1, size: 20 })
+    const inner = ref(props.modelValue ?? 1)
     return () =>
       h(EbPagination, {
         ...props,
@@ -23,11 +23,10 @@ const PagerHarness = defineComponent({
 })
 
 describe('EbPagination', () => {
-  it('双 class + layout 解析渲染 total/pager', () => {
+  it('类与 layout 解析渲染 total/pager', () => {
     const wrapper = mount(EbPagination, {
       props: { total: 100, layout: 'total, prev, pager, next' },
     })
-    expect(wrapper.classes()).toContain('eb-pagination')
     expect(wrapper.classes()).toContain('eb-pagination')
     expect(wrapper.find('.eb-pagination__total').text()).toContain('100')
     expect(wrapper.find('.btn-prev').exists()).toBe(true)
@@ -39,7 +38,7 @@ describe('EbPagination', () => {
     expect(mount(EbPagination, { props: { total: 100 } }).classes()).toContain('is-background')
   })
 
-  it('页码点击 → current-change/change + v-model 对象更新', async () => {
+  it('页码点击 → current-change/change + 数字 v-model 更新', async () => {
     const wrapper = mount(PagerHarness, {
       props: { total: 200, pageSize: 10 },
     })
@@ -48,6 +47,7 @@ describe('EbPagination', () => {
     const page2 = wrapper.findAll('.eb-pager li.number').find((li) => li.text() === '2')
     await page2.trigger('click')
     expect(pager.emitted('current-change')[0]).toEqual([2])
+    expect(pager.emitted('update:modelValue')[0]).toEqual([2])
     expect(pager.emitted('change')[0]).toEqual([{ current: 2, pageSize: 10 }])
   })
 
@@ -81,9 +81,8 @@ describe('EbPagination', () => {
 })
 
 describe('EbAvatar', () => {
-  it('双 class + 圆形默认', () => {
+  it('圆形默认', () => {
     const wrapper = mount(EbAvatar, { slots: { default: 'W' } })
-    expect(wrapper.classes()).toContain('eb-avatar')
     expect(wrapper.classes()).toContain('eb-avatar')
     expect(wrapper.classes()).toContain('eb-avatar--circle')
     expect(wrapper.text()).toBe('W')
@@ -105,14 +104,13 @@ describe('EbAvatar', () => {
 })
 
 describe('EbAvatarGroup', () => {
-  it('双 class + 叠放子头像 + 组内 size/shape 继承', () => {
+  it('叠放子头像 + 组内 size/shape 继承', () => {
     const wrapper = mount(EbAvatarGroup, {
       props: { size: 'large', shape: 'square' },
       slots: {
         default: () => [h(EbAvatar, { key: 1 }, () => 'A'), h(EbAvatar, { key: 2 }, () => 'B')],
       },
     })
-    expect(wrapper.classes()).toContain('eb-avatar-group')
     expect(wrapper.classes()).toContain('eb-avatar-group')
     const avatars = wrapper.findAll('.eb-avatar')
     expect(avatars.length).toBe(2)
@@ -132,12 +130,11 @@ describe('EbAvatarGroup', () => {
 })
 
 describe('EbBadge', () => {
-  it('双 class + value 渲染 + fixed 定位', () => {
+  it('value 渲染 + fixed 定位', () => {
     const wrapper = mount(EbBadge, {
       props: { value: 12 },
       slots: { default: '<button>b</button>' },
     })
-    expect(wrapper.classes()).toContain('eb-badge')
     expect(wrapper.classes()).toContain('eb-badge')
     const content = wrapper.find('.eb-badge__content')
     expect(content.classes()).toContain('is-fixed')
@@ -162,9 +159,8 @@ describe('EbBadge', () => {
 })
 
 describe('EbProgress', () => {
-  it('双 class + line 进度宽度', () => {
+  it('line 进度宽度', () => {
     const wrapper = mount(EbProgress, { props: { percentage: 60 } })
-    expect(wrapper.classes()).toContain('eb-progress')
     expect(wrapper.classes()).toContain('eb-progress')
     expect(wrapper.find('.eb-progress-bar__inner').attributes('style')).toContain('60%')
     expect(wrapper.find('.eb-progress__text').text()).toBe('60%')
@@ -193,9 +189,8 @@ describe('EbProgress', () => {
 })
 
 describe('EbEmpty', () => {
-  it('双 class + 默认描述文案（locale）', () => {
+  it('默认描述文案（locale）', () => {
     const wrapper = mount(EbEmpty)
-    expect(wrapper.classes()).toContain('eb-empty')
     expect(wrapper.classes()).toContain('eb-empty')
     expect(wrapper.find('.eb-empty__description').text()).toBe('暂无数据')
   })

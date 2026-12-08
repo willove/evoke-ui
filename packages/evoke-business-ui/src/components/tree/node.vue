@@ -1,6 +1,6 @@
 <template>
   <div
-    class="eb-tree-node eb-tree-node"
+    class="eb-tree-node"
     :class="{
       'is-expanded': isExpanded,
       'is-current': isCurrent,

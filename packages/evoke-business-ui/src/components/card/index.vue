@@ -1,5 +1,5 @@
 <template>
-  <div class="eb-card eb-card" :class="[`is-${shadow}-shadow`, { 'is-hoverable': hoverable, 'is-glass': glass === true, 'no-glass': glass === false }]" :style="glassVars">
+  <div class="eb-card" :class="[`is-${shadow}-shadow`, { 'is-hoverable': hoverable, 'is-glass': glass === true, 'no-glass': glass === false }]" :style="glassVars">
     <div v-if="$slots.header || header" class="eb-card__header">
       <slot name="header">{{ header }}</slot>
     </div>

@@ -1,5 +1,5 @@
 <template>
-  <li class="eb-select-group eb-select-group">
+  <li class="eb-select-group">
     <div class="eb-select-group__title">{{ label }}</div>
     <ul class="eb-select-group__list">
       <slot />

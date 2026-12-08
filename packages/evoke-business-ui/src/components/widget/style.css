@@ -1,0 +1,202 @@
+/* EbWidget — NG 挂件卡 */
+
+.eb-ng-widget {
+  min-width: 0;
+  min-height: var(--eb-ng-widget-h);
+  display: flex;
+  flex-direction: column;
+  background: var(--eb-ng-surface);
+  border: 1px solid var(--eb-ng-border);
+  border-radius: var(--eb-ng-radius-panel);
+  box-shadow: var(--eb-ng-shadow-card);
+  color: var(--eb-ng-text);
+}
+
+.eb-ng-widget__header {
+  display: flex;
+  align-items: center;
+  gap: var(--eb-ng-space-3);
+  padding: var(--eb-ng-widget-head-pad) 12px 0 10px;
+}
+
+.eb-ng-widget__heading {
+  min-width: 0;
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: var(--eb-ng-space-2);
+  container-type: inline-size;
+}
+
+.eb-ng-widget__icon {
+  flex: 0 0 auto;
+  color: var(--eb-ng-text);
+}
+
+.eb-ng-widget__title {
+  margin: 0;
+  overflow: hidden;
+  color: var(--eb-ng-text);
+  font-size: var(--eb-ng-font-body);
+  font-weight: 600;
+  line-height: 1.4;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.eb-ng-widget__caption {
+  overflow: hidden;
+  color: var(--eb-ng-text-muted);
+  font-size: var(--eb-ng-font-small);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* 标题栏放不下时先保住标题，说明让位 */
+@container (max-width: 130px) {
+  .eb-ng-widget__caption {
+    display: none;
+  }
+}
+
+.eb-ng-widget__actions,
+.eb-ng-widget__tools {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: stretch;
+}
+
+/* 工具位：一块淡底里并排的图标按钮，按钮间用发丝线分隔，不另加外框 */
+.eb-ng-widget__tools {
+  overflow: hidden;
+  background: var(--eb-ng-surface-subtle);
+  border-radius: var(--eb-ng-radius-small);
+}
+
+.eb-ng-widget__tool {
+  width: 28px;
+  height: var(--eb-ng-widget-tool-h);
+  display: grid;
+  place-items: center;
+  padding: 0;
+  color: var(--eb-ng-text-muted);
+  background: transparent;
+  border: 0;
+  border-left: 1px solid var(--eb-ng-border);
+  cursor: pointer;
+  font-family: inherit;
+  transition:
+    color var(--eb-ng-duration-fast) var(--eb-ng-ease),
+    background-color var(--eb-ng-duration-fast) var(--eb-ng-ease);
+}
+
+.eb-ng-widget__tool:first-child,
+.eb-ng-widget__tools > :first-child .eb-ng-widget__tool {
+  border-left: 0;
+}
+
+.eb-ng-widget__tool:hover {
+  color: var(--eb-ng-text);
+  background: var(--eb-ng-surface-active);
+}
+
+.eb-ng-widget__tool:focus-visible {
+  outline: none;
+  box-shadow: inset 0 0 0 1px var(--eb-ng-primary);
+}
+
+.eb-ng-widget__tool[aria-pressed='true'] {
+  color: var(--eb-ng-primary);
+  background: var(--eb-ng-primary-soft);
+}
+
+.eb-ng-widget__body {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  padding: var(--eb-ng-widget-body-pad);
+}
+
+.eb-ng-widget.is-flush .eb-ng-widget__body {
+  padding-bottom: 0;
+}
+
+/* ── 挂件内常用排版 ── */
+.eb-ng-widget__metric {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  color: var(--eb-ng-text);
+}
+
+.eb-ng-widget__value {
+  font-size: var(--eb-ng-font-number);
+  line-height: 1.1;
+  font-weight: 650;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+}
+
+.eb-ng-widget__unit {
+  color: var(--eb-ng-text-muted);
+  font-size: var(--eb-ng-font-small);
+}
+
+/* 趋势：数值着色，统计周期保持弱化 */
+.eb-ng-widget__trend {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  margin-top: 2px;
+  font-size: var(--eb-ng-font-small);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  line-height: 16px;
+  white-space: nowrap;
+}
+
+.eb-ng-widget__trend.is-up {
+  color: var(--eb-ng-success);
+}
+
+.eb-ng-widget__trend.is-down {
+  color: var(--eb-ng-danger);
+}
+
+/* 按好坏着色，与涨跌方向无关：用时下降是好转，用 is-good 配向下的箭头 */
+.eb-ng-widget__trend.is-good {
+  color: var(--eb-ng-success);
+}
+
+.eb-ng-widget__trend.is-bad {
+  color: var(--eb-ng-danger);
+}
+
+.eb-ng-widget__trend-period {
+  color: var(--eb-ng-text-muted);
+  font-weight: 400;
+}
+
+/* ── 叠纸（可选样式）──
+   卡底探出一截更窄的底纸，与看板卡片的叠边是同一个母题。
+   默认不带；外层带 data-eb-ng-stack="on"（html 或任意容器）时生效，
+   单个挂件用 stacked 强制开、:stacked="false" 强制关 */
+.eb-ng-widget.is-stacked,
+[data-eb-ng-stack='on'] .eb-ng-widget:not(.no-stacked) {
+  position: relative;
+}
+
+.eb-ng-widget.is-stacked::after,
+[data-eb-ng-stack='on'] .eb-ng-widget:not(.no-stacked)::after {
+  content: '';
+  position: absolute;
+  right: var(--eb-ng-card-pad);
+  top: 100%;
+  left: var(--eb-ng-card-pad);
+  height: var(--eb-ng-stack-h);
+  margin-top: 1px;
+  background: var(--eb-ng-surface-subtle);
+  border-radius: 0 0 var(--eb-ng-radius-small) var(--eb-ng-radius-small);
+  pointer-events: none;
+}

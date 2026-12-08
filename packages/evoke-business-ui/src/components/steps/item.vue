@@ -1,12 +1,12 @@
 <template>
   <div
-    class="eb-step eb-step"
+    class="eb-step"
     :class="[`is-${direction}`, { 'is-center': alignCenter, 'is-simple': simple }, `is-${currentStatus}`]"
     :style="stepStyle"
   >
     <div class="eb-step__head" :class="`is-${currentStatus}`">
       <div v-if="!simple" class="eb-step__line"><i class="eb-step__line-inner" /></div>
-      <div class="eb-step__icon" :class="[`is-${currentStatus}`, { 'is-text': !icon }]">
+      <div class="eb-step__icon" :class="[`is-${currentStatus}`, { 'is-text': !icon && !$slots.icon }]">
         <slot name="icon">
           <eb-icon v-if="icon" :name="icon" :size="simple ? 16 : 22" />
           <span v-else class="eb-step__icon-inner">{{ index + 1 }}</span>

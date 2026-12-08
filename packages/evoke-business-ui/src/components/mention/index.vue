@@ -1,5 +1,5 @@
 <template>
-  <div class="eb-mention eb-mention" :class="{ 'is-disabled': disabled, 'is-focus': isFocused, 'eb-ripple-off': !ripple }">
+  <div class="eb-mention" :class="{ 'is-disabled': disabled, 'is-focus': isFocused, 'eb-ripple-off': !ripple }">
     <textarea
       ref="textareaRef"
       class="eb-mention__inner"

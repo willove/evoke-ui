@@ -29,10 +29,9 @@ async function flushTable(wrapper) {
 }
 
 describe('EbTable 渲染契约', () => {
-  it('双 class + 结构 DOM（inner-wrapper/header-wrapper/body-wrapper/cell）', async () => {
+  it('结构 DOM（inner-wrapper/header-wrapper/body-wrapper/cell）', async () => {
     const wrapper = mountTable()
     await flushTable(wrapper)
-    expect(wrapper.classes()).toContain('eb-table')
     expect(wrapper.classes()).toContain('eb-table')
     expect(wrapper.find('.eb-table__inner-wrapper').exists()).toBe(true)
     expect(wrapper.find('.eb-table__header-wrapper').exists()).toBe(true)
@@ -144,6 +143,17 @@ describe('EbTable 多选', () => {
     await flushTable(wrapper)
     const events = wrapper.emitted('selection-change')
     expect(events[events.length - 1][0]).toHaveLength(0)
+  })
+
+  it('选择列的单元格带 is-selection：勾选框比内容盒宽时不走省略号（省略号会在勾选框右侧露出一个点）', async () => {
+    const wrapper = mountSelectionTable()
+    await flushTable(wrapper)
+    expect(wrapper.find('thead .eb-table__cell .cell').classes()).toContain('is-selection')
+    const firstCells = wrapper.findAll('tbody .eb-table__row .eb-table__cell:first-child .cell')
+    expect(firstCells).toHaveLength(3)
+    for (const cell of firstCells) expect(cell.classes()).toContain('is-selection')
+    // 数据列照旧
+    expect(wrapper.find('tbody .eb-table__cell:nth-child(2) .cell').classes()).not.toContain('is-selection')
   })
 
   it('toggleRowSelection 实例方法', async () => {
@@ -379,7 +389,7 @@ describe('EbTable 行事件与当前行', () => {
     await flushTable(wrapper)
     for (const m of [
       'sort', 'clearSort', 'toggleRowSelection', 'toggleAllSelection',
-      'clearSelection', 'clearFilter', 'doLayout', 'toggleRowExpansion', 'setCurrentRow',
+      'clearSelection', 'clearFilter', 'toggleRowExpansion', 'setCurrentRow',
     ]) {
       expect(typeof wrapper.vm[m], `method ${m}`).toBe('function')
     }

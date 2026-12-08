@@ -6,14 +6,27 @@
 
 <DemoBlock>
   <eb-space size="middle">
-    <eb-button type="primary" @click="step = 0">开始引导</eb-button>
+    <eb-button id="tour-demo-start" type="primary" @click="step = 0">开始引导</eb-button>
     <eb-button id="tour-demo-target">被引导的按钮</eb-button>
   </eb-space>
+  <eb-tour v-model="step" :steps="steps" />
 </DemoBlock>
 
 <script setup>
 import { ref } from 'vue'
 const step = ref(-1)
+const steps = [
+  {
+    target: '#tour-demo-target',
+    title: '被引导的元素',
+    description: '遮罩挖出目标元素，卡片停在它旁边；滚动页面或缩放窗口时自动跟随。',
+  },
+  {
+    target: '#tour-demo-start',
+    title: '随时可以退出',
+    description: '按 Esc 或点右上角关闭结束引导，← → 在步骤间切换。',
+  },
+]
 </script>
 
 ## 用法说明

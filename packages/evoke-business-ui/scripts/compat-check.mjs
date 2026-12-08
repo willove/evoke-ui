@@ -3,8 +3,8 @@
  *
  * 背景：ev-* 命名空间划归 evoke-ui 与 evoke-charts 后，本库整体切换到 eb-* 命名，
  * 与 evoke-ui 的"超集对比"校验失去前提，改为校验本库注册表自身的约定：
- *   1. 全部组件以 Eb* 命名（EbListy 为 EbVirtualList 的注册别名，放行）
- *   2. 图表组件以 EbChart 存在（来自 @wil-works/evoke-charts 的 EvChart 别名）
+ *   1. 全部组件以 Eb* 命名
+ *   2. 图表组件以 EbChart 存在（来自 @wil-works/evoke-charts 的 EvChart）
  *   3. 无兄弟库命名残留（Ev* / Ew*）
  *   4. 导出完整性：src/components 真实组件目录 ↔ src/index.js 导入交叉校验
  *      （新组件漏导出时此前构建全绿、用户却装不到）
@@ -45,8 +45,8 @@ async function main() {
 
   const violations = []
 
-  // 允许清单：EbListy = EbVirtualList 注册别名；EvChart 为图表包组件（EbChart 别名的取值）
-  const ALIAS_OK = new Set(['EbListy', 'EvChart'])
+  // 允许清单：EvChart 仅为注册表内 `EbChart: EvChart` 的取值标识符（非对外注册名）
+  const ALIAS_OK = new Set(['EvChart'])
 
   // 1. 命名空间纯度：Eb* 之外不得出现兄弟库命名（EvChart 别名取值除外）
   const foreign = [...names].filter((n) => /^(Ev|Ew)[A-Z]/.test(n) && !ALIAS_OK.has(n))

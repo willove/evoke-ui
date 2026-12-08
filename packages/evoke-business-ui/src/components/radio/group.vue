@@ -1,6 +1,6 @@
 <template>
   <div
-    class="eb-radio-group eb-radio-group"
+    class="eb-radio-group"
     :class="sizeClass"
     role="radiogroup"
     :aria-disabled="isDisabled"

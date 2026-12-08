@@ -6,7 +6,7 @@
     :show-after="showAfter"
     :hide-after="hideAfter"
     :show-arrow="true"
-    popper-class="eb-popover eb-popover"
+    popper-class="eb-popover"
     content-role=""
     aria-haspopup="dialog"
     :virtual-triggering="virtualTriggering"

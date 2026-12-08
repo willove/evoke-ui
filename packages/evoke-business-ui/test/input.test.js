@@ -17,9 +17,8 @@ const ModelHarness = defineComponent({
 })
 
 describe('EbInput 渲染契约', () => {
-  it('根节点挂 eb-input/eb-input 双 class', () => {
+  it('根节点挂 eb-input class', () => {
     const wrapper = mount(EbInput)
-    expect(wrapper.classes()).toContain('eb-input')
     expect(wrapper.classes()).toContain('eb-input')
   })
 
@@ -137,9 +136,8 @@ describe('EbInput 行为', () => {
 })
 
 describe('EbTextarea', () => {
-  it('根节点挂 eb-textarea/eb-textarea 双 class', () => {
+  it('根节点挂 eb-textarea class', () => {
     const wrapper = mount(EbTextarea)
-    expect(wrapper.classes()).toContain('eb-textarea')
     expect(wrapper.classes()).toContain('eb-textarea')
     expect(wrapper.find('textarea.eb-textarea__inner').exists()).toBe(true)
   })

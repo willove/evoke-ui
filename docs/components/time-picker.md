@@ -1,6 +1,6 @@
 # TimePicker 时间选择器
 
-时间（点选面板）选择器：支持时:分:秒与任意 format，范围选择用 `is-range`。日期 + 时间一起选请用 [DatePicker](/components/date-picker)。
+时间选择器：面板里时、分、秒各是一列滚轮，打开时停在当前值，滚动到哪一格就选到哪一格，也可以直接点击。支持时:分:秒与任意 format，范围选择用 `is-range`。日期 + 时间一起选请用 [DatePicker](/components/date-picker)。
 
 ## 基础用法
 

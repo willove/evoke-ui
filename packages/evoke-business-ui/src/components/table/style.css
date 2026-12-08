@@ -3,8 +3,6 @@
 .eb-table.eb-table {
   --eb-table-border-color: var(--eb-border-color-lighter);
   --eb-table-border: 1px solid var(--eb-table-border-color);
-  --eb-table-header-bg-color: var(--eb-fill-color-light);
-  --eb-table-row-hover-bg-color: var(--eb-fill-color-light);
   --eb-table-header-text-color: var(--eb-text-color-secondary);
   --eb-table-text-color: var(--eb-text-color-regular);
   position: relative;
@@ -13,7 +11,7 @@
   flex-direction: column;
   background-color: var(--eb-bg-color);
   color: var(--eb-table-text-color);
-  font-size: var(--eb-font-size-base);
+  font-size: var(--eb-table-font-size, var(--eb-font-size-base));
   border-radius: var(--eb-radius-md);
 }
 
@@ -48,11 +46,11 @@
   font-size: inherit;
 }
 .eb-table.eb-table .eb-table__header .eb-table__cell {
-  background-color: var(--eb-table-header-bg-color);
+  background-color: var(--eb-table-header-bg-color, var(--eb-fill-color-light));
   color: var(--eb-table-header-text-color);
   font-weight: var(--eb-font-weight-medium);
   text-align: left;
-  padding: 8px 12px;
+  padding: var(--eb-table-cell-padding-y, 8px) 12px;
   border-bottom: var(--eb-table-border);
   vertical-align: middle;
   user-select: none;
@@ -77,7 +75,7 @@
   font-size: inherit;
 }
 .eb-table.eb-table .eb-table__body .eb-table__cell {
-  padding: 8px 12px;
+  padding: var(--eb-table-cell-padding-y, 8px) 12px;
   border-bottom: var(--eb-table-border);
   vertical-align: middle;
   box-sizing: border-box;
@@ -88,7 +86,7 @@
 }
 
 .eb-table.eb-table .eb-table__row:hover .eb-table__cell {
-  background-color: var(--eb-table-row-hover-bg-color);
+  background-color: var(--eb-table-row-hover-bg-color, var(--eb-fill-color-light));
 }
 .eb-table.eb-table .eb-table__row.current-row .eb-table__cell {
   background-color: var(--eb-color-primary-light-9);
@@ -116,6 +114,10 @@
 }
 .eb-table.eb-table .cell.is-ellipsis {
   white-space: nowrap;
+}
+/* 选择列里放的是勾选框：列比勾选框窄时内容盒会溢出，这时不出省略号（省略号只露出一个点，落在勾选框右侧） */
+.eb-table.eb-table .cell.is-selection {
+  text-overflow: clip;
 }
 
 .eb-table.eb-table th .cell.is-center {
@@ -279,12 +281,12 @@ body.eb-table-resizing * {
 }
 .eb-table.eb-table .eb-table__header .eb-table-fixed-column--left,
 .eb-table.eb-table .eb-table__header .eb-table-fixed-column--right {
-  background-color: var(--eb-table-header-bg-color);
+  background-color: var(--eb-table-header-bg-color, var(--eb-fill-color-light));
   z-index: 3;
 }
 .eb-table.eb-table .eb-table__row:hover .eb-table-fixed-column--left,
 .eb-table.eb-table .eb-table__row:hover .eb-table-fixed-column--right {
-  background-color: var(--eb-table-row-hover-bg-color);
+  background-color: var(--eb-table-row-hover-bg-color, var(--eb-fill-color-light));
 }
 .eb-table.eb-table .eb-table-fixed-column--left.is-last-column::after,
 .eb-table.eb-table .eb-table-fixed-column--right.is-first-column::before {

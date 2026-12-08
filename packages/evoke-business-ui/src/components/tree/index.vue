@@ -1,6 +1,6 @@
 <template>
   <div
-    class="eb-tree eb-tree"
+    class="eb-tree"
     :class="{
       'eb-tree--highlight-current': highlightCurrent,
       'eb-tree--dragging': draggingKey !== null,
@@ -376,12 +376,11 @@ async function loadNodeChildren(node) {
   }
 }
 
-/** lazy 模式的模型根级虚拟节点（level 0，data 为空） */
+/** lazy 模式的模型根级虚拟节点（level 0，raw 为空） */
 function virtualRoot() {
   return {
     key: '__root__',
     level: 0,
-    data: null,
     raw: null,
     label: '',
     childNodes: roots.value,

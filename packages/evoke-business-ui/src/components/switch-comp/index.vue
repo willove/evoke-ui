@@ -1,6 +1,6 @@
 <template>
   <div
-    class="eb-switch eb-switch"
+    class="eb-switch"
     :class="[
       sizeClass,
       {

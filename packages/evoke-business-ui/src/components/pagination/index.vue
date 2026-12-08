@@ -1,6 +1,6 @@
 <template>
   <div
-    class="eb-pagination eb-pagination"
+    class="eb-pagination"
     :class="[`eb-pagination--${computedSize}`, { 'is-background': background, 'is-disabled': disabled }]"
     role="navigation"
     :aria-label="t('pagination.ariaLabel', total)"
@@ -85,7 +85,7 @@
 /**
  * EbPagination — 分页
  * layout 字符串解析：total, sizes, prev, pager, next, jumper
- * 兼容 v-model 对象 { page, size } / 数字 / v-model:current-page / v-model:page-size
+ * 支持数字 v-model（当前页码）或 v-model:current-page / v-model:page-size 分别受控
  */
 import { computed, ref, toRef, watch } from 'vue'
 import EbIcon from '../icon/index.vue'
@@ -97,11 +97,10 @@ import { useFormItem } from '../../composables/useFormItem'
 defineOptions({ name: 'EbPagination' })
 
 const props = defineProps({
-  /** v-model 兼容：{ page, size } 对象或页码数字 */
-  modelValue: { type: [Object, Number], default: null },
-  /** v-model:current-page / current 别名 */
+  /** 页码数字（v-model 简写，等价 v-model:current-page） */
+  modelValue: { type: Number, default: undefined },
+  /** 当前页码（v-model:current-page） */
   currentPage: { type: Number, default: undefined },
-  current: { type: Number, default: undefined },
   pageSize: { type: Number, default: undefined },
   total: { type: Number, default: 0 },
   layout: { type: String, default: 'total, sizes, prev, pager, next, jumper' },
@@ -111,8 +110,6 @@ const props = defineProps({
     default: 'default',
     validator: (v) => ['large', 'default', 'small'].includes(v),
   },
-  /** 紧凑模式（等价 size='small'） */
-  small: { type: Boolean, default: false },
   background: { type: Boolean, default: true },
   disabled: { type: Boolean, default: false },
   /** 页码按钮数（含首末，奇数） */
@@ -122,7 +119,6 @@ const props = defineProps({
 
 const emit = defineEmits([
   'update:modelValue',
-  'update:current',
   'update:currentPage',
   'update:pageSize',
   'size-change',
@@ -135,7 +131,7 @@ const emit = defineEmits([
 const { t } = useLocale()
 const { size: formSize } = useFormItem({ size: toRef(props, 'size') })
 
-const computedSize = computed(() => (props.small ? 'small' : props.size || formSize.value || 'default'))
+const computedSize = computed(() => props.size || formSize.value || 'default')
 
 // 页容量选择器与翻页按钮同尺寸，避免一高一矮
 const selectSize = computed(() => (computedSize.value === 'large' ? 'large' : computedSize.value === 'small' ? 'small' : 'default'))
@@ -144,24 +140,14 @@ const layoutParts = computed(() =>
   props.layout.split(',').map((s) => s.trim()).filter(Boolean)
 )
 
-// ─── 页码/页大小读取） ───
+// ─── 页码/页大小读取 ───
 const computedCurrentPage = computed(() => {
   if (typeof props.currentPage === 'number') return props.currentPage
-  if (typeof props.current === 'number') return props.current
-  if (props.modelValue != null) {
-    if (typeof props.modelValue === 'number') return props.modelValue
-    return props.modelValue.page || 1
-  }
+  if (typeof props.modelValue === 'number') return props.modelValue
   return 1
 })
 
-const computedPageSize = computed(() => {
-  if (typeof props.pageSize === 'number') return props.pageSize
-  if (props.modelValue != null && typeof props.modelValue === 'object') {
-    return props.modelValue.size || 20
-  }
-  return 20
-})
+const computedPageSize = computed(() => (typeof props.pageSize === 'number' ? props.pageSize : 20))
 
 const pageCount = computed(() =>
   Math.max(1, Math.ceil((props.total || 0) / computedPageSize.value))
@@ -214,17 +200,13 @@ const pagerList = computed(() => {
   return list
 })
 
-// ─── 同步事件） ───
+// ─── 同步事件 ───
 function emitCurrent(page, type) {
   page = Math.max(1, Math.min(page, pageCount.value))
   if (page === currentPage.value && type !== 'init') return
   emit('update:currentPage', page)
-  emit('update:current', page)
-  if (props.modelValue != null) {
-    emit(
-      'update:modelValue',
-      typeof props.modelValue === 'number' ? page : { page, size: computedPageSize.value }
-    )
+  if (typeof props.modelValue === 'number') {
+    emit('update:modelValue', page)
   }
   emit('current-change', page)
   emit('change', { current: page, pageSize: computedPageSize.value })
@@ -234,9 +216,6 @@ function emitCurrent(page, type) {
 
 function emitSize(size) {
   emit('update:pageSize', size)
-  if (props.modelValue != null && typeof props.modelValue === 'object') {
-    emit('update:modelValue', { page: currentPage.value, size })
-  }
   emit('size-change', size)
   emit('change', { current: currentPage.value, pageSize: size })
 }

@@ -130,6 +130,11 @@
   font-size: var(--eb-font-size-xs);
   color: var(--eb-text-color-placeholder);
 }
+.eb-command-palette__footer > span {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--eb-space-1);
+}
 .eb-command-palette__kbd {
   flex-shrink: 0;
   font-family: inherit;

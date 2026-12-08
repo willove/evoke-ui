@@ -101,6 +101,111 @@ import '@wil-works/evoke-charts/styles'
 }
 ```
 
+## NG 组合组件
+
+NG 提供六个只负责结构的组合组件，不替代基础组件，也不拥有业务数据：
+
+- `EbAppShell`：应用壳。浮层窗口、可分组可嵌套的侧栏导航、顶栏（返回 / 面包屑 / 搜索 / 页面动作 / 主操作）与内容区。
+- `EbDataWorkspace`：任务工作区。页头、挂件区、视图切换、筛选、选择栏、加载 / 空 / 异常状态与上下文面板；桌面宽度下面板停靠在右侧，页头到主内容整体让位。
+- `EbInspector`：上下文面板。桌面停靠在内容区右侧，窄屏转为抽屉；Esc 关闭后焦点回到触发元素。
+- `EbWidget`：挂件卡。图标标题、可选说明与右上角的放大、更多，正文自行填充。
+- `EbBoard`：分列看板。列头与列体；每排列数随容器宽度决定，放不下的列整列滚动。
+- `EbBoardCard`：看板卡片。编号与优先级、标题与补充信息、上级、截止、负责人与评论日期，点击即选中。
+
+在 `<html>` 上加 `eb-ng-theme` 类后，页面进入 NG 外观：主按钮为石墨黑，紫色只用于链接、焦点、选中与数据图形；字号、圆角、阴影、控件高度与动效时长整体换到 NG 刻度。明暗主题与紧凑密度照常切换，不加这个类时组件保持原样：
+
+```js
+document.documentElement.classList.add('eb-ng-theme')
+```
+
+```vue
+<eb-app-shell
+  title="Evoke Business"
+  subtitle="积云数合"
+  active-menu="/orders"
+  active-title="订单审批"
+  show-back
+  @search="commandVisible = true"
+>
+  <template #topbar-primary>
+    <eb-button type="primary" @click="createVisible = true">新建订单</eb-button>
+  </template>
+
+  <eb-data-workspace
+    ref="workspace"
+    title="订单审批"
+    :state="state"
+    :widgets-expanded="expandedWidget !== ''"
+    @retry="load"
+  >
+    <template #views>
+      <eb-segmented v-model="view" :options="viewOptions" />
+    </template>
+
+    <template #widgets>
+      <eb-widget
+        class="is-wide"
+        title="近两周走势"
+        icon="line-chart"
+        flush
+        expandable
+        :expanded="expandedWidget === 'trend'"
+        @expand="expandedWidget = expandedWidget ? '' : 'trend'"
+      >
+        <eb-chart :options="trendOptions" height="100%" />
+      </eb-widget>
+    </template>
+
+    <eb-board :columns="columns">
+      <eb-board-card
+        v-for="order in orders"
+        :key="order.id"
+        :title="order.customer"
+        :aside="formatAmount(order.amount)"
+        :priority="order.priority"
+        :parent="order.project"
+        :due="order.due"
+        :assignees="order.assignees"
+        :selected="order.id === currentId"
+        @click="openOrder(order)"
+      />
+    </eb-board>
+
+    <template #inspector>
+      <order-detail :order="currentOrder" />
+    </template>
+  </eb-data-workspace>
+</eb-app-shell>
+```
+
+```js
+function openOrder(order) {
+  currentId.value = order.id
+  workspace.value.openInspector()
+}
+```
+
+包还提供机器可读的组件契约与场景配方，可直接导入：
+
+```js
+import registry from '@wil-works/evoke-business-ui/ng/components.json' with { type: 'json' }
+import recipe from '@wil-works/evoke-business-ui/ng/recipes/order-approval.json' with { type: 'json' }
+```
+
+契约覆盖组件用途、适用与不适用场景、槽位、事件、状态、令牌、无障碍要求与禁用搭配；配方给出页面结构、数据形状、状态矩阵、键盘路径与验收清单。
+
+挂件与看板卡片另有一种叠纸外观：挂件底部探出一截更窄的底纸，看板卡片顶部露出一截纸边。默认不带，开关不改动布局。
+
+```js
+import { setStacked, isStacked } from '@wil-works/evoke-business-ui'
+
+setStacked(!isStacked()) // 全局：写入或移除 html[data-eb-ng-stack="on"]
+```
+
+也可以只在一个范围内打开：给 `eb-data-workspace` 或 `eb-board` 传 `stacked`。单个 `eb-widget`、`eb-board-card` 的 `stacked` 是三态——传 `true` 强制开，传 `false` 强制关，不传时跟随外层。
+
+叠纸只是一种外观。要一摞能翻、能抽的卡片，用 `EbStack`：顶卡可以点击，也可以用 `Tab` 聚焦后按 `Enter` 换下一张，支持悬停揭开与逐张移除。
+
 ## 运行环境
 
 - Vue `^3.5`，现代浏览器（Chrome / Edge / Safari / Firefox 近两年版本）

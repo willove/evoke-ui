@@ -15,13 +15,13 @@ describe('完整图标库（Remix 全量原生命名）', () => {
     expect(remixFullPaths['close-circle-fill']).toBeDefined()
   })
 
-  it('注册后原生命名经同步 API 解析，核心兼容名不受影响', () => {
+  it('注册后原生命名经同步 API 解析，核心集图标不受影响', () => {
     registerFullIcons(remixFullPaths)
     expect(isFullIconsLoaded()).toBe(true)
     expect(getIconByNameSync('checkbox-multiple-line')).toBeDefined()
-    // 核心集历史兼容别名继续可用
+    // 核心集 kebab-case 名称继续可用
     expect(getIconByNameSync('caret-right')).toBeDefined()
-    expect(getIconByNameSync('CircleCheckFilled')).toBeDefined()
+    expect(getIconByNameSync('circle-check-filled')).toBeDefined()
   })
 
   it('getIconNames("full") 返回全量键；all 计算包含全量', () => {

@@ -42,7 +42,11 @@
   background: transparent;
   color: var(--eb-text-color-regular);
   cursor: pointer;
-  transition: all var(--eb-duration-fast) var(--eb-ease-out);
+  transition:
+    border-color var(--eb-duration-fast) var(--eb-ease-out),
+    color var(--eb-duration-fast) var(--eb-ease-out),
+    background-color var(--eb-duration-fast) var(--eb-ease-out),
+    opacity var(--eb-duration-fast) var(--eb-ease-out);
 }
 .eb-calendar__nav-btn:hover {
   border-color: var(--eb-color-primary);

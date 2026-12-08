@@ -50,32 +50,34 @@
     background-color var(--eb-duration-fast) var(--eb-ease-out);
 }
 
-/* 对勾（伪元素绘制） */
+/* 对勾（伪元素绘制）：按方格的中心定位，方格尺寸变了勾也跟着居中。
+   勾的下端是折角的实心顶点、上端是斜切的笔尖，墨迹整体偏下，所以再上提 1px 让墨迹居中 */
 .eb-checkbox.eb-checkbox .eb-checkbox__inner::after {
   content: '';
   position: absolute;
-  left: 4px;
-  top: 1px;
-  width: 3px;
+  top: calc(50% - 1.5px);
+  left: 50%;
+  width: 3.5px;
   height: 7px;
   border: 1.5px solid #fff;
   border-top: 0;
   border-left: 0;
-  transform: rotate(45deg) scaleY(0);
+  transform: translate(-50%, -50%) rotate(45deg) scaleY(0);
   transform-origin: center;
   transition: transform var(--eb-duration-fast) var(--eb-ease-out);
 }
 
-/* indeterminate 横线 */
+/* indeterminate 横线：居中的一小段，两侧留白与对勾相当 */
 .eb-checkbox.eb-checkbox .eb-checkbox__input.is-indeterminate .eb-checkbox__inner::before {
   content: '';
   position: absolute;
-  left: 0;
-  right: 0;
   top: 50%;
+  left: 50%;
+  width: 8px;
   height: 2px;
+  border-radius: 1px;
   background-color: #fff;
-  transform: translateY(-50%);
+  transform: translate(-50%, -50%);
 }
 
 .eb-checkbox.eb-checkbox .eb-checkbox__input.is-checked .eb-checkbox__inner,
@@ -84,7 +86,7 @@
   border-color: var(--eb-color-primary);
 }
 .eb-checkbox.eb-checkbox .eb-checkbox__input.is-checked .eb-checkbox__inner::after {
-  transform: rotate(45deg) scaleY(1);
+  transform: translate(-50%, -50%) rotate(45deg) scaleY(1);
 }
 
 .eb-checkbox.eb-checkbox .eb-checkbox__input.is-disabled .eb-checkbox__inner {

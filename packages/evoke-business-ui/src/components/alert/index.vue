@@ -2,7 +2,7 @@
   <transition name="eb-alert-fade">
     <div
       v-if="visible"
-      class="eb-alert eb-alert"
+      class="eb-alert"
       :class="[`eb-alert--${effect}`, `eb-alert--${typeClass}`, { 'is-center': center }]"
       role="alert"
     >

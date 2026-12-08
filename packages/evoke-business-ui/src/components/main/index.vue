@@ -1,5 +1,5 @@
 <template>
-  <component :is="tag" class="eb-main eb-main">
+  <component :is="tag" class="eb-main">
     <slot />
   </component>
 </template>

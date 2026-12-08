@@ -3,6 +3,7 @@ import { mount } from '@vue/test-utils'
 import { defineComponent, h, ref } from 'vue'
 import EbDatePicker from '../src/components/date-picker/index.vue'
 import { dayjs } from '../src/components/date-picker/utils'
+import { setPlatform } from '../src/composables/usePlatform'
 
 const Harness = defineComponent({
   name: 'DatePickerHarness',
@@ -61,9 +62,8 @@ afterEach(() => {
 })
 
 describe('EbDatePicker 渲染契约', () => {
-  it('单值编辑器双 class + eb-input 同构 DOM', () => {
+  it('单值编辑器与 eb-input 同构 DOM', () => {
     const { wrapper } = mountPicker()
-    expect(wrapper.classes()).toContain('eb-date-editor')
     expect(wrapper.classes()).toContain('eb-date-editor')
     expect(wrapper.find('.eb-input__wrapper').exists()).toBe(true)
     expect(wrapper.find('.eb-input__inner').exists()).toBe(true)
@@ -707,5 +707,51 @@ describe('EbDatePicker 键盘导航与 aria', () => {
       dayjs().format('YYYY-MM-DD'),
       dayjs().add(7, 'day').format('YYYY-MM-DD'),
     ])
+  })
+})
+
+describe('EbDatePicker 移动端底部面板', () => {
+  afterEach(() => {
+    setPlatform('auto')
+  })
+
+  it('底部面板沿用浮层的面板样式作用域，日历网格完整', async () => {
+    setPlatform('mobile')
+    const { wrapper } = mountPicker()
+    await openPanel(wrapper)
+    const sheet = document.querySelector('.eb-picker__sheet-mask')
+    expect(sheet).toBeTruthy()
+    // 移动端不出桌面浮层
+    expect(document.querySelector('.eb-popper:not(.eb-picker__sheet-panel)')).toBeNull()
+    const scope = sheet.querySelector('.eb-picker__sheet-panel')
+    // 面板内部的规则都挂在 .eb-picker__popper 下，底部面板必须带同一个作用域类
+    expect(scope.classList.contains('eb-picker__popper')).toBe(true)
+    expect(scope.querySelector('.eb-picker-panel.eb-date-picker')).toBeTruthy()
+    expect(scope.querySelectorAll('.eb-date-table td').length).toBe(42)
+    expect(scope.querySelectorAll('.eb-date-table th').length).toBe(7)
+    expect(scope.querySelector('.eb-date-picker__header-label')).toBeTruthy()
+    expect(scope.querySelector('.eb-picker-panel__icon-btn')).toBeTruthy()
+    expect(sheet.querySelector('.eb-picker__sheet-head .eb-icon')).toBeTruthy()
+  })
+
+  it('底部面板里点选日期照常输出', async () => {
+    setPlatform('mobile')
+    const { wrapper, picker } = mountPicker()
+    await openPanel(wrapper)
+    dayCell(dayjs().date()).click()
+    await flush()
+    const emitted = picker().emitted('update:modelValue')
+    expect(emitted).toBeTruthy()
+    expect(dayjs(emitted[emitted.length - 1][0]).format('YYYY-MM-DD')).toBe(dayjs().format('YYYY-MM-DD'))
+  })
+
+  it('区间在底部面板里同样完整渲染', async () => {
+    setPlatform('mobile')
+    const { wrapper } = mountPicker({ type: 'daterange' })
+    await openPanel(wrapper)
+    const scope = document.querySelector('.eb-picker__sheet-mask .eb-picker__sheet-panel')
+    expect(scope.classList.contains('eb-picker__popper')).toBe(true)
+    expect(scope.querySelectorAll('.eb-date-table').length).toBe(2)
+    expect(scope.querySelectorAll('.eb-date-table td').length).toBe(84)
   })
 })

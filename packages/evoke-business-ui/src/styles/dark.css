@@ -116,6 +116,9 @@ html.dark {
   --eb-disabled-text-color:   var(--eb-text-color-placeholder);
   --eb-disabled-border-color: var(--eb-border-color-light);
 
+  /* 加载遮罩：暗色下用黑，浅色下是白 */
+  --eb-mask-color:            rgba(0, 0, 0, 0.5);
+
   --eb-box-shadow:            0 1px 2px rgba(0,0,0,.2);
   --eb-box-shadow-light:      0 1px 2px rgba(0,0,0,.15);
   --eb-box-shadow-lighter:    none;

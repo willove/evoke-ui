@@ -2,6 +2,7 @@
 
 .eb-carousel.eb-carousel {
   position: relative;
+  width: 100%;
 }
 
 .eb-carousel.eb-carousel .eb-carousel__container {
@@ -58,12 +59,21 @@
   transform: translateX(-50%);
   z-index: 10;
   display: flex;
+  align-items: center;
   margin: 0;
   padding: 0;
   list-style: none;
   color: inherit;
   font-size: inherit;
   line-height: inherit;
+}
+.eb-carousel.eb-carousel .eb-carousel__indicators.is-outside {
+  position: static;
+  left: auto;
+  bottom: auto;
+  transform: none;
+  justify-content: center;
+  margin-top: var(--eb-space-2);
 }
 .eb-carousel.eb-carousel.eb-carousel--vertical .eb-carousel__indicators {
   left: auto;
@@ -73,30 +83,61 @@
   transform: translateY(-50%);
   flex-direction: column;
 }
+.eb-carousel.eb-carousel.eb-carousel--vertical .eb-carousel__indicators.is-outside {
+  position: static;
+  top: auto;
+  right: auto;
+  transform: none;
+  flex-direction: row;
+  justify-content: center;
+  margin-top: var(--eb-space-2);
+}
 
 .eb-carousel.eb-carousel .eb-carousel__indicator {
-  padding: var(--eb-space-2) var(--eb-space-1);
-  cursor: pointer;
+  padding: 0;
+  margin: 0;
   color: inherit;
   font-size: inherit;
   line-height: inherit;
 }
+/* 按钮本身承接完整热区，细条由伪元素绘制，既保留轻量线条又方便点击选中 */
 .eb-carousel.eb-carousel .eb-carousel__button {
-  display: block;
-  width: 30px;
-  height: 2px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 22px;
   padding: 0;
   border: none;
-  background-color: var(--eb-text-color-placeholder);
-  opacity: 0.48;
+  background: transparent;
   cursor: pointer;
+  outline: none;
+}
+.eb-carousel.eb-carousel .eb-carousel__button::after {
+  content: '';
+  display: block;
+  width: 24px;
+  height: 3px;
+  border-radius: var(--eb-radius-full);
+  background-color: var(--eb-text-color-placeholder);
+  opacity: 0.45;
   transition: opacity var(--eb-duration-fast) var(--eb-ease-out), background-color var(--eb-duration-fast) var(--eb-ease-out);
 }
-.eb-carousel.eb-carousel.eb-carousel--vertical .eb-carousel__button {
-  width: 2px;
-  height: 30px;
+.eb-carousel.eb-carousel .eb-carousel__button:hover::after {
+  opacity: 0.8;
 }
-.eb-carousel.eb-carousel .eb-carousel__indicator.is-active .eb-carousel__button {
+.eb-carousel.eb-carousel .eb-carousel__button:focus-visible::after {
+  box-shadow: var(--eb-focus-ring);
+}
+.eb-carousel.eb-carousel.eb-carousel--vertical .eb-carousel__indicators:not(.is-outside) .eb-carousel__button {
+  width: 20px;
+  height: 22px;
+}
+.eb-carousel.eb-carousel.eb-carousel--vertical .eb-carousel__indicators:not(.is-outside) .eb-carousel__button::after {
+  width: 3px;
+  height: 16px;
+}
+.eb-carousel.eb-carousel .eb-carousel__indicator.is-active .eb-carousel__button::after {
   opacity: 1;
   background-color: var(--eb-color-primary);
 }

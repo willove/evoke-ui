@@ -9,7 +9,9 @@
 import { onBeforeUnmount, onMounted, useSlots, watch } from 'vue'
 import { useTableContext } from './table-context'
 
-defineOptions({ name: 'EbTableColumn' })
+// 不产出 DOM：显式给出空渲染函数，服务端与客户端都落成一个注释占位。
+// 只写一个注释的模板在生产构建里服务端什么都不输出、客户端却渲染出注释节点，水合会对不上。
+defineOptions({ name: 'EbTableColumn', render: () => null })
 
 const props = defineProps({
   type: {
@@ -135,7 +137,3 @@ onBeforeUnmount(() => {
   ctx?.unregisterColumn?.(column)
 })
 </script>
-
-<template>
-  <!-- 列组件不产出 DOM（插槽由 Table 经 scope 调用） -->
-</template>

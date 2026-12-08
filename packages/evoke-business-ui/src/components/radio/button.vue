@@ -1,6 +1,6 @@
 <template>
   <label
-    class="eb-radio-button eb-radio-button"
+    class="eb-radio-button"
     :class="[sizeClass, { 'is-active': isChecked, 'is-disabled': isDisabled }]"
     role="radio"
     :aria-checked="isChecked"

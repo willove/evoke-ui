@@ -1,5 +1,5 @@
 <template>
-  <div class="eb-anchor eb-anchor" :class="{ 'is-marker': showMarker }">
+  <div class="eb-anchor" :class="{ 'is-marker': showMarker }">
     <div class="eb-anchor__list" ref="listRef" :style="markerStyle">
       <slot />
     </div>
@@ -58,20 +58,46 @@ function getScrollTop() {
   return scrollContainer === window ? window.scrollY : scrollContainer.scrollTop
 }
 
-function getSectionTop(href) {
+/** 目标区块顶部距滚动容器视口顶部的当前偏移（随滚动实时变化） */
+function getSectionViewportTop(href) {
   const el = document.querySelector(href)
   if (!el) return null
   const containerTop =
     scrollContainer === window ? 0 : scrollContainer.getBoundingClientRect().top
-  return el.getBoundingClientRect().top - containerTop + getScrollTop()
+  return el.getBoundingClientRect().top - containerTop
+}
+
+function isAtBottom() {
+  if (!scrollContainer || !inBrowser()) return false
+  if (scrollContainer === window) {
+    const doc = document.documentElement
+    return window.scrollY > 0 && window.scrollY + window.innerHeight >= doc.scrollHeight - 2
+  }
+  return (
+    scrollContainer.scrollTop > 0
+    && scrollContainer.scrollTop + scrollContainer.clientHeight >= scrollContainer.scrollHeight - 2
+  )
 }
 
 function computeCurrent() {
   if (!links.value.length || !inBrowser()) return
   let current = ''
-  for (const link of links.value) {
-    const top = getSectionTop(link.href)
-    if (top != null && top <= props.offsetTop + props.bound) current = link.href
+  if (isAtBottom()) {
+    for (let i = links.value.length - 1; i >= 0; i--) {
+      if (document.querySelector(links.value[i].href)) {
+        current = links.value[i].href
+        break
+      }
+    }
+  } else {
+    for (const link of links.value) {
+      const top = getSectionViewportTop(link.href)
+      if (top != null && top <= props.offsetTop + props.bound) current = link.href
+    }
+    if (!current) {
+      const first = links.value.find((l) => document.querySelector(l.href))
+      if (first) current = first.href
+    }
   }
   if (current !== currentHref.value) {
     currentHref.value = current
@@ -81,9 +107,9 @@ function computeCurrent() {
 
 function scrollTo(href, emitClick = false) {
   if (!inBrowser()) return
-  const el = document.querySelector(href)
-  if (!el) return
-  const top = getSectionTop(href) - props.offsetTop
+  const offsetTop = getSectionViewportTop(href)
+  if (offsetTop == null) return
+  const top = offsetTop + getScrollTop() - props.offsetTop
   const options = { top: Math.max(top, 0), behavior: props.smooth ? 'smooth' : 'auto' }
   if (scrollContainer === window) window.scrollTo(options)
   else scrollContainer.scrollTo(options)

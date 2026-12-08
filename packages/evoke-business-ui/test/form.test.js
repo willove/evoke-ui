@@ -25,17 +25,15 @@ function createFormHarness(model, rules, props = {}) {
 }
 
 describe('EbForm/EbFormItem 渲染契约', () => {
-  it('form 双 class + label 位置修饰类', () => {
+  it('form label 位置修饰类', () => {
     const wrapper = mount(EbForm, { slots: { default: () => null } })
-    expect(wrapper.classes()).toContain('eb-form')
     expect(wrapper.classes()).toContain('eb-form')
     expect(wrapper.classes()).toContain('eb-form--label-right')
     expect(mount(EbForm, { props: { labelPosition: 'top' } }).classes()).toContain('eb-form--label-top')
   })
 
-  it('item 双 class + label/content 结构', () => {
+  it('item label/content 结构', () => {
     const wrapper = mount(EbFormItem, { props: { label: '名称', prop: 'name' } })
-    expect(wrapper.classes()).toContain('eb-form-item')
     expect(wrapper.classes()).toContain('eb-form-item')
     expect(wrapper.find('.eb-form-item__label').text()).toBe('名称')
     expect(wrapper.find('.eb-form-item__content').exists()).toBe(true)

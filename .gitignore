@@ -10,8 +10,11 @@ dist/
 scripts/.env.deploy
 
 # VitePress：只忽略构建产物与缓存，config / theme / 插件源码必须进 git
+# （*-ng 是 NG 外观站点的那一份，挂在站点的 /ng/ 下）
 **/.vitepress/cache/
 **/.vitepress/dist/
+**/.vitepress/cache-ng/
+**/.vitepress/dist-ng/
 
 # AI 工具工作目录（会话状态 / 记忆 / 缓存 / 计划，不随仓库发布）
 #
@@ -65,6 +68,9 @@ coverage/
 .zcode/
 
 plans/
+
+# NG 换肤/评审过程对照图（体量约 26MB，本地保留供核对，不进 git 历史；11 张正式参考页图 01..11-*.png 正常入库）
+docs/ng/reference/skin-*/
 
 # pnpm 本地 store（自建 store-dir 时不要入库）
 .pnpm-store/

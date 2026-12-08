@@ -19,29 +19,32 @@
       </button>
     </div>
 
-    <div class="eb-picker-panel__body-wrapper">
-      <div class="eb-picker-panel__body">
-        <!-- datetime：时间头 -->
-        <div v-if="showTime" class="eb-date-picker__time-header">
-          <span class="eb-date-picker__editor-wrap">
-            <input
-              class="eb-date-picker__editor"
-              :value="dateText"
-              readonly
-            />
-          </span>
-          <span class="eb-date-picker__editor-wrap">
-            <button
-              type="button"
-              class="eb-date-picker__editor eb-date-picker__time-btn"
-              @click="timePanelVisible = !timePanelVisible"
-            >
-              {{ timeText }}
-            </button>
-          </span>
-        </div>
+    <div class="eb-picker-panel__main">
+      <!-- datetime：时间头（桌面端横跨日历与右侧时间栏，时间读数正对右侧滚轮） -->
+      <div v-if="showTime" class="eb-date-picker__time-header" :class="{ 'is-side': sideTime }">
+        <span class="eb-date-picker__editor-wrap eb-date-picker__date-wrap">
+          <input
+            class="eb-date-picker__editor"
+            :value="dateText"
+            :placeholder="t('datepicker.selectDate')"
+            readonly
+          />
+        </span>
+        <span class="eb-date-picker__editor-wrap eb-date-picker__time-wrap">
+          <button
+            type="button"
+            class="eb-date-picker__editor eb-date-picker__time-btn"
+            :class="{ 'is-open': sideTime || timePanelVisible }"
+            @click="toggleTimePanel"
+          >
+            {{ timeText }}
+          </button>
+        </span>
+      </div>
 
-        <!-- 头部导航 -->
+      <div class="eb-picker-panel__body-wrapper">
+        <div class="eb-picker-panel__body">
+          <!-- 头部导航 -->
         <div class="eb-date-picker__header eb-date-picker__header--bordered">
           <button
             type="button"
@@ -91,7 +94,7 @@
         </div>
 
         <!-- 内容区 -->
-        <div class="eb-picker-panel__content">
+        <div class="eb-picker-panel__content" :class="{ 'is-time-visible': !sideTime && timePanelVisible }">
           <basic-date-table
             v-if="currentView === 'date'"
             ref="dateTableRef"
@@ -124,17 +127,26 @@
             :disabled-date="disabledDate"
             @pick="handleYearPick"
           />
+          <!-- 移动端窄屏：时间滚轮在日历区切换显示 -->
+          <div v-if="!sideTime && timePanelVisible" class="eb-date-picker__time-dropdown">
+            <time-panel
+              :model-value="timeValue"
+              @pick="handleTimePick"
+              @confirm="confirmTime"
+              @cancel="timePanelVisible = false"
+            />
+          </div>
         </div>
+      </div>
 
-        <!-- 时间滚轮 -->
-        <div v-if="timePanelVisible" class="eb-date-picker__time-dropdown">
-          <time-panel
-            :model-value="timeValue"
-            @pick="handleTimePick"
-            @confirm="confirmTime"
-            @cancel="timePanelVisible = false"
-          />
-        </div>
+      <!-- 桌面端 datetime：时间滚轮常驻并排在日历右侧，选日期与调时间同屏互不遮挡 -->
+      <div v-if="sideTime" class="eb-date-picker__time-side">
+        <time-panel
+          :model-value="timeValue"
+          :show-footer="false"
+          @pick="handleTimePick"
+        />
+      </div>
       </div>
     </div>
 
@@ -170,6 +182,7 @@ import BasicYearTable from './basic-year-table.vue'
 import TimePanel from './time-panel.vue'
 import { dayjs, applyDefaultTime, startOfWeekMon } from './utils'
 import { useLocale } from '../../composables/useLocale'
+import { usePlatform } from '../../composables/usePlatform'
 
 defineOptions({ name: 'EbPanelDate' })
 
@@ -190,8 +203,15 @@ const props = defineProps({
 const emit = defineEmits(['pick', 'confirm', 'shortcut', 'esc'])
 
 const { t, locale } = useLocale()
+const { isMobile } = usePlatform()
 
 const showTime = computed(() => props.type === 'datetime')
+const sideTime = computed(() => showTime.value && !isMobile.value)
+
+function toggleTimePanel() {
+  if (sideTime.value) return
+  timePanelVisible.value = !timePanelVisible.value
+}
 
 const viewDate = ref(dayjs())
 const currentView = ref(

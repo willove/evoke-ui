@@ -1,5 +1,5 @@
 <template>
-  <div class="eb-collapse eb-collapse" role="presentation">
+  <div class="eb-collapse" role="presentation">
     <slot />
   </div>
 </template>

@@ -1,6 +1,6 @@
 <template>
   <span
-    class="eb-avatar eb-avatar"
+    class="eb-avatar"
     :class="[`eb-avatar--${resolvedShape}`, sizeClass, { 'is-loaded': loaded, 'is-error': errored }]"
     :style="avatarStyle"
   >

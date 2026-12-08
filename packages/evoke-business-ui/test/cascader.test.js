@@ -68,9 +68,8 @@ afterEach(() => {
 })
 
 describe('EbCascader 渲染契约', () => {
-  it('双 class + 编辑器结构 + placeholder', () => {
+  it('编辑器结构 + placeholder', () => {
     const { wrapper } = mountCascader()
-    expect(wrapper.classes()).toContain('eb-cascader')
     expect(wrapper.classes()).toContain('eb-cascader')
     expect(wrapper.find('.eb-input__wrapper').exists()).toBe(true)
     expect(wrapper.find('.eb-cascader__placeholder').text()).toBe('请选择')

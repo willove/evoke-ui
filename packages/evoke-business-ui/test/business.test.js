@@ -11,17 +11,18 @@ import EbImportExportPanel from '../src/components/import-export-panel/index.vue
 import EbAuditTimeline from '../src/components/audit-timeline/index.vue'
 import EbColumnSettings from '../src/components/column-settings/index.vue'
 
-describe('图表组件双注册名', () => {
-  it('EvChart 与 EbChart 指向同一引擎组件', () => {
+describe('图表组件注册名', () => {
+  it('对外仅注册 EbChart，不再双注册图表引擎原名', () => {
     expect(ebComponents.EbChart).toBeTruthy()
-    expect(ebComponents.EvChart).toBe(ebComponents.EbChart)
+    const chartKeys = Object.keys(ebComponents).filter((k) => k.endsWith('Chart'))
+    expect(chartKeys).toEqual(['EbChart'])
   })
 
-  it('install 后模板可解析 <ev-chart> 与 <eb-chart>', () => {
+  it('install 后模板可解析 <eb-chart>', () => {
     const app = createApp({ template: '<div />' })
     app.use(EvokeBusinessUI)
-    expect(app.component('EvChart')).toBeTruthy()
-    expect(app.component('EvChart')).toBe(app.component('EbChart'))
+    expect(app.component('EbChart')).toBeTruthy()
+    expect(Object.keys(app._context.components).filter((k) => k.endsWith('Chart'))).toEqual(['EbChart'])
     app.unmount()
   })
 })
@@ -224,8 +225,8 @@ describe('EbDataTable', () => {
     const wrapper = mountTable({ page: 1, pageSize: 10 })
     await nextTick()
     const pagination = wrapper.findComponent({ name: 'EbPagination' })
-    // 触发分页组件的对象值更新
-    pagination.vm.$emit('update:modelValue', { page: 3, size: 20 })
+    // 触发分页组件的 change 更新
+    pagination.vm.$emit('change', { current: 3, pageSize: 20 })
     await nextTick()
     expect(wrapper.emitted('update:page')[0][0]).toBe(3)
     expect(wrapper.emitted('update:pageSize')[0][0]).toBe(20)

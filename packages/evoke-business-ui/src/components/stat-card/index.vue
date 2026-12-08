@@ -9,9 +9,24 @@
       <div class="eb-stat-card__label">
         <slot name="label">{{ label }}</slot>
       </div>
-      <div class="eb-stat-card__value">
+      <div class="eb-stat-card__value" :class="{ 'is-flip': isRollActive }">
         <slot name="value">
-          <span class="eb-stat-card__value-inner">{{ displayValue }}</span>
+          <span class="eb-stat-card__value-inner">
+            <template v-if="isRollActive">
+              <span class="eb-stat-card__sr">{{ displayValue }}</span>
+              <span class="eb-stat-card__machine" aria-hidden="true">
+                <template v-for="t in digitTokens" :key="t.key">
+                  <span v-if="t.digit == null" class="eb-stat-card__char">{{ t.char }}</span>
+                  <span v-else class="eb-stat-card__cell">&#8203;<span
+                    class="eb-stat-card__roll"
+                    :class="{ 'is-instant': instant }"
+                    :style="rollStyle(t)"
+                  ><span v-for="n in ROLL_ROWS" :key="n" class="eb-stat-card__row">{{ (n - 1) % 10 }}</span></span></span>
+                </template>
+              </span>
+            </template>
+            <template v-else>{{ displayValue }}</template>
+          </span>
           <span v-if="suffix" class="eb-stat-card__suffix">{{ suffix }}</span>
         </slot>
       </div>
@@ -32,10 +47,14 @@
 <script setup>
 /**
  * EbStatCard — 指标卡
- * countUp 数值滚动动画（easeOutExpo，rAF 在生命周期/事件内启动）；icon/label/value/trend 插槽
+ * countUp 默认开启按位翻动：数值变更时仅变动的数位上下滚轮，未变动的位与符号保持静止；
+ * 兼容千分位数字与格式化字符串（如 '8,641'、'¥12,300'），纯文本（无数字位）原样静态展示。
  */
-import { ref, watch, onMounted, onBeforeUnmount, nextTick } from 'vue'
+import { computed } from 'vue'
 import EbIcon from '../icon/index.vue'
+import { useDigitRoll } from '../../composables/useDigitRoll'
+
+defineOptions({ name: 'EbStatCard' })
 
 const props = defineProps({
   label: { type: String, default: '' },
@@ -47,74 +66,29 @@ const props = defineProps({
     validator: (v) => ['primary', 'success', 'warning', 'danger', 'info'].includes(v),
   },
   trend: { type: Number, default: undefined },
+  /** 数值变化时按位翻动（开启时数字默认带千分位格式，字符串原样展示并按位翻动其中的数字） */
   countUp: { type: Boolean, default: true },
-  countDuration: { type: Number, default: 800 },
+  /** 翻动过渡时长（ms） */
+  countDuration: { type: Number, default: 360 },
   suffix: { type: String, default: '' },
 })
 
-const displayValue = ref(props.value ?? 0)
-let rafId = null
-
-// 数值滚动动画：从 0 到目标值（easeOutExpo）
-function animateCountUp(target, duration) {
-  const startTime = performance.now()
-  const isDecimal = target % 1 !== 0
-  const decimals = isDecimal ? target.toString().split('.')[1]?.length || 0 : 0
-
-  if (rafId !== null) cancelAnimationFrame(rafId)
-
-  function tick(now) {
-    const elapsed = now - startTime
-    const progress = Math.min(elapsed / duration, 1)
-    const eased = progress === 1 ? 1 : 1 - Math.pow(2, -10 * progress)
-    const current = target * eased
-
-    displayValue.value = decimals > 0 ? current.toFixed(decimals) : Math.round(current).toLocaleString()
-
-    if (progress < 1) {
-      rafId = requestAnimationFrame(tick)
-    } else {
-      displayValue.value = isDecimal ? target : target.toLocaleString()
-      rafId = null
-    }
+const displayValue = computed(() => {
+  const v = props.value
+  if (v == null) return '0'
+  if (typeof v === 'number' && !Number.isNaN(v)) {
+    return props.countUp ? v.toLocaleString() : String(v)
   }
-
-  rafId = requestAnimationFrame(tick)
-}
-
-watch(
-  () => props.value,
-  (newVal) => {
-    if (newVal == null) {
-      displayValue.value = 0
-      return
-    }
-    const num = typeof newVal === 'number' ? newVal : parseFloat(newVal)
-    if (isNaN(num)) {
-      displayValue.value = newVal
-      return
-    }
-    if (props.countUp) {
-      animateCountUp(num, props.countDuration)
-    } else {
-      displayValue.value = typeof newVal === 'number' ? newVal.toLocaleString() : newVal
-    }
-  },
-)
-
-onMounted(() => {
-  if (props.value != null && props.countUp) {
-    nextTick(() => {
-      const num = typeof props.value === 'number' ? props.value : parseFloat(props.value)
-      if (!isNaN(num)) {
-        displayValue.value = 0
-        animateCountUp(num, props.countDuration)
-      }
-    })
-  }
+  return String(v)
 })
-onBeforeUnmount(() => {
-  if (rafId !== null) cancelAnimationFrame(rafId)
+
+const hasDigit = computed(() => /\d/.test(displayValue.value))
+const isRollActive = computed(() => props.countUp && hasDigit.value)
+
+const { digitTokens, instant, rollStyle, ROLL_ROWS } = useDigitRoll(displayValue, {
+  enabled: () => isRollActive.value,
+  duration: () => props.countDuration,
+  lineVar: '--eb-stat-card-line',
 })
 </script>
 

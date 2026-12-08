@@ -210,10 +210,8 @@
   /* ─── 遮罩 ─── */
   --eb-overlay-color:         rgba(0, 0, 0, 0.5);
   --eb-overlay-color-lighter: rgba(0, 0, 0, 0.3);
-  --eb-mask-color:            rgba(0, 0, 0, 0.5);
-
-  /* ─── 圆角别名（历史引用过渡）─── */
-  --eb-border-radius-base:    var(--eb-radius-md);
+  /* 加载遮罩（表格、数据表格、v-loading 盖在内容上的那一层）：浅色下用白，内容退到后面；暗色重映射成黑 */
+  --eb-mask-color:            rgba(255, 255, 255, 0.7);
 
   /* ─── 阴影 — 极简 ─── */
   --eb-box-shadow:            0 1px 2px rgba(0,0,0,.04);

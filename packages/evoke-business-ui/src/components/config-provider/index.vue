@@ -26,8 +26,8 @@ const props = defineProps({
   size: { type: String, default: 'default' },
   /** 语言包对象（zhCN / en / ja / zhTW，见 locale/） */
   locale: { type: Object, default: undefined },
-  /** 类名前缀（保留扩展位，默认 ev） */
-  namespace: { type: String, default: 'ev' },
+  /** 类名前缀（保留扩展位，默认 eb） */
+  namespace: { type: String, default: 'eb' },
   /** z-index 基准（保留扩展位） */
   zIndex: { type: Number, default: 2000 },
   /** 容器环境：auto（自动探测）/ desktop / mobile——移动端下 Select、DatePicker 等呈现底部弹出形态 */

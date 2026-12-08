@@ -1,5 +1,5 @@
 <template>
-  <div class="eb-color-dropdown eb-color-dropdown" :class="{ 'is-disabled': disabled }">
+  <div class="eb-color-dropdown" :class="{ 'is-disabled': disabled }">
     <div class="eb-color-dropdown__main-wrapper">
       <!-- 饱和度/明度面板 -->
       <div

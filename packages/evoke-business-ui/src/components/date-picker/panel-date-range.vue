@@ -31,6 +31,7 @@
               <button
                 type="button"
                 class="eb-date-picker__editor eb-date-picker__time-btn"
+                :class="{ 'is-open': activeTimePanel === 'left' }"
                 @click="activeTimePanel = activeTimePanel === 'left' ? null : 'left'"
               >{{ startTimeText }}</button>
             </div>
@@ -44,6 +45,7 @@
               <button
                 type="button"
                 class="eb-date-picker__editor eb-date-picker__time-btn"
+                :class="{ 'is-open': activeTimePanel === 'right' }"
                 @click="activeTimePanel = activeTimePanel === 'right' ? null : 'right'"
               >{{ endTimeText }}</button>
             </div>
@@ -51,7 +53,10 @@
         </div>
 
         <!-- 左面板 -->
-        <div class="eb-picker-panel__content eb-date-range-picker__content is-left">
+        <div
+          class="eb-picker-panel__content eb-date-range-picker__content is-left"
+          :class="{ 'is-time-visible': activeTimePanel === 'left' }"
+        >
           <div class="eb-date-range-picker__header">
             <button
               type="button"
@@ -95,10 +100,22 @@
             :disabled-date="disabledDate"
             @pick="handleRangeMonthPick"
           />
+          <!-- 时间滚轮：盖在这一侧的日历上，再点时间收起 -->
+          <div v-if="activeTimePanel === 'left'" class="eb-date-picker__time-dropdown">
+            <time-panel
+              :model-value="startTimeValue"
+              @pick="handleTimePick"
+              @confirm="activeTimePanel = null"
+              @cancel="activeTimePanel = null"
+            />
+          </div>
         </div>
 
         <!-- 右面板 -->
-        <div class="eb-picker-panel__content eb-date-range-picker__content is-right">
+        <div
+          class="eb-picker-panel__content eb-date-range-picker__content is-right"
+          :class="{ 'is-time-visible': activeTimePanel === 'right' }"
+        >
           <div class="eb-date-range-picker__header">
             <div>{{ rightLabel }}</div>
             <button
@@ -141,20 +158,14 @@
             :disabled-date="disabledDate"
             @pick="handleRangeMonthPick"
           />
-        </div>
-
-        <!-- 时间滚轮（datetimerange） -->
-        <div
-          v-if="activeTimePanel"
-          class="eb-date-picker__time-dropdown"
-          :class="activeTimePanel === 'right' ? 'is-right' : 'is-left'"
-        >
-          <time-panel
-            :model-value="activeTimePanel === 'left' ? startTimeValue : endTimeValue"
-            @pick="handleTimePick"
-            @confirm="activeTimePanel = null"
-            @cancel="activeTimePanel = null"
-          />
+          <div v-if="activeTimePanel === 'right'" class="eb-date-picker__time-dropdown">
+            <time-panel
+              :model-value="endTimeValue"
+              @pick="handleTimePick"
+              @confirm="activeTimePanel = null"
+              @cancel="activeTimePanel = null"
+            />
+          </div>
         </div>
       </div>
     </div>

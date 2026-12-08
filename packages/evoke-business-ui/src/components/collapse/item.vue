@@ -1,5 +1,5 @@
 <template>
-  <div class="eb-collapse-item eb-collapse-item" :class="{ 'is-active': isActive, 'is-disabled': disabled }">
+  <div class="eb-collapse-item" :class="{ 'is-active': isActive, 'is-disabled': disabled }">
     <button
       type="button"
       class="eb-collapse-item__header"

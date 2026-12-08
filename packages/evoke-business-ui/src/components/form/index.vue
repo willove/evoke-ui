@@ -1,6 +1,6 @@
 <template>
   <form
-    class="eb-form eb-form"
+    class="eb-form"
     :class="[`eb-form--label-${labelPosition}`, { 'eb-form--inline': inline, 'eb-form--ripple-off': ripple === false }]"
     @submit.prevent="handleSubmit"
   >

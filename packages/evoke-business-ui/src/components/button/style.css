@@ -5,6 +5,7 @@
   justify-content: center;
   align-items: center;
   gap: var(--eb-space-1);
+  box-sizing: border-box;
   height: var(--eb-component-size);
   padding: 8px 15px;
   font-size: var(--eb-font-size-base);

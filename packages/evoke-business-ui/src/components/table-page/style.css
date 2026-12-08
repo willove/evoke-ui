@@ -18,14 +18,16 @@
 .eb-table-page__header-main {
   min-width: 0;
 }
-.eb-table-page__title {
+/* 标题与说明用的是 h3 / p，宿主的全局标题、段落样式（文档站的 .bd-doc h3 等）会盖上来：
+   选择器多带一层类名把权重顶回去，字号、外边距、颜色都由组件自己定 */
+.eb-table-page .eb-table-page__title {
   margin: 0;
   font-size: var(--eb-font-size-lg);
   font-weight: var(--eb-font-weight-semibold);
   color: var(--eb-text-color-primary);
   line-height: var(--eb-line-height-base);
 }
-.eb-table-page__description {
+.eb-table-page .eb-table-page__description {
   margin: var(--eb-space-1) 0 0;
   font-size: var(--eb-font-size-sm);
   color: var(--eb-text-color-secondary);

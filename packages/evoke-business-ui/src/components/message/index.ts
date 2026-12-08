@@ -103,7 +103,6 @@ interface MessageFn {
   error: (message: unknown, options?: MessageOptions | null) => MessageHandle
   /** 关闭全部 */
   close: () => void
-  closeAll: () => void
   /** 当前活动实例数（测试用） */
   _instances: MessageInstance[]
 }
@@ -190,8 +189,6 @@ EbMessage.error = createShortcut('error')
 EbMessage.close = () => {
   ;[...instances].forEach(closeInstance)
 }
-
-EbMessage.closeAll = EbMessage.close
 
 EbMessage._instances = instances
 

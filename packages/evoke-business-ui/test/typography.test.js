@@ -108,6 +108,50 @@ describe('EbAnchor', () => {
     document.getElementById('sec-a')?.remove()
     document.getElementById('sec-b')?.remove()
   })
+
+  it('target 内部容器滚动时按视口相对位置更新当前高亮', async () => {
+    const scroller = document.createElement('div')
+    scroller.id = 'anchor-box'
+    scroller.scrollTo = ({ top }) => { scroller.scrollTop = top }
+    let scrollY = 0
+    Object.defineProperty(scroller, 'scrollTop', { get: () => scrollY, set: (v) => { scrollY = v }, configurable: true })
+    Object.defineProperty(scroller, 'clientHeight', { value: 200, configurable: true })
+    Object.defineProperty(scroller, 'scrollHeight', { value: 600, configurable: true })
+    scroller.getBoundingClientRect = () => ({ top: 100, bottom: 300, left: 0, right: 300, width: 300, height: 200 })
+
+    const secA = document.createElement('div')
+    secA.id = 'box-a'
+    secA.getBoundingClientRect = () => ({ top: 100 - scrollY, bottom: 300 - scrollY, left: 0, right: 300, width: 300, height: 200 })
+    const secB = document.createElement('div')
+    secB.id = 'box-b'
+    secB.getBoundingClientRect = () => ({ top: 300 - scrollY, bottom: 500 - scrollY, left: 0, right: 300, width: 300, height: 200 })
+    scroller.appendChild(secA)
+    scroller.appendChild(secB)
+    document.body.appendChild(scroller)
+
+    const wrapper = mount(
+      defineComponent({
+        components: { EbAnchor, EbAnchorLink },
+        template: `
+          <eb-anchor target="#anchor-box" :offset-top="10">
+            <eb-anchor-link href="#box-a" title="A" />
+            <eb-anchor-link href="#box-b" title="B" />
+          </eb-anchor>
+        `,
+      }),
+      { attachTo: document.body },
+    )
+    await nextTick()
+    expect(wrapper.findAll('.eb-anchor-link')[0].classes()).toContain('is-active')
+
+    scrollY = 200
+    scroller.dispatchEvent(new Event('scroll'))
+    await nextTick()
+    expect(wrapper.findAll('.eb-anchor-link')[1].classes()).toContain('is-active')
+
+    wrapper.unmount()
+    scroller.remove()
+  })
 })
 
 describe('FloatButton Group', () => {
@@ -127,12 +171,13 @@ describe('FloatButton Group', () => {
     wrapper.unmount()
   })
 
-  it('Group：position-type absolute 应用定位样式', () => {
+  it('Group：position-type absolute 应用定位样式与主按钮尺寸令牌', () => {
     const wrapper = mount(EbFloatButtonGroup, {
-      props: { position: { right: 24, bottom: 24 }, positionType: 'absolute' },
+      props: { position: { right: 24, bottom: 24 }, positionType: 'absolute', size: 48, trigger: 'plus' },
     })
     expect(wrapper.attributes('style')).toContain('position: absolute')
     expect(wrapper.attributes('style')).toContain('right: 24px')
+    expect(wrapper.attributes('style')).toContain('--eb-float-btn-size: 48px')
     wrapper.unmount()
   })
 

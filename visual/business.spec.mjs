@@ -12,17 +12,14 @@ const PAGES = [
   ['components-button', '/components/button'],
   ['components-form', '/components/form'],
   ['components-data-table', '/components/data-table'],
-  ['components-menu', '/components/menu'],
-  ['guide-design', '/guide/design'],
   ['chart-embedded', '/chart'],
 ]
 
-// 暗色二轮：代表页各取一张（首页 / 基础组件 / 数据表格 / 规范文档）
+// 暗色二轮：代表页各取一张（首页 / 基础组件 / 数据表格）
 const DARK_PAGES = [
   ['home', '/'],
   ['components-button', '/components/button'],
   ['components-data-table', '/components/data-table'],
-  ['guide-design', '/guide/design'],
 ]
 
 async function shoot(page, path, name) {

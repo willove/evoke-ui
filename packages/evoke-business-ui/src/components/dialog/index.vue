@@ -7,7 +7,7 @@
     >
       <div
         v-if="visible"
-        class="eb-overlay eb-overlay"
+        class="eb-overlay"
         :style="{ zIndex }"
         @click.self="handleOverlayClick"
       >
@@ -17,7 +17,7 @@
           @click.self="handleOverlayClick"
         >
           <div
-            class="eb-dialog eb-dialog"
+            class="eb-dialog"
             :class="[
               sizeClass,
               {
@@ -69,13 +69,13 @@
   >
     <div
       v-if="visible"
-      class="eb-overlay eb-overlay"
+      class="eb-overlay"
       :style="{ zIndex }"
       @click.self="handleOverlayClick"
     >
       <div ref="dialogRef" class="eb-overlay-dialog" @click.self="handleOverlayClick">
         <div
-          class="eb-dialog eb-dialog"
+          class="eb-dialog"
           :class="[{ 'is-fullscreen': fullscreen, 'is-align-center': alignCenter, 'is-draggable': draggable, 'is-glass': glass === true, 'no-glass': glass === false }]"
           :style="dialogStyle"
           role="dialog"

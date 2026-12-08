@@ -1,5 +1,5 @@
 <template>
-  <div class="eb-breadcrumb eb-breadcrumb" :style="gapStyle" aria-label="Breadcrumb">
+  <div class="eb-breadcrumb" :style="gapStyle" aria-label="Breadcrumb">
     <!-- 配置式用法：items 数组 -->
     <template v-if="items?.length">
       <eb-breadcrumb-item v-for="(item, i) in items" :key="i" :to="item.to" :replace="item.replace">

@@ -41,9 +41,8 @@ function checkboxOf(wrapper, label) {
 }
 
 describe('EbTree 渲染契约', () => {
-  it('双 class + 结构 DOM（node/content/expand-icon/label/children）', () => {
+  it('结构 DOM（node/content/expand-icon/label/children）', () => {
     const wrapper = mountTree()
-    expect(wrapper.classes()).toContain('eb-tree')
     expect(wrapper.classes()).toContain('eb-tree')
     expect(wrapper.find('.eb-tree-node').exists()).toBe(true)
     expect(wrapper.find('.eb-tree-node__content').exists()).toBe(true)
@@ -78,10 +77,10 @@ describe('EbTree 渲染契约', () => {
     })
   })
 
-  it('scoped slot 暴露 node（含 data 别名/level）与 data', () => {
+  it('scoped slot 暴露 node（含 raw/level）与 data', () => {
     const wrapper = mountTree(
       { defaultExpandAll: true },
-      { default: ({ node, data }) => h('span', { class: 'custom-label' }, `${node.level}:${data.label}:${node.data.id}`) }
+      { default: ({ node, data }) => h('span', { class: 'custom-label' }, `${node.level}:${data.label}:${node.raw.id}`) }
     )
     const texts = wrapper.findAll('.custom-label').map((n) => n.text())
     expect(texts).toContain('1:一级 1:1')
@@ -251,7 +250,7 @@ describe('EbTree 高亮当前节点', () => {
     await n2.find('.eb-tree-node__content').trigger('click')
     expect(n2.classes()).toContain('is-current')
     expect(wrapper.vm.getCurrentKey()).toBe(2)
-    expect(wrapper.vm.getCurrentNode().data.id).toBe(2)
+    expect(wrapper.vm.getCurrentNode().raw.id).toBe(2)
     expect(wrapper.emitted('current-change')[0][0]).toMatchObject({ id: 2 })
     expect(wrapper.emitted('node-click')[0][0]).toMatchObject({ id: 2 })
   })
@@ -348,11 +347,11 @@ describe('EbTree 键盘导航', () => {
 })
 
 describe('EbTree expose API', () => {
-  it('getNode 返回节点（data 别名/level/isLeaf）', () => {
+  it('getNode 返回节点（raw/level/isLeaf）', () => {
     const wrapper = mountTree()
     const node = wrapper.vm.getNode(11)
-    expect(node.data.label).toBe('二级 1-1')
     expect(node.raw.label).toBe('二级 1-1')
+    expect(node.data).toBeUndefined()
     expect(node.level).toBe(2)
     expect(node.isLeaf).toBe(false)
     expect(wrapper.vm.getNode(999)).toBeNull()
@@ -387,10 +386,10 @@ describe('EbTree lazy 加载', () => {
     })
   }
 
-  it('挂载时加载根级（虚拟根 level 0 / data null）', async () => {
+  it('挂载时加载根级（虚拟根 level 0 / raw null）', async () => {
     const loadCalls = []
     const wrapper = mountLazy((node, resolve) => {
-      loadCalls.push({ level: node.level, data: node.data })
+      loadCalls.push({ level: node.level, raw: node.raw })
       resolve([
         { id: 1, label: 'lazy-1', isLeaf: false },
         { id: 2, label: 'lazy-2', isLeaf: true },
@@ -398,7 +397,7 @@ describe('EbTree lazy 加载', () => {
     })
     await new Promise((r) => setTimeout(r, 10))
     expect(loadCalls[0].level).toBe(0)
-    expect(loadCalls[0].data).toBeNull()
+    expect(loadCalls[0].raw).toBeNull()
     const labels = wrapper.findAll('.eb-tree-node__label').map((n) => n.text())
     expect(labels).toEqual(['lazy-1', 'lazy-2'])
   })

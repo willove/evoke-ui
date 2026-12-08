@@ -1,6 +1,6 @@
 <template>
   <div
-    class="eb-descriptions eb-descriptions"
+    class="eb-descriptions"
     :class="[`eb-descriptions--${size}`, { 'is-bordered': border }]"
   >
     <div v-if="title || $slots.title || extra || $slots.extra" class="eb-descriptions__header">

@@ -9,7 +9,9 @@
   border-radius: var(--eb-radius-lg);
   border: 1px solid var(--eb-border-color-light);
   box-sizing: border-box;
-  transition: all var(--eb-duration-fast) var(--eb-ease-out);
+  transition:
+    background-color var(--eb-duration-fast) var(--eb-ease-out),
+    border-color var(--eb-duration-fast) var(--eb-ease-out);
 }
 .eb-stat-card:hover {
   border-color: var(--eb-border-color);
@@ -54,6 +56,9 @@
   color: var(--eb-text-color-secondary);
 }
 .eb-stat-card__value {
+  --eb-stat-card-line: 1.3em;
+  display: inline-flex;
+  align-items: baseline;
   font-size: var(--eb-font-size-xl);
   font-weight: var(--eb-font-weight-bold);
   color: var(--eb-text-color-primary);
@@ -64,6 +69,53 @@
 .eb-stat-card__value-inner {
   display: inline-block;
   min-width: 1ch;
+}
+.eb-stat-card__value.is-flip .eb-stat-card__value-inner {
+  position: relative;
+  display: inline-flex;
+  height: var(--eb-stat-card-line);
+  align-items: center;
+}
+.eb-stat-card__sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+.eb-stat-card__machine {
+  display: inline-block;
+  white-space: nowrap;
+  user-select: none;
+}
+.eb-stat-card__cell {
+  display: inline-block;
+  position: relative;
+  contain: paint;
+  min-width: 1ch;
+  height: var(--eb-stat-card-line);
+  line-height: var(--eb-stat-card-line);
+  text-align: center;
+}
+.eb-stat-card__roll {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  transition: transform var(--eb-ease-out, ease-out);
+  will-change: transform;
+}
+.eb-stat-card__roll.is-instant {
+  transition: none;
+}
+.eb-stat-card__row {
+  display: block;
+  height: var(--eb-stat-card-line);
+  line-height: var(--eb-stat-card-line);
 }
 .eb-stat-card__suffix {
   font-size: var(--eb-font-size-base);

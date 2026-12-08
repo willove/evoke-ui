@@ -3,7 +3,7 @@
     :is="tag"
     ref="rootRef"
     class="eb-text"
-    :class="[`eb-text--${typeClass}`, sizeClass, { 'is-truncated': truncated }]"
+    :class="[`eb-text--${type}`, sizeClass, { 'is-truncated': truncated }]"
     :style="ellipsisStyle"
   >
     <mark v-if="mark" class="eb-text__mark"><slot /></mark>
@@ -42,7 +42,7 @@ const props = defineProps({
   type: {
     type: String,
     default: 'default',
-    validator: (v) => ['primary', 'success', 'warning', 'info', 'danger', 'error', 'default'].includes(v),
+    validator: (v) => ['primary', 'success', 'warning', 'info', 'danger', 'default'].includes(v),
   },
   size: useSizeProp,
   /** 单行截断（省略号） */
@@ -64,7 +64,6 @@ const props = defineProps({
 
 const emit = defineEmits(['copy'])
 
-const typeClass = computed(() => (props.type === 'error' ? 'danger' : props.type))
 const sizeClass = computed(() => (props.size && props.size !== 'default' ? `eb-text--${props.size}` : ''))
 
 const rows = computed(() => {

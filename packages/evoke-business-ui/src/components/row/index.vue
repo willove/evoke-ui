@@ -1,7 +1,7 @@
 <template>
   <component
     :is="tag"
-    class="eb-row eb-row"
+    class="eb-row"
     :class="[`is-justify-${justify}`, `is-align-${align}`]"
     :style="rowStyle"
   >

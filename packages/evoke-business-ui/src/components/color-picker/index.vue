@@ -1,7 +1,7 @@
 <template>
   <div
     ref="referenceRef"
-    class="eb-color-picker eb-color-picker"
+    class="eb-color-picker"
     :class="[sizeClass, { 'is-disabled': isDisabled }]"
   >
     <button

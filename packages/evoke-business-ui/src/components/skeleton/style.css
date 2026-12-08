@@ -47,10 +47,12 @@
 .eb-skeleton.eb-skeleton .eb-skeleton__rect {
   height: 80px;
 }
-.eb-skeleton.eb-skeleton .eb-skeleton__image {
+.eb-skeleton.eb-skeleton .eb-skeleton__image,
+.eb-skeleton__item.eb-skeleton-item.eb-skeleton__image {
   width: 100%;
   height: 120px;
   justify-content: center;
+  color: var(--eb-text-color-placeholder);
 }
 .eb-skeleton.eb-skeleton .eb-skeleton__row--last {
   width: 60%;
@@ -116,11 +118,13 @@
   gap: var(--eb-space-2);
 }
 
-/* image 变体内嵌图标 */
-.eb-skeleton.eb-skeleton .eb-skeleton__image > .eb-skeleton__image,
-.eb-skeleton__item.eb-skeleton-item .eb-skeleton__image {
-  width: 22%;
-  height: 22%;
+/* image 变体内嵌图标：等比占位线框，低对比灰融入骨架底色 */
+.eb-skeleton.eb-skeleton .eb-skeleton__image-icon,
+.eb-skeleton__item.eb-skeleton-item .eb-skeleton__image-icon {
+  width: 32px;
+  height: 32px;
+  opacity: 0.45;
+  flex-shrink: 0;
 }
 
 /* shimmer 动画 */

@@ -90,7 +90,7 @@ const stStatuses = [
 <ApiTable title="StatusTag Props" :rows="[
   { name: 'value', desc: '当前状态值', type: 'string | number', default: '' },
   { name: 'statuses', desc: '映射表，见下方 Statuses 项', type: 'Statuses[]', default: '[]' },
-  { name: 'fallbackType', desc: '未命中兜底色', type: 'primary | success | warning | info | danger | error', default: 'info' },
+  { name: 'fallbackType', desc: '未命中兜底色', type: 'primary | success | warning | info | danger', default: 'info' },
   { name: 'size', desc: '尺寸', type: 'small | default | large', default: 'small' },
   { name: 'effect', desc: '显示效果', type: 'light | plain | dark', default: 'light' },
 ]" />
@@ -98,7 +98,7 @@ const stStatuses = [
 <ApiTable title="Statuses 项" :rows="[
   { name: 'value', desc: '状态值（与 value 严格相等即命中）', type: 'string | number', default: '—' },
   { name: 'label', desc: '展示文本，缺省回退为值的字符串形式', type: 'string', default: '—' },
-  { name: 'type', desc: '预设色', type: 'primary | success | warning | info | danger | error', default: 'info' },
+  { name: 'type', desc: '预设色', type: 'primary | success | warning | info | danger', default: 'info' },
 ]" />
 
 本组件无事件、插槽与实例方法，纯展示。

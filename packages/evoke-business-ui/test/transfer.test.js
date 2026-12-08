@@ -19,9 +19,8 @@ describe('EbTransfer', () => {
 
   const mountTransfer = (props = {}) => mount(EbTransfer, { props: { data: DATA, ...props }, attachTo: document.body })
 
-  it('双 class + 双面板 + 中间按钮', () => {
+  it('双面板 + 中间按钮', () => {
     const wrapper = mountTransfer({ modelValue: [1] })
-    expect(wrapper.classes()).toContain('eb-transfer')
     expect(wrapper.classes()).toContain('eb-transfer')
     expect(wrapper.findAll('.eb-transfer-panel')).toHaveLength(2)
     expect(wrapper.findAll('.eb-transfer__btn')).toHaveLength(2)
@@ -439,6 +438,20 @@ describe('EbCarousel / EbCarouselItem', () => {
     expect(items[1].attributes('style')).toContain('translateX(100%)')
     wrapper.unmount()
   })
+
+  it('indicator-position（outside / none）与 trigger=hover 生效', async () => {
+    const outside = mountCarousel({ autoplay: false, indicatorPosition: 'outside', trigger: 'hover' })
+    await nextTick()
+    expect(outside.find('.eb-carousel__indicators').classes()).toContain('is-outside')
+    await outside.findAll('.eb-carousel__button')[1].trigger('mouseenter')
+    expect(outside.findAll('.eb-carousel__item')[1].classes()).toContain('is-active')
+    outside.unmount()
+
+    const none = mountCarousel({ autoplay: false, indicatorPosition: 'none' })
+    await nextTick()
+    expect(none.find('.eb-carousel__indicators').exists()).toBe(false)
+    none.unmount()
+  })
 })
 
 describe('EbCascaderPanel', () => {
@@ -454,9 +467,8 @@ describe('EbCascaderPanel', () => {
     { value: 'jiangsu', label: '江苏', disabled: true },
   ]
 
-  it('双 class + 首级菜单渲染 + border', () => {
+  it('首级菜单渲染 + border', () => {
     const wrapper = mount(EbCascaderPanel, { props: { options: OPTIONS } })
-    expect(wrapper.classes()).toContain('eb-cascader-panel')
     expect(wrapper.classes()).toContain('eb-cascader-panel')
     expect(wrapper.classes()).toContain('is-bordered')
     expect(wrapper.findAll('.eb-cascader-menu')).toHaveLength(1)

@@ -1,7 +1,7 @@
 <template>
   <div
     ref="containerRef"
-    class="eb-virtual-list eb-virtual-list"
+    class="eb-virtual-list"
     :style="{ height: containerHeight }"
     @scroll.passive="onScroll"
   >
@@ -27,7 +27,7 @@
  * - 固定行高：传 itemSize（数字），纯数学定位
  * - 动态行高：不传 itemSize，渲染后实测高度回填偏移表（估算值 40px 起步，滚动中收敛）
  *
- * 配套：Listy（eb-listy 别名注册）、Select 虚拟化均基于本组件
+ * 配套：Select 虚拟化与万级长列表均基于本组件
  */
 import { computed, nextTick, onMounted, ref, watch } from 'vue'
 import { inBrowser } from '../../utils/dom'

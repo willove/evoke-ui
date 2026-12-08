@@ -142,7 +142,7 @@
   border-left: 1px solid var(--eb-border-color-lighter);
 }
 .eb-time-picker__popper .eb-time-range-picker__header {
-  font-size: 12px;
+  font-size: var(--eb-font-size-xs);
   color: var(--eb-text-color-secondary);
   padding: 4px 0;
 }

@@ -1,20 +1,12 @@
 /* EbCascaderPanel — 独立级联面板（复用 cascader 面板样式 + 边框变体与空态补充） */
 
 .eb-cascader-panel.eb-cascader-panel {
-  display: flex;
   background: var(--eb-bg-color);
   border-radius: var(--eb-radius-md);
 }
 
 .eb-cascader-panel.eb-cascader-panel.is-bordered {
   border: 1px solid var(--eb-border-color-light);
-}
-
-.eb-cascader-panel.eb-cascader-panel .eb-cascader-menu {
-  border-right: 1px solid var(--eb-border-color-lighter);
-}
-.eb-cascader-panel.eb-cascader-panel .eb-cascader-menu:last-child {
-  border-right: none;
 }
 
 .eb-cascader-panel.eb-cascader-panel .eb-cascader-panel__empty {

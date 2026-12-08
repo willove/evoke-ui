@@ -1,5 +1,5 @@
-import { describe, it, expect } from 'vitest'
-import { h } from 'vue'
+import { describe, it, expect, vi } from 'vitest'
+import { h, nextTick } from 'vue'
 import { mount } from '@vue/test-utils'
 import EbStatistic from '../src/components/statistic/index.vue'
 import EbBorderBeam from '../src/components/border-beam/index.vue'
@@ -57,6 +57,63 @@ describe('EbStatistic', () => {
     const wrapper = mount(EbStatistic, { props: { value: 1, loading: true } })
     expect(wrapper.findAll('.eb-statistic__loading-dot').length).toBe(3)
     wrapper.unmount()
+  })
+
+  it('flip：数值按位拆成滚轮，完整数值另存一份给读屏与复制', () => {
+    const wrapper = mount(EbStatistic, { props: { value: 12345, flip: true } })
+    expect(wrapper.find('.eb-statistic__sr').text()).toBe('12,345')
+    expect(wrapper.find('.eb-statistic__machine').attributes('aria-hidden')).toBe('true')
+    expect(wrapper.findAll('.eb-statistic__cell')).toHaveLength(5)
+    expect(wrapper.findAll('.eb-statistic__char').map((c) => c.text())).toEqual([','])
+    // 每格滚轮排两轮 0–9，初始停在中立位（第 10 行起算）
+    const rolls = wrapper.findAll('.eb-statistic__roll').map((r) => r.element)
+    expect(rolls[0].style.transform).toContain('calc(-11 *')
+    expect(rolls[4].style.transform).toContain('calc(-15 *')
+    wrapper.unmount()
+  })
+
+  it('flip：数值变化时只有写法变了的位滚动', async () => {
+    const wrapper = mount(EbStatistic, { props: { value: 3281, flip: true } })
+    const rollOf = (index) => wrapper.findAll('.eb-statistic__roll')[index].element
+    const unchanged = [rollOf(0).style.transform, rollOf(1).style.transform]
+    await wrapper.setProps({ value: 3292 })
+    // 起点先无过渡落位，下一帧才带着过渡滚向目标
+    await nextTick()
+    await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)))
+    await nextTick()
+    // 千位 3、百位 2 没变，滚动位置原样
+    expect([rollOf(0).style.transform, rollOf(1).style.transform]).toEqual(unchanged)
+    expect(rollOf(2).style.transform).toContain('calc(-19 *')
+    expect(rollOf(3).style.transform).toContain('calc(-12 *')
+    wrapper.unmount()
+  })
+
+  it('flip：进位顺着方向滚过 9 与 0，滚完后无过渡回到中立位', async () => {
+    vi.useFakeTimers()
+    const raf = vi.spyOn(window, 'requestAnimationFrame').mockImplementation((cb) => {
+      cb(performance.now())
+      return 1
+    })
+    try {
+      const wrapper = mount(EbStatistic, { props: { value: 19, flip: true } })
+      await wrapper.setProps({ value: 20 })
+      await nextTick()
+      await nextTick()
+      const [tens, units] = wrapper.findAll('.eb-statistic__roll').map((r) => r.element)
+      expect(tens.style.transform).toContain('calc(-12 *')
+      // 个位 9 → 0：向上滚到第二轮的 0，不倒着往回滚
+      expect(units.style.transform).toContain('calc(-20 *')
+      expect(units.classList.contains('is-instant')).toBe(false)
+      vi.advanceTimersByTime(500)
+      await nextTick()
+      await nextTick()
+      expect(units.style.transform).toContain('calc(-10 *')
+      expect(units.classList.contains('is-instant')).toBe(false)
+      wrapper.unmount()
+    } finally {
+      raf.mockRestore()
+      vi.useRealTimers()
+    }
   })
 })
 

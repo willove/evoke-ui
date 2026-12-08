@@ -3,13 +3,13 @@
     <Transition name="eb-msgbox-fade" @after-leave="handleAfterLeave">
       <div
         v-if="visible"
-        class="eb-overlay eb-overlay is-message-box"
+        class="eb-overlay is-message-box"
         :style="{ zIndex }"
         @click.self="handleOverlayClick"
       >
         <div
           ref="boxRef"
-          class="eb-message-box eb-message-box"
+          class="eb-message-box"
           :class="[typeClass, { 'is-center': center }]"
           role="alertdialog"
           aria-modal="true"

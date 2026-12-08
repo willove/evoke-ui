@@ -8,7 +8,7 @@
   font-size: var(--eb-font-size-base);
 }
 .eb-select.eb-select--large.eb-select {
-  font-size: 14px;
+  font-size: var(--eb-font-size-base);
 }
 .eb-select.eb-select--small.eb-select {
   font-size: var(--eb-font-size-xs);

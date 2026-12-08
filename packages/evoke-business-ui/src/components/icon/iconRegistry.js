@@ -78,14 +78,6 @@ function resolveSvg(name) {
   return createSvgIcon(entry)
 }
 
-/**
- * PascalCase → kebab-case 转换，用于兼容 `icon="CircleCheckFilled"` 写法
- * 例：CircleCheckFilled → circle-check-filled
- */
-function pascalToKebab(str) {
-  return str.replace(/([A-Z])/g, '-$1').toLowerCase().replace(/^-/, '')
-}
-
 // 全量库固定 24 viewBox；紧凑格式（纯 d 字符串）在此补全
 const FULL_DEFAULT_VIEWBOX = '0 0 24 24'
 
@@ -109,12 +101,12 @@ function resolveUnprefixed(name) {
   // 1. 自定义图标：运行时注册，最高优先级（可覆盖同名默认图标）
   if (customIconRegistry[name]) return customIconRegistry[name]
 
-  // 2. 内置 SVG：精确 kebab-case → PascalCase 容错（如 icon="CircleCheckFilled"）
-  const svg = resolveSvg(name) ?? resolveSvg(pascalToKebab(name))
+  // 2. 内置 SVG（kebab-case 精确匹配）
+  const svg = resolveSvg(name)
   if (svg) return svg
 
   // 3. 完整图标库（Remix 原生命名，需已通过 loadFullIcons 加载）
-  return resolveFull(name) ?? resolveFull(pascalToKebab(name))
+  return resolveFull(name)
 }
 
 /** 同步获取图标 */
@@ -147,7 +139,7 @@ export async function getIconByName(name) {
 
 /**
  * 注册自定义图标
- * 无前缀使用时优先级最高，可覆盖品牌彩色 / 内置 SVG 的同名图标
+ * 无前缀使用时优先级最高，可覆盖内置 SVG 的同名图标
  * @param {Record<string, import('vue').Component>} icons
  */
 export function registerIcons(icons) {
@@ -158,7 +150,7 @@ export function registerIcons(icons) {
  * 获取所有已注册的图标名称
  * @param {'custom'|'remix'|'full'|'all'} [library]
  *        'remix' 为核心内置 SVG 图标集（含文件类型别名）；
- *        'full' 为已加载的完整图标库（Remix 原生命名）；'iconfont' 字体图标族已退役，恒返回 []
+ *        'full' 为已加载的完整图标库（Remix 原生命名）
  */
 export function getIconNames(library = 'all') {
   switch (library) {
@@ -168,8 +160,6 @@ export function getIconNames(library = 'all') {
       return Object.keys(remixSvgPaths)
     case 'full':
       return [...fullIconPaths.keys()]
-    case 'iconfont':
-      return []
     case 'all':
     default: {
       // 扁平命名空间：各族同名只保留一个入口名

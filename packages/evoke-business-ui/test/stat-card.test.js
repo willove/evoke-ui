@@ -69,6 +69,24 @@ describe('EbStatCard', () => {
     const wrapper = mount(EbStatCard, { props: { label: 'x', value: 60, suffix: '%', countUp: false } })
     expect(wrapper.find('.eb-stat-card__suffix').text()).toBe('%')
   })
+
+  it('按位翻动：仅变更数位滚动，格式化字符串完整保留', async () => {
+    const wrapper = mount(EbStatCard, { props: { label: '库存', value: '8,641' } })
+    expect(wrapper.find('.eb-stat-card__sr').text()).toBe('8,641')
+    expect(wrapper.findAll('.eb-stat-card__cell')).toHaveLength(4)
+    const before = wrapper.findAll('.eb-stat-card__roll').map((r) => r.attributes('style'))
+
+    await wrapper.setProps({ value: '8,649' })
+    await nextTick()
+    await nextTick()
+    const after = wrapper.findAll('.eb-stat-card__roll').map((r) => r.attributes('style'))
+    expect(wrapper.find('.eb-stat-card__sr').text()).toBe('8,649')
+    // 前三位 8、6、4 未变动，位置不变；仅个位 1 → 9 变化
+    expect(after[0]).toBe(before[0])
+    expect(after[1]).toBe(before[1])
+    expect(after[2]).toBe(before[2])
+    expect(after[3]).not.toBe(before[3])
+  })
 })
 
 describe('EbStatRow', () => {
@@ -107,6 +125,25 @@ describe('EbPageHeader', () => {
 
   it('无 actions 插槽不渲染操作区', () => {
     expect(mount(EbPageHeader, { props: { title: 't' } }).find('.eb-page-header__actions').exists()).toBe(false)
+  })
+
+  it('showBack / backText / @back、border 与 breadcrumb / tags / default 插槽', async () => {
+    const wrapper = mount(EbPageHeader, {
+      props: { title: '合同详情', subtitle: '华东区', showBack: true, backText: '返回', border: true },
+      slots: {
+        breadcrumb: '<nav class="bc">采购 / 合同</nav>',
+        tags: '<span class="tg">审批中</span>',
+        default: '<div class="meta">摘要信息</div>',
+      },
+    })
+    expect(wrapper.classes()).toContain('is-bordered')
+    expect(wrapper.find('.eb-page-header__breadcrumb .bc').text()).toBe('采购 / 合同')
+    expect(wrapper.find('.eb-page-header__tags .tg').text()).toBe('审批中')
+    expect(wrapper.find('.eb-page-header__content .meta').text()).toBe('摘要信息')
+    const backBtn = wrapper.find('.eb-page-header__back')
+    expect(backBtn.text()).toContain('返回')
+    await backBtn.trigger('click')
+    expect(wrapper.emitted('back')).toHaveLength(1)
   })
 })
 

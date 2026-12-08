@@ -1,6 +1,6 @@
 <template>
   <div
-    class="eb-space eb-space"
+    class="eb-space"
     :class="[`eb-space--${direction}`, { 'is-wrap': wrap, 'is-fill': fill }]"
     :style="containerStyle"
   >

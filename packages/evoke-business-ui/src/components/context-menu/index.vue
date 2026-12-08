@@ -1,7 +1,7 @@
 <template>
   <div
     ref="regionRef"
-    class="eb-context-menu eb-context-menu"
+    class="eb-context-menu"
     :class="{ 'is-disabled': disabled }"
     @contextmenu="handleRegionContextMenu"
   >
@@ -12,7 +12,7 @@
         <ul
           v-if="opened"
           ref="floatingRef"
-          class="eb-context-menu__popper eb-context-menu__popper"
+          class="eb-context-menu__popper"
           :style="popperStyle"
           role="menu"
           aria-orientation="vertical"

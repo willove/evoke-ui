@@ -149,6 +149,5 @@ pane 设 `closable` 显示关闭图标，点击触发 `tab-remove`（参数为 p
 
 <ApiTable title="Tabs Methods" :rows="[
   { name: 'currentName', desc: '当前激活项标识（ref）', type: 'Ref<string | number>', default: '—' },
-  { name: 'activeTab', desc: '当前激活项标识（兼容别名，同 currentName）', type: 'ComputedRef<string | number>', default: '—' },
   { name: 'updateActiveBar', desc: '手动重算选中条几何（常规场景已由标签级 ResizeObserver 自动跟随，仅在外部接管标签 DOM 时需要）', type: '() => Promise<void>', default: '—' },
 ]" />

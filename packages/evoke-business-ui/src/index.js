@@ -122,6 +122,12 @@ import EbCreditsProgress from './components/credits-progress/index.vue'
 import EbGanttProgress from './components/gantt-progress/index.vue'
 import EbJsonViewer from './components/json-viewer/index.vue'
 import EbAppLayout from './components/app-layout/index.vue'
+import EbAppShell from './components/app-shell/index.vue'
+import EbDataWorkspace from './components/data-workspace/index.vue'
+import EbInspector from './components/inspector/index.vue'
+import EbWidget from './components/widget/index.vue'
+import EbBoard from './components/board/index.vue'
+import EbBoardCard from './components/board-card/index.vue'
 import EbAppToolbar from './components/app-toolbar/index.vue'
 import EbPageHeader from './components/page-header/index.vue'
 import EbSectionCard from './components/section-card/index.vue'
@@ -144,7 +150,6 @@ import EbAuditTimeline from './components/audit-timeline/index.vue'
 import EbColumnSettings from './components/column-settings/index.vue'
 // 增强组件（虚拟滚动 / 联想 / 引导 / 二维码等）
 import EbVirtualList from './components/virtual-list/index.vue'
-// EbListy 为 EbVirtualList 的别名注册
 import EbAutoComplete from './components/auto-complete/index.vue'
 import EbTour from './components/tour/index.vue'
 import EbQrcode from './components/qrcode/index.vue'
@@ -221,7 +226,6 @@ import {
   rgbToHex,
   mixHex,
   generateColorRamp,
-  generatePrimaryRamp,
   setPrimaryColor,
   setSemanticColors,
   setSeriesPalette,
@@ -235,6 +239,8 @@ import {
   EB_THEME_PRESETS,
   setDensity,
   getDensity,
+  setStacked,
+  isStacked,
   setRipple,
   getRipple,
 } from './utils/theme'
@@ -362,6 +368,12 @@ const components = {
   EbGanttProgress,
   EbJsonViewer,
   EbAppLayout,
+  EbAppShell,
+  EbDataWorkspace,
+  EbInspector,
+  EbWidget,
+  EbBoard,
+  EbBoardCard,
   EbAppToolbar,
   EbPageHeader,
   EbSectionCard,
@@ -383,7 +395,6 @@ const components = {
   EbColumnSettings,
   // 增强组件
   EbVirtualList,
-  EbListy: EbVirtualList,
   EbStatistic,
   EbCountdown,
   EbAutoComplete,
@@ -406,14 +417,12 @@ const components = {
   EbTabbar,
   EbTabbarItem,
   EbNavBar,
-  // 图表（evoke-charts 独立包，EvChart / EbChart 双注册名）
-  EvChart: EvChart,
+  // 图表（evoke-charts 独立包，对外统一注册为 EbChart）
   EbChart: EvChart,
 }
 
 // ─── Vue Plugin Install ───
-function install(app, _options = {}) {
-  // options.motion 签名保留：本库动效全走 CSS，无运行时开关
+function install(app) {
   for (const [name, component] of Object.entries(components)) {
     app.component(name, component)
   }
@@ -558,6 +567,12 @@ export {
   EbJsonViewer,
   // 应用框架
   EbAppLayout,
+  EbAppShell,
+  EbDataWorkspace,
+  EbInspector,
+  EbWidget,
+  EbBoard,
+  EbBoardCard,
   EbAppToolbar,
   EbPageHeader,
   EbSectionCard,
@@ -582,7 +597,6 @@ export {
   EbColumnSettings,
   // 增强组件
   EbVirtualList,
-  EbVirtualList as EbListy,
   EbStatistic,
   EbCountdown,
   EbAutoComplete,
@@ -660,7 +674,6 @@ export {
   rgbToHex,
   mixHex,
   generateColorRamp,
-  generatePrimaryRamp,
   setPrimaryColor,
   setSemanticColors,
   setSeriesPalette,
@@ -674,6 +687,8 @@ export {
   EB_THEME_PRESETS,
   setDensity,
   getDensity,
+  setStacked,
+  isStacked,
   setRipple,
   getRipple,
   // 格式化工具

@@ -5,7 +5,8 @@
 <script setup>
 import { ref } from 'vue'
 
-const pageModel = ref({ page: 2, size: 20 })
+const basicPage = ref(2)
+const basicSize = ref(20)
 const sizePage = ref(1)
 const sizeValue = ref(10)
 const jumpPage = ref(1)
@@ -17,15 +18,15 @@ function onPagingChange(e) {
 }
 </script>
 
-数据分页控件：`layout` 自由组合 total / sizes / prev / pager / next / jumper 六个部分，页码超长时自动折叠省略；兼容对象 v-model `{ page, size }`、数字 v-model 与 `v-model:current-page` / `v-model:page-size` 多种受控写法。
+数据分页控件：`layout` 自由组合 total / sizes / prev / pager / next / jumper 六个部分，页码超长时自动折叠省略；支持数字 `v-model` 与 `v-model:current-page` / `v-model:page-size` 受控写法。
 
 ## 基础用法
 
-v-model 绑定 `{ page, size }` 对象（也接受纯页码数字），翻页与修改每页条数都会同步回对象。
+通过 `v-model:current-page` 与 `v-model:page-size` 双向绑定页码和每页条数（仅绑定页码时也可简写为数字 `v-model`）。
 
 <DemoBlock>
-  <eb-pagination v-model="pageModel" :total="120" />
-  <p style="margin-top: 8px; font-size: 13px; color: #909399;">page: {{ pageModel.page }} / size: {{ pageModel.size }}</p>
+  <eb-pagination v-model:current-page="basicPage" v-model:page-size="basicSize" :total="120" />
+  <p style="margin-top: 8px; font-size: 13px; color: #909399;">page: {{ basicPage }} / size: {{ basicSize }}</p>
 </DemoBlock>
 
 ## 每页条数与总数
@@ -55,11 +56,11 @@ layout 加入 `jumper` 渲染「去第 X 页」输入框，回车或失焦跳转
 
 ## 尺寸与背景
 
-`size` 支持 large / default / small（`small` 属性等价 size='small'）；`background` 为 false 时页码按钮去掉底色；`disabled` 整体禁用。
+`size` 支持 large / default / small；`background` 为 false 时页码按钮去掉底色；`disabled` 整体禁用。
 
 <DemoBlock>
-  <eb-pagination size="small" :background="false" :model-value="{ page: 1, size: 10 }" :total="45" />
-  <eb-pagination disabled :model-value="{ page: 1, size: 10 }" :total="45" style="margin-top: 12px;" />
+  <eb-pagination size="small" :background="false" :current-page="1" :page-size="10" :total="45" />
+  <eb-pagination disabled :current-page="1" :page-size="10" :total="45" style="margin-top: 12px;" />
 </DemoBlock>
 
 ## 单页隐藏
@@ -73,15 +74,13 @@ layout 加入 `jumper` 渲染「去第 X 页」输入框，回车或失焦跳转
 ## API
 
 <ApiTable title="Pagination Props" :rows="[
-  { name: 'v-model / model-value', desc: '对象 { page, size } 或页码数字', type: 'object | number', default: 'null' },
+  { name: 'v-model / model-value', desc: '页码数字（v-model:current-page 简写）', type: 'number', default: '—' },
   { name: 'current-page', desc: '当前页码，配合 v-model:current-page 受控', type: 'number', default: '—' },
-  { name: 'current', desc: 'current-page 别名（v-model:current）', type: 'number', default: '—' },
-  { name: 'page-size', desc: '每页条数，配合 v-model:page-size 受控', type: 'number', default: '—' },
+  { name: 'page-size', desc: '每页条数，配合 v-model:page-size 受控', type: 'number', default: '20' },
   { name: 'total', desc: '总条数', type: 'number', default: '0' },
   { name: 'layout', desc: '组件布局，子组件名逗号分隔', type: 'string', default: 'total, sizes, prev, pager, next, jumper' },
   { name: 'page-sizes', desc: '每页条数候选值', type: 'number[]', default: '[10, 20, 50, 100]' },
   { name: 'size', desc: '尺寸', type: 'large | default | small', default: 'default' },
-  { name: 'small', desc: '等价 size 为 small 的兼容写法', type: 'boolean', default: 'false' },
   { name: 'background', desc: '页码按钮显示底色', type: 'boolean', default: 'true' },
   { name: 'disabled', desc: '禁用全部交互', type: 'boolean', default: 'false' },
   { name: 'pager-count', desc: '页码按钮数（含首末，奇数，超出折叠省略）', type: 'number', default: '7' },
@@ -89,8 +88,8 @@ layout 加入 `jumper` 渲染「去第 X 页」输入框，回车或失焦跳转
 ]" />
 
 <ApiTable title="Pagination Events" :rows="[
-  { name: 'update:model-value', desc: '页码或每页条数变化时同步 v-model', type: '(value: object | number) => void', default: '—' },
-  { name: 'update:current-page / update:current', desc: '页码变化受控更新', type: '(page: number) => void', default: '—' },
+  { name: 'update:model-value', desc: '页码变化时同步数字 v-model', type: '(page: number) => void', default: '—' },
+  { name: 'update:current-page', desc: '页码变化受控更新', type: '(page: number) => void', default: '—' },
   { name: 'update:page-size', desc: '每页条数变化受控更新', type: '(size: number) => void', default: '—' },
   { name: 'current-change', desc: '当前页变化', type: '(page: number) => void', default: '—' },
   { name: 'size-change', desc: '每页条数变化（自动修正越界页码）', type: '(size: number) => void', default: '—' },

@@ -148,7 +148,10 @@
   color: var(--eb-text-color-secondary);
   font-size: var(--eb-font-size-xs);
   white-space: nowrap;
-  transition: all var(--eb-duration-fast) var(--eb-ease-out);
+  transition:
+    background-color var(--eb-duration-fast) var(--eb-ease-out),
+    color var(--eb-duration-fast) var(--eb-ease-out),
+    padding var(--eb-duration-fast) var(--eb-ease-out);
   width: 100%;
 }
 .eb-layout__collapse-btn:hover {

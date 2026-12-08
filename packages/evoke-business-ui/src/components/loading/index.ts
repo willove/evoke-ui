@@ -75,10 +75,6 @@ export interface LoadingDirectiveValue {
 
 const EbLoading = {
   service: createLoading,
-  /** 兼容 invoke-ui 全屏快捷调用 */
-  fullscreen(options?: LoadingOptions | null): LoadingHandle {
-    return createLoading({ ...options, fullscreen: true })
-  },
 }
 
 /**

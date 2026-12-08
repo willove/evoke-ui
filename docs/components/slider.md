@@ -6,6 +6,9 @@ import { ref } from 'vue'
 const s = ref(30)
 const s2 = ref(4)
 const range = ref([20, 60])
+const verticalVal = ref(40)
+const inputVal1 = ref(30)
+const inputVal2 = ref(50)
 </script>
 
 
@@ -68,9 +71,11 @@ const range = ref([20, 60])
 `vertical` 切换为垂直滑块（需同时指定 `height`）；`show-input` 在水平单值模式下联动一个数字输入框，`show-input-controls` 可去掉增减按钮，`input-size` 控制输入框尺寸。
 
 <DemoBlock>
-  <eb-slider vertical height="180px" :model-value="40" style="margin-left: 20px;" />
-  <eb-slider :model-value="30" show-input style="width: 420px;" />
-  <eb-slider :model-value="50" show-input :show-input-controls="false" style="width: 420px; margin-top: 16px;" />
+  <div style="margin-bottom: 20px;">
+    <eb-slider v-model="verticalVal" vertical height="180px" style="margin-left: 20px;" />
+  </div>
+  <eb-slider v-model="inputVal1" show-input style="width: 420px;" />
+  <eb-slider v-model="inputVal2" show-input :show-input-controls="false" style="width: 420px; margin-top: 16px;" />
 </DemoBlock>
 
 ## API

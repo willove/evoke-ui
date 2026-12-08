@@ -348,7 +348,6 @@ function onRemoteSortChange(e) {
   { name: 'clearSelection / clearFilter', desc: '清空所有选中 / 清空筛选（缺省清全部，可传列 key 数组）', type: '() => void / (columnKeys?) => void', default: '—' },
   { name: 'toggleRowExpansion', desc: '展开 / 收起行，expanded 缺省时取反', type: '(row, expanded?) => void', default: '—' },
   { name: 'setCurrentRow', desc: '设置当前行（配合 highlightCurrentRow）', type: '(row) => void', default: '—' },
-  { name: 'doLayout', desc: '重新布局（sticky 布局自适应，保留兼容）', type: '() => Promise', default: '—' },
   { name: 'getSelection', desc: '获取当前选中行数组', type: '() => array', default: '—' },
   { name: 'ref', desc: '根 DOM 元素', type: 'HTMLElement', default: '—' },
 ]" />

@@ -141,7 +141,6 @@ export const CATEGORIES = [
     key: 'enhanced',
     components: [
       { name: 'VirtualList', zh: '虚拟列表', path: '/components/virtual-list' },
-      { name: 'List', zh: '列表（已废弃）', path: '/components/list' },
       { name: 'AutoComplete', zh: '输入联想', path: '/components/auto-complete' },
       { name: 'Tour', zh: '新手引导', path: '/components/tour' },
       { name: 'QRCode', zh: '二维码', path: '/components/qrcode' },

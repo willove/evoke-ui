@@ -1,5 +1,5 @@
 <template>
-  <div class="eb-badge eb-badge">
+  <div class="eb-badge">
     <slot />
     <sup
       v-if="showBadge"

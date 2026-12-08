@@ -1,7 +1,7 @@
 <template>
   <div
     ref="rootRef"
-    class="eb-dropdown eb-dropdown"
+    class="eb-dropdown"
     :class="[sizeClass, { 'is-disabled': disabled }]"
     :tabindex="rootTriggerTabindex"
     :aria-haspopup="rootIsTrigger ? 'menu' : undefined"
@@ -41,7 +41,7 @@
         <div
           v-if="open"
           ref="floatingRef"
-          class="eb-dropdown__popper eb-popper eb-dropdown__popper"
+          class="eb-dropdown__popper eb-popper"
           :style="popperStyle"
           @keydown="handleMenuKeydown"
         >

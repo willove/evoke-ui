@@ -1,6 +1,6 @@
 <template>
   <div
-    class="eb-steps eb-steps"
+    class="eb-steps"
     :class="[`is-${direction}`, { 'is-center': alignCenter, 'is-simple': simple }]"
   >
     <slot />

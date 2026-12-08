@@ -30,10 +30,9 @@
 ```vue
 <eb-button v-permission="'admin:write'">写操作</eb-button>
 <eb-button v-permission="{ has: 'admin:write', mode: 'disable' }">禁用形态（保留占位）</eb-button>
-<eb-button v-permission="{ has: 'admin:write', mode: 'remove' }">移除（旁边有条件渲染兄弟节点时别用）</eb-button>
 ```
 
-三种模式：`hide`（默认，隐藏但保留节点）/ `disable`（置灰禁用）/ `remove`（物理移除）。
+两种模式：`hide`（默认，隐藏但保留节点）/ `disable`（置灰禁用）。
 权限变化、以及指令上的动态权限码变化都会实时重算；隐藏模式在授权回来后能恢复显示。
 
 ## usePermission

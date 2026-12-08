@@ -20,8 +20,8 @@ export interface InfiniteScrollValue {
 type InfiniteScrollBindingValue = ((() => unknown) | InfiniteScrollValue | null | undefined)
 
 type InfiniteScrollEl = HTMLElement & {
-  __evInfiniteHandler?: ((e: Event) => void) | null
-  __evInfiniteFired?: boolean
+  __ebInfiniteHandler?: ((e: Event) => void) | null
+  __ebInfiniteFired?: boolean
 }
 
 export function createInfiniteScrollDirective(): Directive<InfiniteScrollEl, InfiniteScrollBindingValue> {
@@ -45,12 +45,12 @@ export function createInfiniteScrollDirective(): Directive<InfiniteScrollEl, Inf
     if (typeof load !== 'function' || disabled) return
     if (el.scrollHeight <= el.clientHeight) return // 无滚动条
     const nearBottom = el.scrollTop + el.clientHeight >= el.scrollHeight - distance
-    if (nearBottom && !el.__evInfiniteFired) {
-      el.__evInfiniteFired = true
+    if (nearBottom && !el.__ebInfiniteFired) {
+      el.__ebInfiniteFired = true
       Promise.resolve(load()).finally(() => {
         // 数据加载完可能仍在底部，下一帧允许再次触发
         requestAnimationFrame(() => {
-          el.__evInfiniteFired = false
+          el.__ebInfiniteFired = false
         })
       })
     }
@@ -58,21 +58,21 @@ export function createInfiniteScrollDirective(): Directive<InfiniteScrollEl, Inf
 
   return {
     mounted(el, binding) {
-      el.__evInfiniteHandler = (e) => onScroll(e, binding)
-      el.addEventListener('scroll', el.__evInfiniteHandler, { passive: true })
+      el.__ebInfiniteHandler = (e) => onScroll(e, binding)
+      el.addEventListener('scroll', el.__ebInfiniteHandler, { passive: true })
     },
     updated(el, binding) {
       // 处理器引用的 binding 是首帧闭包，值更新后重建
       if (binding.value !== binding.oldValue) {
-        el.removeEventListener('scroll', el.__evInfiniteHandler!)
-        el.__evInfiniteHandler = (e) => onScroll(e, binding)
-        el.addEventListener('scroll', el.__evInfiniteHandler, { passive: true })
+        el.removeEventListener('scroll', el.__ebInfiniteHandler!)
+        el.__ebInfiniteHandler = (e) => onScroll(e, binding)
+        el.addEventListener('scroll', el.__ebInfiniteHandler, { passive: true })
       }
     },
     unmounted(el) {
-      if (el.__evInfiniteHandler) {
-        el.removeEventListener('scroll', el.__evInfiniteHandler)
-        el.__evInfiniteHandler = null
+      if (el.__ebInfiniteHandler) {
+        el.removeEventListener('scroll', el.__ebInfiniteHandler)
+        el.__ebInfiniteHandler = null
       }
     },
   }

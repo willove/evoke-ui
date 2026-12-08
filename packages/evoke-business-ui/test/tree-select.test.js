@@ -75,10 +75,9 @@ afterEach(() => {
 })
 
 describe('EbTreeSelect 渲染契约', () => {
-  it('双 class + Select 结构（wrapper/suffix）', () => {
+  it('Select 结构（wrapper/suffix）', () => {
     const { wrapper } = mountTreeSelect()
     expect(wrapper.classes()).toContain('eb-select')
-    expect(wrapper.classes()).toContain('eb-tree-select')
     expect(wrapper.classes()).toContain('eb-tree-select')
     expect(wrapper.find('.eb-select__wrapper').exists()).toBe(true)
     expect(wrapper.find('.eb-select__suffix').exists()).toBe(true)

@@ -32,7 +32,7 @@
     <eb-data-table
       ref="dataTableRef"
       class="eb-table-page__table"
-      fit
+      :fit="fit"
       :data="data"
       :columns="columns"
       :loading="loading"

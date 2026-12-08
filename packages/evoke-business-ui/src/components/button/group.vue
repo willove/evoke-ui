@@ -1,5 +1,5 @@
 <template>
-  <div class="eb-button-group eb-button-group">
+  <div class="eb-button-group">
     <slot />
   </div>
 </template>

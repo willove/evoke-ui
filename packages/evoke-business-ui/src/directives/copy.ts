@@ -18,7 +18,7 @@ export interface CopyDirectiveValue {
 
 export type CopyValue = string | number | CopyDirectiveValue | null | undefined
 
-type CopyEl = HTMLElement & { __evCopyHandler?: ((e: Event) => void) | null }
+type CopyEl = HTMLElement & { __ebCopyHandler?: ((e: Event) => void) | null }
 
 function attach(el: CopyEl, binding: DirectiveBinding<CopyValue>): void {
   const { copy } = useClipboard()
@@ -28,14 +28,14 @@ function attach(el: CopyEl, binding: DirectiveBinding<CopyValue>): void {
     if (binding.value != null && typeof binding.value !== 'object') return String(binding.value)
     return el.textContent?.trim() ?? ''
   }
-  el.__evCopyHandler = async () => {
+  el.__ebCopyHandler = async () => {
     const ok = await copy(getValue())
     if (opts?.feedback ?? true) {
       if (ok) EbMessage.success('已复制')
       else EbMessage.error('复制失败')
     }
   }
-  el.addEventListener('click', el.__evCopyHandler)
+  el.addEventListener('click', el.__ebCopyHandler)
 }
 
 export function createCopyDirective(): Directive<CopyEl, CopyValue> {
@@ -45,15 +45,15 @@ export function createCopyDirective(): Directive<CopyEl, CopyValue> {
       el.classList.add('is-copyable')
     },
     updated(el, binding) {
-      if (el.__evCopyHandler && binding.value !== binding.oldValue) {
-        el.removeEventListener('click', el.__evCopyHandler)
+      if (el.__ebCopyHandler && binding.value !== binding.oldValue) {
+        el.removeEventListener('click', el.__ebCopyHandler)
         attach(el, binding)
       }
     },
     unmounted(el) {
-      if (el.__evCopyHandler) {
-        el.removeEventListener('click', el.__evCopyHandler)
-        el.__evCopyHandler = null
+      if (el.__ebCopyHandler) {
+        el.removeEventListener('click', el.__ebCopyHandler)
+        el.__ebCopyHandler = null
       }
     },
   }

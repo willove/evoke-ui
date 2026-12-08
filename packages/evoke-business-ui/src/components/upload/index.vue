@@ -1,5 +1,5 @@
 <template>
-  <div class="eb-upload eb-upload">
+  <div class="eb-upload">
     <!-- 触发区（隐藏 input 覆盖其上：绝对定位 + opacity 0） -->
     <div
       ref="triggerRef"

@@ -5,11 +5,11 @@ import { getComponentEntries, PKG_ROOT } from '../scripts/component-entries.mjs'
 
 // 守卫：src/index.js 组件清单 ↔ package.json exports ↔ vite 多入口三者一致，
 // 任何一侧漂移（新增组件忘登记、子路径改名、exports 面回退）都在这里暴露。
-// EbChart（evoke-charts 别名）与 EbListy（EbVirtualList 注册别名）无本地文件，合法豁免。
+// EbChart（来自 @wil-works/evoke-charts）无本地文件，合法豁免。
 const pkg = JSON.parse(readFileSync(join(PKG_ROOT, 'package.json'), 'utf8'))
 const srcIndex = readFileSync(join(PKG_ROOT, 'src/index.js'), 'utf8')
 const entries = getComponentEntries()
-const NO_SUBPATH_OK = new Set(['EbChart', 'EbListy'])
+const NO_SUBPATH_OK = new Set(['EbChart'])
 
 describe('按需子路径导出契约', () => {
   it('入口清单非空、子路径名 kebab-case 且唯一', () => {

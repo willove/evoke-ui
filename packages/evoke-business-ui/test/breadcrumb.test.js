@@ -12,9 +12,8 @@ import EbSteps from '../src/components/steps/index.vue'
 import EbStep from '../src/components/steps/item.vue'
 
 describe('EbBreadcrumb', () => {
-  it('双 class + aria 标签', () => {
+  it('类名与 aria 标签', () => {
     const wrapper = mount(EbBreadcrumb)
-    expect(wrapper.classes()).toContain('eb-breadcrumb')
     expect(wrapper.classes()).toContain('eb-breadcrumb')
     expect(wrapper.attributes('aria-label')).toBe('Breadcrumb')
   })
@@ -77,20 +76,19 @@ describe('EbBreadcrumb', () => {
 })
 
 describe('EbLink', () => {
-  it('双 class + type 修饰类', () => {
+  it('类与 type 修饰类', () => {
     const wrapper = mount(EbLink, { slots: { default: '链接' } })
-    expect(wrapper.classes()).toContain('eb-link')
     expect(wrapper.classes()).toContain('eb-link')
     expect(wrapper.classes()).toContain('eb-link--default')
     expect(wrapper.text()).toBe('链接')
     expect(mount(EbLink, { props: { type: 'primary' } }).classes()).toContain('eb-link--primary')
-    expect(mount(EbLink, { props: { type: 'error' } }).classes()).toContain('eb-link--danger')
+    expect(mount(EbLink, { props: { type: 'danger' } }).classes()).toContain('eb-link--danger')
   })
 
-  it('underline 默认 always，布尔入参映射新语义', () => {
+  it('underline 支持 always / hover / never', () => {
     expect(mount(EbLink).classes()).toContain('is-underline')
-    expect(mount(EbLink, { props: { underline: true } }).classes()).toContain('is-underline')
-    expect(mount(EbLink, { props: { underline: false } }).classes()).not.toContain('is-underline')
+    expect(mount(EbLink, { props: { underline: 'always' } }).classes()).toContain('is-underline')
+    expect(mount(EbLink, { props: { underline: 'hover' } }).classes()).toContain('is-underline-hover')
     expect(mount(EbLink, { props: { underline: 'never' } }).classes()).not.toContain('is-underline')
   })
 
@@ -119,7 +117,7 @@ describe('EbLink', () => {
 
   it('icon 渲染', () => {
     const wrapper = mount(EbLink, { props: { icon: 'search' } })
-    expect(wrapper.find('.eb-icon, .eb-iconfont').exists()).toBe(true)
+    expect(wrapper.find('.eb-icon').exists()).toBe(true)
   })
 
   it('原生 a 标签语义', () => {
@@ -128,9 +126,8 @@ describe('EbLink', () => {
 })
 
 describe('EbText', () => {
-  it('双 class + 默认 tag span', () => {
+  it('默认 tag span', () => {
     const wrapper = mount(EbText, { slots: { default: '文本' } })
-    expect(wrapper.classes()).toContain('eb-text')
     expect(wrapper.classes()).toContain('eb-text')
     expect(wrapper.element.tagName).toBe('SPAN')
     expect(wrapper.text()).toBe('文本')
@@ -144,8 +141,8 @@ describe('EbText', () => {
     expect(wrapper.element.tagName).toBe('P')
   })
 
-  it('error 映射为 danger（语义对齐）', () => {
-    expect(mount(EbText, { props: { type: 'error' } }).classes()).toContain('eb-text--danger')
+  it('danger 语义类', () => {
+    expect(mount(EbText, { props: { type: 'danger' } }).classes()).toContain('eb-text--danger')
   })
 })
 
@@ -234,9 +231,8 @@ describe('EbCollapse', () => {
 })
 
 describe('EbDescriptions', () => {
-  it('双 class + header 结构', () => {
+  it('header 结构', () => {
     const wrapper = mount(EbDescriptions, { props: { title: '详情', extra: '操作' } })
-    expect(wrapper.classes()).toContain('eb-descriptions')
     expect(wrapper.classes()).toContain('eb-descriptions')
     expect(wrapper.find('.eb-descriptions__title').text()).toBe('详情')
     expect(wrapper.find('.eb-descriptions__extra').text()).toBe('操作')
@@ -402,5 +398,23 @@ describe('EbSteps', () => {
     const wrapper = mountSteps({ alignCenter: true })
     await wrapper.vm.$nextTick()
     expect(wrapper.find('.eb-step').classes()).toContain('is-center')
+  })
+
+  it('自定义 icon prop 与 #icon 插槽不套序号圆圈 is-text', async () => {
+    const wrapper = mount({
+      components: { EbSteps, EbStep },
+      template: `
+        <eb-steps :active="1">
+          <eb-step title="图标" icon="user" />
+          <eb-step title="插槽"><template #icon><span>OTP</span></template></eb-step>
+          <eb-step title="序号" />
+        </eb-steps>
+      `,
+    })
+    await wrapper.vm.$nextTick()
+    const icons = wrapper.findAll('.eb-step__icon')
+    expect(icons[0].classes()).not.toContain('is-text')
+    expect(icons[1].classes()).not.toContain('is-text')
+    expect(icons[2].classes()).toContain('is-text')
   })
 })

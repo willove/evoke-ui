@@ -10,6 +10,8 @@ CRUD 列表页的整页封装：页头（标题 / 描述 / 动作）、查询区
   <eb-table-page
     title="订单列表"
     description="全部销售订单"
+    :fit="false"
+    :page-sizes="[5, 10, 20, 50]"
     :request="tpRequest"
     :fields="[
       { prop: 'keyword', label: '订单名称', placeholder: '名称关键字' },
@@ -40,6 +42,8 @@ CRUD 列表页的整页封装：页头（标题 / 描述 / 动作）、查询区
 <DemoBlock>
   <eb-table-page
     title="人员名单"
+    :fit="false"
+    :page-sizes="[5, 10, 20]"
     :request="tpSortRequest"
     :fields="tpSortFields"
     :columns="[
@@ -141,14 +145,17 @@ const tpStaff = Array.from({ length: 23 }, (_, i) => ({
 const tpLastQuery = ref({})
 const tpSortRequest = async (params) => {
   tpLastQuery.value = { ...tpLastQuery.value, ...params }
+  const { page = 1, pageSize = 5 } = params
   let list = [...tpStaff]
+  if (params.name) list = list.filter((p) => p.name.includes(params.name))
   if (params.depts?.length) list = list.filter((p) => params.depts.includes(p.dept))
   if (params.sortProp && params.sortOrder) {
     const dir = params.sortOrder === 'asc' ? 1 : -1
     list.sort((a, b) => (a[params.sortProp] > b[params.sortProp] ? dir : -dir))
   }
   await delay(200)
-  return { list, total: list.length }
+  const start = (page - 1) * pageSize
+  return { list: list.slice(start, start + pageSize), total: list.length }
 }
 
 const tpLogs = Array.from({ length: 80 }, (_, i) => ({

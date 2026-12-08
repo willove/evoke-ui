@@ -10,9 +10,8 @@ import {
 } from '../src/components/icon/iconRegistry'
 
 describe('EbIcon 渲染契约', () => {
-  it('根节点挂 eb-icon/eb-icon 双 class（消费方 .eb-icon 覆盖兼容）', () => {
+  it('根节点挂 eb-icon class', () => {
     const wrapper = mount(EbIcon, { props: { name: 'search' } })
-    expect(wrapper.classes()).toContain('eb-icon')
     expect(wrapper.classes()).toContain('eb-icon')
   })
 
@@ -31,8 +30,7 @@ describe('EbIcon 渲染契约', () => {
     expect(wrapper.element.style.color).toBe('rgb(255, 0, 0)')
   })
 
-  it('内置 SVG 图标渲染内联 SVG（零第三方运行时依赖，iconfont 重名优先级见下条）', () => {
-    // caret-right 仅存在于内置 SVG 层（Remix 形状；iconfont 56 个重名图标走字体渲染）
+  it('内置 SVG 图标渲染内联 SVG（零第三方运行时依赖）', () => {
     const wrapper = mount(EbIcon, { props: { name: 'caret-right' } })
     expect(wrapper.find('svg').exists()).toBe(true)
     expect(wrapper.find('svg path').exists()).toBe(true)
@@ -71,9 +69,10 @@ describe('iconRegistry API（基础兼容）', () => {
     expect(getIconByNameSync('not-exist-icon-xyz')).toBeUndefined()
   })
 
-  it('PascalCase 名称容错（CircleCheckFilled → circle-check-filled）', () => {
-    expect(getIconByNameSync('CircleCheckFilled')).toBeDefined()
-    expect(getIconByNameSync('Search')).toBeDefined()
+  it('仅接受标准 kebab-case 名称（不再容错 PascalCase）', () => {
+    expect(getIconByNameSync('circle-check-filled')).toBeDefined()
+    expect(getIconByNameSync('CircleCheckFilled')).toBeUndefined()
+    expect(getIconByNameSync('Search')).toBeUndefined()
   })
 
   it('registerIcons 注册自定义图标（最高优先级，可覆盖同名）', () => {
@@ -87,10 +86,8 @@ describe('iconRegistry API（基础兼容）', () => {
 
   it('getIconNames 支持库过滤', () => {
     expect(getIconNames('remix')).toContain('arrow-right')
-    // 隔离铁律：第三方历史别名已移除，未知库名回落到 'all' 分支
+    // 未知库名回落到 'all' 分支
     expect(getIconNames('unknown-legacy-lib')).toEqual(getIconNames('all'))
-    // iconfont 字体图标族已退役，恒返回 []
-    expect(getIconNames('iconfont')).toEqual([])
     const all = getIconNames('all')
     expect(all.length).toBeGreaterThan(100)
   })

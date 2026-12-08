@@ -4,19 +4,16 @@
 
 ## 基础用法
 
-`type` 决定文字颜色：default 常规色（默认）、primary / success / warning / danger 对应语义色、info 为次要灰；`error` 是 danger 的别名。
+`type` 决定文字颜色：default 常规色（默认）、primary / success / warning / danger 对应语义色、info 为次要灰。
 
 <DemoBlock>
-  <eb-space direction="vertical" size="small">
-    <eb-space size="small">
-      <eb-text>默认文本</eb-text>
-      <eb-text type="primary">主要文本</eb-text>
-      <eb-text type="success">成功文本</eb-text>
-      <eb-text type="warning">警告文本</eb-text>
-      <eb-text type="danger">危险文本</eb-text>
-      <eb-text type="info">次要文本</eb-text>
-    </eb-space>
-    <eb-text type="error">error 等同于 danger</eb-text>
+  <eb-space size="small">
+    <eb-text>默认文本</eb-text>
+    <eb-text type="primary">主要文本</eb-text>
+    <eb-text type="success">成功文本</eb-text>
+    <eb-text type="warning">警告文本</eb-text>
+    <eb-text type="danger">危险文本</eb-text>
+    <eb-text type="info">次要文本</eb-text>
   </eb-space>
 </DemoBlock>
 
@@ -92,7 +89,7 @@ size 层级 + 语义色 + truncated 组合出紧凑的详情区块；与 Divider
 ## API
 
 <ApiTable title="Text Props" :rows="[
-  { name: 'type', desc: '语义色（error 等同 danger）', type: 'primary | success | warning | info | danger | error | default', default: 'default' },
+  { name: 'type', desc: '语义色', type: 'primary | success | warning | info | danger | default', default: 'default' },
   { name: 'size', desc: '字号', type: 'large | default | small', default: 'default' },
   { name: 'truncated', desc: '单行截断省略（渲染为 inline-block 并限制最大宽度 100%）', type: 'boolean', default: 'false' },
   { name: 'tag', desc: '渲染的 HTML 标签', type: 'string', default: 'span' },

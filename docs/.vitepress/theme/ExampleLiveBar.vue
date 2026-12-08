@@ -1,6 +1,6 @@
 <template>
   <header class="example-live__bar">
-    <a class="example-live__back" href="/examples/" @click.prevent="go('/examples/')">
+    <a class="example-live__back" :href="withBase('/examples/')" @click.prevent="go('/examples/')">
       <Icon name="back" :size="14" />
       返回文档站
     </a>
@@ -31,7 +31,7 @@
  * 右侧暗色切换与文档站共用 localStorage 'bd-dark'（DocLayout 挂载时会读取应用）。
  */
 import { onMounted, ref } from 'vue'
-import { useRouter } from 'vitepress'
+import { useRouter, withBase } from 'vitepress'
 import Icon from './Icon.vue'
 import { LIVE_EXAMPLES } from './meta.js'
 
@@ -65,7 +65,8 @@ function onChange(key) {
   if (target && target.key !== props.current) go(target.path)
 }
 
+/** 站内跳转带上站点前缀（NG 站点挂在 /ng/ 下，裸路径会跳回默认站点） */
 function go(path) {
-  router.go(path)
+  router.go(withBase(path))
 }
 </script>

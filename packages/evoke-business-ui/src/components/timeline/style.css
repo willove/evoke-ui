@@ -178,7 +178,13 @@
   justify-content: center;
   font-size: var(--eb-font-size-xs, 12px);
   color: var(--dot-color, var(--eb-color-primary));
-  transition: all var(--eb-duration-base) var(--eb-ease-out);
+  transition:
+    width var(--eb-duration-base) var(--eb-ease-out),
+    height var(--eb-duration-base) var(--eb-ease-out),
+    border-width var(--eb-duration-base) var(--eb-ease-out),
+    border-color var(--eb-duration-base) var(--eb-ease-out),
+    background-color var(--eb-duration-base) var(--eb-ease-out),
+    color var(--eb-duration-base) var(--eb-ease-out);
 }
 
 .eb-timeline-item.is-variant-filled .eb-timeline-item__dot {

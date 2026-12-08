@@ -238,7 +238,6 @@ Select 是**纯受控**组件：显示值全部由 `modelValue` 派生，组件�
   { name: 'allow-create', desc: '允许创建无匹配的新选项（需配合 filterable）', type: 'boolean', default: 'false' },
   { name: 'collapse-tags', desc: '多选时折叠超出数量的 tag', type: 'boolean', default: 'false' },
   { name: 'max-collapse-tags', desc: '折叠模式下展示的 tag 数上限，其余折叠为 + N', type: 'number', default: '1' },
-  { name: 'collapse-tags-tooltip', desc: '预留参数（当前版本未启用）', type: 'boolean', default: 'false' },
   { name: 'label-in-value', desc: '选中值形如 { value, label }（multiple 为对象数组）；回显兼容基础值与对象两种形态，清空仍为空串 / 空数组', type: 'boolean', default: 'false' },
   { name: 'max-count', desc: '多选选中数上限，达上限后其余选项置灰且点击被拦截，已选标签可照常移除；0 表示不限', type: 'number', default: '0' },
   { name: 'options', desc: '数据模式选项数组，传入后下拉由组件渲染，无需手写 option；字段名可用 field-names 重映射', type: '{ value, label?, disabled? }[]', default: 'null' },

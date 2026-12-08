@@ -1,6 +1,6 @@
 <template>
   <Teleport to="body">
-    <Transition name="eb-cp">
+    <Transition name="eb-cp" @after-leave="restoreFocus">
       <div v-if="modelValue" class="eb-command-palette" @click.self="close">
         <div class="eb-command-palette__panel" role="dialog" aria-modal="true" aria-label="命令面板">
           <div class="eb-command-palette__search">
@@ -66,7 +66,7 @@
  * action 返回 false 阻止关闭；打开时锁定 body 滚动。
  * 动效以 CSS 过渡（eb-cp）实现。
  */
-import { ref, computed, watch, nextTick } from 'vue'
+import { ref, computed, watch, nextTick, onMounted, onBeforeUnmount } from 'vue'
 import EbIcon from '../icon/index.vue'
 import { useLockScroll } from '../../composables/useLockScroll'
 import { isImeComposing } from '../../utils/events'
@@ -75,6 +75,8 @@ const props = defineProps({
   modelValue: { type: Boolean, default: false },
   commands: { type: Array, default: () => [] },
   placeholder: { type: String, default: '输入命令或搜索…' },
+  /** 是否注册全局 ⌘K / Ctrl+K；宿主需要独占快捷键时可关闭 */
+  enableGlobalHotkey: { type: Boolean, default: true },
 })
 
 const emit = defineEmits(['update:modelValue'])
@@ -85,6 +87,33 @@ const inputRef = ref(null)
 const listRef = ref(null)
 // 计数式滚动锁：与 dialog 等叠加时不提前解锁
 const { lock, unlock } = useLockScroll()
+
+let previouslyFocused = null
+
+function open() {
+  emit('update:modelValue', true)
+}
+
+function onGlobalKeydown(event) {
+  if (!props.enableGlobalHotkey || event.defaultPrevented) return
+  if (!(event.metaKey || event.ctrlKey) || event.key.toLowerCase() !== 'k') return
+  event.preventDefault()
+  open()
+}
+
+function restoreFocus() {
+  const target = previouslyFocused
+  previouslyFocused = null
+  if (!target) return
+  const active = document.activeElement
+  if (active === document.body || active?.closest?.('.eb-command-palette')) target.focus?.()
+}
+
+onMounted(() => document.addEventListener('keydown', onGlobalKeydown))
+onBeforeUnmount(() => {
+  document.removeEventListener('keydown', onGlobalKeydown)
+  restoreFocus()
+})
 
 // 过滤：label + keywords + group 不区分大小写包含匹配
 const flat = computed(() => {
@@ -121,6 +150,7 @@ watch(
   () => props.modelValue,
   async (open) => {
     if (open) {
+      previouslyFocused = document.activeElement
       query.value = ''
       activeIndex.value = 0
       await nextTick()
@@ -171,7 +201,7 @@ function onKeydown(e) {
   }
 }
 
-defineExpose({ open: () => emit('update:modelValue', true), close })
+defineExpose({ open, close })
 </script>
 
 <style src="./style.css"></style>

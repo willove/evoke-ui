@@ -95,7 +95,6 @@
 <ApiTable title="Static Methods" :rows="[
   { name: '$message(options) / $message(message, options)', desc: '弹出消息，返回实例 handle', type: '(options: object | string) => { close }', default: '—' },
   { name: '$message.success / warning / info / error', desc: '按类型快捷弹出（参数为 message 与可选 options）', type: '(message, options?) => { close }', default: '—' },
-  { name: '$message.close()', desc: '关闭当前全部消息（与 closeAll 等价）', type: '() => void', default: '—' },
-  { name: '$message.closeAll()', desc: 'close 的别名', type: '() => void', default: '—' },
+  { name: '$message.close()', desc: '关闭当前全部消息', type: '() => void', default: '—' },
   { name: 'handle.close()', desc: '调用返回值关闭对应单条消息', type: '() => void', default: '—' },
 ]" />

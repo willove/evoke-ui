@@ -21,9 +21,22 @@ export default defineConfig({
         find: /^@wil-works\/evoke-business-ui\/styles$/,
         replacement: resolve(pkgRoot, 'src/styles/index.css'),
       },
+      {
+        // <eb-chart> 的样式来自图表独立包；本工程未直接依赖它，经组件库的工作区链接取构建产物
+        find: /^@wil-works\/evoke-charts\/styles$/,
+        replacement: resolve(pkgRoot, 'node_modules/@wil-works/evoke-charts/dist/evoke-charts.css'),
+      },
     ],
   },
   server: {
     port: 8626,
+  },
+  build: {
+    rollupOptions: {
+      input: {
+        main: resolve(__dirname, 'index.html'),
+        ng: resolve(__dirname, 'ng.html'),
+      },
+    },
   },
 })

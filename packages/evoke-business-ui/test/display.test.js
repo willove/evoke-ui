@@ -9,9 +9,8 @@ import EbSkeletonItem from '../src/components/skeleton/item.vue'
 import EbSpin from '../src/components/spin/index.vue'
 
 describe('EbTag', () => {
-  it('双 class + 类型/效果修饰类（默认 small/plain）', () => {
+  it('类型/效果修饰类（默认 small/plain）', () => {
     const wrapper = mount(EbTag, { slots: { default: '标签' } })
-    expect(wrapper.classes()).toContain('eb-tag')
     expect(wrapper.classes()).toContain('eb-tag')
     expect(wrapper.classes()).toContain('eb-tag--small')
     expect(wrapper.classes()).toContain('eb-tag--plain')
@@ -79,9 +78,8 @@ describe('EbAlert', () => {
 })
 
 describe('EbDivider', () => {
-  it('双 class + 水平分割线', () => {
+  it('水平分割线', () => {
     const wrapper = mount(EbDivider)
-    expect(wrapper.classes()).toContain('eb-divider')
     expect(wrapper.classes()).toContain('eb-divider')
     expect(wrapper.classes()).toContain('eb-divider--horizontal')
   })
@@ -101,7 +99,6 @@ describe('EbDivider', () => {
 describe('EbSkeleton 家族', () => {
   it('loading 时渲染 rows 个占位（默认 3）', () => {
     const wrapper = mount(EbSkeleton, { props: { loading: true, rows: 4 } })
-    expect(wrapper.classes()).toContain('eb-skeleton')
     expect(wrapper.classes()).toContain('eb-skeleton')
     expect(wrapper.findAll('.eb-skeleton__item').length).toBe(4)
   })

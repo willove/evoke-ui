@@ -17,7 +17,7 @@
 
     <header class="bd-header">
       <div class="bd-header__inner">
-        <a class="bd-logo" href="/" @click.prevent="go('/')">
+        <a class="bd-logo" :href="withBase('/')" @click.prevent="go('/')">
           <span class="bd-logo__name">Evoke Business UI</span>
           <span class="bd-logo__version">{{ version }}</span>
         </a>
@@ -47,7 +47,7 @@
             <a
               v-else
               :class="['bd-nav__item', { 'is-active': item.active }]"
-              :href="item.external ? item.path : '#'"
+              :href="item.external ? item.path : withBase(item.path)"
               :target="item.external ? '_blank' : undefined"
               :rel="item.external ? 'noopener' : undefined"
               @click="onNavClick(item, $event)"
@@ -96,6 +96,16 @@
             <!-- npm 标（Remix Logos/npmjs-line）：下载箭头与「跳到包页」语义不符 -->
             <Icon name="npmjs" :size="16" />
           </a>
+          <!-- NG 入口：链接到按 NG 外观构建的另一套站点上的同一页；在 NG 站点上反色，点了回到默认站点的同一页。
+               两套站点部署在同一域名，带 target 才不会被 VitePress 的路由当成站内链接拦成单页跳转（页面壳不换，外观也就不换） -->
+          <a
+            class="bd-header__ng"
+            :class="{ 'is-on': isNgSite }"
+            :href="ngHref"
+            target="_self"
+            :aria-label="isNgSite ? '回到默认外观的文档站' : '打开 NG 外观的文档站'"
+            :title="isNgSite ? '回到默认外观的文档站' : '打开 NG 外观的文档站'"
+          >NG</a>
           <button class="bd-header__btn" type="button" :aria-label="isDark ? '切换到浅色' : '切换到深色'" @click="toggleDark">
             <Icon :name="isDark ? 'sun' : 'moon'" :size="16" />
           </button>
@@ -118,7 +128,7 @@
               v-for="item in mobileNavItems"
               :key="item.path"
               :class="['bd-sidebar__link', { 'is-active': item.active }]"
-              :href="item.path"
+              :href="item.external ? item.path : withBase(item.path)"
               :target="item.external ? '_blank' : undefined"
               :rel="item.external ? 'noopener' : undefined"
               @click="onMobileNav(item, $event)"
@@ -131,7 +141,7 @@
               v-for="item in cat.components"
               :key="item.path"
               :class="['bd-sidebar__link', { 'is-active': isActive(item.path) }]"
-              :href="item.path"
+              :href="withBase(item.path)"
               @click.prevent="go(item.path); mobileOpen = false"
             >{{ item.label }}<span v-if="item.suffix" class="bd-sidebar__link-en">{{ item.suffix }}</span></a>
           </div>
@@ -155,7 +165,7 @@
 
 <script setup>
 import { computed, ref, watch, nextTick, onMounted, onBeforeUnmount } from 'vue'
-import { useRoute, useRouter, Content } from 'vitepress'
+import { useRoute, useRouter, useData, withBase, Content } from 'vitepress'
 import Icon from './Icon.vue'
 import ExampleLiveBar from './ExampleLiveBar.vue'
 import PlatformCompat from './PlatformCompat.vue'
@@ -163,6 +173,7 @@ import { CATEGORIES, ALL_COMPONENTS, BRAND, GUIDE_NAV, CHART_NAV, ALL_CHART_PAGE
 
 const route = useRoute()
 const router = useRouter()
+const { site } = useData()
 const components = { Content }
 
 const version = BRAND.version
@@ -172,14 +183,34 @@ const keyword = ref('')
 const searchOpen = ref(true)
 const filter = ref('')
 
-const isHome = computed(() => route.path === '/' || route.path === '/index.html')
-const isGuide = computed(() => route.path.startsWith('/guide'))
-const isChart = computed(() => route.path.startsWith('/chart'))
-const isMobileDocs = computed(() => route.path.startsWith('/mobile'))
-const isChat = computed(() => route.path.startsWith('/chat'))
-const isExamples = computed(() => route.path.startsWith('/examples') && !route.path.startsWith('/examples/live/'))
-const isExampleLive = computed(() => route.path.startsWith('/examples/live/'))
-const liveCurrent = computed(() => route.path.match(/\/examples\/live\/([^/.]+)/)?.[1] ?? '')
+/**
+ * VitePress 的 route.path 带着站点前缀（NG 站点挂在 /ng/ 下），浏览器里还带 .html。
+ * 这里换成不带前缀、不带 .html 的页面路径，页面判断与跨站链接都按它来。
+ */
+const pagePath = computed(() => {
+  const base = site.value.base
+  let path = route.path
+  if (base !== '/' && (path === base.slice(0, -1) || path.startsWith(base))) path = `/${path.slice(base.length)}`
+  return path.replace(/\.html$/, '').replace(/(^|\/)index$/, '$1') || '/'
+})
+
+/**
+ * NG 入口是另一套按 NG 外观构建的站点（挂在 /ng/ 下），不是本页的开关：
+ * 顶栏徽标指向那一套上的同一页，在 NG 站点上再点一次回到默认站点的同一页。
+ * 地址参数 ?ng=1 只管默认站点上的单页预览（分享链接与回归截图），不在这里处理。
+ */
+const isNgSite = computed(() => Boolean(site.value.themeConfig?.ngSite))
+const ngEntry = computed(() => site.value.themeConfig?.ngEntry ?? '/ng')
+const ngHref = computed(() => ngEntry.value + pagePath.value)
+
+const isHome = computed(() => pagePath.value === '/')
+const isGuide = computed(() => pagePath.value.startsWith('/guide'))
+const isChart = computed(() => pagePath.value.startsWith('/chart'))
+const isMobileDocs = computed(() => pagePath.value.startsWith('/mobile'))
+const isChat = computed(() => pagePath.value.startsWith('/chat'))
+const isExamples = computed(() => pagePath.value.startsWith('/examples') && !pagePath.value.startsWith('/examples/live/'))
+const isExampleLive = computed(() => pagePath.value.startsWith('/examples/live/'))
+const liveCurrent = computed(() => pagePath.value.match(/\/examples\/live\/([^/.]+)/)?.[1] ?? '')
 
 /** 侧栏分组：指南区显示指南导航，图表区显示图表章节，示例区显示示例目录，组件区显示组件目录（中文主文本 + 英文后缀） */
 const sidebarGroups = computed(() => {
@@ -231,7 +262,7 @@ const sidebarGroups = computed(() => {
 const navItems = computed(() => [
   { key: 'home', label: '首页', icon: 'home', path: '/', active: isHome.value },
   { key: 'guide', label: '指南', icon: 'book', path: '/guide/getting-started', active: isGuide.value },
-  { key: 'components', label: '组件', icon: 'box', path: '/components/overview', active: route.path.startsWith('/components') },
+  { key: 'components', label: '组件', icon: 'box', path: '/components/overview', active: pagePath.value.startsWith('/components') },
   { key: 'chat', label: 'AI 对话', icon: 'chat', path: '/chat/chatbot', active: isChat.value },
   { key: 'charts', label: '图表', icon: 'chart', path: '/chart', active: isChart.value },
   { key: 'mobile', label: '移动端', icon: 'smartphone', path: '/mobile/', active: isMobileDocs.value },
@@ -257,11 +288,7 @@ const results = computed(() => {
 })
 
 function isActive(path) {
-  return (
-    route.path === path ||
-    route.path === `${path}.html` ||
-    (path === '/examples/' && route.path === '/examples/index.html')
-  )
+  return pagePath.value === path.replace(/\/$/, '') || pagePath.value === path
 }
 
 function onNavClick(item, event) {
@@ -286,8 +313,9 @@ function onMobileNav(item, event) {
   mobileOpen.value = false
 }
 
+/** 站内跳转一律带上站点前缀（NG 站点挂在 /ng/ 下，裸路径会跳回默认站点） */
 function go(path) {
-  router.go(path)
+  router.go(withBase(path))
 }
 
 function toggleDark() {

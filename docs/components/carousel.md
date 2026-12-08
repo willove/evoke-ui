@@ -35,16 +35,16 @@
 通过 ref 暴露的 `setActiveItem / prev / next` 程序化切换，常与外部按钮联动：
 
 <DemoBlock>
-  <eb-space size="middle" direction="column">
-    <eb-carousel ref="carouselRef" height="120px" :autoplay="false" arrow="never" style="max-width: 480px">
+  <eb-space size="default" direction="vertical" fill style="max-width: 480px; width: 100%;">
+    <eb-carousel ref="carouselRef" height="120px" :autoplay="false" arrow="never">
       <eb-carousel-item v-for="n in 3" :key="n">
         <div style="height: 120px; background: var(--eb-fill-color-light); display: flex; align-items: center; justify-content: center;">轮播帧 {{ n }}</div>
       </eb-carousel-item>
     </eb-carousel>
-    <eb-space size="middle">
-      <eb-button @click="carouselRef.prev()">上一帧</eb-button>
-      <eb-button @click="carouselRef.next()">下一帧</eb-button>
-      <eb-button @click="carouselRef.setActiveItem(2)">跳到第 3 帧</eb-button>
+    <eb-space size="small">
+      <eb-button @click="carouselRef?.prev()">上一帧</eb-button>
+      <eb-button @click="carouselRef?.next()">下一帧</eb-button>
+      <eb-button @click="carouselRef?.setActiveItem(2)">跳到第 3 帧</eb-button>
     </eb-space>
   </eb-space>
 </DemoBlock>

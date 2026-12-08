@@ -5,7 +5,7 @@ import { inject, provide, ref, computed } from 'vue'
 import type { ComputedRef, Ref } from 'vue'
 import { zhCN } from '../locale'
 
-export const configProviderContextKey = Symbol('evConfigProviderContext')
+export const configProviderContextKey = Symbol('ebConfigProviderContext')
 
 /**
  * 文案树：嵌套对象，叶子为字符串 / 字符串数组，或带参文案函数（如 `chat.markdown.citation(n)`）。
@@ -43,7 +43,7 @@ export interface ConfigProviderDefaults {
 export function provideConfigProvider(defaults: ConfigProviderDefaults = {}) {
   const size = ref<Size>(defaults.size ?? 'default')
   const locale = ref<LocaleMessages>(defaults.locale ?? zhCN)
-  const namespace = ref(defaults.namespace ?? 'ev')
+  const namespace = ref(defaults.namespace ?? 'eb')
   const platform = ref<PlatformMode>(defaults.platform ?? 'auto')
   provide(configProviderContextKey, {
     size,
@@ -67,7 +67,7 @@ export function useConfigProvider(): {
   return {
     size: computed(() => config?.size?.value ?? 'default'),
     locale: computed(() => config?.locale?.value ?? zhCN),
-    namespace: computed(() => config?.namespace?.value ?? 'ev'),
+    namespace: computed(() => config?.namespace?.value ?? 'eb'),
     platform: computed(() => config?.platform?.value ?? 'auto'),
   }
 }

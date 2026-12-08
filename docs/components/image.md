@@ -1,6 +1,6 @@
 # Image 图片
 
-图片容器：`fit` 填充模式、懒加载、加载失败占位、圆角；传入 `preview-src-list` 后点击可全屏预览（复用 EbImageViewer，支持多图切换 / 缩放 / Esc 关闭）。
+图片容器：`fit` 填充模式、加载占位、懒加载、加载失败占位、圆角；传入 `preview-src-list` 后点击可全屏预览（复用 EbImageViewer，支持多图切换 / 缩放 / Esc 关闭）。
 
 ## 基础用法与填充模式
 
@@ -34,6 +34,17 @@
   <p style="margin-top: 8px; font-size: 12px; color: var(--eb-text-color-secondary);">点击任意一张打开预览（Esc 或点击遮罩关闭）</p>
 </DemoBlock>
 
+## 加载占位与尺寸预留
+
+图片到达前显示占位（淡底、图片图标与一道扫过的高光）。只给宽度时再给 `aspect-ratio`，高度在图片到达前就已留好；地址还没就绪时把 `loading` 置为真，位置同样先占住，页面不会因为图片加载完成而跳动：
+
+<DemoBlock>
+  <div style="max-width: 480px;">
+    <eb-image :src="slowSrc" :loading="!slowSrc" width="100%" aspect-ratio="16 / 9" fit="cover" />
+  </div>
+  <eb-button size="small" style="margin-top: 8px" @click="reload">重新加载</eb-button>
+</DemoBlock>
+
 ## 加载失败占位
 
 <DemoBlock>
@@ -47,11 +58,24 @@
 </DemoBlock>
 
 <script setup>
+import { ref, onMounted } from 'vue'
+import { withBase } from 'vitepress'
 const gallery = [
   'https://picsum.photos/seed/evp1/900/600',
   'https://picsum.photos/seed/evp2/900/600',
   'https://picsum.photos/seed/evp3/900/600',
 ]
+
+// 先空 800ms 再给地址，模拟慢速加载下的占位
+const landscape = withBase('/images/card-glass-landscape.jpg')
+const slowSrc = ref('')
+function reload() {
+  slowSrc.value = ''
+  setTimeout(() => {
+    slowSrc.value = landscape
+  }, 800)
+}
+onMounted(reload)
 </script>
 
 ## Image API
@@ -61,6 +85,8 @@ const gallery = [
 | src | String | — | 图片地址 |
 | fit | String | `cover` | fill / contain / cover / none / scale-down |
 | width / height | String / Number | — | 尺寸 |
+| aspect-ratio | String / Number | — | 宽高比（如 `16 / 9` 或 `1.78`）；只给宽度时按它预留高度，图片到达前页面不跳动 |
+| loading | Boolean | `false` | 为真时一直显示加载占位；图片地址还没就绪时先把位置占住 |
 | round | Boolean | `false` | 圆角 |
 | lazy | Boolean | `false` | 懒加载（IntersectionObserver） |
 | preview-src-list | Array | `[]` | 可预览的大图地址列表；传入后点击图片打开预览器 |

@@ -125,7 +125,9 @@
   background: var(--eb-color-primary);
   color: #fff;
   cursor: pointer;
-  transition: all var(--eb-duration-fast) var(--eb-ease-out);
+  transition:
+    background-color var(--eb-duration-fast) var(--eb-ease-out),
+    border-color var(--eb-duration-fast) var(--eb-ease-out);
 }
 .eb-transfer.eb-transfer .eb-transfer__btn:hover {
   background: var(--eb-color-primary-light-3);

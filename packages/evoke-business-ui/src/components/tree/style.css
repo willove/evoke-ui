@@ -62,7 +62,7 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  font-size: 12px;
+  font-size: var(--eb-font-size-xs);
   color: var(--eb-tree-expand-icon-color);
   cursor: pointer;
   transform: rotate(0);

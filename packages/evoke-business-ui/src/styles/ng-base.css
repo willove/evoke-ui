@@ -1,0 +1,648 @@
+/* ============================================
+   Evoke Business UI — NG 外观下的组件规则
+   只在 html.eb-ng-theme 下生效。令牌映射解决不了的外观差异写在这里，
+   一处集中，旧主题的组件样式不受影响。
+   每条规则都带 html.eb-ng-theme 前缀，权重高过组件自身的同位规则。
+   ============================================ */
+
+/* ─── 按钮 ─── */
+
+/* 主按钮改石墨色；禁用态落中性色，不用半透明品牌色 */
+html.eb-ng-theme .eb-button.eb-button--primary.eb-button:not(.is-plain):not(.is-link):not(.is-text) {
+  --eb-button-bg-color: var(--eb-ng-action);
+  --eb-button-border-color: var(--eb-ng-action);
+  --eb-button-text-color: var(--eb-ng-action-text);
+  --eb-button-hover-bg-color: var(--eb-ng-action-hover);
+  --eb-button-hover-border-color: var(--eb-ng-action-hover);
+  --eb-button-hover-text-color: var(--eb-ng-action-text);
+  --eb-button-active-bg-color: var(--eb-ng-action);
+  --eb-button-active-border-color: var(--eb-ng-action);
+  --eb-button-active-text-color: var(--eb-ng-action-text);
+  --eb-button-disabled-bg-color: var(--eb-ng-surface-active);
+  --eb-button-disabled-border-color: var(--eb-ng-surface-active);
+  --eb-button-disabled-text-color: var(--eb-ng-text-muted);
+}
+
+/* 默认按钮悬停保持中性：底色浅一档、描边加深一档，不跳强调色 */
+html.eb-ng-theme .eb-button.eb-button:not(.eb-button--primary):not(.eb-button--success):not(.eb-button--warning):not(.eb-button--danger):not(.eb-button--info):not(.is-ghost):not(.is-link):not(.is-text) {
+  --eb-button-hover-bg-color: var(--eb-ng-surface-hover);
+  --eb-button-hover-border-color: var(--eb-ng-border-hover);
+  --eb-button-hover-text-color: var(--eb-ng-text);
+  --eb-button-active-bg-color: var(--eb-ng-surface-active);
+  --eb-button-active-border-color: var(--eb-ng-border-hover);
+  --eb-button-active-text-color: var(--eb-ng-text);
+}
+
+/* 朴素按钮悬停：NG 的浅色档更浅，衬不住白字；悬停时底与字对调，明暗两档都读得清 */
+html.eb-ng-theme .eb-button.eb-button.is-plain:not(.is-link):not(.is-text) {
+  --eb-button-hover-bg-color: var(--eb-button-text-color);
+  --eb-button-hover-border-color: var(--eb-button-text-color);
+  --eb-button-hover-text-color: var(--eb-button-bg-color);
+  --eb-button-active-text-color: var(--eb-button-bg-color);
+}
+
+/* 按下只变色，不缩放 */
+html.eb-ng-theme .eb-button.eb-button {
+  will-change: auto;
+}
+html.eb-ng-theme .eb-button.eb-button:active:not(.is-disabled):not(.is-loading) {
+  transform: none;
+}
+
+/* ─── 勾选、单选、开关：行高跟随控件高度令牌，各档密度下都与输入框齐平 ─── */
+
+html.eb-ng-theme .eb-checkbox.eb-checkbox,
+html.eb-ng-theme .eb-checkbox-button.eb-checkbox-button,
+html.eb-ng-theme .eb-radio.eb-radio,
+html.eb-ng-theme .eb-radio-button.eb-radio-button,
+html.eb-ng-theme .eb-switch.eb-switch {
+  height: var(--eb-component-size);
+}
+html.eb-ng-theme .eb-checkbox.eb-checkbox--large.eb-checkbox,
+html.eb-ng-theme .eb-checkbox-button.eb-checkbox-button--large.eb-checkbox-button,
+html.eb-ng-theme .eb-radio.eb-radio--large.eb-radio,
+html.eb-ng-theme .eb-radio-button.eb-radio-button--large.eb-radio-button,
+html.eb-ng-theme .eb-switch.eb-switch--large.eb-switch {
+  height: var(--eb-component-size-large);
+}
+html.eb-ng-theme .eb-checkbox.eb-checkbox--small.eb-checkbox,
+html.eb-ng-theme .eb-checkbox-button.eb-checkbox-button--small.eb-checkbox-button,
+html.eb-ng-theme .eb-radio.eb-radio--small.eb-radio,
+html.eb-ng-theme .eb-radio-button.eb-radio-button--small.eb-radio-button,
+html.eb-ng-theme .eb-switch.eb-switch--small.eb-switch {
+  height: var(--eb-component-size-small);
+}
+
+/* 勾选框是 14px 的小方块：标签圆角会把它变成圆点 */
+html.eb-ng-theme .eb-checkbox.eb-checkbox .eb-checkbox__inner {
+  border-radius: var(--eb-ng-radius-mini);
+}
+
+/* ─── 表单：标签与内容区的行高跟输入框同高 ─── */
+
+html.eb-ng-theme .eb-form-item.eb-form-item .eb-form-item__label {
+  height: var(--eb-component-size);
+  line-height: var(--eb-component-size);
+}
+html.eb-ng-theme .eb-form-item.eb-form-item--small .eb-form-item__label {
+  height: var(--eb-component-size-small);
+  line-height: var(--eb-component-size-small);
+}
+html.eb-ng-theme .eb-form-item.eb-form-item--large .eb-form-item__label {
+  height: var(--eb-component-size-large);
+  line-height: var(--eb-component-size-large);
+}
+html.eb-ng-theme .eb-form-item.eb-form-item .eb-form-item__content {
+  line-height: var(--eb-component-size);
+}
+
+/* ─── 分页：翻页方块与同档控件等高 ─── */
+
+html.eb-ng-theme .eb-pagination.eb-pagination {
+  --eb-pagination-button-width: var(--eb-component-size);
+  --eb-pagination-button-height: var(--eb-component-size);
+}
+html.eb-ng-theme .eb-pagination.eb-pagination--small.eb-pagination {
+  --eb-pagination-button-width: var(--eb-component-size-small);
+  --eb-pagination-button-height: var(--eb-component-size-small);
+}
+html.eb-ng-theme .eb-pagination.eb-pagination--large.eb-pagination {
+  --eb-pagination-button-width: var(--eb-component-size-large);
+  --eb-pagination-button-height: var(--eb-component-size-large);
+}
+
+/* ─── 卡片：阴影档位收到卡片级，可点击性交给光标、焦点与底色，不靠投影 ─── */
+
+html.eb-ng-theme .eb-card.eb-card {
+  --eb-card-shadow: var(--eb-ng-shadow-card);
+  --eb-card-shadow-hover: var(--eb-ng-shadow-card);
+}
+
+/* ─── 浮层窗口：与面板同一档圆角 ─── */
+
+html.eb-ng-theme .eb-dialog.eb-dialog,
+html.eb-ng-theme .eb-message-box.eb-message-box {
+  border-radius: var(--eb-ng-radius-panel);
+}
+
+/* ─── 日历 ─── */
+
+/* 翻页按钮与同档控件等高；悬停只加深描边，不跳强调色 */
+html.eb-ng-theme .eb-calendar__nav-btn:not(.eb-calendar__nav-btn--today) {
+  width: var(--eb-component-size);
+  height: var(--eb-component-size);
+}
+html.eb-ng-theme .eb-calendar__nav-btn:hover:not(:disabled) {
+  border-color: var(--eb-ng-border-hover);
+  color: var(--eb-ng-text);
+}
+
+/* 年视图的月份卡：悬停描边加深一档 */
+html.eb-ng-theme .eb-calendar__year-month:hover {
+  border-color: var(--eb-ng-border-strong);
+}
+
+/* 年视图里的迷你月历：10px 提到 NG 的最小字号档 */
+html.eb-ng-theme .eb-calendar__year-mini-weekday,
+html.eb-ng-theme .eb-calendar__year-mini-day {
+  font-size: var(--eb-ng-font-micro);
+}
+
+/* ─── 日期选择器、时间选择器、时间点选择 ─── */
+
+/* 编辑器的悬停描边与输入框同一档；原先取占位符色，比旁边的输入框深 */
+html.eb-ng-theme .eb-date-editor.eb-date-editor .eb-input__wrapper:hover:not(.is-focus):not(.is-active):not(.is-disabled) {
+  box-shadow: 0 0 0 1px var(--eb-border-color-hover) inset;
+}
+
+/* ─── 颜色选择器 ─── */
+
+/* 触发器与同档控件等高，色块跟着收放 */
+html.eb-ng-theme .eb-color-picker.eb-color-picker .eb-color-picker__trigger {
+  height: var(--eb-component-size);
+  padding: 3px;
+}
+html.eb-ng-theme .eb-color-picker.eb-color-picker .eb-color-picker__color {
+  width: calc(var(--eb-component-size) - 8px);
+  height: calc(var(--eb-component-size) - 8px);
+}
+html.eb-ng-theme .eb-color-picker.eb-color-picker.eb-color-picker--large .eb-color-picker__trigger {
+  height: var(--eb-component-size-large);
+}
+html.eb-ng-theme .eb-color-picker.eb-color-picker.eb-color-picker--large .eb-color-picker__color {
+  width: calc(var(--eb-component-size-large) - 8px);
+  height: calc(var(--eb-component-size-large) - 8px);
+}
+html.eb-ng-theme .eb-color-picker.eb-color-picker.eb-color-picker--small .eb-color-picker__trigger {
+  height: var(--eb-component-size-small);
+  padding: 2px;
+}
+html.eb-ng-theme .eb-color-picker.eb-color-picker.eb-color-picker--small .eb-color-picker__color {
+  width: calc(var(--eb-component-size-small) - 6px);
+  height: calc(var(--eb-component-size-small) - 6px);
+}
+
+/* 悬停只加深描边 */
+html.eb-ng-theme .eb-color-picker.eb-color-picker:not(.is-disabled) .eb-color-picker__trigger:hover:not(:focus-visible) {
+  border-color: var(--eb-ng-border-hover);
+}
+
+/* 预设色块：悬停不放大，描边加深一档 */
+html.eb-ng-theme .eb-color-dropdown.eb-color-dropdown .eb-color-predefine__color-selector:hover {
+  transform: none;
+  border-color: var(--eb-ng-border-hover);
+}
+
+/* ─── 上传 ─── */
+
+/* 文字触发区像一个默认按钮：悬停底色浅一档、描边加深一档 */
+html.eb-ng-theme .eb-upload.eb-upload .eb-upload--text:not(:has(> .eb-button)) {
+  transition:
+    border-color var(--eb-duration-fast) var(--eb-ease-out),
+    color var(--eb-duration-fast) var(--eb-ease-out),
+    background-color var(--eb-duration-fast) var(--eb-ease-out);
+}
+html.eb-ng-theme .eb-upload.eb-upload .eb-upload--text:not(:has(> .eb-button)):not(.is-disabled):hover {
+  border-color: var(--eb-ng-border-hover);
+  color: var(--eb-ng-text);
+  background-color: var(--eb-ng-surface-hover);
+}
+
+/* 图片卡片触发区同理 */
+html.eb-ng-theme .eb-upload.eb-upload .eb-upload--picture-card {
+  transition:
+    border-color var(--eb-duration-fast) var(--eb-ease-out),
+    background-color var(--eb-duration-fast) var(--eb-ease-out);
+}
+html.eb-ng-theme .eb-upload.eb-upload .eb-upload--picture-card:not(.is-disabled):hover {
+  border-color: var(--eb-ng-border-hover);
+  background-color: var(--eb-ng-surface-hover);
+}
+
+/* ─── 穿梭框 ─── */
+
+/* 中间的移动按钮跟主按钮同一套颜色（石墨色），并与同档控件等高 */
+html.eb-ng-theme .eb-transfer.eb-transfer .eb-transfer__btn {
+  width: calc(var(--eb-component-size) + 8px);
+  height: var(--eb-component-size);
+  border-color: var(--eb-button-border-color);
+  background: var(--eb-button-bg-color);
+  color: var(--eb-button-text-color);
+}
+html.eb-ng-theme .eb-transfer.eb-transfer .eb-transfer__btn:hover:not(.is-disabled):not(:disabled) {
+  border-color: var(--eb-button-hover-border-color);
+  background: var(--eb-button-hover-bg-color);
+  color: var(--eb-button-hover-text-color);
+}
+html.eb-ng-theme .eb-transfer.eb-transfer .eb-transfer__btn.is-disabled,
+html.eb-ng-theme .eb-transfer.eb-transfer .eb-transfer__btn:disabled {
+  border-color: var(--eb-button-disabled-border-color);
+  background: var(--eb-button-disabled-bg-color);
+  color: var(--eb-button-disabled-text-color);
+}
+
+/* 面板表头比同档控件高 8px */
+html.eb-ng-theme .eb-transfer.eb-transfer .eb-transfer-panel__header {
+  height: calc(var(--eb-component-size) + 8px);
+}
+
+/* ─── 滑块 ─── */
+
+html.eb-ng-theme .eb-slider.eb-slider .eb-slider__button {
+  transition:
+    transform var(--eb-duration-fast) var(--eb-ease-out),
+    box-shadow var(--eb-duration-fast) var(--eb-ease-out);
+}
+
+/* 悬停不放大滑块，用一圈浅色光环提示可以拖动；拖动中仍放大 */
+html.eb-ng-theme .eb-slider.eb-slider .eb-slider__button-wrapper:hover:not(.is-dragging):not(:focus-visible) .eb-slider__button {
+  transform: none;
+  box-shadow: 0 0 0 4px var(--eb-ng-primary-soft);
+}
+/* 数值提示贴近滑块：手柄外面还有一圈 36px 的拖动区，默认留白把提示顶到了离滑块十几像素的地方 */
+html.eb-ng-theme .eb-slider.eb-slider .eb-slider__tooltip {
+  bottom: calc(100% - 5px);
+}
+html.eb-ng-theme .eb-slider.eb-slider.is-vertical .eb-slider__tooltip {
+  bottom: auto;
+  left: calc(100% - 5px);
+}
+
+/* ─── 评分 ─── */
+
+/* 悬停不放大星标 */
+html.eb-ng-theme .eb-rate.eb-rate:not(.is-disabled):not(.is-readonly) .eb-rate__item:hover .eb-rate__icon--active {
+  transform: none;
+}
+
+/* ─── 分隔面板 ─── */
+
+/* 拖动条是一根细线：悬停只加深一档，拖动中仍是浅主色 */
+html.eb-ng-theme .eb-splitter__bar.is-draggable:hover:not(.is-dragging) {
+  background: var(--eb-ng-border-hover);
+}
+
+/* 折叠按钮与其它图标按钮同一套悬停 */
+html.eb-ng-theme .eb-splitter__bar-btn:hover {
+  color: var(--eb-ng-text);
+  background: var(--eb-ng-surface-hover);
+}
+
+/* ─── 链接 ─── */
+
+/* 彩色链接悬停加深一档，深色主题下提亮一档 */
+html.eb-ng-theme .eb-link.eb-link.eb-link--primary:hover {
+  color: var(--eb-color-primary-dark-2);
+}
+html.eb-ng-theme .eb-link.eb-link.eb-link--success:hover {
+  color: var(--eb-color-success-dark-2);
+}
+html.eb-ng-theme .eb-link.eb-link.eb-link--warning:hover {
+  color: var(--eb-color-warning-dark-2);
+}
+html.eb-ng-theme .eb-link.eb-link.eb-link--danger:hover {
+  color: var(--eb-color-danger-dark-2);
+}
+
+/* ─── 排版、JSON 查看器 ─── */
+
+/* 复制按钮与其它图标按钮同一套悬停 */
+html.eb-ng-theme .eb-typography__copy:hover,
+html.eb-ng-theme .eb-json-viewer__btn:hover {
+  color: var(--eb-ng-text);
+  background-color: var(--eb-ng-surface-hover);
+}
+
+/* ─── 线：同一个组件内部的部件之间不画线，靠留白和字重分开 ─── */
+
+/* 卡片：标题、内容、底部属于同一张卡 */
+html.eb-ng-theme .eb-card.eb-card .eb-card__header {
+  border-bottom-color: transparent;
+}
+html.eb-ng-theme .eb-card.eb-card .eb-card__footer {
+  border-top-color: transparent;
+}
+html.eb-ng-theme .eb-section-card.eb-section-card .eb-section-card__header {
+  border-bottom-color: transparent;
+}
+
+/* 对话框、抽屉的底部操作区 */
+html.eb-ng-theme .eb-dialog.eb-dialog .eb-dialog__footer {
+  border-top-color: transparent;
+}
+html.eb-ng-theme .eb-overlay .eb-drawer.eb-drawer .eb-drawer__footer {
+  border-top-color: transparent;
+}
+
+/* 标签页：上、下两个方向不画整条底线，只留选中项的短条；左、右方向的竖线分开导航与内容，保留 */
+html.eb-ng-theme .eb-tabs.eb-tabs--top.eb-tabs .eb-tabs__nav-wrap::after,
+html.eb-ng-theme .eb-tabs.eb-tabs--bottom.eb-tabs .eb-tabs__nav-wrap::after {
+  background-color: transparent;
+}
+/* 卡片风格：标签不再逐个描边，选中项用浅底标出 */
+html.eb-ng-theme .eb-tabs.eb-tabs--card.eb-tabs .eb-tabs__nav {
+  border-color: transparent;
+}
+html.eb-ng-theme .eb-tabs.eb-tabs--card.eb-tabs .eb-tabs__item {
+  border-color: transparent;
+}
+html.eb-ng-theme .eb-tabs.eb-tabs--card.eb-tabs .eb-tabs__item.is-active {
+  background-color: var(--eb-ng-surface-active);
+}
+/* 边框卡片风格：标题栏有底色，不再画线 */
+html.eb-ng-theme .eb-tabs.eb-tabs--border-card.eb-tabs .eb-tabs__header {
+  border-bottom-color: transparent;
+}
+
+/* 折叠面板：上下不封口，条目之间保留一条 */
+html.eb-ng-theme .eb-collapse.eb-collapse {
+  border-top-color: transparent;
+  border-bottom-color: transparent;
+}
+
+/* ─── 线：表格、日历、描述列表只留阅读要用的线 ─── */
+
+/* 表格：默认带一圈克制的浅灰外围容器框（避免纯白表体左右融进页底），内部不画竖线、只留横向行线；
+   末行去掉底线防与外框叠成双线；表头靠底色区分不再画底线；显式开启 border 时保留极浅的列间竖线以支撑合并单元格与树形网格 */
+html.eb-ng-theme .eb-table.eb-table {
+  border: 1px solid var(--eb-ng-border-strong);
+  border-radius: var(--eb-ng-radius-panel);
+}
+html.eb-ng-theme .eb-table.eb-table--border.eb-table {
+  border-color: var(--eb-ng-border-strong);
+}
+html.eb-ng-theme .eb-table.eb-table--border.eb-table .eb-table__header .eb-table__cell:not(:last-child),
+html.eb-ng-theme .eb-table.eb-table--border.eb-table .eb-table__body .eb-table__cell:not(:last-child) {
+  border-right-color: var(--eb-ng-border);
+}
+html.eb-ng-theme .eb-table.eb-table .eb-table__header .eb-table__cell {
+  border-bottom-color: transparent;
+}
+html.eb-ng-theme .eb-table.eb-table .eb-table__body:not(:has(tfoot)) > tbody > tr:last-child > .eb-table__cell,
+html.eb-ng-theme .eb-table.eb-table .eb-table__body > tfoot > tr:last-child > .eb-table__cell {
+  border-bottom-color: transparent;
+}
+
+/* 日历：标题行不画线，格子不画竖线；星期行与每行的横线保留 */
+html.eb-ng-theme .eb-calendar__header {
+  border-bottom-color: transparent;
+}
+html.eb-ng-theme .eb-calendar__cell {
+  border-right-color: transparent;
+}
+
+/* 描述列表：带边框的形态不画格子，标签列靠底色区分 */
+html.eb-ng-theme .eb-descriptions.eb-descriptions.is-bordered .eb-descriptions__cell {
+  border-color: transparent;
+}
+
+/* 穿梭框：两块面板各留一圈描边；面板里的标题行有底色，不再画线 */
+html.eb-ng-theme .eb-transfer.eb-transfer .eb-transfer-panel__header {
+  border-bottom-color: transparent;
+}
+
+/* ─── 线：浮层靠投影和底色浮在页面上，不描边 ─── */
+
+html.eb-ng-theme .eb-popper {
+  border-color: transparent;
+  --eb-arrow-edge: transparent;
+}
+html.eb-ng-theme .eb-popper.eb-tooltip.is-light {
+  border-color: transparent;
+}
+html.eb-ng-theme .eb-dropdown__popper.eb-dropdown__popper,
+html.eb-ng-theme .eb-context-menu__popper.eb-context-menu__popper,
+html.eb-ng-theme .eb-context-menu__submenu,
+html.eb-ng-theme .eb-message-box.eb-message-box,
+html.eb-ng-theme .eb-notification.eb-notification,
+html.eb-ng-theme .eb-message.eb-message,
+html.eb-ng-theme .eb-table__filter.eb-table__filter,
+html.eb-ng-theme .eb-command-palette__panel {
+  border-color: transparent;
+}
+
+/* ─── 线：其余画在同一个组件内部的分隔线 ─── */
+
+/* 水平菜单：不画整条底线，只留选中项的短条 */
+html.eb-ng-theme .eb-menu.eb-menu.eb-menu--horizontal {
+  border-bottom-color: transparent;
+}
+
+/* 数字输入：加减按钮、前后缀与输入框是同一个控件 */
+html.eb-ng-theme .eb-input-number.eb-input-number .eb-input-number__decrease {
+  border-right-color: transparent;
+}
+html.eb-ng-theme .eb-input-number.eb-input-number .eb-input-number__increase {
+  border-left-color: transparent;
+}
+html.eb-ng-theme .eb-input-number.eb-input-number.is-controls-right .eb-input-number__decrease,
+html.eb-ng-theme .eb-input-number.eb-input-number.is-controls-right .eb-input-number__increase {
+  border-left-color: transparent;
+  border-bottom-color: transparent;
+}
+html.eb-ng-theme .eb-input-number.eb-input-number .eb-input-number__addon:first-child {
+  border-right-color: transparent;
+}
+html.eb-ng-theme .eb-input-number.eb-input-number .eb-input-number__addon:last-child {
+  border-left-color: transparent;
+}
+
+/* 命令面板：搜索行、底部快捷键提示与结果列表之间不画线 */
+html.eb-ng-theme .eb-command-palette__search {
+  border-bottom-color: transparent;
+}
+html.eb-ng-theme .eb-command-palette__footer {
+  border-top-color: transparent;
+}
+
+/* 日期与时间面板：标题行、时间输入行、底部操作行之间不画线，左侧快捷栏与日历靠留白分开 */
+html.eb-ng-theme .eb-picker__popper.eb-picker__popper .eb-picker-panel__sidebar {
+  border-right-color: transparent;
+}
+html.eb-ng-theme .eb-picker__popper.eb-picker__popper .eb-picker-panel__footer {
+  border-top-color: transparent;
+}
+html.eb-ng-theme .eb-picker__popper.eb-picker__popper .eb-date-picker__time-header,
+html.eb-ng-theme .eb-picker__popper.eb-picker__popper .eb-date-range-picker__time-header,
+html.eb-ng-theme .eb-picker__popper.eb-picker__popper .eb-date-table th {
+  border-bottom-color: transparent;
+}
+html.eb-ng-theme .eb-time-panel__footer,
+html.eb-ng-theme .eb-time-picker__popper .eb-time-range-picker .eb-time-panel__footer {
+  border-top-color: transparent;
+}
+html.eb-ng-theme .eb-time-picker__popper .eb-time-range-picker__cell + .eb-time-range-picker__cell {
+  border-left-color: transparent;
+}
+/* 时间滚轮的选中带：一条贯通各列的浅底，不画上下两条线。
+   每一列只画得到自己的一段，首尾两列各收一侧圆角，拼起来是一条；数字压在浅底上面 */
+html.eb-ng-theme .eb-time-spinner__wrapper::before {
+  left: 0;
+  right: 0;
+  width: auto;
+  transform: translateY(-50%);
+  border-color: transparent;
+  background-color: var(--eb-ng-surface-subtle);
+  border-radius: 0;
+}
+html.eb-ng-theme .eb-time-spinner__wrapper:first-child::before {
+  border-radius: var(--eb-ng-radius-small) 0 0 var(--eb-ng-radius-small);
+}
+html.eb-ng-theme .eb-time-spinner__wrapper:last-child::before {
+  border-radius: 0 var(--eb-ng-radius-small) var(--eb-ng-radius-small) 0;
+}
+html.eb-ng-theme .eb-time-spinner__list {
+  position: relative;
+  z-index: 1;
+}
+
+/* 选择器下拉：底部自定义区块与移动端底部面板的标题行不画线 */
+html.eb-ng-theme .eb-select__popper.eb-select__dropdown .eb-select-dropdown__footer {
+  border-top-color: transparent;
+}
+html.eb-ng-theme .eb-select__sheet-head {
+  border-bottom-color: transparent;
+}
+
+/* 表格筛选面板：底部按钮行不画线 */
+html.eb-ng-theme .eb-table__filter.eb-table__filter .eb-table__filter-bottom {
+  border-top-color: transparent;
+}
+
+/* 列设置：标题行不画线 */
+html.eb-ng-theme .eb-column-settings__head {
+  border-bottom-color: transparent;
+}
+
+/* 级联面板：独立使用时圆角与卡片/面板同档，描边走浅中性灰；列间竖线保留 */
+html.eb-ng-theme .eb-cascader-panel.eb-cascader-panel.is-bordered {
+  border-radius: var(--eb-ng-radius-panel);
+  border-color: var(--eb-ng-border);
+}
+
+/* 标签：浅底的小胶囊不描边；描边形态（is-hit）与深色实底标签保持原样 */
+html.eb-ng-theme .eb-tag.eb-tag:not(.eb-tag--dark):not(.is-hit) {
+  --eb-tag-border-color: transparent;
+}
+/* 选择器、级联选择里已选中的小标签同理 */
+html.eb-ng-theme .eb-select.eb-select .eb-select__tag,
+html.eb-ng-theme .eb-cascader.eb-cascader .eb-cascader__tag {
+  border-color: transparent;
+}
+
+/* 查询筛选区：不描边，用一块浅底承托；托盘内的白底次按钮描边提清晰一档并配极轻底影，避免在灰底上因边线消融显得比同排主按钮小一圈 */
+html.eb-ng-theme .eb-search-filter {
+  border-color: transparent;
+  background-color: var(--eb-ng-surface-subtle);
+}
+html.eb-ng-theme .eb-search-filter .eb-button.eb-button:not(.eb-button--primary):not(.eb-button--success):not(.eb-button--warning):not(.eb-button--danger):not(.eb-button--info):not(.is-text):not(.is-link):not(.is-ghost) {
+  --eb-button-border-color: var(--eb-ng-border-hover);
+  box-shadow: 0 1px 2px rgba(26, 22, 44, 0.05);
+}
+
+/* 时间轴的轴线只负责把节点串起来，用最浅的一档（原先跟着控件描边走，是三档里最深的一档） */
+html.eb-ng-theme .eb-timeline {
+  --eb-timeline-tail-color: var(--eb-ng-border);
+}
+
+/* ─── 第四批：布局壳与移动端 ─── */
+/* 应用壳的线已经由 --eb-sidebar-border / --eb-header-border 两个令牌接手：侧栏不画线，顶栏留一条。
+   页头、工具栏、布局容器与内容区本身不画线，字号、圆角随令牌走 */
+/* 品牌块：不再带主色光晕，靠色块本身立住 */
+html.eb-ng-theme .eb-layout__logo-mark {
+  box-shadow: none;
+}
+
+/* 悬浮按钮：浮在页面上的东西靠投影浮起来，不描边；悬停只把底色加深一档，不上浮、不跳主色 */
+html.eb-ng-theme .eb-float-button {
+  border-color: transparent;
+}
+html.eb-ng-theme .eb-float-button:hover {
+  transform: none;
+}
+html.eb-ng-theme .eb-float-button:not(.eb-float-button--primary):not(.eb-float-button--danger):hover {
+  background-color: var(--eb-ng-surface-hover);
+  color: var(--eb-ng-text);
+}
+/* 主色的悬浮按钮与主按钮同色（石墨），紫只留给链接、焦点、选中与数据图形 */
+html.eb-ng-theme .eb-float-button.eb-float-button--primary {
+  border-color: var(--eb-ng-action);
+  background-color: var(--eb-ng-action);
+  color: var(--eb-ng-action-text);
+}
+html.eb-ng-theme .eb-float-button.eb-float-button--primary:hover {
+  border-color: var(--eb-ng-action-hover);
+  background-color: var(--eb-ng-action-hover);
+  color: var(--eb-ng-action-text);
+}
+/* 警示色的悬浮按钮保留警示色，悬停加深一档 */
+html.eb-ng-theme .eb-float-button.eb-float-button--danger {
+  border-color: var(--eb-color-danger);
+}
+html.eb-ng-theme .eb-float-button.eb-float-button--danger:hover {
+  border-color: var(--eb-color-danger-dark-2);
+  background-color: var(--eb-color-danger-dark-2);
+}
+/* 悬停提示：与其它浮层一样不描边 */
+html.eb-ng-theme .eb-float-button__tooltip {
+  border-color: transparent;
+}
+
+/* 贴底的整宽面板：三种面板原先各写各的（16 / 14 / 14），统一成一档 */
+html.eb-ng-theme .eb-action-sheet.is-round .eb-action-sheet__title,
+html.eb-ng-theme .eb-action-sheet.is-round .eb-action-sheet__cancel {
+  border-radius: var(--eb-ng-radius-sheet);
+}
+html.eb-ng-theme .eb-action-sheet.is-round .eb-action-sheet__title {
+  border-bottom-left-radius: 0;
+  border-bottom-right-radius: 0;
+}
+html.eb-ng-theme .eb-action-sheet.is-round .eb-action-sheet__list {
+  border-radius: 0 0 var(--eb-ng-radius-sheet) var(--eb-ng-radius-sheet);
+}
+html.eb-ng-theme .eb-action-sheet.is-round .eb-action-sheet__list:first-child {
+  border-radius: var(--eb-ng-radius-sheet);
+}
+html.eb-ng-theme .eb-picker__sheet {
+  border-radius: var(--eb-ng-radius-sheet) var(--eb-ng-radius-sheet) 0 0;
+}
+html.eb-ng-theme .eb-select__sheet {
+  border-radius: var(--eb-ng-radius-sheet) var(--eb-ng-radius-sheet) 0 0;
+}
+
+/* ─── 复合组件：数据表格、表格页、查询筛选、列设置、导入导出面板、权限判定、卡片堆叠 ─── */
+/* 这几个组件自己画的东西很少，外观多半由里面的表格、按钮、输入框、分页、勾选框与浮层带进来；
+   这里只收它们自己画的那几笔 */
+
+html.eb-ng-theme .eb-data-table__loading-mask {
+  border-radius: var(--eb-ng-radius-panel);
+}
+
+/* 导入导出面板：导入与导出各有自己的标题，靠留白分开，中间不画竖线 */
+html.eb-ng-theme .eb-import-export-panel__divider {
+  background-color: transparent;
+}
+
+/* 列设置的「重置」是链接式的文字按钮，悬停与彩色链接一样加深一档 */
+html.eb-ng-theme .eb-column-settings__reset:hover {
+  color: var(--eb-color-primary-dark-2);
+}
+
+/* 堆叠卡片：卡片与占位的圆角跟卡片一档；顶卡可聚焦，焦点环贴着卡片走 */
+html.eb-ng-theme .eb-stack__item,
+html.eb-ng-theme .eb-stack__card {
+  border-radius: var(--eb-ng-radius-panel);
+}
+/* 顶卡用卡片级投影：组件原本给顶卡高一级的投影，映射过来成了面板级，一张小卡片撑不住 */
+html.eb-ng-theme .eb-stack__item.is-top .eb-stack__card,
+html.eb-ng-theme .eb-stack__item.is-top .eb-stack__circle {
+  box-shadow: var(--eb-shadow-1);
+}
+/* 只有顶卡（和掀起来的那一张）带投影，被压住的卡片是平的纸边，一摞卡片不叠出一团阴影 */
+html.eb-ng-theme .eb-stack__item:not(.is-top):not(.is-peeled) .eb-stack__card {
+  box-shadow: none;
+}
+/* 圆形的那一摞：每个圆外圈留一道页面底色的细边，把叠在一起的圆分开；被压住的圆同样不带投影 */
+html.eb-ng-theme .eb-stack__item:not(.is-top):not(.is-peeled) .eb-stack__circle {
+  box-shadow: 0 0 0 2px var(--eb-bg-color);
+}

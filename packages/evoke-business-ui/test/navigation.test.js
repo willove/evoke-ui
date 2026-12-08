@@ -28,11 +28,10 @@ const DropdownHarness = defineComponent({
 })
 
 describe('EbDropdown 家族', () => {
-  it('双 class + trigger 渲染', () => {
+  it('trigger 渲染', () => {
     const wrapper = mount(EbDropdown, {
       slots: { default: '<button>btn</button>' },
     })
-    expect(wrapper.classes()).toContain('eb-dropdown')
     expect(wrapper.classes()).toContain('eb-dropdown')
     expect(wrapper.find('.trigger-btn, button').exists() || wrapper.text()).toBeTruthy()
   })
@@ -62,9 +61,8 @@ describe('EbDropdown 家族', () => {
     expect(wrapper.classes()).toContain('is-disabled')
   })
 
-  it('EbDropdownMenu 双 class', () => {
+  it('EbDropdownMenu 根节点 class', () => {
     const wrapper = mount(EbDropdownMenu)
-    expect(wrapper.classes()).toContain('eb-dropdown-menu')
     expect(wrapper.classes()).toContain('eb-dropdown-menu')
   })
 
@@ -192,11 +190,10 @@ const TabsHarness = defineComponent({
 })
 
 describe('EbTabs 家族', () => {
-  it('双 class + 结构 DOM（header/nav/item/active-bar）', async () => {
+  it('结构 DOM（header/nav/item/active-bar）', async () => {
     const wrapper = mount(TabsHarness)
     await new Promise((r) => setTimeout(r, 10))
     const tabs = wrapper.findComponent(EbTabs)
-    expect(tabs.classes()).toContain('eb-tabs')
     expect(tabs.classes()).toContain('eb-tabs')
     expect(tabs.find('.eb-tabs__header').exists()).toBe(true)
     expect(tabs.find('.eb-tabs__nav').exists()).toBe(true)
@@ -236,11 +233,10 @@ describe('EbTabs 家族', () => {
     expect(mount(EbTabs, { props: { type: 'border-card' } }).classes()).toContain('eb-tabs--border-card')
   })
 
-  it('EbTabPane 双 class + v-show 切换', async () => {
+  it('EbTabPane v-show 切换', async () => {
     const wrapper = mount(TabsHarness)
     await new Promise((r) => setTimeout(r, 10))
     const panes = wrapper.findAllComponents(EbTabPane)
-    expect(panes[0].classes()).toContain('eb-tab-pane')
     expect(panes[0].classes()).toContain('eb-tab-pane')
     const items = wrapper.findAll('.eb-tabs__item')
     await items[1].trigger('click')

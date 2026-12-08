@@ -1,5 +1,5 @@
 <template>
-  <div class="eb-scrollbar eb-scrollbar">
+  <div class="eb-scrollbar">
     <div
       ref="wrapRef"
       class="eb-scrollbar__wrap"

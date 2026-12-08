@@ -1,5 +1,5 @@
 <template>
-  <component :is="tag" class="eb-container eb-container" :class="{ 'is-vertical': isVertical }">
+  <component :is="tag" class="eb-container" :class="{ 'is-vertical': isVertical }">
     <slot />
   </component>
 </template>

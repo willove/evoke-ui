@@ -1,5 +1,5 @@
 <template>
-  <ul class="eb-dropdown-menu eb-dropdown-menu" role="menu">
+  <ul class="eb-dropdown-menu" role="menu">
     <slot />
   </ul>
 </template>

@@ -1,0 +1,350 @@
+/* ============================================
+   Evoke Business UI — NG 语义令牌
+   参考视觉：淡紫灰画布上的浮层应用壳、近中性色阶、紫色数据色、轻描边卡片、紧凑信息密度。
+   NG 组件专用；旧组件与旧令牌不受影响。
+   ============================================ */
+
+:root {
+  /* ── 画布与表面 ──
+     canvas 画布 / page 应用窗口与内容区 / sidebar 侧栏 / surface 卡片与面板
+     subtle 输入与胶囊底 / hover 悬停 / active 选中与表头 */
+  --eb-ng-canvas: #e9e8ed;
+  --eb-ng-page: #ffffff;
+  --eb-ng-sidebar: #fafafa;
+  --eb-ng-topbar: #ffffff;
+  --eb-ng-surface: #ffffff;
+  --eb-ng-surface-subtle: #f4f5f7;
+  --eb-ng-surface-hover: #f0f0f3;
+  --eb-ng-surface-active: #ececef;
+
+  /* ── 文字 ── */
+  --eb-ng-text: #1a1a1c;
+  --eb-ng-text-secondary: #6b6b71;
+  --eb-ng-text-muted: #95959b;
+
+  /* ── 边界 ──
+     三级：border 容器描边与分隔线，strong 控件描边，hover 控件悬停。
+     内容靠表面色差、留白和字重分层，线只做提示，一律压到勉强可见；
+     控件描边也只到「看得出这里有个框」为止（白色表面上的对比约 1.3:1） */
+  --eb-ng-border: #f0f0f3;
+  --eb-ng-border-strong: #e4e4e9;
+  --eb-ng-border-hover: #d2d5df;
+
+  /* ── 行动与强调 ──
+     action 石墨主按钮；primary 紫，只用于链接、焦点、选中与数据图形 */
+  --eb-ng-action: #1c1c1e;
+  --eb-ng-action-hover: #313136;
+  --eb-ng-action-text: #ffffff;
+  --eb-ng-primary: #5a5bdc;
+  --eb-ng-primary-hover: #4a4bd0;
+  --eb-ng-primary-soft: #eeecfb;
+
+  /* ── 状态与优先级 ── */
+  --eb-ng-success: #18a85a;
+  --eb-ng-success-soft: #e8f7ee;
+  --eb-ng-warning: #f2811d;
+  --eb-ng-warning-soft: #fef1e4;
+  --eb-ng-danger: #e03a4e;
+  --eb-ng-danger-soft: #fdecef;
+
+  /* ── 数据图形 ── */
+  --eb-ng-chart-1: #5a5bdc;
+  --eb-ng-chart-2: #f28a2e;
+  --eb-ng-chart-3: #f27822;
+  --eb-ng-chart-grid: #e6e6ec;
+  --eb-ng-chart-track: #ececf1;
+
+  /* ── 字号 ── */
+  --eb-ng-font-title: 21px;
+  --eb-ng-font-body: 13px;
+  --eb-ng-font-small: 12px;
+  --eb-ng-font-micro: 11px;
+  --eb-ng-font-number: 24px;
+
+  /* ── 间距 ── */
+  --eb-ng-space-1: 4px;
+  --eb-ng-space-2: 8px;
+  --eb-ng-space-3: 12px;
+  --eb-ng-space-4: 16px;
+  --eb-ng-space-5: 20px;
+  --eb-ng-space-6: 24px;
+  --eb-ng-space-8: 32px;
+
+  /* ── 形状 ── */
+  --eb-ng-radius-shell: 22px;
+  --eb-ng-radius-panel: 8px;
+  --eb-ng-radius-control: 6px;
+  --eb-ng-radius-small: 4px;
+  /* 勾选框、色块这类 12–16px 的小方块：标签圆角在这么小的面积上会变成圆点 */
+  --eb-ng-radius-mini: 4px;
+  /* 贴底的整宽面板：底部动作面板、日期与时间面板、选择器面板 */
+  --eb-ng-radius-sheet: 12px;
+
+  /* ── 尺寸与布局 ── */
+  --eb-ng-control-h: 32px;
+  --eb-ng-sidebar-w: 240px;
+  --eb-ng-header-h: 72px;
+  --eb-ng-inspector-w: 360px;
+  --eb-ng-workspace-max: 1680px;
+  --eb-ng-content-pad: 24px;
+  --eb-ng-content-pad-x: 24px;
+  /* 窗口四周的画布留白：只为衬出浮层，不留多——每一边都直接占用视野 */
+  --eb-ng-shell-gap: 20px;
+  --eb-ng-widget-h: 152px;
+  --eb-ng-widget-head-pad: 11px;
+  --eb-ng-widget-tool-h: 26px;
+  --eb-ng-widget-body-pad: 10px 14px 12px;
+  --eb-ng-card-pad: 12px;
+  /* 叠纸边：堆叠样式下挂件底部、看板卡片顶部探出的那一截纸的高度 */
+  --eb-ng-stack-h: 7px;
+  /* 右侧停靠面板占去的宽度；由工作区在面板打开时改写，各区块据此整体让位 */
+  --eb-ng-content-inset: 0px;
+
+  /* ── 运动 ── */
+  --eb-ng-duration-fast: 100ms;
+  --eb-ng-duration-base: 160ms;
+  --eb-ng-duration-slow: 220ms;
+  --eb-ng-ease: cubic-bezier(0.2, 0.7, 0.3, 1);
+
+  /* ── 浮层与焦点 ── */
+  --eb-ng-shadow-shell: 0 24px 64px rgba(26, 22, 44, 0.1), 0 3px 12px rgba(26, 22, 44, 0.05);
+  --eb-ng-shadow-card: 0 1px 2px rgba(26, 22, 44, 0.04), 0 2px 8px rgba(26, 22, 44, 0.03);
+  --eb-ng-shadow-panel: 0 16px 40px rgba(26, 22, 44, 0.14), 0 2px 8px rgba(26, 22, 44, 0.06);
+  --eb-ng-shadow-overlay: 0 20px 25px -5px rgba(0, 0, 0, 0.08), 0 8px 10px -6px rgba(0, 0, 0, 0.05);
+  --eb-ng-focus-ring: var(--eb-focus-ring);
+}
+
+/* NG 页面对基础令牌的整体映射，只挂在 html.eb-ng-theme 上，旧主题不受影响：
+   色板、表面、文字、描边换成 NG 语义色；字号、圆角、阴影、控件高度、动效时长换到 NG 刻度。
+   挂在 html 上，Teleport 到 body 的对话框、下拉、消息才与页面内保持同一套外观 */
+html.eb-ng-theme {
+  --eb-color-primary: #5a5bdc;
+  --eb-color-primary-light-3: #7f80e6;
+  --eb-color-primary-light-5: #9d9dee;
+  --eb-color-primary-light-7: #bcbdf4;
+  --eb-color-primary-light-8: #cdcdf8;
+  --eb-color-primary-light-9: #eeecfb;
+  --eb-color-primary-dark-2: #4a4bd0;
+  --eb-color-primary-rgb: 90, 91, 220;
+  --eb-color-success: #18a85a;
+  --eb-color-success-light-3: #4ebd7e;
+  --eb-color-success-light-5: #7fd0a6;
+  --eb-color-success-light-7: #b1e6cb;
+  --eb-color-success-light-8: #cbf0dd;
+  --eb-color-success-light-9: #e8f7ee;
+  --eb-color-success-dark-2: #128a49;
+  --eb-color-success-rgb: 24, 168, 90;
+  --eb-color-warning: #f2811d;
+  --eb-color-warning-light-3: #f59a4a;
+  --eb-color-warning-light-5: #f8b680;
+  --eb-color-warning-light-7: #fbd4b3;
+  --eb-color-warning-light-8: #fce3cc;
+  --eb-color-warning-light-9: #fef1e4;
+  --eb-color-warning-dark-2: #c96a14;
+  --eb-color-warning-rgb: 242, 129, 29;
+  --eb-color-danger: #e03a4e;
+  --eb-color-danger-light-3: #e76272;
+  --eb-color-danger-light-5: #ee8d99;
+  --eb-color-danger-light-7: #f4b8c0;
+  --eb-color-danger-light-8: #f8cdd2;
+  --eb-color-danger-light-9: #fdecef;
+  --eb-color-danger-dark-2: #b92e3f;
+  --eb-color-danger-rgb: 224, 58, 78;
+
+  --eb-bg-color: var(--eb-ng-surface);
+  --eb-bg-color-page: var(--eb-ng-page);
+  --eb-bg-color-overlay: var(--eb-ng-surface);
+  --eb-text-color-primary: var(--eb-ng-text);
+  --eb-text-color-regular: var(--eb-ng-text);
+  --eb-text-color-secondary: var(--eb-ng-text-secondary);
+  --eb-text-color-placeholder: var(--eb-ng-text-muted);
+  --eb-border-color: var(--eb-ng-border-strong);
+  --eb-border-color-dark: var(--eb-ng-border-strong);
+  --eb-border-color-hover: var(--eb-ng-border-hover);
+  --eb-border-color-light: var(--eb-ng-border);
+  --eb-border-color-lighter: var(--eb-ng-border);
+  --eb-border-color-extra-light: var(--eb-ng-border);
+  --eb-header-border: var(--eb-ng-border);
+  --eb-app-card-border: var(--eb-ng-border);
+  --eb-fill-color: var(--eb-ng-surface-hover);
+  --eb-fill-color-light: var(--eb-ng-surface-subtle);
+  --eb-fill-color-lighter: var(--eb-ng-surface-subtle);
+  --eb-fill-color-extra-light: var(--eb-ng-surface-subtle);
+  --eb-fill-color-blank: var(--eb-ng-surface);
+  --eb-disabled-bg-color: var(--eb-ng-surface-subtle);
+  --eb-disabled-text-color: var(--eb-ng-text-muted);
+  --eb-disabled-border-color: var(--eb-ng-border);
+
+  /* 字号：正文 13、辅助 12、页标题 21；16 与 24 两档沿用基础刻度 */
+  --eb-font-size-xs: var(--eb-ng-font-small);
+  --eb-font-size-sm: var(--eb-ng-font-body);
+  --eb-font-size-base: var(--eb-ng-font-body);
+  --eb-font-size-lg: var(--eb-ng-font-title);
+
+  /* 圆角：标签 4、控件 6、面板 8；2px 的极小圆角留给色块与角标 */
+  --eb-radius-sm: var(--eb-ng-radius-small);
+  --eb-radius-md: var(--eb-ng-radius-control);
+  --eb-radius-lg: var(--eb-ng-radius-panel);
+  --eb-radius-xl: var(--eb-ng-radius-panel);
+
+  /* 焦点：一圈主色细环，外衬一圈浅紫 */
+  --eb-focus-ring: 0 0 0 2px var(--eb-ng-primary-soft), 0 0 0 1px var(--eb-ng-primary);
+
+  /* 阴影：静置表面几乎不可见，浮层统一两层投影
+     基础刻度里 1 级给静置表面，2 级给提示与消息，3 级给下拉面板，4、5 级给对话框与抽屉 */
+  --eb-shadow-1: var(--eb-ng-shadow-card);
+  --eb-shadow-2: var(--eb-ng-shadow-panel);
+  --eb-shadow-3: var(--eb-ng-shadow-panel);
+  --eb-shadow-4: var(--eb-ng-shadow-overlay);
+  --eb-shadow-5: var(--eb-ng-shadow-overlay);
+  --eb-box-shadow: var(--eb-ng-shadow-card);
+  --eb-box-shadow-light: var(--eb-ng-shadow-panel);
+  --eb-box-shadow-dark: var(--eb-ng-shadow-overlay);
+
+  /* 动效时长：悬停与状态变化 100ms，弹出与抽屉 160–220ms */
+  --eb-duration-base: var(--eb-ng-duration-base);
+  --eb-duration-slow: var(--eb-ng-duration-slow);
+  --eb-transition-duration: var(--eb-ng-duration-base);
+
+  /* 控件高度：默认 32，大号比默认高 4；紧凑与宽松两档见下方 */
+  --eb-component-size: var(--eb-ng-control-h);
+  --eb-component-size-large: 36px;
+
+  /* 壳：侧栏与顶栏的尺寸和配色，旧布局组件在 NG 页面里同样跟随 */
+  --eb-sidebar-width: var(--eb-ng-sidebar-w);
+  --eb-header-height: var(--eb-ng-header-h);
+  --eb-sidebar-bg: var(--eb-ng-sidebar);
+  --eb-sidebar-text: var(--eb-ng-text-secondary);
+  --eb-sidebar-text-hover: var(--eb-ng-text);
+  --eb-sidebar-text-active: var(--eb-ng-text);
+  --eb-sidebar-hover-bg: var(--eb-ng-surface-hover);
+  --eb-sidebar-active-bg: var(--eb-ng-surface-active);
+  /* 侧栏与内容之间不画线，靠两侧底色不同分开 */
+  --eb-sidebar-border: transparent;
+  --eb-header-bg: var(--eb-ng-topbar);
+  --eb-header-border: var(--eb-ng-border);
+}
+
+/* 基础密度规则的权重低于上面那段，NG 的档位值在这里重申：
+   紧凑 30 / 大号 32，宽松 36 / 大号 40 */
+html.eb-ng-theme[data-eb-density='compact'] {
+  --eb-component-size-large: 32px;
+}
+
+html.eb-ng-theme[data-eb-density='loose'] {
+  --eb-component-size: 36px;
+  --eb-component-size-large: 40px;
+}
+
+html.dark {
+  --eb-ng-canvas: #383a39;
+  --eb-ng-page: #161618;
+  --eb-ng-sidebar: #212023;
+  --eb-ng-topbar: #161618;
+  --eb-ng-surface: #222124;
+  --eb-ng-surface-subtle: #2a2a2d;
+  --eb-ng-surface-hover: #2e2e31;
+  --eb-ng-surface-active: #28272a;
+
+  --eb-ng-text: #f5f5f6;
+  --eb-ng-text-secondary: #a6a7ab;
+  --eb-ng-text-muted: #7d7f84;
+
+  --eb-ng-border: #262629;
+  --eb-ng-border-strong: #2d2d32;
+  --eb-ng-border-hover: #38383f;
+
+  --eb-ng-action: #f5f5f5;
+  --eb-ng-action-hover: #ffffff;
+  --eb-ng-action-text: #161618;
+  --eb-ng-primary: #7c7cf2;
+  --eb-ng-primary-hover: #9494f5;
+  --eb-ng-primary-soft: #26264a;
+
+  --eb-ng-success: #3ecf8e;
+  --eb-ng-success-soft: #17302a;
+  --eb-ng-warning: #f59a4a;
+  --eb-ng-warning-soft: #33241a;
+  --eb-ng-danger: #f2556e;
+  --eb-ng-danger-soft: #3a1c25;
+
+  --eb-ng-chart-1: #7c7cf2;
+  --eb-ng-chart-2: #f59a4a;
+  --eb-ng-chart-3: #f59a4a;
+  --eb-ng-chart-grid: #2e2e33;
+  --eb-ng-chart-track: #333336;
+
+  --eb-ng-shadow-shell: 0 30px 80px rgba(0, 0, 0, 0.5), 0 3px 12px rgba(0, 0, 0, 0.3);
+  --eb-ng-shadow-card: 0 1px 2px rgba(0, 0, 0, 0.3);
+  --eb-ng-shadow-panel: 0 20px 48px rgba(0, 0, 0, 0.5), 0 2px 8px rgba(0, 0, 0, 0.32);
+  --eb-ng-shadow-overlay: 0 20px 25px -5px rgba(0, 0, 0, 0.6), 0 8px 10px -6px rgba(0, 0, 0, 0.5);
+}
+
+html.eb-ng-theme.dark {
+  --eb-color-primary: #7c7cf2;
+  --eb-color-primary-light-3: #6a6ad4;
+  --eb-color-primary-light-5: #5050a3;
+  --eb-color-primary-light-7: #36366e;
+  --eb-color-primary-light-8: #2a2a55;
+  --eb-color-primary-light-9: #1d1d3b;
+  --eb-color-primary-dark-2: #9494f5;
+  --eb-color-primary-rgb: 124, 124, 242;
+  --eb-color-success: #3ecf8e;
+  --eb-color-success-light-3: #33ab75;
+  --eb-color-success-light-5: #267f56;
+  --eb-color-success-light-7: #19533a;
+  --eb-color-success-light-8: #13402c;
+  --eb-color-success-light-9: #0d2d1f;
+  --eb-color-success-dark-2: #6bdca9;
+  --eb-color-success-rgb: 62, 207, 142;
+  --eb-color-warning: #f59a4a;
+  --eb-color-warning-light-3: #c97f3c;
+  --eb-color-warning-light-5: #955f2d;
+  --eb-color-warning-light-7: #5e3c1c;
+  --eb-color-warning-light-8: #462d15;
+  --eb-color-warning-light-9: #2e1e0d;
+  --eb-color-warning-dark-2: #f9b274;
+  --eb-color-warning-rgb: 245, 154, 74;
+  --eb-color-danger: #f2556e;
+  --eb-color-danger-light-3: #c7475c;
+  --eb-color-danger-light-5: #913544;
+  --eb-color-danger-light-7: #5a202b;
+  --eb-color-danger-light-8: #451921;
+  --eb-color-danger-light-9: #2d1116;
+  --eb-color-danger-dark-2: #f67f92;
+  --eb-color-danger-rgb: 242, 85, 110;
+}
+
+/* 紧凑密度：各档整体退一格，收的是留白与行高，字号不缩 */
+html[data-eb-density='compact'] {
+  --eb-ng-control-h: 30px;
+  --eb-ng-sidebar-w: 216px;
+  --eb-ng-header-h: 60px;
+  --eb-ng-content-pad: 16px;
+  --eb-ng-content-pad-x: 20px;
+  --eb-ng-widget-h: 140px;
+  --eb-ng-widget-head-pad: 6px;
+  --eb-ng-widget-tool-h: 22px;
+  --eb-ng-widget-body-pad: 6px 14px 6px;
+  --eb-ng-card-pad: 10px;
+  --eb-ng-radius-panel: 6px;
+}
+
+@media (max-width: 768px) {
+  :root {
+    --eb-ng-content-pad: 14px;
+    --eb-ng-content-pad-x: 14px;
+    --eb-ng-header-h: 52px;
+    --eb-ng-shell-gap: 0px;
+    --eb-ng-inspector-w: 100%;
+    --eb-ng-radius-shell: 0px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --eb-ng-duration-fast: 0.01ms;
+    --eb-ng-duration-base: 0.01ms;
+    --eb-ng-duration-slow: 0.01ms;
+  }
+}

@@ -26,7 +26,7 @@ const props = defineProps({
   fallbackType: {
     type: String,
     default: 'info',
-    validator: (v) => ['primary', 'success', 'warning', 'info', 'danger', 'error'].includes(v),
+    validator: (v) => ['primary', 'success', 'warning', 'info', 'danger'].includes(v),
   },
   size: { type: String, default: 'small' },
   effect: { type: String, default: 'light' },

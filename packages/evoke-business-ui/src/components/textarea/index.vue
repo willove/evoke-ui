@@ -1,6 +1,6 @@
 <template>
   <div
-    class="eb-textarea eb-textarea"
+    class="eb-textarea"
     :class="[{ 'is-disabled': isDisabled, 'is-exceed': isExceed, 'is-focus': isFocused, 'eb-ripple-off': ripple === false }, sizeClass, attrs.class]"
     :style="attrs.style"
   >

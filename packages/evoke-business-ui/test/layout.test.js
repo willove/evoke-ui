@@ -15,9 +15,8 @@ import EbStack from '../src/components/stack/index.vue'
 const LAYOUT = { components: { EbContainer, EbHeader, EbAside, EbMain, EbFooter } }
 
 describe('布局五件（Container/Header/Aside/Main/Footer）', () => {
-  it('Container 双 class + 默认 horizontal', () => {
+  it('Container 默认 horizontal', () => {
     const wrapper = mount(EbContainer, { slots: { default: 'x' } })
-    expect(wrapper.classes()).toContain('eb-container')
     expect(wrapper.classes()).toContain('eb-container')
     expect(wrapper.classes()).not.toContain('is-vertical')
   })
@@ -61,9 +60,8 @@ describe('布局五件（Container/Header/Aside/Main/Footer）', () => {
 })
 
 describe('EbRow / EbCol', () => {
-  it('Row 双 class + justify/align 修饰类', () => {
+  it('Row justify/align 修饰类', () => {
     const wrapper = mount(EbRow, { props: { justify: 'center', align: 'middle' }, slots: { default: 'x' } })
-    expect(wrapper.classes()).toContain('eb-row')
     expect(wrapper.classes()).toContain('eb-row')
     expect(wrapper.classes()).toContain('is-justify-center')
     expect(wrapper.classes()).toContain('is-align-middle')
@@ -106,9 +104,8 @@ describe('EbRow / EbCol', () => {
 })
 
 describe('EbSpace', () => {
-  it('双 class + item 包装', () => {
+  it('item 包装', () => {
     const wrapper = mount(EbSpace, { slots: { default: '<a>1</a><b>2</b>' } })
-    expect(wrapper.classes()).toContain('eb-space')
     expect(wrapper.classes()).toContain('eb-space')
     expect(wrapper.classes()).toContain('eb-space--horizontal')
     expect(wrapper.findAll('.eb-space__item')).toHaveLength(2)
@@ -144,9 +141,8 @@ describe('EbSpace', () => {
 })
 
 describe('EbScrollbar', () => {
-  it('双 class + wrap/view 结构', () => {
+  it('wrap/view 结构', () => {
     const wrapper = mount(EbScrollbar, { props: { height: '200px' }, slots: { default: '内容' } })
-    expect(wrapper.classes()).toContain('eb-scrollbar')
     expect(wrapper.classes()).toContain('eb-scrollbar')
     expect(wrapper.find('.eb-scrollbar__wrap').exists()).toBe(true)
     expect(wrapper.find('.eb-scrollbar__view').text()).toBe('内容')
@@ -261,5 +257,117 @@ describe('EbStack', () => {
       slots: { item: '<template #item="{item}"><b class="custom">{{item}}</b></template>' },
     })
     expect(wrapper.find('.custom').text()).toBe('x')
+  })
+
+  it('占位等于可见范围：三张卡 220 × (100 + 2 × 12)，四周没有多余留白', () => {
+    const wrapper = mount(EbStack, { props: { items: ['a', 'b', 'c'] } })
+    expect(wrapper.element.style.width).toBe('220px')
+    expect(wrapper.element.style.height).toBe('124px')
+    const items = wrapper.findAll('.eb-stack__item')
+    // direction=bottom：顶卡在最下，往上每张退 12px
+    expect(items[0].element.style.top).toBe('24px')
+    expect(items[0].element.style.left).toBe('0px')
+    expect(items[2].element.style.top).toBe('0px')
+    expect(items[0].element.style.zIndex).toBe('3')
+    wrapper.unmount()
+  })
+
+  it('width / height / padding 进入占位；空堆保持一张卡的占位', () => {
+    const wrapper = mount(EbStack, {
+      props: { items: ['a', 'b', 'c'], width: 300, height: 120, padding: 20, direction: 'right' },
+    })
+    // 300 + 2 × 12 + 2 × 20 = 364；120 + 2 × 20 = 160
+    expect(wrapper.element.style.width).toBe('364px')
+    expect(wrapper.element.style.height).toBe('160px')
+    expect(wrapper.findAll('.eb-stack__item')[0].element.style.width).toBe('300px')
+    expect(wrapper.findAll('.eb-stack__item')[0].element.style.left).toBe('44px')
+    expect(wrapper.findAll('.eb-stack__item')[0].element.style.top).toBe('20px')
+    wrapper.unmount()
+
+    const empty = mount(EbStack, { props: { items: [] } })
+    expect(empty.element.style.width).toBe('220px')
+    expect(empty.element.style.height).toBe('100px')
+    empty.unmount()
+  })
+
+  it('圆形占位：直径 + 层间错开（直径的 0.55 倍），文字随直径放大', () => {
+    const wrapper = mount(EbStack, {
+      props: { items: ['张', '李', '王'], variant: 'circular', size: 56, direction: 'right' },
+    })
+    // 56 + 2 × 31 = 118
+    expect(wrapper.element.style.width).toBe('118px')
+    expect(wrapper.element.style.height).toBe('56px')
+    expect(wrapper.find('.eb-stack__circle').element.style.getPropertyValue('--eb-stack-text-size')).toBe('23px')
+    wrapper.unmount()
+  })
+
+  it('根元素是 group；顶卡可聚焦，压在下面的卡片对键盘与读屏隐藏', () => {
+    const wrapper = mount(EbStack, { props: { items: ['a', 'b', 'c'] } })
+    expect(wrapper.attributes('role')).toBe('group')
+    const items = wrapper.findAll('.eb-stack__item')
+    expect(items[0].attributes('role')).toBe('button')
+    expect(items[0].attributes('tabindex')).toBe('0')
+    expect(items[0].attributes('aria-hidden')).toBeUndefined()
+    expect(items[1].attributes('tabindex')).toBe('-1')
+    expect(items[1].attributes('aria-hidden')).toBe('true')
+    expect(items[0].classes()).toContain('is-actionable')
+    expect(items[1].classes()).not.toContain('is-actionable')
+    wrapper.unmount()
+  })
+
+  it('hover-peel 下每张卡都可聚焦', () => {
+    const wrapper = mount(EbStack, { props: { items: ['a', 'b'], hoverPeel: true } })
+    const items = wrapper.findAll('.eb-stack__item')
+    expect(items[1].attributes('tabindex')).toBe('0')
+    expect(items[1].attributes('aria-hidden')).toBeUndefined()
+    expect(items.every((item) => item.classes().includes('is-actionable'))).toBe(true)
+    wrapper.unmount()
+  })
+
+  it('Enter / 空格等同点击：换下一张、移除、提起下层卡片', async () => {
+    const wrapper = mount(EbStack, { props: { items: [1, 2, 3], duration: 20 }, attachTo: document.body })
+    await wrapper.findAll('.eb-stack__item')[0].trigger('keydown', { key: 'Enter' })
+    expect(wrapper.findComponent(EbStack).emitted('cycle')).toHaveLength(1)
+    expect(wrapper.findComponent(EbStack).emitted('remove')).toBeUndefined()
+    await new Promise((r) => setTimeout(r, 60))
+    wrapper.unmount()
+
+    const removing = mount(EbStack, { props: { items: [1, 2], clickMode: 'remove', duration: 20 }, attachTo: document.body })
+    const space = new KeyboardEvent('keydown', { key: ' ', bubbles: true, cancelable: true })
+    removing.findAll('.eb-stack__item')[0].element.dispatchEvent(space)
+    await nextTick()
+    expect(space.defaultPrevented).toBe(true)
+    expect(removing.findComponent(EbStack).emitted('remove')).toHaveLength(1)
+    await new Promise((r) => setTimeout(r, 60))
+    removing.unmount()
+
+    const peeling = mount(EbStack, { props: { items: [1, 2, 3], hoverPeel: true, duration: 20 }, attachTo: document.body })
+    await peeling.findAll('.eb-stack__item')[2].trigger('keydown', { key: 'Enter' })
+    expect(peeling.findComponent(EbStack).emitted('promote')).toHaveLength(1)
+    await nextTick()
+    expect(peeling.vm.items.map((i) => i.data)).toEqual([3, 1, 2])
+    peeling.unmount()
+  })
+
+  it('键盘换掉顶卡后，焦点交给新的顶卡', async () => {
+    const wrapper = mount(EbStack, { props: { items: [1, 2, 3], duration: 20 }, attachTo: document.body })
+    wrapper.findAll('.eb-stack__item')[0].element.focus()
+    expect(document.activeElement.textContent.trim()).toBe('1')
+    await wrapper.findAll('.eb-stack__item')[0].trigger('keydown', { key: 'Enter' })
+    await new Promise((r) => setTimeout(r, 120))
+    expect(document.activeElement.classList.contains('is-top')).toBe(true)
+    expect(document.activeElement.textContent.trim()).toBe('2')
+    wrapper.unmount()
+  })
+
+  it('外部整体替换 items 时同步，换回原数组也同步', async () => {
+    const first = [1, 2]
+    const second = [3]
+    const wrapper = mount(EbStack, { props: { items: first } })
+    await wrapper.setProps({ items: second })
+    expect(wrapper.vm.items.map((i) => i.data)).toEqual([3])
+    await wrapper.setProps({ items: first })
+    expect(wrapper.vm.items.map((i) => i.data)).toEqual([1, 2])
+    wrapper.unmount()
   })
 })

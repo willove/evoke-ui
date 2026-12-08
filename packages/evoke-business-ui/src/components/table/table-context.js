@@ -3,7 +3,7 @@
  */
 import { inject, provide } from 'vue'
 
-export const tableContextKey = Symbol('evTableContext')
+export const tableContextKey = Symbol('ebTableContext')
 
 export function useTableContext() {
   return inject(tableContextKey, null)

@@ -42,6 +42,12 @@
   color: #fff;
 }
 
+/* 实底的两类悬停时图标保持白色：上面通用的悬停规则会把图标染成主色，与底色重合后看不见 */
+.eb-float-button--primary:hover,
+.eb-float-button--danger:hover {
+  color: #fff;
+}
+
 .eb-float-button__inner {
   display: inline-flex;
   align-items: center;

@@ -1,5 +1,5 @@
 <template>
-  <div class="eb-comment eb-comment">
+  <div class="eb-comment">
     <div v-if="avatar || $slots.avatar" class="eb-comment__avatar">
       <slot name="avatar">
         <eb-avatar :src="avatar" :size="32" />

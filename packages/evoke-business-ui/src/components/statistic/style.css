@@ -20,16 +20,65 @@
 }
 
 .eb-statistic__value {
-  font-size: 24px;
+  font-size: var(--eb-font-size-xl);
   font-weight: 600;
   color: var(--eb-text-color-primary);
   line-height: 1.3;
   overflow: hidden;
 }
+/* flip：数值按位拆成一格一格的滚轮，写法变了的位上下滚动，没变的位不动 */
 .eb-statistic__value.is-flip {
+  --eb-statistic-line: 1.3em;
   display: inline-flex;
-  height: 1.3em;
+  height: var(--eb-statistic-line);
   align-items: center;
+}
+.eb-statistic__digits,
+.eb-statistic__machine {
+  display: inline-block;
+  white-space: nowrap;
+}
+.eb-statistic__machine {
+  user-select: none;
+}
+/* 完整数值给读屏与复制用；滚轮里的数字只是画面 */
+.eb-statistic__sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+/* 一格滚轮：一行高的窗口，滚轮在窗口里上下移动。
+   裁切用 contain 而不用 overflow: hidden：后者会让格子的基线变成底边，前后缀跟着错位 */
+.eb-statistic__cell {
+  display: inline-block;
+  position: relative;
+  contain: paint;
+  min-width: 1ch;
+  height: var(--eb-statistic-line);
+  line-height: var(--eb-statistic-line);
+  text-align: center;
+}
+.eb-statistic__roll {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  transition: transform var(--eb-ease-out, ease-out);
+  will-change: transform;
+}
+.eb-statistic__roll.is-instant {
+  transition: none;
+}
+.eb-statistic__row {
+  display: block;
+  height: var(--eb-statistic-line);
+  line-height: var(--eb-statistic-line);
 }
 
 .eb-statistic__prefix,
@@ -69,20 +118,4 @@
   50% {
     opacity: 1;
   }
-}
-
-/* flip 过渡 */
-.eb-statistic-flip-enter-active,
-.eb-statistic-flip-leave-active {
-  transition:
-    transform 0.25s var(--eb-ease-out, ease-out),
-    opacity 0.25s ease;
-}
-.eb-statistic-flip-enter-from {
-  transform: translateY(60%);
-  opacity: 0;
-}
-.eb-statistic-flip-leave-to {
-  transform: translateY(-60%);
-  opacity: 0;
 }

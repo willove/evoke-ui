@@ -1,6 +1,6 @@
 <template>
   <li
-    class="eb-sub-menu eb-sub-menu"
+    class="eb-sub-menu"
     :class="{ 'is-active': isChildActive, 'is-opened': isOpen, 'is-disabled': disabled }"
     @mouseenter="handleEnter"
     @mouseleave="handleLeave"
@@ -32,7 +32,7 @@
         <div
           v-if="usePopper && popOpen"
           ref="floatingRef"
-          class="eb-menu eb-menu--vertical eb-menu--popper eb-menu__popper eb-menu"
+          class="eb-menu eb-menu--vertical eb-menu--popper eb-menu__popper"
           :class="popperClass"
           :style="popperStyle"
           role="menu"

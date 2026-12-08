@@ -1,7 +1,7 @@
 <template>
   <div
     v-if="type === 'textarea'"
-    class="eb-textarea eb-textarea"
+    class="eb-textarea"
     :class="[{ 'is-disabled': isDisabled, 'is-exceed': isExceed, 'is-focus': isFocused, 'eb-ripple-off': ripple === false }, sizeClass, attrs.class]"
     :style="attrs.style"
   >
@@ -35,7 +35,7 @@
 
   <div
     v-else
-    class="eb-input eb-input"
+    class="eb-input"
     :class="[
       sizeClass,
       attrs.class,

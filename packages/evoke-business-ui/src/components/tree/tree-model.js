@@ -28,7 +28,6 @@ export function buildNodes(data, fieldMap, parent = null, level = 1, options = {
     }
     const node = {
       raw,
-      data: raw, // 原始数据引用
       key: null, // 由调用方按 nodeKey 填充
       label: raw?.[fieldMap.label || 'label'],
       disabled: !!raw?.[fieldMap.disabled || 'disabled'],

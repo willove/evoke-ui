@@ -20,6 +20,9 @@
       "types": "./dist/types/full-icons.d.ts",
       "default": "./dist/full-icons.mjs"
     },
+    "./ng/components.json": "./ng/components.json",
+    "./ng/schema.json": "./ng/schema.json",
+    "./ng/recipes/*": "./ng/recipes/*",
     "./*": {
       "types": "./dist/types/entries/*.d.ts",
       "default": "./dist/*.mjs"
@@ -30,7 +33,8 @@
     "**/*.css"
   ],
   "files": [
-    "dist"
+    "dist",
+    "ng"
   ],
   "scripts": {
     "dev": "vite build --watch",
@@ -39,6 +43,9 @@
     "gen:icons": "node scripts/generate-remix-icons.mjs",
     "compat:check": "node scripts/compat-check.mjs",
     "lint:tokens": "node scripts/check-token-rule.mjs",
+    "ng:contract": "node scripts/ng-contract.mjs",
+    "ng:check": "node scripts/ng-check.mjs",
+    "ng:docs": "node scripts/ng-contract.mjs --write-docs",
     "publish:pkg": "pnpm publish --access public --no-git-checks"
   },
   "dependencies": {

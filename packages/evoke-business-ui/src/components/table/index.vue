@@ -1,7 +1,7 @@
 <template>
   <div
     ref="rootRef"
-    class="eb-table eb-table"
+    class="eb-table"
     :class="[
       sizeClass,
       {
@@ -40,7 +40,10 @@
                 :aria-sort="ariaSortOf(col)"
                 @click="handleHeaderClick(col, $event)"
               >
-                <div class="cell" :class="[`is-${col.headerAlign || col.align}`, col.labelClassName]">
+                <div
+                  class="cell"
+                  :class="[`is-${col.headerAlign || col.align}`, col.labelClassName, { 'is-selection': col.type === 'selection' }]"
+                >
                   <!-- selection 列：全选（radio 单选模式表头不渲染全选框） -->
                   <template v-if="col.type === 'selection'">
                     <eb-checkbox
@@ -152,7 +155,11 @@
                     >
                       <div
                         class="cell"
-                        :class="[`is-${cell.col.align}`, cell.col.className, { 'is-ellipsis': cell.col.showOverflowTooltip }]"
+                        :class="[
+                          `is-${cell.col.align}`,
+                          cell.col.className,
+                          { 'is-ellipsis': cell.col.showOverflowTooltip, 'is-selection': cell.col.type === 'selection' },
+                        ]"
                         :title="cell.col.showOverflowTooltip ? textOf(cell.col, row, rowIndex) : undefined"
                       >
                         <!-- selection（radio 模式选中即唯一值，重复点击不触发变更） -->
@@ -276,7 +283,7 @@
       <div
         v-if="openFilterColumn"
         ref="filterPanelRef"
-        class="eb-table__filter eb-table__filter"
+        class="eb-table__filter"
         :style="filterPanelStyle"
       >
         <div class="eb-table__filter-list">
@@ -1374,11 +1381,6 @@ function onBodyScroll(e) {
   measureViewport()
 }
 
-/** 实例方法：doLayout()（sticky 布局自适应，保留 API 兼容） */
-function doLayout() {
-  return nextTick()
-}
-
 defineExpose({
   sort,
   clearSort,
@@ -1386,7 +1388,6 @@ defineExpose({
   toggleAllSelection,
   clearSelection,
   clearFilter,
-  doLayout,
   toggleRowExpansion,
   setCurrentRow,
   /** 扩展：当前选中 */

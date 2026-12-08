@@ -1,6 +1,6 @@
 <template>
   <label
-    class="eb-checkbox eb-checkbox"
+    class="eb-checkbox"
     :class="[
       sizeClass,
       {
@@ -45,7 +45,7 @@
 <script setup>
 /**
  * EbCheckbox — 多选框
- * 值语义：group 内操作数组；独立支持 boolean / true-label / false-label / array
+ * 值语义：group 内操作数组；独立支持 boolean / true-value / false-value / array
  */
 import { computed, ref, useSlots } from 'vue'
 import { useCheckboxGroup } from '../radio/group-context'
@@ -61,10 +61,10 @@ const props = defineProps({
   border: { type: Boolean, default: false },
   size: { type: String, default: '' },
   indeterminate: { type: Boolean, default: false },
-  /** 选中值别名 */
-  trueLabel: { type: [String, Number], default: undefined },
-  /** 未选中值别名 */
-  falseLabel: { type: [String, Number], default: undefined },
+  /** 选中时写入的值 */
+  trueValue: { type: [String, Number], default: undefined },
+  /** 未选中时写入的值 */
+  falseValue: { type: [String, Number], default: undefined },
   checked: { type: Boolean, default: undefined },
   name: { type: String, default: undefined },
 })
@@ -104,8 +104,8 @@ const isChecked = computed(() => {
   if (isGroup.value) {
     return groupValue.value.includes(props.label)
   }
-  if (props.trueLabel !== undefined) {
-    return props.modelValue === props.trueLabel
+  if (props.trueValue !== undefined) {
+    return props.modelValue === props.trueValue
   }
   if (Array.isArray(props.modelValue)) {
     return props.modelValue.includes(props.label)
@@ -132,8 +132,8 @@ function computeNextValue() {
     }
     return list
   }
-  if (props.trueLabel !== undefined) {
-    return isChecked.value ? props.falseLabel : props.trueLabel
+  if (props.trueValue !== undefined) {
+    return isChecked.value ? props.falseValue : props.trueValue
   }
   if (Array.isArray(props.modelValue)) {
     const list = [...props.modelValue]

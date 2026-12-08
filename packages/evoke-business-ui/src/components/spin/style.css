@@ -94,10 +94,10 @@
   line-height: 1.5;
 }
 .eb-spin__spinner--small ~ .eb-spin__description {
-  font-size: 12px;
+  font-size: var(--eb-font-size-xs);
 }
 .eb-spin__spinner--large ~ .eb-spin__description {
-  font-size: 16px;
+  font-size: var(--eb-font-size-md);
 }
 
 /* ─── 进度条 ─── */

@@ -1,5 +1,5 @@
 <template>
-  <component :is="tag" class="eb-aside eb-aside" :style="{ width }">
+  <component :is="tag" class="eb-aside" :style="{ width }">
     <slot />
   </component>
 </template>

@@ -2,23 +2,95 @@
 
 .eb-page-header {
   display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
+  flex-direction: column;
   margin-bottom: var(--eb-space-6);
 }
-.eb-page-header__main h2 {
+.eb-page-header.is-bordered {
+  padding-bottom: var(--eb-space-4);
+  border-bottom: 1px solid var(--eb-border-color-lighter);
+}
+.eb-page-header__breadcrumb {
+  margin-bottom: var(--eb-space-2);
+}
+.eb-page-header__row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--eb-space-4);
+}
+.eb-page-header__left {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--eb-space-2);
+  min-width: 0;
+  flex: 1;
+}
+.eb-page-header__back {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--eb-space-1);
+  height: 28px;
+  min-width: 28px;
+  padding: 0 var(--eb-space-1);
+  border: none;
+  border-radius: var(--eb-radius-md);
+  background: transparent;
+  color: var(--eb-text-color-regular);
+  font-size: var(--eb-font-size-sm);
+  font-family: inherit;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background-color var(--eb-duration-fast) var(--eb-ease-out), color var(--eb-duration-fast) var(--eb-ease-out);
+}
+.eb-page-header__back:hover {
+  background-color: var(--eb-fill-color-light);
+  color: var(--eb-text-color-primary);
+}
+.eb-page-header__back:focus-visible {
+  outline: none;
+  box-shadow: var(--eb-focus-ring);
+}
+.eb-page-header__back-text {
+  padding-right: var(--eb-space-1);
+}
+.eb-page-header__main {
+  min-width: 0;
+  flex: 1;
+}
+.eb-page-header__heading {
+  display: flex;
+  align-items: center;
+  gap: var(--eb-space-2);
+  flex-wrap: wrap;
+}
+.eb-page-header__tags {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--eb-space-1);
+}
+/* 标题与说明用的是 h2 / p，宿主的全局标题、段落样式（文档站的 .bd-doc h2 等）会盖上来：
+   选择器多带一层类名把权重顶回去，外边距、内边距、边框都收回组件自己定 */
+.eb-page-header .eb-page-header__main h2 {
+  margin: 0;
+  padding: 0;
+  border: 0;
   font-size: var(--eb-font-size-lg);
   font-weight: var(--eb-font-weight-semibold);
+  line-height: 28px;
   color: var(--eb-text-color-primary);
-  margin: 0;
 }
-.eb-page-header__main p {
+.eb-page-header .eb-page-header__subtitle {
+  margin: 2px 0 0;
   font-size: var(--eb-font-size-xs);
   color: var(--eb-text-color-secondary);
-  margin: 2px 0 0;
 }
 .eb-page-header__actions {
   display: flex;
+  align-items: center;
   gap: var(--eb-space-2);
   flex-shrink: 0;
+}
+.eb-page-header__content {
+  margin-top: var(--eb-space-4);
 }

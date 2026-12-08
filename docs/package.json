@@ -5,9 +5,12 @@
   "description": "Evoke Business UI 文档站",
   "type": "module",
   "scripts": {
-    "docs:dev": "vitepress dev",
+    "docs:dev": "vitepress dev --port 5173 --strictPort",
     "docs:build": "vitepress build",
-    "docs:preview": "vitepress preview"
+    "docs:preview": "vitepress preview",
+    "docs:ng:dev": "EB_DOCS_SITE=ng vitepress dev --port 5174 --strictPort",
+    "docs:ng:build": "EB_DOCS_SITE=ng vitepress build",
+    "docs:ng:preview": "EB_DOCS_SITE=ng vitepress preview --port 4175 --strictPort"
   },
   "dependencies": {
     "@wil-works/evoke-business-ui": "workspace:*",

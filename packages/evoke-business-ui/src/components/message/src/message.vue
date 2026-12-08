@@ -6,7 +6,7 @@
     <div
       v-if="visible"
       ref="messageRef"
-      class="eb-message eb-message"
+      class="eb-message"
       :class="[`eb-message--${type}`, { 'is-center': center, 'is-closable': showClose }]"
       :style="{ zIndex }"
       role="alert"

@@ -1,6 +1,6 @@
 <template>
   <span
-    class="eb-tag eb-tag"
+    class="eb-tag"
     :class="[
       `eb-tag--${type}`,
       `eb-tag--${effect}`,

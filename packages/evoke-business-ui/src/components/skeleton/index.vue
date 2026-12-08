@@ -1,5 +1,5 @@
 <template>
-  <div class="eb-skeleton eb-skeleton" :class="{ 'is-animated': animated }">
+  <div class="eb-skeleton" :class="{ 'is-animated': animated }">
     <template v-if="loading">
       <div
         v-for="(_, index) in countList"

@@ -24,7 +24,7 @@ import { formatNumber, setPrimaryColor, useClipboard } from '@wil-works/evoke-bu
 | 函数 | 用途 |
 | --- | --- |
 | `normalizeHex` / `hexToRgb` / `rgbToHex` / `mixHex` | 颜色解析与混合 |
-| `generatePrimaryRamp` | 由主色生成 7 档色阶 |
+| `generateColorRamp` | 由基色生成 7 档色阶（支持暗色反向与自定义前缀） |
 | `setPrimaryColor` | 运行时切换全库主色（色阶 + 图表色板自动重算） |
 | `setDensity` / `getDensity` | 全局密度切换与读取 |
 | `avatarColor` | 由字符串稳定映射头像底色 |

@@ -44,10 +44,10 @@
       <eb-tree ref="checkTreeRef" :data="data" node-key="id" show-checkbox default-expand-all :check-strictly="strictMode" :default-checked-keys="['1-1', '2-1']" @check="onTreeCheck" />
     </div>
     <div style="font-size: 13px; color: var(--eb-text-color-secondary);">
-      <p style="display: flex; align-items: center; gap: 8px; margin: 0 0 8px;">
+      <div style="display: flex; align-items: center; gap: 8px; margin: 0 0 8px; line-height: 28px;">
         <eb-switch v-model="strictMode" />
         父子勾选不联动（check-strictly）
-      </p>
+      </div>
       <p style="margin: 0 0 4px;">{{ checkSummary || '勾选节点试试' }}</p>
       <eb-button text @click="onShowLeafKeys">只看叶子选中</eb-button>
     </div>
@@ -171,8 +171,8 @@ function lazyLoad(node, resolve) {
       return
     }
     resolve([
-      { id: `${node.data.id}-1`, label: `${node.data.label} · 一组` },
-      { id: `${node.data.id}-2`, label: `${node.data.label} · 二组`, isLeaf: true },
+      { id: `${node.raw.id}-1`, label: `${node.raw.label} · 一组` },
+      { id: `${node.raw.id}-2`, label: `${node.raw.label} · 二组`, isLeaf: true },
     ])
   }, 600)
 }

@@ -76,6 +76,9 @@ function normalizeArgs(
   return { title, options, appContext: ctx }
 }
 
+/** 当前打开的消息框关闭句柄集合 */
+const activeClosers = new Set<() => void>()
+
 /**
  * 挂载消息框并返回 Promise
  */
@@ -86,20 +89,34 @@ function showMsgbox(options: MsgboxOptions = {}, appContext?: App | AppContext |
   const container = document.createElement('div')
 
   return new Promise<MsgboxResult>((resolve, reject) => {
+    let settled = false
+    const destroy = () => {
+      activeClosers.delete(forceClose)
+      render(null, container)
+      container?.parentNode?.removeChild?.(container)
+    }
+    const forceClose = () => {
+      if (!settled) {
+        settled = true
+        reject({ action: 'close', value: undefined })
+      }
+      destroy()
+    }
+    activeClosers.add(forceClose)
+
     const vnode = createVNode(MsgboxView, {
       ...options,
       zIndex: nextZIndex(),
       onDone: (action: string, value: unknown) => {
+        if (settled) return
+        settled = true
         if (action === 'confirm') {
           resolve({ action, value })
         } else {
           reject({ action, value })
         }
       },
-      onDestroy: () => {
-        render(null, container)
-        container?.parentNode?.removeChild?.(container)
-      },
+      onDestroy: destroy,
     })
     if (appContext) {
       vnode.appContext = appContext as AppContext
@@ -208,9 +225,7 @@ EbMsgbox.prompt = function (message, titleOrOptions, optionsOrAppContext, appCon
 }
 
 EbMsgbox.close = () => {
-  document
-    .querySelectorAll('.eb-message-box.eb-message-box')
-    .forEach((el) => (el as Element & { __ev_msgbox_close?: () => void }).__ev_msgbox_close?.())
+  for (const close of [...activeClosers]) close()
 }
 
 export { EbMsgbox }

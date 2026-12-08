@@ -1,7 +1,7 @@
 <template>
   <div
-    class="eb-slider eb-slider"
-    :class="{ 'is-vertical': vertical, 'eb-slider--with-input': showInput && !range && !vertical }"
+    class="eb-slider"
+    :class="{ 'is-vertical': vertical, 'is-dragging': draggingIndex !== -1, 'eb-slider--with-input': showInput && !range && !vertical }"
     :aria-label="label || ariaLabel || undefined"
   >
     <!-- 数值输入（仅水平单值模式） -->

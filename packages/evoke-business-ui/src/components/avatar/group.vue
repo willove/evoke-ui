@@ -1,5 +1,5 @@
 <template>
-  <span class="eb-avatar-group eb-avatar-group">
+  <span class="eb-avatar-group">
     <slot />
   </span>
 </template>

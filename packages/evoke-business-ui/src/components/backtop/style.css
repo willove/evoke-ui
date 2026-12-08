@@ -1,9 +1,9 @@
 /* EbBacktop —返回顶部 */
 
 .eb-backtop.eb-backtop {
-  --eb-backtop-bg-color: var(--eb-bg-color);
+  --eb-backtop-bg-color: var(--eb-bg-color-overlay);
   --eb-backtop-text-color: var(--eb-color-primary);
-  --eb-backtop-hover-bg-color: var(--eb-border-color-extra-light);
+  --eb-backtop-hover-bg-color: var(--eb-fill-color-light);
   position: fixed;
   top: auto;
   left: auto;
@@ -16,7 +16,7 @@
   background-color: var(--eb-backtop-bg-color);
   color: var(--eb-backtop-text-color);
   font-size: var(--eb-font-size-md);
-  box-shadow: var(--eb-box-shadow-lighter);
+  box-shadow: var(--eb-shadow-2, var(--eb-box-shadow-dark));
   cursor: pointer;
   z-index: var(--eb-z-index-overlay);
   transition: background-color var(--eb-duration-fast) var(--eb-ease-out);

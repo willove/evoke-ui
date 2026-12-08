@@ -343,8 +343,6 @@ onBeforeUnmount(() => {
 
 defineExpose({
   currentName,
-  /** 当前激活 tab */
-  activeTab: computed(() => currentName.value),
   /** 手动重算选中条几何（外部数据渲染完成后的应急出口；常规场景已由 item 级 ResizeObserver 自动跟随） */
   updateActiveBar,
 })

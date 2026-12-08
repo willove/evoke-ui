@@ -1,6 +1,6 @@
 <template>
   <div
-    class="eb-progress eb-progress"
+    class="eb-progress"
     :class="[`eb-progress--${type}`, { 'is-text-inside': textInside }]"
     role="progressbar"
     :aria-valuenow="percentage"

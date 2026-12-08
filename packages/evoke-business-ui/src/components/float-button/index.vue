@@ -1,6 +1,6 @@
 <template>
   <button
-    class="eb-float-button eb-float-button"
+    class="eb-float-button"
     :class="[`eb-float-button--${shape}`, `eb-float-button--${type}`]"
     type="button"
     :style="{ width: size + 'px', height: size + 'px' }"

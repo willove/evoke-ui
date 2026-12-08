@@ -222,7 +222,7 @@ describe('EbMessage 命令式 API', () => {
   beforeEach(async () => {
     // 防御式清理：清空前序测试可能泄漏的消息 DOM
     vi.useRealTimers()
-    EbMessage.closeAll()
+    EbMessage.close()
     await new Promise((r) => setTimeout(r, 0))
     document.querySelectorAll('.eb-message-container').forEach((el) => el.remove())
     document.querySelectorAll('.eb-message').forEach((el) => el.remove())
@@ -239,7 +239,7 @@ describe('EbMessage 命令式 API', () => {
     expect(el.classList.contains('eb-message')).toBe(true)
     expect(el.classList.contains('eb-message--info')).toBe(true)
     expect(document.querySelector('.eb-message__content').textContent).toBe('普通消息')
-    EbMessage.closeAll()
+    EbMessage.close()
   })
 
   it('快捷方法 success/warning/error 类型类', () => {
@@ -248,7 +248,7 @@ describe('EbMessage 命令式 API', () => {
     const els = document.querySelectorAll('.eb-message')
     expect(els[0].classList.contains('eb-message--success')).toBe(true)
     expect(els[1].classList.contains('eb-message--error')).toBe(true)
-    EbMessage.closeAll()
+    EbMessage.close()
   })
 
   it('堆叠：多实例垂直排布（top 递增）', () => {
@@ -259,7 +259,7 @@ describe('EbMessage 命令式 API', () => {
     const top1 = Number(containers[0].style.top.replace('px', ''))
     const top2 = Number(containers[1].style.top.replace('px', ''))
     expect(top2).toBeGreaterThan(top1)
-    EbMessage.closeAll()
+    EbMessage.close()
   })
 
   it('duration 自动关闭（fake timers）', async () => {
@@ -289,7 +289,7 @@ describe('EbMessage 命令式 API', () => {
     const c = document.querySelector('.eb-message-container')
     expect(c).toBeTruthy()
     expect(c.style.top).toBe('16px')
-    EbMessage.closeAll()
+    EbMessage.close()
     await new Promise((r) => setTimeout(r, 50))
   }, 5000)
 
@@ -299,7 +299,7 @@ describe('EbMessage 命令式 API', () => {
     vi.advanceTimersByTime(10000)
     await vi.runAllTimersAsync()
     expect(document.querySelector('.eb-message')).toBeTruthy()
-    EbMessage.closeAll()
+    EbMessage.close()
     await vi.runAllTimersAsync()
     await Promise.resolve()
   })
@@ -316,7 +316,7 @@ describe('EbMessage 命令式 API', () => {
     expect(document.querySelector('.eb-message')).toBeNull()
   })
 
-  it('closeAll 清空全部（close 语义）', async () => {
+  it('close 清空全部', async () => {
     EbMessage('1')
     EbMessage('2')
     EbMessage('3')
@@ -336,7 +336,7 @@ describe('EbMessage 命令式 API', () => {
     EbMessage({ message: '重复', type: 'success', grouping: true, duration: 1000 })
     vi.advanceTimersByTime(600)
     expect(document.querySelectorAll('.eb-message').length).toBe(1)
-    EbMessage.closeAll()
+    EbMessage.close()
     await vi.runAllTimersAsync()
     await Promise.resolve()
   })

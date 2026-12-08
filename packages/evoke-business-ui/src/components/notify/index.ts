@@ -114,7 +114,6 @@ interface NotifyFn {
   error: (title: string, message?: unknown, options?: NotifyOptions | null) => NotifyHandle
   /** 关闭全部 */
   close: () => void
-  closeAll: () => void
   /** 各列活动实例数（测试用） */
   _columns: Record<string, NotifyInstance[]>
 }
@@ -183,8 +182,6 @@ EbNotify.close = () => {
     ;[...list].forEach(closeInstance)
   }
 }
-
-EbNotify.closeAll = EbNotify.close
 
 EbNotify._columns = columns
 

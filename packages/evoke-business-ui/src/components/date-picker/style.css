@@ -10,7 +10,7 @@
   font-size: var(--eb-font-size-base);
 }
 .eb-date-editor.eb-date-editor.eb-input--large {
-  font-size: 14px;
+  font-size: var(--eb-font-size-base);
 }
 .eb-date-editor.eb-date-editor.eb-input--small {
   font-size: var(--eb-font-size-xs);
@@ -145,7 +145,7 @@
   flex-shrink: 0;
   padding: 0 5px;
   color: var(--eb-text-color-regular);
-  font-size: 14px;
+  font-size: var(--eb-font-size-base);
 }
 .eb-date-editor.eb-date-editor .eb-range__close-icon {
   cursor: pointer;
@@ -165,6 +165,15 @@
   border: 1px solid var(--eb-border-color-light);
   border-radius: var(--eb-radius-md);
   box-shadow: var(--eb-shadow-3);
+}
+/* 移动端底部面板借用上面的作用域，自身不要浮层的定位、边框与投影 */
+.eb-picker__sheet-panel.eb-picker__popper.eb-picker__popper {
+  position: static;
+  z-index: auto;
+  background: transparent;
+  border: none;
+  border-radius: 0;
+  box-shadow: none;
 }
 .eb-picker-dropdown-enter-active,
 .eb-picker-dropdown-leave-active {
@@ -215,7 +224,8 @@
 .eb-picker__popper.eb-picker__popper .eb-picker-panel__body-wrapper {
   display: flex;
 }
-.eb-picker__popper.eb-picker__popper .eb-picker-panel.has-sidebar .eb-picker-panel__body-wrapper {
+.eb-picker__popper.eb-picker__popper .eb-picker-panel.has-sidebar .eb-picker-panel__main,
+.eb-picker__popper.eb-picker__popper .eb-picker-panel.has-sidebar > .eb-picker-panel__body-wrapper {
   margin-left: 110px;
 }
 .eb-picker__popper.eb-picker__popper .eb-picker-panel__body {
@@ -233,7 +243,7 @@
   margin-bottom: 8px;
 }
 .eb-picker__popper.eb-picker__popper .eb-date-picker__header-label {
-  font-size: 16px;
+  font-size: var(--eb-font-size-md);
   font-weight: 500;
   color: var(--eb-text-color-regular);
   cursor: pointer;
@@ -289,9 +299,36 @@
   display: flex;
   align-items: center;
   gap: var(--eb-space-1);
-  padding-bottom: 8px;
-  margin-bottom: 8px;
+  padding: 10px 12px 8px;
   border-bottom: 1px solid var(--eb-border-color-lighter);
+}
+.eb-picker__popper.eb-picker__popper .eb-date-picker__time-header.is-side {
+  gap: 0;
+  padding: 10px 0 8px;
+}
+.eb-picker__popper.eb-picker__popper .eb-date-picker__time-header.is-side .eb-date-picker__date-wrap {
+  flex: 1;
+  min-width: 0;
+  padding: 0 12px;
+  box-sizing: border-box;
+}
+.eb-picker__popper.eb-picker__popper .eb-date-picker__time-header.is-side .eb-date-picker__date-wrap .eb-date-picker__editor {
+  width: 100%;
+  box-sizing: border-box;
+}
+.eb-picker__popper.eb-picker__popper .eb-date-picker__time-header.is-side .eb-date-picker__time-wrap {
+  width: 176px;
+  flex-shrink: 0;
+  justify-content: center;
+  border-left: 1px solid var(--eb-border-color-lighter);
+  box-sizing: border-box;
+}
+.eb-picker__popper.eb-picker__popper .eb-date-picker__time-header.is-side .eb-date-picker__time-btn {
+  font-variant-numeric: tabular-nums;
+  font-weight: 500;
+}
+.eb-picker__popper.eb-picker__popper .eb-date-picker__editor::placeholder {
+  color: var(--eb-text-color-placeholder);
 }
 .eb-picker__popper.eb-picker__popper .eb-date-picker__editor-wrap,
 .eb-picker__popper.eb-picker__popper .eb-date-range-picker__editors-wrap,
@@ -326,17 +363,21 @@
   color: var(--eb-text-color-placeholder);
 }
 
-/* 区间面板双内容 */
+/* 区间面板双内容：两个日历等宽并排；带时间的区间在上方多一行时间头，横跨两栏 */
 .eb-picker__popper.eb-picker__popper .eb-date-range-picker .eb-picker-panel__body {
   min-width: 646px;
-  display: flex;
-  gap: 4px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 0 4px;
 }
 .eb-picker__popper.eb-picker__popper .eb-date-range-picker__content {
-  flex: 1;
+  min-width: 0;
+}
+.eb-picker__popper.eb-picker__popper .eb-date-range-picker__time-header {
+  grid-column: 1 / -1;
 }
 .eb-picker__popper.eb-picker__popper .eb-date-range-picker__header {
-  font-size: 16px;
+  font-size: var(--eb-font-size-md);
   font-weight: 500;
   color: var(--eb-text-color-regular);
 }
@@ -344,7 +385,7 @@
 /* ─── 日期表 ─── */
 .eb-picker__popper.eb-picker__popper .eb-date-table {
   user-select: none;
-  font-size: 12px;
+  font-size: var(--eb-font-size-xs);
   border-collapse: collapse;
   width: 100%;
 }
@@ -406,9 +447,16 @@
 .eb-picker__popper.eb-picker__popper .eb-date-table td.end-date .eb-date-table-cell {
   color: #fff;
 }
+/* 起止格是实心的主色圆，数字用白色。格子的颜色落不到数字上（数字自己带正文字色），
+   所以写在这里；悬停时数字也不再跳主色——主色数字压在主色底上看不见 */
 .eb-picker__popper.eb-picker__popper .eb-date-table td.start-date .eb-date-table-cell__text,
 .eb-picker__popper.eb-picker__popper .eb-date-table td.end-date .eb-date-table-cell__text {
   background-color: var(--eb-color-primary);
+  color: #fff;
+}
+.eb-picker__popper.eb-picker__popper .eb-date-table td.start-date.available:hover .eb-date-table-cell__text,
+.eb-picker__popper.eb-picker__popper .eb-date-table td.end-date.available:hover .eb-date-table-cell__text {
+  color: #fff;
 }
 .eb-picker__popper.eb-picker__popper .eb-date-table td.start-date .eb-date-table-cell {
   border-top-left-radius: 15px;
@@ -437,7 +485,7 @@
 .eb-picker__popper.eb-picker__popper .eb-month-table {
   border-collapse: collapse;
   width: 100%;
-  font-size: 12px;
+  font-size: var(--eb-font-size-xs);
   margin: -1px;
 }
 .eb-picker__popper.eb-picker__popper .eb-month-table td {
@@ -504,7 +552,7 @@
 .eb-picker__popper.eb-picker__popper .eb-year-table {
   border-collapse: collapse;
   width: 100%;
-  font-size: 12px;
+  font-size: var(--eb-font-size-xs);
   margin: -1px;
 }
 .eb-picker__popper.eb-picker__popper .eb-year-table td {
@@ -541,17 +589,50 @@
   color: var(--eb-text-color-placeholder);
 }
 
-/* ─── 内嵌时间滚轮下拉 ─── */
-.eb-picker__popper.eb-picker__popper .eb-date-picker__time-dropdown {
-  position: absolute;
-  left: 12px;
-  top: 100%;
-  margin-top: 4px;
-  z-index: 10;
+/* ─── 桌面端 datetime 右侧常驻时间滚轮：与日历同屏并排，无双层外框与阴影 ─── */
+.eb-picker__popper.eb-picker__popper .eb-date-picker__time-side {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 176px;
+  padding: 12px 8px;
+  border-left: 1px solid var(--eb-border-color-lighter);
+  box-sizing: border-box;
+  flex-shrink: 0;
 }
-.eb-picker__popper.eb-picker__popper .eb-date-picker__time-dropdown.is-right {
-  left: auto;
-  right: 12px;
+.eb-picker__popper.eb-picker__popper .eb-date-picker__time-side .eb-time-panel,
+.eb-picker__popper.eb-picker__popper .eb-date-picker__time-dropdown .eb-time-panel {
+  width: 100%;
+  border: none;
+  box-shadow: none;
+  background: transparent;
+}
+.eb-picker__popper.eb-picker__popper .eb-date-picker__time-side .eb-time-spinner {
+  --eb-time-spinner-height: 224px;
+}
+
+/* ─── 内嵌时间滚轮（移动端 / datetimerange）：同一格叠放，高度取两者较大者 ─── */
+.eb-picker__popper.eb-picker__popper .eb-date-picker .eb-picker-panel__content.is-time-visible,
+.eb-picker__popper.eb-picker__popper .eb-date-range-picker__content.is-time-visible {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+.eb-picker__popper.eb-picker__popper .eb-date-picker .eb-picker-panel__content.is-time-visible > * {
+  grid-area: 1 / 1;
+}
+.eb-picker__popper.eb-picker__popper .eb-date-range-picker__content.is-time-visible > .eb-date-range-picker__header {
+  grid-row: 1;
+}
+.eb-picker__popper.eb-picker__popper .eb-date-range-picker__content.is-time-visible > :not(.eb-date-range-picker__header) {
+  grid-area: 2 / 1;
+}
+.eb-picker__popper.eb-picker__popper .eb-date-picker__time-dropdown {
+  position: relative;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--eb-bg-color-overlay);
 }
 
 /* ── 移动端（platform=mobile）：底部弹出日历面板 ── */
@@ -591,6 +672,14 @@
   border: none;
   box-shadow: none;
   width: 100%;
+}
+/* 底部面板占满宽度：日历跟着撑开；区间的两个日历上下排 */
+.eb-picker__sheet-panel .eb-picker-panel__body {
+  flex: 1;
+}
+.eb-picker__sheet-panel.eb-picker__popper.eb-picker__popper .eb-date-range-picker .eb-picker-panel__body {
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
 }
 .eb-picker-sheet-enter-active,
 .eb-picker-sheet-leave-active {

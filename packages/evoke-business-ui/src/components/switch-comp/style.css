@@ -93,7 +93,7 @@
 }
 .eb-switch.eb-switch .eb-switch__inner-left,
 .eb-switch.eb-switch .eb-switch__inner-right {
-  font-size: 12px;
+  font-size: var(--eb-font-size-xs);
   color: #fff;
   line-height: 1;
   transition: opacity var(--eb-duration-fast) var(--eb-ease-out);

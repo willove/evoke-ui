@@ -66,10 +66,10 @@
 `disabled` 整体禁用（也可由 Form 注入）；`change` / `remove-tag` / `clear` / `visible-change` 覆盖值变更、删标签、清空与下拉开合：
 
 <DemoBlock>
-  <p style="display: flex; align-items: center; gap: 8px; margin: 0 0 8px; font-size: 13px; color: var(--eb-text-color-secondary);">
+  <div style="display: flex; align-items: center; gap: 8px; margin: 0 0 8px; font-size: 13px; line-height: 28px; color: var(--eb-text-color-secondary);">
     <eb-switch v-model="evtDisabled" />
     禁用选择器
-  </p>
+  </div>
   <eb-tree-select
     v-model="evtVal"
     :data="treeData"
@@ -130,10 +130,10 @@ const lazyNodes = ref([
 function onLazyLoad(node, resolve) {
   setTimeout(() => {
     const children = [
-      { value: `${node.data.value}-fe`, label: `${node.data.label} · 前端组`, isLeaf: true },
-      { value: `${node.data.value}-be`, label: `${node.data.label} · 后端组`, isLeaf: true },
+      { value: `${node.raw.value}-fe`, label: `${node.raw.label} · 前端组`, isLeaf: true },
+      { value: `${node.raw.value}-be`, label: `${node.raw.label} · 后端组`, isLeaf: true },
     ]
-    const parent = lazyNodes.value.find((n) => n.value === node.data.value)
+    const parent = lazyNodes.value.find((n) => n.value === node.raw.value)
     if (parent) parent.children = [...(parent.children || []), ...children]
     resolve(children)
   }, 500)

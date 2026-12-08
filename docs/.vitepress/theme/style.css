@@ -353,6 +353,36 @@ body.eb-scroll-locked .bd-header {
 .bd-header__menu-btn {
   display: none;
 }
+/* NG 入口：与图标按钮同高同圆角的文字徽标，悬停只把描边与文字加深一档；在 NG 站点上反色 */
+.bd-header__ng {
+  display: inline-flex;
+  align-items: center;
+  height: 32px;
+  padding: 0 10px;
+  border: 1px solid var(--bd-border);
+  border-radius: 6px;
+  background: transparent;
+  color: var(--bd-text-secondary);
+  font-family: var(--bd-font);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: 0.02em;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: border-color 0.15s, color 0.15s, background-color 0.15s;
+}
+.bd-header__ng:hover {
+  border-color: var(--bd-text-tertiary);
+  color: var(--bd-text);
+}
+.bd-header__ng.is-on,
+.bd-header__ng.is-on:hover {
+  background: var(--bd-text);
+  border-color: var(--bd-text);
+  color: var(--bd-bg);
+}
 
 /* ══════ 主体两栏 ══════ */
 .bd-body {
@@ -689,6 +719,11 @@ html.dark [class*='language-'] code span {
   padding: 28px 24px;
   background: var(--bd-bg);
 }
+/* 滑块悬停气泡落在手柄上方，给足上下留白避免被演示框裁切 */
+.demo-block__preview:has(.eb-slider) {
+  padding-top: 44px;
+  padding-bottom: 36px;
+}
 /* 演示区多控件并排容器：flex wrap + 双向 gap，
    避免 inline-block 控件换行时行盒被控件高度撑满、行与行之间零行距 */
 .demo-row {
@@ -728,8 +763,7 @@ html.dark [class*='language-'] code span {
 .demo-block__preview > .eb-input + .eb-input,
 .demo-block__preview > .eb-select + .eb-select,
 .demo-block__preview > .eb-input-number + .eb-input-number,
-.demo-block__preview > .eb-icon + .eb-icon,
-.demo-block__preview > .eb-iconfont + .eb-iconfont {
+.demo-block__preview > .eb-icon + .eb-icon {
   margin-left: 8px;
 }
 /* 相邻不同类组件之间也拉开间隔（通用兜底：同为 inline 级的直接子级） */
@@ -1921,5 +1955,61 @@ a.bd-header__btn {
 @media (min-width: 1025px) {
   .bd-sidebar__group--nav {
     display: none;
+  }
+}
+
+/* 窄屏顶栏：右侧动作区按桌面宽度排布，手机上 npm 与暗色按钮被挤出屏幕。
+   搜索收成一个图标按钮、聚焦时铺满顶栏；版本号与 npm 入口让位 */
+@media (max-width: 640px) {
+  .bd-header__inner {
+    gap: 10px;
+    padding: 0 14px;
+  }
+  .bd-header__right {
+    gap: 8px;
+  }
+  .bd-logo__version,
+  .bd-header__download {
+    display: none;
+  }
+  .bd-search__input {
+    width: 32px;
+    padding: 0;
+    color: transparent;
+    cursor: pointer;
+  }
+  .bd-search__input::placeholder {
+    color: transparent;
+  }
+  .bd-search__input:focus {
+    position: fixed;
+    top: calc(var(--bd-devwarn-h) + 10px);
+    left: 14px;
+    z-index: 110;
+    width: calc(100vw - 28px);
+    height: 40px;
+    padding: 0 12px 0 36px;
+    color: var(--bd-text);
+    cursor: text;
+  }
+  .bd-search__input:focus::placeholder {
+    color: var(--bd-text-tertiary);
+  }
+  .bd-search:focus-within .bd-search__icon {
+    position: fixed;
+    top: calc(var(--bd-devwarn-h) + 22px);
+    left: 24px;
+    z-index: 111;
+  }
+  .bd-search__results {
+    position: fixed;
+    top: calc(var(--bd-devwarn-h) + 56px);
+    left: 14px;
+    width: calc(100vw - 28px);
+  }
+}
+@media (max-width: 380px) {
+  .bd-logo__name {
+    font-size: 15px;
   }
 }

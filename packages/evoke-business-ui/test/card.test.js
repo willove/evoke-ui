@@ -1,4 +1,4 @@
-import { describe, it, expect } from 'vitest'
+import { describe, it, expect, vi } from 'vitest'
 import { mount } from '@vue/test-utils'
 import EbCard from '../src/components/card/index.vue'
 import EbImage from '../src/components/image/index.vue'
@@ -8,9 +8,8 @@ import EbAffix from '../src/components/affix/index.vue'
 import EbRate from '../src/components/rate/index.vue'
 
 describe('EbCard', () => {
-  it('双 class + body 结构', () => {
+  it('body 结构', () => {
     const wrapper = mount(EbCard, { slots: { default: '内容' } })
-    expect(wrapper.classes()).toContain('eb-card')
     expect(wrapper.classes()).toContain('eb-card')
     expect(wrapper.find('.eb-card__body').text()).toBe('内容')
   })
@@ -54,9 +53,8 @@ describe('EbCard', () => {
 })
 
 describe('EbImage', () => {
-  it('双 class + inner/fit 修饰类', () => {
+  it('inner/fit 修饰类', () => {
     const wrapper = mount(EbImage, { props: { src: 'a.png', fit: 'contain', width: 100, height: '50%' } })
-    expect(wrapper.classes()).toContain('eb-image')
     expect(wrapper.classes()).toContain('eb-image')
     const img = wrapper.find('.eb-image__inner')
     expect(img.exists()).toBe(true)
@@ -114,13 +112,60 @@ describe('EbImage', () => {
     await wrapper.find('img').trigger('click')
     expect(wrapper.findComponent(EbImageViewer).exists()).toBe(false)
   })
+
+  it('aspectRatio：写进容器的宽高比；只给宽高比时默认占满一行宽', () => {
+    const wide = mount(EbImage, { props: { src: 'x.png', width: '100%', aspectRatio: '16 / 9' } })
+    expect(wide.attributes('style')).toContain('aspect-ratio: 16 / 9')
+    const only = mount(EbImage, { props: { src: 'x.png', aspectRatio: 1.5 } })
+    expect(only.attributes('style')).toContain('aspect-ratio: 1.5')
+    expect(only.attributes('style')).toContain('width: 100%')
+    const none = mount(EbImage, { props: { src: 'x.png', width: 100 } })
+    expect(none.attributes('style')).not.toContain('aspect-ratio')
+  })
+
+  it('加载占位：默认带图片图标，图片加载完成后撤掉', async () => {
+    const wrapper = mount(EbImage, { props: { src: 'x.png', width: 100, height: 60 } })
+    const placeholder = wrapper.find('.eb-image__placeholder')
+    expect(placeholder.classes()).toContain('is-default')
+    expect(placeholder.find('.eb-image__placeholder-icon').exists()).toBe(true)
+    await wrapper.find('img').trigger('load')
+    expect(wrapper.find('.eb-image__placeholder').exists()).toBe(false)
+  })
+
+  it('loading 为真时地址还没给也先占位，撤掉后撤占位', async () => {
+    const wrapper = mount(EbImage, { props: { src: '', loading: true, width: 100, aspectRatio: '1 / 1' } })
+    expect(wrapper.find('img').exists()).toBe(false)
+    expect(wrapper.find('.eb-image__placeholder').exists()).toBe(true)
+    await wrapper.setProps({ loading: false })
+    expect(wrapper.find('.eb-image__placeholder').exists()).toBe(false)
+  })
+
+  it('占位插槽：自定义内容不带默认占位的样式类', () => {
+    const wrapper = mount(EbImage, { props: { src: 'x.png' }, slots: { placeholder: '<i class="my-ph" />' } })
+    expect(wrapper.find('.my-ph').exists()).toBe(true)
+    expect(wrapper.find('.eb-image__placeholder').classes()).not.toContain('is-default')
+  })
+
+  it('水合之前就加载完的图片（缓存命中）：挂载时补看一眼，占位不再盖着图片', async () => {
+    // jsdom 不加载图片，这里把图片标成「已完成且有尺寸」
+    const complete = vi.spyOn(HTMLImageElement.prototype, 'complete', 'get').mockReturnValue(true)
+    const naturalWidth = vi.spyOn(HTMLImageElement.prototype, 'naturalWidth', 'get').mockReturnValue(300)
+    try {
+      const wrapper = mount(EbImage, { props: { src: 'cached.png' } })
+      await wrapper.vm.$nextTick()
+      expect(wrapper.find('img').exists()).toBe(true)
+      expect(wrapper.find('.eb-image__placeholder').exists()).toBe(false)
+    } finally {
+      complete.mockRestore()
+      naturalWidth.mockRestore()
+    }
+  })
 })
 
 describe('EbBacktop', () => {
-  it('双 class + 位置样式', () => {
+  it('位置样式', () => {
     const wrapper = mount(EbBacktop, { props: { visibilityHeight: 0, right: 30, bottom: 50 } })
     const btn = wrapper.find('.eb-backtop')
-    expect(btn.classes()).toContain('eb-backtop')
     expect(btn.classes()).toContain('eb-backtop')
     expect(btn.attributes('style')).toContain('right: 30px')
     expect(btn.attributes('style')).toContain('bottom: 50px')
@@ -153,10 +198,9 @@ describe('EbBacktop', () => {
 })
 
 describe('EbAffix', () => {
-  it('双 class；position top 时初始即 fixed（rect.top=0 <= offset）', async () => {
+  it('position top 时初始即 fixed（rect.top=0 <= offset）', async () => {
     const wrapper = mount(EbAffix, { slots: { default: '固定内容' } })
     await wrapper.vm.$nextTick()
-    expect(wrapper.classes()).toContain('eb-affix')
     expect(wrapper.classes()).toContain('eb-affix')
     expect(wrapper.find('.eb-affix__affix').exists()).toBe(true)
     expect(wrapper.find('.eb-affix__affix').text()).toBe('固定内容')
@@ -179,9 +223,8 @@ describe('EbAffix', () => {
 })
 
 describe('EbRate', () => {
-  it('双 class + slider 角色 + 星数', () => {
+  it('slider 角色 + 星数', () => {
     const wrapper = mount(EbRate, { props: { modelValue: 3 } })
-    expect(wrapper.classes()).toContain('eb-rate')
     expect(wrapper.classes()).toContain('eb-rate')
     expect(wrapper.attributes('role')).toBe('slider')
     expect(wrapper.attributes('aria-valuemax')).toBe('5')

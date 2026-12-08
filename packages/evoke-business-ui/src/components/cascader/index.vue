@@ -1,6 +1,6 @@
 <template>
   <div
-    class="eb-cascader eb-cascader"
+    class="eb-cascader"
     :class="[sizeClass, { 'is-disabled': isDisabled, 'eb-ripple-off': ripple === false }]"
   >
     <div
@@ -68,7 +68,7 @@
         <div
           v-if="dropdownVisible"
           ref="floatingRef"
-          class="eb-cascader__dropdown eb-popper eb-cascader__dropdown"
+          class="eb-cascader__dropdown eb-popper"
           :style="popperStyle"
         >
           <!-- 过滤建议 -->

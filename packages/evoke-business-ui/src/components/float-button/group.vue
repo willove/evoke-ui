@@ -1,13 +1,13 @@
 <template>
   <div
     ref="groupRef"
-    class="eb-float-button-group eb-float-button-group"
+    class="eb-float-button-group"
     :class="[
       `is-${positionType}`,
       `eb-float-button-group--${direction}`,
       { 'is-open': opened },
     ]"
-    :style="positionStyle"
+    :style="groupStyle"
   >
     <!-- 展开的子按钮区 -->
     <Transition name="eb-float-list">
@@ -30,9 +30,10 @@
         <eb-button
           :type="type"
           :circle="shape === 'circle'"
-          :icon="opened ? closeIcon : trigger"
           @click="toggle"
-        />
+        >
+          <eb-icon :name="opened ? closeIcon : trigger" :size="18" class="eb-button__icon" />
+        </eb-button>
       </slot>
     </div>
   </div>
@@ -51,6 +52,7 @@
 import { computed, onBeforeUnmount, ref, watchEffect } from 'vue'
 import { useClickOutside } from '../../composables/useClickOutside'
 import EbButton from '../button/index.vue'
+import EbIcon from '../icon/index.vue'
 
 defineOptions({ name: 'EbFloatButtonGroup' })
 
@@ -61,8 +63,10 @@ const props = defineProps({
   closeIcon: { type: String, default: 'close' },
   /** 主按钮语义色 */
   type: { type: String, default: 'primary' },
-  /** 子按钮形态 */
+  /** 按钮形态：circle / square */
   shape: { type: String, default: 'circle' },
+  /** 主按钮尺寸（px），默认与 EbFloatButton 一致为 44 */
+  size: { type: Number, default: 44 },
   /** 展开方向：up（主按钮在下方）/ down（主按钮在上方） */
   direction: { type: String, default: 'up' },
   /** 统一定位：{ top/right/bottom/left }，值为 px 数字或任意 CSS 值 */
@@ -101,12 +105,14 @@ onBeforeUnmount(() => {
   if (inBrowserOrSkip()) document.removeEventListener('keydown', onKeydown)
 })
 
-const positionStyle = computed(() => {
-  if (!props.position) return undefined
-  const style = { position: props.positionType }
-  for (const key of ['top', 'right', 'bottom', 'left']) {
-    const v = props.position[key]
-    if (v != null) style[key] = typeof v === 'number' ? `${v}px` : v
+const groupStyle = computed(() => {
+  const style = { '--eb-float-btn-size': `${props.size}px` }
+  if (props.position) {
+    style.position = props.positionType
+    for (const key of ['top', 'right', 'bottom', 'left']) {
+      const v = props.position[key]
+      if (v != null) style[key] = typeof v === 'number' ? `${v}px` : v
+    }
   }
   return style
 })

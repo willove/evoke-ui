@@ -181,4 +181,16 @@ describe('EbCommandPalette', () => {
     expect(wrapper.emitted('update:modelValue')[1]).toEqual([false])
     wrapper.unmount()
   })
+
+  it('注册全局 ⌘K / Ctrl+K，可禁用', () => {
+    const wrapper = mountPalette({ modelValue: false })
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'k', metaKey: true, bubbles: true }))
+    expect(wrapper.emitted('update:modelValue')?.[0]).toEqual([true])
+    wrapper.unmount()
+
+    const disabled = mountPalette({ modelValue: false, enableGlobalHotkey: false })
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'k', ctrlKey: true, bubbles: true }))
+    expect(disabled.emitted('update:modelValue')).toBeUndefined()
+    disabled.unmount()
+  })
 })

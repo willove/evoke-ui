@@ -3,7 +3,7 @@
     v-show="active"
     :id="ids.panel"
     :aria-labelledby="ids.tab"
-    class="eb-tab-pane eb-tab-pane"
+    class="eb-tab-pane"
     role="tabpanel"
     :aria-hidden="!active"
   >

@@ -106,12 +106,21 @@ describe('EbMsgbox 命令式 API', () => {
     document.querySelectorAll('.eb-message-box__btns button')[1].click()
     await expect(p).resolves.toEqual(expect.objectContaining({ action: 'confirm' }))
   })
+
+  it('EbMsgbox.close() 关闭当前打开的弹窗并 reject close', async () => {
+    const p = EbMsgbox.confirm('待关闭内容', '标题')
+    await new Promise((r) => setTimeout(r, 30))
+    expect(document.querySelector('.eb-message-box')).toBeTruthy()
+    EbMsgbox.close()
+    await expect(p).rejects.toEqual({ action: 'close', value: undefined })
+    expect(document.querySelector('.eb-message-box')).toBeFalsy()
+  })
 })
 
 describe('EbNotify 命令式 API', () => {
   beforeEach(async () => {
     vi.useRealTimers()
-    EbNotify.closeAll()
+    EbNotify.close()
     await new Promise((r) => setTimeout(r, 0))
     document.querySelectorAll('.eb-notification').forEach((el) => el.remove())
   })
@@ -126,7 +135,7 @@ describe('EbNotify 命令式 API', () => {
     expect(el.classList.contains('eb-notification')).toBe(true)
     expect(document.querySelector('.eb-notification__title').textContent).toBe('通知标题')
     expect(document.querySelector('.eb-notification__content').textContent).toBe('通知内容')
-    EbNotify.closeAll()
+    EbNotify.close()
   })
 
   it('快捷方法类型类', () => {
@@ -135,7 +144,7 @@ describe('EbNotify 命令式 API', () => {
     const els = document.querySelectorAll('.eb-notification')
     expect(els[0].classList.contains('is-success')).toBe(true)
     expect(els[1].classList.contains('is-error')).toBe(true)
-    EbNotify.closeAll()
+    EbNotify.close()
   })
 
   it('同角堆叠（top 偏移递增）', () => {
@@ -146,7 +155,7 @@ describe('EbNotify 命令式 API', () => {
     const top1 = parseFloat(els[0].style.top)
     const top2 = parseFloat(els[1].style.top)
     expect(top2).toBeGreaterThan(top1)
-    EbNotify.closeAll()
+    EbNotify.close()
   })
 
   it('showClose 点击关闭', async () => {
@@ -157,7 +166,7 @@ describe('EbNotify 命令式 API', () => {
     expect(document.querySelector('.eb-notification')).toBeNull()
   })
 
-  it('closeAll 清空全部（close 语义）', async () => {
+  it('close 清空全部', async () => {
     EbNotify({ title: '1' })
     EbNotify({ title: '2' })
     expect(document.querySelectorAll('.eb-notification').length).toBe(2)
@@ -213,8 +222,8 @@ describe('EbLoading 服务', () => {
     handle.close()
   })
 
-  it('service 方法存在（invoke 兼容）', () => {
+  it('service 方法存在，不再暴露 fullscreen 别名', () => {
     expect(typeof EbLoading.service).toBe('function')
-    expect(typeof EbLoading.fullscreen).toBe('function')
+    expect(EbLoading.fullscreen).toBeUndefined()
   })
 })

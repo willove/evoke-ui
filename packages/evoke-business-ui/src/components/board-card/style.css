@@ -1,0 +1,277 @@
+/* EbBoardCard — NG 看板卡片 */
+
+.eb-ng-board-card {
+  position: relative;
+  width: 100%;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 6px;
+  padding: var(--eb-ng-card-pad) var(--eb-ng-card-pad) 10px;
+  color: var(--eb-ng-text);
+  background: var(--eb-ng-surface);
+  border: 1px solid var(--eb-ng-border);
+  border-radius: var(--eb-ng-radius-panel);
+  box-shadow: var(--eb-ng-shadow-card);
+  cursor: pointer;
+  font-family: inherit;
+  font-size: var(--eb-ng-font-body);
+  text-align: left;
+  transition:
+    border-color var(--eb-ng-duration-fast) var(--eb-ng-ease),
+    background-color var(--eb-ng-duration-fast) var(--eb-ng-ease);
+}
+
+.eb-ng-board-card:hover {
+  border-color: var(--eb-ng-border-strong);
+}
+
+/* 选中：浮起一层阴影，左侧一道主色条加极淡的主色底标出当前项 */
+.eb-ng-board-card.is-selected {
+  z-index: 1;
+  background: color-mix(in srgb, var(--eb-ng-primary) 4%, var(--eb-ng-surface));
+  box-shadow: var(--eb-ng-shadow-panel);
+}
+
+.eb-ng-board-card.is-selected::after {
+  content: '';
+  position: absolute;
+  top: 18px;
+  bottom: 18px;
+  left: 0;
+  width: 3px;
+  background: var(--eb-ng-primary);
+  border-radius: 0 3px 3px 0;
+}
+
+.eb-ng-board-card:focus-visible {
+  outline: none;
+  box-shadow: var(--eb-ng-focus-ring);
+}
+
+.eb-ng-board-card.is-selected:focus-visible {
+  box-shadow:
+    var(--eb-focus-ring),
+    var(--eb-ng-shadow-panel);
+}
+
+/* ── 叠纸（可选样式）──
+   卡顶探出一截更窄的纸边，整列读起来像一摞卡片；开关规则同挂件 */
+.eb-ng-board-card.is-stacked::before,
+[data-eb-ng-stack='on'] .eb-ng-board-card:not(.no-stacked)::before {
+  content: '';
+  position: absolute;
+  right: 8px;
+  bottom: 100%;
+  left: 8px;
+  height: var(--eb-ng-stack-h);
+  margin-bottom: 1px;
+  background: var(--eb-ng-surface);
+  border: 1px solid var(--eb-ng-border);
+  border-bottom: 0;
+  border-radius: calc(var(--eb-ng-radius-panel) - 2px) calc(var(--eb-ng-radius-panel) - 2px) 0 0;
+  box-shadow: var(--eb-ng-shadow-card);
+  pointer-events: none;
+}
+
+/* ── 编号与优先级 ── */
+.eb-ng-board-card__meta {
+  min-height: 20px;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px 10px;
+  color: var(--eb-ng-text-muted);
+  font-size: var(--eb-ng-font-small);
+}
+
+.eb-ng-board-card__id {
+  display: inline-flex;
+  align-items: center;
+  font-variant-numeric: tabular-nums;
+}
+
+/* 优先级：旗标 + 彩色字，不加底色——卡片里只有截止日带底 */
+.eb-ng-board-card__priority {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-weight: 500;
+}
+
+.eb-ng-board-card__priority.is-danger {
+  color: var(--eb-ng-danger);
+}
+
+.eb-ng-board-card__priority.is-warning {
+  color: var(--eb-ng-warning);
+}
+
+.eb-ng-board-card__priority.is-success {
+  color: var(--eb-ng-success);
+}
+
+.eb-ng-board-card__priority.is-neutral {
+  color: var(--eb-ng-text-secondary);
+}
+
+/* ── 标题行：标题在左，补充信息（如金额）靠右 ── */
+.eb-ng-board-card__headline {
+  display: flex;
+  align-items: baseline;
+  gap: var(--eb-ng-space-2);
+}
+
+.eb-ng-board-card__title {
+  min-width: 0;
+  flex: 1 1 auto;
+  color: var(--eb-ng-text);
+  font-size: var(--eb-ng-font-body);
+  font-weight: 600;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.eb-ng-board-card__aside {
+  flex: 0 0 auto;
+  color: var(--eb-ng-text);
+  font-size: var(--eb-ng-font-small);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.eb-ng-board-card__sub {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  overflow: hidden;
+  color: var(--eb-ng-text-muted);
+  font-size: var(--eb-ng-font-small);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+/* ── 胶囊 ── */
+.eb-ng-board-card__chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 4px;
+}
+
+.eb-ng-board-card__chip {
+  height: 26px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 8px;
+  color: var(--eb-ng-text-muted);
+  background: var(--eb-ng-surface-subtle);
+  border-radius: var(--eb-ng-radius-small);
+  font-size: var(--eb-ng-font-small);
+  white-space: nowrap;
+}
+
+.eb-ng-board-card__chip b {
+  color: var(--eb-ng-text);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ── 页脚：负责人在左，评论与日期在右；靠留白与弱化色和正文分开，不画线 ── */
+.eb-ng-board-card__footer {
+  min-height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--eb-ng-space-2);
+  margin-top: 4px;
+  padding-top: 8px;
+  font-size: var(--eb-ng-font-small);
+}
+
+.eb-ng-board-card__footer-start,
+.eb-ng-board-card__footer-end,
+.eb-ng-board-card__assignees,
+.eb-ng-board-card__meta-item {
+  display: inline-flex;
+  align-items: center;
+}
+
+.eb-ng-board-card__footer-end {
+  gap: var(--eb-ng-space-2);
+  white-space: nowrap;
+}
+
+.eb-ng-board-card__assignees {
+  padding-left: 2px;
+}
+
+.eb-avatar.eb-avatar.eb-ng-board-card__avatar {
+  color: var(--eb-avatar-fg);
+  background: var(--eb-avatar-bg);
+  font-weight: 600;
+}
+
+/* 首字头像只叠 2px：叠深了会盖住后一个字 */
+.eb-avatar.eb-avatar.eb-ng-board-card__avatar + .eb-avatar {
+  margin-left: -2px;
+  box-shadow: 0 0 0 2px var(--eb-ng-surface);
+}
+
+.eb-ng-board-card__avatar.is-tone-0 {
+  --eb-avatar-bg: color-mix(in srgb, var(--eb-ng-warning) 24%, var(--eb-ng-surface));
+  --eb-avatar-fg: color-mix(in srgb, var(--eb-ng-warning) 62%, var(--eb-ng-text));
+}
+
+.eb-ng-board-card__avatar.is-tone-1 {
+  --eb-avatar-bg: color-mix(in srgb, var(--eb-ng-success) 22%, var(--eb-ng-surface));
+  --eb-avatar-fg: color-mix(in srgb, var(--eb-ng-success) 62%, var(--eb-ng-text));
+}
+
+.eb-ng-board-card__avatar.is-tone-2 {
+  --eb-avatar-bg: color-mix(in srgb, var(--eb-ng-primary) 22%, var(--eb-ng-surface));
+  --eb-avatar-fg: color-mix(in srgb, var(--eb-ng-primary) 66%, var(--eb-ng-text));
+}
+
+.eb-ng-board-card__avatar.is-tone-3 {
+  --eb-avatar-bg: color-mix(in srgb, var(--eb-ng-danger) 20%, var(--eb-ng-surface));
+  --eb-avatar-fg: color-mix(in srgb, var(--eb-ng-danger) 62%, var(--eb-ng-text));
+}
+
+.eb-ng-board-card__avatar.is-tone-4 {
+  --eb-avatar-bg: color-mix(in srgb, var(--eb-ng-text-secondary) 22%, var(--eb-ng-surface));
+  --eb-avatar-fg: color-mix(in srgb, var(--eb-ng-text-secondary) 80%, var(--eb-ng-text));
+}
+
+.eb-ng-board-card__extra {
+  margin-left: 6px;
+  color: var(--eb-ng-text-secondary);
+  font-variant-numeric: tabular-nums;
+}
+
+.eb-ng-board-card__meta-item {
+  gap: 4px;
+  color: var(--eb-ng-text-secondary);
+  font-variant-numeric: tabular-nums;
+}
+
+.eb-ng-board-card__date {
+  color: var(--eb-ng-text-secondary);
+  font-variant-numeric: tabular-nums;
+}
+
+/* 仅供读屏的负责人姓名 */
+.eb-ng-board-card__sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}

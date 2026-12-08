@@ -4,9 +4,8 @@ import EbButton from '../src/components/button/index.vue'
 import EbButtonGroup from '../src/components/button/group.vue'
 
 describe('EbButton 渲染契约', () => {
-  it('根节点挂 eb-button/eb-button 双 class', () => {
+  it('根节点挂 eb-button class', () => {
     const wrapper = mount(EbButton, { slots: { default: '按钮' } })
-    expect(wrapper.classes()).toContain('eb-button')
     expect(wrapper.classes()).toContain('eb-button')
     expect(wrapper.text()).toBe('按钮')
   })
@@ -86,7 +85,6 @@ describe('EbButtonGroup', () => {
         default: [mount(EbButton).html(), mount(EbButton).html()].join(''),
       },
     })
-    expect(wrapper.classes()).toContain('eb-button-group')
     expect(wrapper.classes()).toContain('eb-button-group')
   })
 })

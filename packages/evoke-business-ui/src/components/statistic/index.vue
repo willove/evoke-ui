@@ -14,9 +14,19 @@
       </span>
       <span v-else :class="['eb-statistic__value', { 'is-flip': flip }]" :title="displayValue">
         <template v-if="flip">
-          <transition name="eb-statistic-flip" mode="out-in">
-            <span :key="displayValue">{{ displayValue }}</span>
-          </transition>
+          <span class="eb-statistic__digits">
+            <span class="eb-statistic__sr">{{ displayValue }}</span>
+            <span class="eb-statistic__machine" aria-hidden="true">
+              <template v-for="t in digitTokens" :key="t.key">
+                <span v-if="t.digit == null" class="eb-statistic__char">{{ t.char }}</span>
+                <span v-else class="eb-statistic__cell">&#8203;<span
+                  class="eb-statistic__roll"
+                  :class="{ 'is-instant': instant }"
+                  :style="rollStyle(t)"
+                ><span v-for="n in ROLL_ROWS" :key="n" class="eb-statistic__row">{{ (n - 1) % 10 }}</span></span></span>
+              </template>
+            </span>
+          </span>
         </template>
         <template v-else>{{ displayValue }}</template>
       </span>
@@ -31,9 +41,11 @@
 /**
  * EbStatistic — 统计数值
  * 数值格式化（千分位/精度）、前后缀、formatter 定制、loading 骨架；
- * flip 用于数值轮播场景（如大屏看板实时刷新）时的过渡动画。
+ * flip 用于数值轮播场景（如大屏看板实时刷新）：数值按位拆成一格一格的滚轮，
+ * 写法变了的位上下滚动，没变的位不动。
  */
 import { computed } from 'vue'
+import { useDigitRoll } from '../../composables/useDigitRoll'
 
 defineOptions({ name: 'EbStatistic' })
 
@@ -56,7 +68,7 @@ const props = defineProps({
   formatter: { type: Function, default: undefined },
   /** 加载中（数值区渲染占位点） */
   loading: { type: Boolean, default: false },
-  /** 数值变化时启用翻转过渡 */
+  /** 数值变化时按位翻动 */
   flip: { type: Boolean, default: false },
 })
 
@@ -72,6 +84,12 @@ const displayValue = computed(() => {
     int = int.replace(/\B(?=(\d{3})+(?!\d))/g, props.separator)
   }
   return decimal != null ? `${int}.${decimal}` : int
+})
+
+const { digitTokens, instant, rollStyle, ROLL_ROWS } = useDigitRoll(displayValue, {
+  enabled: () => props.flip,
+  duration: () => 320,
+  lineVar: '--eb-statistic-line',
 })
 </script>
 

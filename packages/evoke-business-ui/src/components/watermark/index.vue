@@ -1,5 +1,5 @@
 <template>
-  <div class="eb-watermark eb-watermark" :style="{ position: 'relative', overflow: 'hidden' }">
+  <div class="eb-watermark" :style="{ position: 'relative', overflow: 'hidden' }">
     <div
       v-if="dataUrl"
       class="eb-watermark__body"

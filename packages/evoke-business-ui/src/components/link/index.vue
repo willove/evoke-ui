@@ -1,9 +1,9 @@
 <template>
   <a
-    class="eb-link eb-link"
+    class="eb-link"
     :class="[
-      `eb-link--${typeClass}`,
-      { 'is-disabled': disabled, 'is-underline': underlined, 'is-underline-hover': underline === 'hover' },
+      `eb-link--${type}`,
+      { 'is-disabled': disabled, 'is-underline': underline === 'always', 'is-underline-hover': underline === 'hover' },
     ]"
     :href="disabled || !href ? undefined : href"
     :target="disabled || !href ? undefined : target"
@@ -19,18 +19,21 @@
 <script setup>
 /**
  * EbLink — 文字链接
- * underline 入参兼容布尔与字符串两种写法，布尔一律映射为 always / never
+ * underline 支持 always / hover / never 三种下划线策略
  */
-import { computed } from 'vue'
 import EbIcon from '../icon/index.vue'
 
 const props = defineProps({
   type: {
     type: String,
     default: 'default',
-    validator: (v) => ['primary', 'success', 'warning', 'info', 'danger', 'error', 'default'].includes(v),
+    validator: (v) => ['primary', 'success', 'warning', 'info', 'danger', 'default'].includes(v),
   },
-  underline: { type: [Boolean, String], default: 'always' },
+  underline: {
+    type: String,
+    default: 'always',
+    validator: (v) => ['always', 'hover', 'never'].includes(v),
+  },
   disabled: { type: Boolean, default: false },
   href: { type: String, default: '' },
   target: { type: String, default: '' },
@@ -38,15 +41,6 @@ const props = defineProps({
 })
 
 const emit = defineEmits(['click'])
-
-const typeClass = computed(() => (props.type === 'error' ? 'danger' : props.type))
-
-const underlined = computed(() => {
-  if (props.underline === true) return true
-  if (props.underline === false || props.underline === 'never') return false
-  if (props.underline === 'hover') return false // hover 态由 css :hover 控制
-  return true
-})
 
 function handleClick(e) {
   if (props.disabled) {

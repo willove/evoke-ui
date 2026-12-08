@@ -3,7 +3,7 @@
  */
 import { inject, provide } from 'vue'
 
-export const selectContextKey = Symbol('evSelectContext')
+export const selectContextKey = Symbol('ebSelectContext')
 
 /**
  * EbOption / EbOptionGroup 消费 Select 上下文

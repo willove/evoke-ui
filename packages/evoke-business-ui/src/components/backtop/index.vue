@@ -1,6 +1,6 @@
 <template>
   <transition name="eb-fade-in-linear">
-    <div v-show="visible" class="eb-backtop eb-backtop" :style="style" @click.stop="handleClick">
+    <div v-show="visible" class="eb-backtop" :style="style" @click.stop="handleClick">
       <slot>
         <eb-icon name="caret-top" :size="16" />
       </slot>

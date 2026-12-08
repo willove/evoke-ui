@@ -41,14 +41,23 @@
 <script setup>
 import { ref, onMounted } from 'vue'
 const offset = (ms) => Date.now() + ms
-const inOneHour = ref(offset(3600 * 1000))
-const inFifteenMinutes = ref(offset(15 * 60 * 1000))
-const inThirtyMinutes = ref(offset(30 * 60 * 1000))
-const inTwentySixHours = ref(offset(26 * 3600 * 1000))
-const inTwoDays = ref(offset(48 * 3600 * 1000))
+// 目标时刻取挂载后的时钟：服务端渲染与水合首帧都还没有目标时刻，两端输出一致
+const inOneHour = ref(null)
+const inFifteenMinutes = ref(null)
+const inThirtyMinutes = ref(null)
+const inTwentySixHours = ref(null)
+const inTwoDays = ref(null)
 
-const target = ref(offset(10 * 1000))
+const target = ref(null)
 const done = ref(false)
+onMounted(() => {
+  inOneHour.value = offset(3600 * 1000)
+  inFifteenMinutes.value = offset(15 * 60 * 1000)
+  inThirtyMinutes.value = offset(30 * 60 * 1000)
+  inTwentySixHours.value = offset(26 * 3600 * 1000)
+  inTwoDays.value = offset(48 * 3600 * 1000)
+  target.value = offset(10 * 1000)
+})
 const restart = () => {
   done.value = false
   target.value = offset(10 * 1000)

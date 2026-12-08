@@ -10,7 +10,7 @@
 }
 .eb-input.eb-input--large.eb-input {
   --eb-input-height: var(--eb-component-size-large);
-  font-size: 14px;
+  font-size: var(--eb-font-size-base);
 }
 .eb-input.eb-input--small.eb-input {
   --eb-input-height: var(--eb-component-size-small);

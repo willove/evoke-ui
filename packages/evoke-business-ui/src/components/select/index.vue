@@ -86,7 +86,7 @@
           v-if="popperMounted"
           v-show="dropdownVisible && !isMobilePlatform"
           ref="floatingRef"
-          class="eb-select__popper eb-popper eb-select__dropdown eb-select__dropdown"
+          class="eb-select__popper eb-popper eb-select__dropdown"
           :style="dropdownStyle"
         >
           <div class="eb-select-dropdown">
@@ -220,8 +220,6 @@ const props = defineProps({
   collapseTags: { type: Boolean, default: false },
   /** collapse-tags 时最多显示 tag 数 */
   maxCollapseTags: { type: Number, default: 1 },
-  /** v2 兼容：collapseTags 数量语义 */
-  collapseTagsTooltip: { type: Boolean, default: false },
   /** 数据模式：选项数组 [{ value, label, disabled }]；传入后下拉由本组件渲染（插槽模式仍可用），字段名可用 field-names 重映射 */
   options: { type: Array, default: null },
   /** 数据模式字段映射 { label, value, disabled }，默认取同名字段 */

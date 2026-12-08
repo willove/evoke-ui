@@ -1,6 +1,6 @@
 <template>
   <section class="demo">
-    <h2>EbIcon（内置图标 / 业务语义 / 文件类型 / PascalCase 容错）</h2>
+    <h2>EbIcon（内置图标 / 业务语义 / 文件类型 / 状态与动效）</h2>
 
     <div class="demo-row">
       <span class="demo-label">常用图标</span>
@@ -24,10 +24,10 @@
     </div>
 
     <div class="demo-row">
-      <span class="demo-label">PascalCase</span>
-      <eb-icon name="CircleCheckFilled" :size="20" />
-      <eb-icon name="Search" :size="20" />
-      <eb-icon name="WarningFilled" :size="20" color="var(--eb-color-warning)" />
+      <span class="demo-label">状态与动效</span>
+      <eb-icon name="circle-check-filled" :size="20" />
+      <eb-icon name="search" :size="20" />
+      <eb-icon name="warning-filled" :size="20" color="var(--eb-color-warning)" />
       <eb-icon name="loading" :size="20" class="is-rotating" />
     </div>
   </section>

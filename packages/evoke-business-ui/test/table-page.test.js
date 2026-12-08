@@ -181,6 +181,26 @@ describe('EbTablePage — 查询区与四区结构', () => {
     expect(wrapper.find('.eb-table').exists()).toBe(true)
   })
 
+  it('fit=false 透传给 EbDataTable，不再强制开启内部滚动', async () => {
+    const { wrapper } = mountPage({ fit: false })
+    await flushPromises()
+    expect(wrapper.classes()).not.toContain('is-fit')
+    const dt = wrapper.findComponent(EbDataTable)
+    expect(dt.props('fit')).toBe(false)
+    expect(dt.classes()).not.toContain('is-fit')
+  })
+
+  it('列 filters 经 EbDataTable 透传到表格并渲染列筛选触发器', async () => {
+    const { wrapper } = mountPage({
+      columns: [
+        { prop: 'name', label: '名称' },
+        { prop: 'dept', label: '部门', filters: [{ text: '销售部', value: '销售部' }, { text: '交付部', value: '交付部' }] },
+      ],
+    })
+    await flushPromises()
+    expect(wrapper.find('.eb-table__column-filter-trigger').exists()).toBe(true)
+  })
+
   it('selection-change 透传与 expose.clearSelection', async () => {
     const { wrapper } = mountPage({ selectable: true })
     await flushPromises()

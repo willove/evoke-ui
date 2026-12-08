@@ -4,13 +4,20 @@
 
 ## 命令式服务
 
-`service` 返回句柄，调 `close()` 结束；`fullscreen` 全屏遮罩（多次调用只保留一个）：
+`EbLoading.service` 返回句柄，调 `close()` 结束；`fullscreen` 全屏遮罩（多次调用只保留一个），传入 `target` 可盖住指定局部容器。
 
 <DemoBlock>
   <eb-space wrap>
     <eb-button type="primary" @click="openFullscreen">全屏加载（1.5s 自动结束）</eb-button>
-    <eb-button @click="openManual">手动关闭</eb-button>
+    <eb-button @click="openTarget">开启局部加载</eb-button>
+    <eb-button :disabled="!targetActive" @click="closeTarget">手动关闭</eb-button>
   </eb-space>
+  <div
+    ref="targetRef"
+    style="position: relative; margin-top: 16px; border: 1px solid var(--eb-border-color-light); border-radius: var(--eb-radius-md); padding: 20px; min-height: 88px; display: flex; align-items: center; color: var(--eb-text-color-secondary);"
+  >
+    指定 target 的目标容器：点击上方「开启局部加载」覆盖本区块，再点「手动关闭」结束。
+  </div>
 </DemoBlock>
 
 ## v-loading 区块加载
@@ -30,22 +37,38 @@
 
 <script setup>
 import { ref, onBeforeUnmount } from 'vue'
+import { EbLoading } from '@wil-works/evoke-business-ui'
 
-let handle = null
+let fsHandle = null
+let targetHandle = null
 let timer = null
+const targetRef = ref(null)
+const targetActive = ref(false)
 const cardLoading = ref(true)
 
 const openFullscreen = () => {
-  handle = $loading.service({ fullscreen: true, text: '正在加载数据…' })
-  timer = setTimeout(() => handle?.close(), 1500)
+  clearTimeout(timer)
+  fsHandle?.close()
+  fsHandle = EbLoading.service({ fullscreen: true, text: '正在加载数据…' })
+  timer = setTimeout(() => {
+    fsHandle?.close()
+    fsHandle = null
+  }, 1500)
 }
-const openManual = () => {
-  handle = $loading.service({ fullscreen: true, text: '点下方按钮关闭' })
-  timer = setTimeout(() => handle?.close(), 5000)
+const openTarget = () => {
+  if (!targetRef.value || targetActive.value) return
+  targetHandle = EbLoading.service({ target: targetRef.value, text: '局部加载中…' })
+  targetActive.value = true
+}
+const closeTarget = () => {
+  targetHandle?.close()
+  targetHandle = null
+  targetActive.value = false
 }
 onBeforeUnmount(() => {
   clearTimeout(timer)
-  handle?.close()
+  fsHandle?.close()
+  targetHandle?.close()
 })
 </script>
 

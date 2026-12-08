@@ -1,4 +1,5 @@
 import { defineConfig } from 'vitepress'
+import type { HeadConfig } from 'vitepress'
 import { resolve } from 'node:path'
 import llmstxt from 'vitepress-plugin-llms'
 import { demoSourcePlugin } from './demo-source.mjs'
@@ -8,6 +9,60 @@ const pkgRoot = resolve(__dirname, '../../packages/evoke-business-ui')
 const chatRoot = resolve(__dirname, '../../packages/evoke-chat')
 const chartsRoot = resolve(__dirname, '../../packages/evoke-charts')
 const examplesRoot = resolve(__dirname, '../../examples')
+
+/**
+ * NG 外观的独立入口
+ *
+ * 同一套文档按 NG 外观再出一份，挂在站点的 /ng/ 下：站内每个链接都带着 /ng/ 前缀，
+ * 从一页点到另一页不会落回默认外观。两份产物部署在同一域名：dist 在根，dist-ng 在 /ng/ 目录。
+ *
+ * 开发时两套各起一个服务器（pnpm docs:dev 与 pnpm docs:ng:dev），端口不同就是两个源，
+ * 顶栏的 NG 徽标要跳到另一套的源下，所以开发态默认填了对端的地址；构建产物同域，留空即可。
+ */
+const NG_SITE = process.env.EB_DOCS_SITE === 'ng'
+const DEV = process.env.NODE_ENV !== 'production'
+const PEER_ORIGIN = (
+  process.env.EB_DOCS_PEER_ORIGIN ??
+  (DEV ? (NG_SITE ? 'http://localhost:5173' : 'http://localhost:5174') : '')
+).replace(/\/+$/, '')
+
+/** 默认站点的单页预览：地址带 ?ng=1 时，在首屏绘制前挂上 NG 外观的类（分享链接与回归截图用） */
+const NG_PREVIEW_BOOTSTRAP =
+  "try{if(new URLSearchParams(location.search).get('ng')==='1'){document.documentElement.classList.add('eb-ng-theme')}}catch(e){}"
+
+/** NG 站点的页面带着外观类直接输出：构建时写进静态页，开发时写进页面壳，不靠脚本 */
+const withNgHtmlClass = (html: string) => html.replace(/<html(\s|>)/, '<html class="eb-ng-theme"$1')
+const ngHtmlClassPlugin = NG_SITE
+  ? {
+      name: 'evoke-ng-html-class',
+      transformIndexHtml: {
+        order: 'pre' as const,
+        handler: withNgHtmlClass,
+      },
+    }
+  : null
+
+/**
+ * 页面里写死的站内地址（HTML 块或行内 HTML 里的 `<a href="/…">`）在编译时补上站点前缀；
+ * Markdown 写法 `[文字](/…)` 的链接由 VitePress 自己处理
+ */
+function siteBaseAnchors(md) {
+  const base = NG_SITE ? '/ng' : ''
+  md.core.ruler.after('inline', 'evoke-site-base-anchors', (state) => {
+    if (!base) return
+    const rewrite = (token) => {
+      if (token.type === 'html_block' || token.type === 'html_inline') {
+        token.content = token.content.replace(/(<a\b[^>]*?\shref=")(\/(?!\/)[^"]*)/g, `$1${base}$2`)
+      }
+      // 段落里的行内 HTML（`<a …>文字</a>` 整行）是 inline 令牌的子令牌
+      for (const child of token.children ?? []) rewrite(child)
+    }
+    for (const token of state.tokens) rewrite(token)
+  })
+}
+
+const head: HeadConfig[] = [['link', { rel: 'icon', type: 'image/svg+xml', href: `${NG_SITE ? '/ng' : ''}/logo.svg` }]]
+if (!NG_SITE) head.push(['script', { type: 'text/javascript' }, NG_PREVIEW_BOOTSTRAP])
 
 /**
  * 底座组件子路径（`@wil-works/evoke-business-ui/icon` …）→ 源码文件。
@@ -43,10 +98,24 @@ export default defineConfig({
   lang: 'zh-CN',
   title: 'Evoke Business UI',
   description: '面向中后台管理界面的 Vue3 组件库：通用组件、业务组件与 Canvas 自绘图表',
-  head: [['link', { rel: 'icon', type: 'image/svg+xml', href: '/logo.svg' }]],
+  head,
+
+  base: NG_SITE ? '/ng/' : '/',
+  outDir: NG_SITE ? '.vitepress/dist-ng' : '.vitepress/dist',
+  cacheDir: NG_SITE ? '.vitepress/cache-ng' : '.vitepress/cache',
+
+  /** NG 站点的每一页在输出时带上外观类 */
+  transformHtml: NG_SITE ? withNgHtmlClass : undefined,
+
+  /**
+   * NG 的需求、设计与原型是内部工作稿，不进站点：既不生成页面，也不进 llms 汇总。
+   * 其中指向 HTML 原型的链接按页面路由校验会判为死链并中断构建。
+   */
+  srcExclude: ['ng/**'],
 
   vite: {
-    plugins: [llmstxt(), baseSourceAlias()],
+    // llms 汇总只出默认站点那一份
+    plugins: [...(NG_SITE ? [] : [llmstxt()]), baseSourceAlias(), ngHtmlClassPlugin].filter(Boolean),
     resolve: {
       alias: [
         {
@@ -82,10 +151,15 @@ export default defineConfig({
   markdown: {
     config(md) {
       md.use(demoSourcePlugin)
+      md.use(siteBaseAnchors)
     },
   },
 
   themeConfig: {
     // 完全自定义主题（theme/index.ts 渲染 DocLayout）
+    /** 这一份是不是 NG 站点 */
+    ngSite: NG_SITE,
+    /** 顶栏 NG 徽标指向的另一套站点：默认站点上是 NG 站点的地址，NG 站点上是默认站点的地址 */
+    ngEntry: `${PEER_ORIGIN}${NG_SITE ? '' : '/ng'}`,
   },
 })

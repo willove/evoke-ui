@@ -2,7 +2,7 @@
   <Transition name="eb-loading-fade">
     <div
       v-if="visible"
-      class="eb-loading-mask eb-loading-mask"
+      class="eb-loading-mask"
       :class="{ 'is-fullscreen': fullscreen }"
       :style="{ zIndex, backgroundColor: background }"
       role="status"

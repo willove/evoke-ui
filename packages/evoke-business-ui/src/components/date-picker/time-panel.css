@@ -20,10 +20,6 @@
   position: relative;
   padding: 8px 0;
 }
-.eb-time-panel__content.has-seconds .eb-time-spinner__wrapper:nth-child(2)::before {
-  left: auto;
-  right: 33.3%;
-}
 .eb-time-panel__content::after,
 .eb-time-panel__content::before {
   content: '';
@@ -32,7 +28,7 @@
   right: 0;
   height: 4px;
   background: var(--eb-bg-color-overlay);
-  z-index: 1;
+  z-index: 2;
 }
 .eb-time-panel__content::before {
   top: 8px;
@@ -41,7 +37,7 @@
   bottom: 8px;
 }
 
-/* 高亮带 */
+/* 选中带：当前值停在这里（用 --eb-border-color-dark 确保默认暗色下相对 --eb-bg-color-overlay #1f2937 清晰可见） */
 .eb-time-spinner__wrapper::before {
   content: '';
   position: absolute;
@@ -49,35 +45,53 @@
   left: 50%;
   transform: translate(-50%, -50%);
   width: 90%;
-  height: 32px;
-  border-top: 1px solid var(--eb-border-color-light);
-  border-bottom: 1px solid var(--eb-border-color-light);
+  height: var(--eb-time-spinner-row);
+  border-top: 1px solid var(--eb-border-color-dark);
+  border-bottom: 1px solid var(--eb-border-color-dark);
   pointer-events: none;
 }
 
 .eb-time-spinner {
+  --eb-time-spinner-row: 32px;
+  --eb-time-spinner-height: 190px;
+  /* 选中带上下各让出的高度：首尾的值也能停在带子里 */
+  --eb-time-spinner-inset: calc((var(--eb-time-spinner-height) - var(--eb-time-spinner-row)) / 2);
   display: flex;
   text-align: center;
 }
+/* 外层不滚动：选中带画在这里，不会跟着列表滚走 */
 .eb-time-spinner__wrapper {
   position: relative;
   flex: 1;
   overflow: hidden;
-  max-height: 190px;
-  padding: 32px 0;
+  max-height: var(--eb-time-spinner-height);
 }
 .eb-time-spinner__wrapper:first-child {
   border-right: none;
 }
+/* 列表自己滚动。下方的留白用伪元素：滚动容器自身的下内边距在部分浏览器里滚不到底 */
 .eb-time-spinner__list {
   list-style: none;
   margin: 0;
-  padding: 0;
+  max-height: var(--eb-time-spinner-height);
+  padding: var(--eb-time-spinner-inset) 0 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+}
+.eb-time-spinner__list::-webkit-scrollbar {
+  display: none;
+}
+.eb-time-spinner__list::after {
+  content: '';
+  display: block;
+  height: var(--eb-time-spinner-inset);
 }
 .eb-time-spinner__item {
-  height: 32px;
-  line-height: 32px;
-  font-size: 12px;
+  height: var(--eb-time-spinner-row);
+  line-height: var(--eb-time-spinner-row);
+  font-size: var(--eb-font-size-xs);
   color: var(--eb-text-color-regular);
   cursor: pointer;
   user-select: none;

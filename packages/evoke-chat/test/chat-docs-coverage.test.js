@@ -55,30 +55,3 @@ describe('对话家族文档覆盖', () => {
     expect(missing, `未在文档中出现的导出组件: ${missing.join(', ')}`).toEqual([])
   })
 })
-
-/**
- * 旧路径重定向桩：对话文档 2026-09-22 从组件侧栏迁到 /chat 分区，
- * 站外可能留着老链接。桩页不能当死文件清掉，目标也不能漂。
- */
-const LEGACY_PATHS = [
-  'chatbot',
-  'chat-subcomponents',
-  'chat-agent',
-  'chat-threads',
-  'chat-widget',
-  'ai-console',
-  'ai-prompt-box',
-]
-
-describe('旧路径重定向桩', () => {
-  for (const slug of LEGACY_PATHS) {
-    it(`/components/${slug} → /chat/${slug}`, () => {
-      const p = join(repoRoot, 'docs', 'components', `${slug}.md`)
-      expect(existsSync(p), `缺少重定向桩 ${p}`).toBe(true)
-      const src = readFileSync(p, 'utf8')
-      expect(src, '缺少 meta refresh').toContain(`content: 0; url=/chat/${slug}`)
-      expect(src, '桩页应标 noindex').toContain('noindex')
-      expect(src, '缺少不能自动跳转时的兜底链接').toContain(`](/chat/${slug})`)
-    })
-  }
-})

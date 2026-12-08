@@ -1,6 +1,6 @@
 <template>
   <div
-    class="eb-carousel__item eb-carousel__item"
+    class="eb-carousel__item"
     :class="{ 'is-active': isActive }"
     :style="itemStyle"
   >

@@ -77,7 +77,9 @@
   align-items: center;
   justify-content: center;
   border-radius: var(--eb-radius-xs);
-  transition: all var(--eb-duration-fast) var(--eb-ease-out);
+  transition:
+    background-color var(--eb-duration-fast) var(--eb-ease-out),
+    color var(--eb-duration-fast) var(--eb-ease-out);
 }
 .eb-splitter__bar-btn:hover {
   background: var(--eb-color-primary-light-9);

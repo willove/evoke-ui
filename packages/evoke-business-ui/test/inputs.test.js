@@ -16,9 +16,8 @@ import EbInputNumber from '../src/components/input-number/index.vue'
 const __dirname = dirname(fileURLToPath(import.meta.url))
 
 describe('EbRadio 家族', () => {
-  it('双 class + 结构 DOM（input/inner/label）', () => {
+  it('结构 DOM（input/inner/label）', () => {
     const wrapper = mount(EbRadio, { props: { label: 1 }, slots: { default: '选项' } })
-    expect(wrapper.classes()).toContain('eb-radio')
     expect(wrapper.classes()).toContain('eb-radio')
     expect(wrapper.find('input.eb-radio__original').exists()).toBe(true)
     expect(wrapper.find('.eb-radio__inner').exists()).toBe(true)
@@ -73,7 +72,6 @@ describe('EbRadio 家族', () => {
     })
     const btn = wrapper.findComponent(EbRadioButton)
     expect(btn.classes()).toContain('eb-radio-button')
-    expect(btn.classes()).toContain('eb-radio-button')
     expect(btn.classes()).toContain('is-active')
   })
 
@@ -83,9 +81,8 @@ describe('EbRadio 家族', () => {
 })
 
 describe('EbCheckbox 家族', () => {
-  it('双 class + 结构 DOM', () => {
+  it('结构 DOM', () => {
     const wrapper = mount(EbCheckbox, { props: { label: 1 }, slots: { default: '多选' } })
-    expect(wrapper.classes()).toContain('eb-checkbox')
     expect(wrapper.classes()).toContain('eb-checkbox')
     expect(wrapper.find('input.eb-checkbox__original').exists()).toBe(true)
     expect(wrapper.find('.eb-checkbox__label').text()).toBe('多选')
@@ -98,9 +95,9 @@ describe('EbCheckbox 家族', () => {
     expect(wrapper.emitted('update:modelValue')[0]).toEqual([true])
   })
 
-  it('true-label/false-label 值语义', async () => {
+  it('true-value/false-value 值语义', async () => {
     const wrapper = mount(EbCheckbox, {
-      props: { modelValue: 'yes', trueLabel: 'yes', falseLabel: 'no' },
+      props: { modelValue: 'yes', trueValue: 'yes', falseValue: 'no' },
     })
     expect(wrapper.classes()).toContain('is-checked')
     await wrapper.find('input').trigger('change')
@@ -158,9 +155,8 @@ describe('EbCheckbox 家族', () => {
 })
 
 describe('EbSwitch', () => {
-  it('双 class + 结构 DOM（core/action/input）', () => {
+  it('结构 DOM（core/action/input）', () => {
     const wrapper = mount(EbSwitch, { props: { modelValue: true } })
-    expect(wrapper.classes()).toContain('eb-switch')
     expect(wrapper.classes()).toContain('eb-switch')
     expect(wrapper.find('.eb-switch__core').exists()).toBe(true)
     expect(wrapper.find('.eb-switch__action').exists()).toBe(true)
@@ -207,9 +203,8 @@ describe('EbSwitch', () => {
 })
 
 describe('EbInputNumber', () => {
-  it('双 class + 结构 DOM（increase/decrease 按钮）', () => {
+  it('结构 DOM（increase/decrease 按钮）', () => {
     const wrapper = mount(EbInputNumber, { props: { modelValue: 1 } })
-    expect(wrapper.classes()).toContain('eb-input-number')
     expect(wrapper.classes()).toContain('eb-input-number')
     expect(wrapper.find('.eb-input-number__increase').exists()).toBe(true)
     expect(wrapper.find('.eb-input-number__decrease').exists()).toBe(true)

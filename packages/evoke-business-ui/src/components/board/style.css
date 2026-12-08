@@ -1,0 +1,175 @@
+/* EbBoard — NG 看板 */
+
+.eb-ng-board {
+  container-type: inline-size;
+  width: 100%;
+}
+
+.eb-ng-board__track {
+  --eb-ng-board-gap: 16px;
+  /* fit：当前宽度下一排放得下的列数（每列不窄于 200px，由下方容器查询给出）；
+     实际每排列数取它与总列数中较小的一个，多出的列整列滚动，视野里不留半截列 */
+  --eb-ng-board-fit: 1;
+  --eb-ng-board-page: min(var(--eb-ng-board-cols, 4), var(--eb-ng-board-fit));
+  display: grid;
+  grid-template-columns: repeat(
+    var(--eb-ng-board-cols, 4),
+    calc((100% - (var(--eb-ng-board-page) - 1) * var(--eb-ng-board-gap)) / var(--eb-ng-board-page))
+  );
+  gap: var(--eb-ng-board-gap);
+  align-items: start;
+  overflow-x: auto;
+  /* 轨道是滚动容器，会裁掉溢出：上下先垫一圈内边距再用负外边距拉回，
+     选中卡片的阴影不被切，首列仍与页头同边。左右不垫，滚动位置才能正好落在列的边界上 */
+  margin: -16px 0 -48px;
+  padding: 16px 0 48px;
+  scroll-snap-type: x proximity;
+  scrollbar-width: thin;
+}
+
+.eb-ng-board__column {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  scroll-snap-align: start;
+}
+
+.eb-ng-board__column:last-child {
+  scroll-snap-align: end;
+}
+
+.eb-ng-board__column-header {
+  min-height: 32px;
+  display: flex;
+  align-items: center;
+  gap: var(--eb-ng-space-2);
+  padding: 0;
+}
+
+/* 列头末项（通常是“更多”）靠到列的右端，自定义列头同样适用 */
+.eb-ng-board__column-header > :last-child {
+  margin-left: auto;
+}
+
+.eb-ng-board__column-icon {
+  flex: 0 0 auto;
+  color: var(--eb-ng-text-secondary);
+}
+
+.eb-ng-board__column-icon.is-primary {
+  color: var(--eb-ng-primary);
+}
+
+.eb-ng-board__column-icon.is-success {
+  color: var(--eb-ng-success);
+}
+
+.eb-ng-board__column-icon.is-warning {
+  color: var(--eb-ng-warning);
+}
+
+.eb-ng-board__column-icon.is-danger {
+  color: var(--eb-ng-danger);
+}
+
+.eb-ng-board__column-title {
+  margin: 0;
+  overflow: hidden;
+  color: var(--eb-ng-text);
+  font-size: var(--eb-ng-font-body);
+  font-weight: 600;
+  line-height: 1;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* 计数是一枚小胶囊；列名本身不带底色 */
+.eb-ng-board__column-count {
+  min-width: 22px;
+  height: 20px;
+  flex: 0 0 auto;
+  display: inline-grid;
+  place-items: center;
+  padding: 0 6px;
+  color: var(--eb-ng-text);
+  background: var(--eb-ng-surface-subtle);
+  border-radius: var(--eb-ng-radius-small);
+  font-size: var(--eb-ng-font-small);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+
+.eb-ng-board__column-more {
+  width: 26px;
+  height: 26px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  color: var(--eb-ng-text-muted);
+  background: transparent;
+  border: 0;
+  border-radius: var(--eb-ng-radius-small);
+  cursor: pointer;
+  transition:
+    color var(--eb-ng-duration-fast) var(--eb-ng-ease),
+    background-color var(--eb-ng-duration-fast) var(--eb-ng-ease);
+}
+
+.eb-ng-board__column-more:hover {
+  color: var(--eb-ng-text);
+  background: var(--eb-ng-surface-hover);
+}
+
+.eb-ng-board__column-more:focus-visible {
+  outline: none;
+  box-shadow: var(--eb-ng-focus-ring);
+}
+
+/* 列体：同列卡片之间留 24px，比 16px 的列距宽一档，竖向的归属先于横向的邻近 */
+.eb-ng-board__column-body {
+  min-height: 96px;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+/* 空列：一块淡底占位，保持列高稳定 */
+.eb-ng-board__empty {
+  min-height: 96px;
+  display: grid;
+  place-items: center;
+  padding: var(--eb-ng-space-3);
+  color: var(--eb-ng-text-muted);
+  background: var(--eb-ng-surface-subtle);
+  border-radius: var(--eb-ng-radius-panel);
+  font-size: var(--eb-ng-font-small);
+  text-align: center;
+}
+
+/* 每排放得下几列（列宽 ≥ 200px）：2 列 416px、3 列 624px、4 列 848px。
+   更窄时每列保底 236px，露出下一列的一角提示可以横向滚动 */
+@container (min-width: 416px) {
+  .eb-ng-board__track {
+    --eb-ng-board-fit: 2;
+  }
+}
+
+@container (min-width: 624px) {
+  .eb-ng-board__track {
+    --eb-ng-board-fit: 3;
+  }
+}
+
+@container (min-width: 848px) {
+  .eb-ng-board__track {
+    --eb-ng-board-fit: 4;
+  }
+}
+
+@container (max-width: 415px) {
+  .eb-ng-board__track {
+    grid-template-columns: repeat(var(--eb-ng-board-cols, 4), minmax(236px, 1fr));
+  }
+}

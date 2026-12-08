@@ -1,9 +1,8 @@
 import { describe, it, expect } from 'vitest'
 import { encodeQR, QRCODE_MAX_BYTES } from '../src/components/qrcode/qrcode'
-import { normalizeHex, mixHex, generatePrimaryRamp } from '../src/utils/theme'
+import { normalizeHex, mixHex, generateColorRamp } from '../src/utils/theme'
 import { mount } from '@vue/test-utils'
 import EbVirtualList from '../src/components/virtual-list/index.vue'
-import EbListy from '../src/components/virtual-list/index.vue'
 import EbAutoComplete from '../src/components/auto-complete/index.vue'
 
 /**
@@ -90,23 +89,6 @@ describe('EbVirtualList', () => {
     wrapper.unmount()
   })
 
-})
-
-describe('EbListy（EbVirtualList 别名）', () => {
-  it('同一组件对象：eb-listy 标签等价 eb-virtual-list', () => {
-    expect(EbListy).toBe(EbVirtualList)
-  })
-
-  it('千级数据只渲染窗口', async () => {
-    const items = Array.from({ length: 2000 }, (_, i) => ({ id: i, text: `x${i}` }))
-    const wrapper = mount(EbListy, {
-      props: { items, itemKey: 'id', itemSize: 32, height: 320 },
-      slots: { default: `<template #default="{ item }"><div class="row">{{ item.text }}</div></template>` },
-    })
-    await wrapper.vm.$nextTick()
-    expect(wrapper.findAll('.eb-virtual-list__item').length).toBeLessThan(40)
-    wrapper.unmount()
-  })
 })
 
 describe('EbAutoComplete', () => {
@@ -270,6 +252,6 @@ describe('theme utils（回归）', () => {
   it('normalizeHex + mixHex 快照', () => {
     expect(normalizeHex('#4D8BFF')).toBe('#4d8bff')
     expect(mixHex('#ffffff', '#000000', 1)).toBe('#000000')
-    expect(generatePrimaryRamp('#175DFF')['--eb-color-primary']).toBe('#175dff')
+    expect(generateColorRamp('#175DFF')['--eb-color-primary']).toBe('#175dff')
   })
 })

@@ -145,8 +145,8 @@ function loadNode(node, resolve) {
       return
     }
     resolve([
-      { id: `${node.data.id}-a`, label: `${node.label}-A`, isLeaf: node.level >= 2 },
-      { id: `${node.data.id}-b`, label: `${node.label}-B`, isLeaf: node.level >= 2 },
+      { id: `${node.raw.id}-a`, label: `${node.label}-A`, isLeaf: node.level >= 2 },
+      { id: `${node.raw.id}-b`, label: `${node.label}-B`, isLeaf: node.level >= 2 },
     ])
   }, 400)
 }

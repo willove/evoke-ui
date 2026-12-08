@@ -53,12 +53,13 @@
 
     <h3>EbPagination</h3>
     <eb-pagination
-      v-model="pager"
+      v-model:current-page="pagerPage"
+      v-model:page-size="pagerSize"
       :total="200"
       :page-sizes="[10, 20, 50, 100]"
       layout="total, sizes, prev, pager, next, jumper"
     />
-    <p class="hint">当前：第 {{ pager.page }} 页 / {{ pager.size }} 条每页</p>
+    <p class="hint">当前：第 {{ pagerPage }} 页 / {{ pagerSize }} 条每页</p>
     <eb-pagination :total="50" layout="prev, pager, next" size="small" style="margin-top: 12px" />
 
     <h3>EbAvatar / EbBadge</h3>
@@ -87,10 +88,11 @@
 </template>
 
 <script setup>
-import { reactive, ref } from 'vue'
+import { ref } from 'vue'
 const single = ref('')
 const multi = ref(['a'])
-const pager = reactive({ page: 1, size: 20 })
+const pagerPage = ref(1)
+const pagerSize = ref(20)
 </script>
 
 <style scoped src="./demo.css"></style>

@@ -31,6 +31,9 @@
   background-color: var(--eb-color-primary);
   transition: width var(--eb-duration-fast) var(--eb-ease-out), left var(--eb-duration-fast) var(--eb-ease-out);
 }
+.eb-slider.eb-slider.is-dragging .eb-slider__bar {
+  transition: none;
+}
 
 .eb-slider.eb-slider .eb-slider__button-wrapper {
   position: absolute;
@@ -130,16 +133,23 @@
 }
 .eb-slider.eb-slider.is-vertical .eb-slider__bar {
   width: 100%;
+  transition: height var(--eb-duration-fast) var(--eb-ease-out), bottom var(--eb-duration-fast) var(--eb-ease-out);
+}
+.eb-slider.eb-slider.is-vertical.is-dragging .eb-slider__bar {
+  transition: none;
 }
 .eb-slider.eb-slider.is-vertical .eb-slider__button-wrapper {
+  top: auto;
   left: 50%;
   transform: translate(-50%, 50%);
 }
 .eb-slider.eb-slider.is-vertical .eb-slider__stop {
+  top: auto;
   left: 50%;
   transform: translate(-50%, 50%);
 }
 .eb-slider.eb-slider.is-vertical .eb-slider__mark {
+  top: auto;
   left: 50%;
   transform: translate(-50%, 50%);
 }

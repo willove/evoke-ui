@@ -89,7 +89,6 @@ const MAPPING = {
   'thumb-down-filled': ['System', 'thumb-down-fill'],
   // ─── 对象 / 文件 ───
   box: ['Others', 'box-3-line'],
-  'copy': ['Document', 'file-copy-line'],
   document: ['Document', 'file-text-line'],
   'document-checked': ['Document', 'task-line'],
   file: ['Document', 'file-line'],
@@ -132,7 +131,6 @@ const MAPPING = {
   start: ['Media', 'play-line'],
   stop: ['Media', 'stop-line'],
   'star-filled': ['System', 'star-fill'],
-  switch: ['Arrows', 'arrow-left-right-line'],
   top: ['System', 'upload-2-line'],
   // ─── 状态别名 / 补充（文档与示例在用） ───
   bell: ['Media', 'notification-3-line'],

@@ -15,18 +15,20 @@
       </slot>
 
       <eb-scrollbar class="eb-layout__sidebar-scroll">
-        <eb-menu :default-active="activeMenu" :collapse="isCollapsed" router>
+        <eb-menu :default-active="activeMenu" :default-openeds="defaultOpeneds" :collapse="isCollapsed" router>
           <slot name="menu" />
         </eb-menu>
       </eb-scrollbar>
 
       <div class="eb-layout__sidebar-footer">
-        <button type="button" class="eb-layout__collapse-btn" @click="toggleCollapse">
-          <eb-icon :name="isCollapsed ? 'expand' : 'fold'" :size="18" />
-          <transition name="eb-layout__label-fade">
-            <span v-show="!isCollapsed">收起</span>
-          </transition>
-        </button>
+        <slot name="sidebar-footer">
+          <button type="button" class="eb-layout__collapse-btn" @click="toggleCollapse">
+            <eb-icon :name="isCollapsed ? 'expand' : 'fold'" :size="18" />
+            <transition name="eb-layout__label-fade">
+              <span v-show="!isCollapsed">收起</span>
+            </transition>
+          </button>
+        </slot>
       </div>
     </aside>
 
@@ -46,6 +48,7 @@
         <div class="eb-layout__topbar-right">
           <slot name="theme-toggle">
             <button
+              v-if="showThemeToggle"
               type="button"
               class="eb-layout__theme-btn"
               :title="isDark ? '切换为浅色模式' : '切换为深色模式'"
@@ -84,8 +87,11 @@ const props = defineProps({
   title: { type: String, default: 'Elements' },
   logoText: { type: String, default: 'E' },
   activeMenu: { type: String, default: '/' },
+  /** 初始展开的子菜单 index（透传 EbMenu defaultOpeneds） */
+  defaultOpeneds: { type: Array, default: () => [] },
   activeTitle: { type: String, default: '首页' },
   isDark: { type: Boolean, default: false },
+  showThemeToggle: { type: Boolean, default: true },
   collapsed: { type: Boolean, default: false },
 })
 

@@ -1,0 +1,264 @@
+/* EbDataWorkspace — NG 任务工作区（页头 / 挂件区 / 视图切换 / 主内容 / Inspector） */
+
+.eb-ng-workspace {
+  container: workspace / inline-size;
+  width: 100%;
+  max-width: var(--eb-ng-workspace-max);
+  margin: 0 auto;
+  /* 上下文面板停靠在右侧时，整块内容让出面板的宽度，重新排在面板左侧，不留被盖住的半截 */
+  padding-right: var(--eb-ng-content-inset);
+  color: var(--eb-ng-text);
+}
+
+/* 面板从抽屉改为停靠的断点，与 inspector 样式里的 @media (min-width: 1221px) 是同一个值 */
+@media (min-width: 1221px) {
+  .eb-ng-workspace:has(.eb-ng-workspace__body.is-inspected) {
+    --eb-ng-content-inset: calc(var(--eb-ng-inspector-w) + var(--eb-ng-content-pad-x));
+  }
+}
+
+/* ── 页头 ── */
+.eb-ng-workspace__header {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--eb-ng-space-4);
+  margin-bottom: var(--eb-ng-space-5);
+}
+
+.eb-ng-workspace__heading {
+  min-width: 0;
+  flex: 1;
+}
+
+.eb-ng-workspace__title {
+  margin: 0;
+  color: var(--eb-ng-text);
+  font-size: var(--eb-ng-font-title);
+  line-height: 1.3;
+  font-weight: 650;
+  letter-spacing: -0.02em;
+}
+
+.eb-ng-workspace__description {
+  max-width: 58em;
+  margin: 6px 0 0;
+  color: var(--eb-ng-text-secondary);
+  font-size: var(--eb-ng-font-body);
+  line-height: 1.55;
+}
+
+.eb-ng-workspace__aside {
+  flex: 0 0 auto;
+}
+
+.eb-ng-workspace__actions {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: var(--eb-ng-space-2);
+}
+
+/* ── 挂件区：一行并排，每个挂件等宽，带 .is-wide 的占两格；行高固定，图表挂件填满而不撑高 ── */
+.eb-ng-workspace__widgets {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-rows: var(--eb-ng-widget-h);
+  gap: 14px;
+  align-items: stretch;
+  margin-bottom: var(--eb-ng-space-6);
+}
+
+.eb-ng-workspace__widgets > * {
+  min-width: 0;
+  min-height: 0;
+}
+
+.eb-ng-workspace__widgets > .is-wide {
+  grid-column: span 2;
+}
+
+.eb-ng-workspace__widgets.is-expanded {
+  --eb-ng-widget-h: 360px;
+  grid-auto-flow: row;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.eb-ng-workspace__widgets.is-expanded > .is-wide {
+  grid-column: auto;
+}
+
+/* ── 视图切换 ── */
+.eb-ng-workspace__toolbar {
+  display: flex;
+  align-items: center;
+  gap: var(--eb-ng-space-3);
+  margin-bottom: var(--eb-ng-space-4);
+}
+
+.eb-ng-workspace__views {
+  flex: 0 0 auto;
+  min-width: 0;
+}
+
+.eb-ng-workspace__views-actions {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.eb-ng-workspace__filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--eb-ng-space-2);
+  margin-bottom: var(--eb-ng-space-3);
+}
+
+/* ── 主内容 ── */
+.eb-ng-workspace__body {
+  position: relative;
+}
+
+.eb-ng-workspace__main {
+  min-width: 0;
+}
+
+.eb-ng-workspace__main.is-framed {
+  overflow: hidden;
+  background: var(--eb-ng-surface);
+  border: 1px solid var(--eb-ng-border);
+  border-radius: var(--eb-ng-radius-panel);
+  box-shadow: var(--eb-ng-shadow-card);
+}
+
+.eb-ng-workspace__selection {
+  display: flex;
+  align-items: center;
+  gap: var(--eb-ng-space-3);
+  padding: 8px 14px;
+  color: var(--eb-ng-primary);
+  background: var(--eb-ng-primary-soft);
+  border-bottom: 1px solid var(--eb-ng-border);
+  font-size: var(--eb-ng-font-body);
+}
+
+.eb-ng-workspace__main:not(.is-framed) .eb-ng-workspace__selection {
+  margin-bottom: var(--eb-ng-space-3);
+  border-radius: var(--eb-ng-radius-control);
+  border-bottom: 0;
+}
+
+.eb-ng-workspace__selection-actions {
+  display: flex;
+  gap: var(--eb-ng-space-2);
+  margin-left: auto;
+}
+
+.eb-ng-workspace__content {
+  min-width: 0;
+}
+
+.eb-ng-workspace__state {
+  min-height: 320px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--eb-ng-space-3);
+  padding: var(--eb-ng-space-8) var(--eb-ng-space-4);
+  color: var(--eb-ng-text-secondary);
+  font-size: var(--eb-ng-font-body);
+  text-align: center;
+}
+
+.eb-ng-workspace__state .eb-empty-state {
+  padding: 0;
+}
+
+/* ── 响应式：挂件区按自身宽度（已扣除停靠面板）决定排法 ── */
+/* 一排放不下宽挂件时，它换到第二行铺满 */
+@container workspace (max-width: 859px) {
+  .eb-ng-workspace__widgets {
+    grid-auto-flow: row;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .eb-ng-workspace__widgets > .is-wide {
+    grid-column: 1 / -1;
+  }
+}
+
+/* 面板停靠期间（断点同上）行高不变，看板不上下跳：放不下的宽挂件先让位，小挂件仍排成一行 */
+@media (min-width: 1221px) {
+  @container workspace (max-width: 859px) {
+    .eb-ng-workspace:has(.eb-ng-workspace__body.is-inspected) .eb-ng-workspace__widgets {
+      grid-auto-flow: column;
+      grid-template-columns: none;
+    }
+
+    .eb-ng-workspace:has(.eb-ng-workspace__body.is-inspected) .eb-ng-workspace__widgets > .is-wide {
+      display: none;
+    }
+  }
+
+  @container workspace (max-width: 599px) {
+    /* 面板停靠后只剩很窄一段：只留前两个挂件并排铺满，不出滚动条 */
+    .eb-ng-workspace:has(.eb-ng-workspace__body.is-inspected) .eb-ng-workspace__widgets {
+      grid-auto-columns: minmax(0, 1fr);
+      overflow-x: visible;
+    }
+
+    .eb-ng-workspace:has(.eb-ng-workspace__body.is-inspected) .eb-ng-workspace__widgets > :nth-child(n + 3) {
+      display: none;
+    }
+  }
+}
+
+/* 手机：一行横向滑动，每个挂件固定宽度，宽挂件占两格 */
+@container workspace (max-width: 599px) {
+  .eb-ng-workspace__widgets {
+    grid-auto-flow: column;
+    grid-template-columns: none;
+    grid-auto-columns: 176px;
+    overflow-x: auto;
+    scroll-snap-type: x proximity;
+    scrollbar-width: none;
+  }
+
+  .eb-ng-workspace__widgets > * {
+    scroll-snap-align: start;
+  }
+
+  .eb-ng-workspace__widgets > .is-wide {
+    grid-column: span 2;
+  }
+
+  /* 叠纸边挂在挂件下方，滚动容器会把它裁掉：垫出它的高度，再把下外边距等量收回来 */
+  .eb-ng-workspace__widgets:has(> .eb-ng-widget.is-stacked),
+  [data-eb-ng-stack='on'] .eb-ng-workspace__widgets {
+    padding-bottom: calc(var(--eb-ng-stack-h) + 1px);
+    margin-bottom: calc(var(--eb-ng-space-6) - var(--eb-ng-stack-h) - 1px);
+  }
+}
+
+@media (max-width: 768px) {
+  .eb-ng-workspace__header {
+    flex-wrap: wrap;
+    gap: var(--eb-ng-space-3);
+  }
+
+  .eb-ng-workspace__toolbar {
+    flex-wrap: wrap;
+  }
+
+  .eb-ng-workspace__views {
+    max-width: 100%;
+    overflow-x: auto;
+  }
+
+  .eb-ng-workspace__state {
+    min-height: 260px;
+  }
+}

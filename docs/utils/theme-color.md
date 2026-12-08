@@ -3,7 +3,7 @@
 运行时主题工具：主色切换、色阶生成、颜色解析混合。全部从包根导出：
 
 ```js
-import { setPrimaryColor, generatePrimaryRamp, mixHex } from '@wil-works/evoke-business-ui'
+import { setPrimaryColor, generateColorRamp, mixHex } from '@wil-works/evoke-business-ui'
 ```
 
 ## setPrimaryColor — 运行时主色
@@ -30,9 +30,9 @@ import { setPrimaryColor, generatePrimaryRamp, mixHex } from '@wil-works/evoke-b
 `setPrimaryColor` / `setDensity` 作用于 `documentElement`，影响整页。组件树内推荐用 [ConfigProvider](/components/config-provider) 的 `theme-color` / `density` 属性声明式下发。
 :::
 
-## generatePrimaryRamp — 色阶生成
+## generateColorRamp — 色阶生成
 
-由主色派生全部 7 档梯度令牌（`dark-2`、`base`、`light-3/5/7/8/9`，sRGB 线性混合：light-N 向白混合 N×10%，dark-2 向黑混合 20%），与 `variables.css` 手调梯度同一算法。**点击上方主色，下方梯度实时重算**：
+由基色派生全部 7 档梯度令牌（`dark-2`、`base`、`light-3/5/7/8/9`，sRGB 线性混合：light-N 向白混合 N×10%，dark-2 向黑混合 20%，暗色自动反向），与 `variables.css` 手调梯度同一算法。**点击上方主色，下方梯度实时重算**：
 
 <DemoBlock>
   <div style="display: flex; flex-direction: column; gap: 8px;">
@@ -43,7 +43,7 @@ import { setPrimaryColor, generatePrimaryRamp, mixHex } from '@wil-works/evoke-b
         :style="{ width: '88px', height: '40px', background: c, borderRadius: '6px', display: 'flex', alignItems: 'flex-end', justifyContent: 'center', fontSize: '10px', color: '#fff', paddingBottom: '2px' }"
       >{{ rampLabels[i] }}</div>
     </div>
-    <div style="font-size: 12px; color: var(--eb-text-color-secondary);">generatePrimaryRamp('{{ current }}') 的输出（dark-2 → light-9），与页面当前主色一致</div>
+    <div style="font-size: 12px; color: var(--eb-text-color-secondary);">generateColorRamp('{{ current }}') 的输出（dark-2 → light-9），与页面当前主色一致</div>
   </div>
 </DemoBlock>
 
@@ -83,7 +83,7 @@ import {
   setPrimaryColor,
   getDensity,
   setDensity,
-  generatePrimaryRamp,
+  generateColorRamp,
   normalizeHex,
   hexToRgb,
   mixHex,
@@ -128,7 +128,7 @@ const rampOrder = [
 ]
 // 跟随当前主色实时重算（current 由上方 setPrimaryColor 演示驱动）
 const ramp = computed(() => {
-  const record = generatePrimaryRamp(current.value) || {}
+  const record = generateColorRamp(current.value) || {}
   return rampOrder.map((k) => record[k])
 })
 
@@ -142,8 +142,8 @@ const c4 = String(normalizeHex('oops'))
 
 | 函数 | 类型 | 说明 |
 | --- | --- | --- |
-| setPrimaryColor | `(hex: string, target?: HTMLElement) => void` | 重写主色与色阶 CSS 变量；默认作用于 documentElement |
-| generatePrimaryRamp | `(hex: string) => Record<string, string> \| null` | 返回 `{ '--eb-color-primary': …, '-light-3': …, '-rgb': 'r, g, b' }` 令牌表 |
+| setPrimaryColor | `(hex: string, options?: { target?: HTMLElement; dark?: boolean }) => void` | 重写主色与色阶 CSS 变量；默认作用于 documentElement |
+| generateColorRamp | `(hex: string, options?: { prefix?: string; dark?: boolean }) => Record<string, string> \| null` | 返回 `{ '--eb-color-primary': …, '-light-3': …, '-rgb': 'r, g, b' }` 令牌表 |
 | normalizeHex | `(hex: unknown) => string \| null` | 容错归一化为 `#RRGGBB`；非法返回 null |
 | hexToRgb | `(hex: string) => { r, g, b } \| null` | — |
 | rgbToHex | `(r, g, b) => string` | — |

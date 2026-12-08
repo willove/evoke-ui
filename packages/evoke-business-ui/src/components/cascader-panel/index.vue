@@ -1,5 +1,5 @@
 <template>
-  <div class="eb-cascader-panel eb-cascader-panel" :class="{ 'is-bordered': border }">
+  <div class="eb-cascader-panel" :class="{ 'is-bordered': border }">
     <div v-for="(menu, mi) in menus" :key="mi" class="eb-cascader-menu">
       <div class="eb-cascader-menu__wrap">
         <ul class="eb-cascader-menu__list">

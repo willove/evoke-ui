@@ -1,6 +1,6 @@
 <template>
   <div
-    class="eb-date-editor eb-input eb-date-editor"
+    class="eb-date-editor eb-input"
     :class="[
       sizeClass,
       { 'is-disabled': isDisabled, 'is-focus': pickerVisible, 'eb-ripple-off': ripple === false },
@@ -108,7 +108,7 @@
           v-if="pickerVisible && !isMobilePlatform"
           :id="panelId"
           ref="floatingRef"
-          class="eb-picker__popper eb-popper eb-picker__popper"
+          class="eb-picker__popper eb-popper"
           :style="popperStyle"
         >
           <panel-date
@@ -160,7 +160,8 @@
               <span class="eb-picker__sheet-title">{{ sheetTitle }}</span>
               <eb-icon name="close" @click="closePanel" />
             </div>
-            <div class="eb-picker__sheet-panel">
+            <!-- 面板内部的样式都挂在 .eb-picker__popper 作用域下，底部面板沿用同一个作用域 -->
+            <div class="eb-picker__sheet-panel eb-picker__popper">
               <panel-date
                 v-if="!isRange"
                 ref="panelRef"

@@ -1,5 +1,5 @@
 <template>
-  <component :is="tag" class="eb-header eb-header" :style="{ height }">
+  <component :is="tag" class="eb-header" :style="{ height }">
     <slot />
   </component>
 </template>

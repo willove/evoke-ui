@@ -1,6 +1,6 @@
 <template>
   <div
-    class="eb-checkbox-group eb-checkbox-group"
+    class="eb-checkbox-group"
     :class="sizeClass"
     role="group"
     :aria-disabled="isDisabled"

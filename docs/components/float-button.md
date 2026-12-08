@@ -6,7 +6,7 @@
 
 <DemoBlock>
   <eb-space size="middle">
-    <eb-float-button icon="question-line" tooltip="联系客服" @click="() => {}" />
+    <eb-float-button icon="customer-service" tooltip="联系客服" @click="() => {}" />
     <eb-float-button icon="plus" type="primary" shape="square" />
     <eb-float-button icon="notification" :badge-value="8" />
     <eb-float-button icon="top" tooltip="回到顶部" @click="onBacktop" />
@@ -22,7 +22,7 @@
       position-type="absolute"
       trigger="plus"
     >
-      <eb-float-button icon="question-line" tooltip="联系客服" />
+      <eb-float-button icon="customer-service" tooltip="联系客服" />
       <eb-float-button icon="edit" tooltip="意见反馈" />
       <eb-float-button icon="download" tooltip="导出数据" />
     </eb-float-button-group>
@@ -36,7 +36,7 @@
 
 ```vue
 <eb-float-button-group :position="{ right: 40, bottom: 40 }" trigger="plus">
-  <eb-float-button icon="question-line" tooltip="联系客服" />
+  <eb-float-button icon="customer-service" tooltip="联系客服" />
   <eb-float-button icon="edit" tooltip="意见反馈" />
 </eb-float-button-group>
 ```
@@ -67,7 +67,8 @@ function onBacktop() {
 | trigger | String | — | 触发图标名；不传则平铺子按钮 |
 | close-icon | String | `close` | 展开后的收起图标 |
 | type | String | `primary` | 主按钮语义色 |
-| shape | String | `circle` | 子按钮形态 |
+| shape | String | `circle` | 按钮形态（circle / square） |
+| size | Number | `44` | 触发主按钮尺寸（px），默认与 EbFloatButton 对齐 |
 | direction | String | `up` | 展开方向 up / down |
 | position | Object | — | `{ top/right/bottom/left }`，数字按 px |
 | position-type | String | `fixed` | fixed（视口）/ absolute（最近定位父级） |

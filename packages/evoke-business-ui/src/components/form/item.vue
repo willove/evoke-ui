@@ -1,7 +1,7 @@
 <template>
   <div
     ref="rootRef"
-    class="eb-form-item eb-form-item"
+    class="eb-form-item"
     :class="[
       formItemSize ? `eb-form-item--${formItemSize}` : '',
       {

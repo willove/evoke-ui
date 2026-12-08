@@ -1,5 +1,5 @@
 <template>
-  <li class="eb-menu-item-group eb-menu-item-group">
+  <li class="eb-menu-item-group">
     <div class="eb-menu-item-group__title">
       <slot name="title">{{ title }}</slot>
     </div>

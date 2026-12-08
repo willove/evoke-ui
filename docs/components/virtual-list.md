@@ -1,10 +1,8 @@
 # VirtualList 虚拟滚动
 
-万级数据只渲染可视窗口的列表基元，同时支撑 Listy（原 List 组件的替代）与 Select 虚拟化。
+万级数据只渲染可视窗口的列表基元，同时支撑 Select 虚拟化与长列表渲染。
 
 两种模式：传 `item-size` 走固定行高（纯数学定位）；不传则动态实测行高（渲染后回填偏移表，滚动中收敛）。
-
-> 对标 ant-design v6：通用 List 已废弃，由虚拟列表替代。本组件注册了别名 **`EbListy`**（标签 `<eb-listy>`），从旧 List 迁移见 [List（已废弃）](/components/list)。
 
 ## 基础用法
 
@@ -22,21 +20,6 @@
 <script setup>
 const items = Array.from({ length: 10000 }, (_, i) => ({ id: i, name: `数据行 ${i + 1}` }))
 </script>
-
-## Listy 别名
-
-`<eb-listy>` 与 `<eb-virtual-list>` 完全等价（同一组件的两个注册名），方便从旧 List 或 ant-design Listy 迁移：
-
-<DemoBlock>
-  <eb-listy :items="items" item-key="id" :item-size="40" :height="160">
-    <template #default="{ item, index }">
-      <div style="height: 40px; display: flex; align-items: center; padding: 0 16px; border-bottom: 1px solid var(--eb-border-color-lighter);">
-        <span style="color: var(--eb-text-color-secondary); width: 56px;">#{{ index }}</span>
-        <span>{{ item.name }}</span>
-      </div>
-    </template>
-  </eb-listy>
-</DemoBlock>
 
 ## VirtualList API
 

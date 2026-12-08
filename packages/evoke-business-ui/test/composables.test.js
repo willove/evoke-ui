@@ -80,12 +80,6 @@ describe('v-permission 指令', () => {
     expect(btn.attributes('style')).toContain('display: none')
   })
 
-  it('mode: remove 仍按显式声明移除', () => {
-    setPermissions([])
-    const wrapper = mountWithPermission({ has: 'admin:write', mode: 'remove' })
-    expect(wrapper.find('button').exists()).toBe(false)
-  })
-
   it('无权限 disable 模式：保留并禁用', () => {
     setPermissions([])
     const wrapper = mountWithPermission({ has: 'admin:write', mode: 'disable' })

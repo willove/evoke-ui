@@ -8,8 +8,8 @@ import type { ComputedRef, Ref } from 'vue'
 import { configProviderContextKey } from './useConfigProvider'
 import type { ConfigProviderContext } from './useConfigProvider'
 
-export const formContextKey = Symbol('evFormContext')
-export const formItemContextKey = Symbol('evFormItemContext')
+export const formContextKey = Symbol('ebFormContext')
+export const formItemContextKey = Symbol('ebFormItemContext')
 
 export interface FormContext {
   size: Ref<string>
