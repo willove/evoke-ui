@@ -336,6 +336,29 @@ describe('EbDrawer', () => {
     expect(document.querySelector('.eb-drawer')).toBeNull()
     wrapper.unmount()
   })
+
+  it('默认启用浮层外边框（bordered）与遮罩虚化（modalBlur），并支持自定义半径或关闭', async () => {
+    const w1 = mount(EbDrawer, {
+      props: { modelValue: true, title: '默认', appendToBody: false },
+    })
+    expect(w1.find('.eb-drawer').classes()).toContain('is-bordered')
+    expect(w1.find('.eb-overlay--drawer').classes()).toContain('is-modal-blur')
+    w1.unmount()
+
+    const w2 = mount(EbDrawer, {
+      props: { modelValue: true, title: '定制', appendToBody: false, bordered: false, modalBlur: 12 },
+    })
+    expect(w2.find('.eb-drawer').classes()).not.toContain('is-bordered')
+    expect(w2.find('.eb-overlay--drawer').classes()).toContain('is-modal-blur')
+    expect(w2.find('.eb-overlay--drawer').attributes('style')).toContain('--eb-drawer-modal-blur: 12px')
+    w2.unmount()
+
+    const w3 = mount(EbDrawer, {
+      props: { modelValue: true, title: '关闭虚化', appendToBody: false, modalBlur: false },
+    })
+    expect(w3.find('.eb-overlay--drawer').classes()).not.toContain('is-modal-blur')
+    w3.unmount()
+  })
 })
 
 describe('EbDrawer 缩放', () => {

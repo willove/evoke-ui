@@ -1,11 +1,19 @@
 <template>
   <div ref="rootRef" class="eb-data-table" :class="{ 'is-fit': fit }">
-    <!-- 工具栏：标题 + 计数角标 + 右侧操作 -->
-    <div v-if="title || $slots.actions || total > 0" class="eb-data-table__toolbar">
+    <!-- 工具栏：标题 + 计数角标 + 已选徽标 + 右侧操作 -->
+    <div v-if="title || $slots.toolbar || $slots.actions || total > 0 || (selectable && selectedCount > 0)" class="eb-data-table__toolbar">
       <div class="eb-data-table__toolbar-left">
         <span v-if="title" class="eb-data-table__title">{{ title }}</span>
         <span v-if="showTotal && total > 0" class="eb-data-table__total-badge">
           共 <strong>{{ total }}</strong> 条
+        </span>
+        <span v-if="selectable && selectedCount > 0" class="eb-data-table__selection-badge">
+          <span>已选 <strong>{{ selectedCount }}</strong> 项</span>
+          <button
+            type="button"
+            class="eb-data-table__selection-clear"
+            @click="clearSelection"
+          >清空</button>
         </span>
       </div>
       <div class="eb-data-table__toolbar-right">
@@ -20,7 +28,7 @@
         v-bind="tableAttrs"
         :data="data"
         :height="fitHeight || undefined"
-        @selection-change="emit('selection-change', $event)"
+        @selection-change="handleSelectionChange"
         @sort-change="emit('sort-change', $event)"
         @filter-change="emit('filter-change', $event)"
         @row-click="emit('row-click', $event)"
@@ -142,6 +150,12 @@ const emit = defineEmits([
 const tableRef = ref(null)
 const rootRef = ref(null)
 const tableWrapperRef = ref(null)
+const selectedCount = ref(0)
+
+function handleSelectionChange(rows) {
+  selectedCount.value = Array.isArray(rows) ? rows.length : 0
+  emit('selection-change', rows)
+}
 /** fit 实测的表格区高度（px）；环境无 ResizeObserver 时保持 0（降级为不锁定高度） */
 const fitHeight = ref(0)
 

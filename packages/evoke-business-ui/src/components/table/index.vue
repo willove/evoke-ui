@@ -128,7 +128,8 @@
                   class="eb-table__row"
                   :class="[
                     { 'eb-table__row--striped': stripe && rowIndex % 2 === 1 },
-                    { 'current-row': currentRow === row },
+                    { 'current-row': isCurrentRow(row) },
+                    { 'is-selected': isSelected(row) },
                     { 'hover-row': hoverRowIndex === rowIndex },
                     { 'eb-table__row--level': false },
                     rowClassOf(row, rowIndex),
@@ -182,7 +183,7 @@
                         <template v-else-if="cell.col.type === 'expand'">
                           <span
                             class="eb-table__expand-icon"
-                            :class="{ 'eb-table__expand-icon--expanded': expandedRows.has(row) }"
+                            :class="{ 'eb-table__expand-icon--expanded': isRowExpanded(row) }"
                             @click.stop="toggleRowExpansion(row)"
                           >
                             <eb-icon name="arrow-right" :size="12" />
@@ -235,7 +236,7 @@
                 </tr>
                 <!-- 展开行 -->
                 <tr
-                  v-if="hasExpandColumn && expandedRows.has(row)"
+                  v-if="hasExpandColumn && isRowExpanded(row)"
                   class="eb-table__row eb-table__expanded-row"
                 >
                   <td class="eb-table__cell" :colspan="renderColumns.length">
@@ -316,7 +317,7 @@
  * 列注册模式（EbTableColumn）；colgroup 定宽；固定列 position:sticky；
  * selection（多选/单选、受控可选）/sort/filter/expand + scroll-x 横向滚动 + TableInstance 全套方法
  */
-import { computed, defineComponent, nextTick, onBeforeUnmount, onMounted, provide, reactive, ref, toRef, useSlots, watch } from 'vue'
+import { computed, defineComponent, nextTick, onBeforeUnmount, onMounted, provide, reactive, ref, shallowRef, toRaw, toRef, useSlots, watch } from 'vue'
 import EbIcon from '../icon/index.vue'
 import EbCheckbox from '../checkbox/index.vue'
 import EbRadio from '../radio/index.vue'
@@ -971,17 +972,22 @@ function summaryText(col) {
 }
 
 // ─── 展开行 ───
-const expandedRows = ref(new Set())
+// 用 shallowRef + toRaw 存行引用：避免 ref() 把普通行对象包成 Proxy 后与 props.data 中的原始对象 === 判不等
+const expandedRows = shallowRef(new Set())
+
+function isRowExpanded(row) {
+  return expandedRows.value.has(toRaw(row))
+}
 
 // 非受控：expandRowKeys 仅初始化生效，后续动态展开用实例方法 toggleRowExpansion
 function initExpanded() {
   const set = new Set()
   if (props.defaultExpandAll) {
-    props.data.forEach((row) => set.add(row))
+    props.data.forEach((row) => set.add(toRaw(row)))
   } else if (props.expandRowKeys?.length && props.rowKey) {
     props.data.forEach((row) => {
       const key = rowKeyOf(row)
-      if (props.expandRowKeys.includes(key)) set.add(row)
+      if (props.expandRowKeys.includes(key)) set.add(toRaw(row))
     })
   }
   expandedRows.value = set
@@ -989,12 +995,13 @@ function initExpanded() {
 initExpanded()
 
 function toggleRowExpansion(row, expanded) {
+  const raw = toRaw(row)
   const set = new Set(expandedRows.value)
-  const next = expanded === undefined ? !set.has(row) : expanded
+  const next = expanded === undefined ? !set.has(raw) : expanded
   if (next) {
-    set.add(row)
+    set.add(raw)
   } else {
-    set.delete(row)
+    set.delete(raw)
   }
   expandedRows.value = set
   // 统一载荷：(expandedKeys, row, expanded)
@@ -1002,14 +1009,14 @@ function toggleRowExpansion(row, expanded) {
 }
 
 // ─── 多选 / 单选 ───
-// 内部选中（行引用数组，radio 模式至多 1 行）；受控时由 props.selection 同步
-const selection = ref([])
+// 内部选中（shallowRef 保留原始行引用，防止深层 Proxy 包装导致普通数组行对象 === 失效）；受控时由 props.selection 同步
+const selection = shallowRef([])
 const hoverRowIndex = ref(-1)
 const isRadioSelection = computed(() => props.selectionType === 'radio')
 
-/** 行等价：引用相等，或设置 rowKey 时按键比较 */
+/** 行等价：拆箱后引用相等，或设置 rowKey 时按键比较 */
 function isSameRow(a, b) {
-  if (a === b) return true
+  if (a === b || (a != null && b != null && toRaw(a) === toRaw(b))) return true
   if (!props.rowKey) return false
   const ka = rowKeyOf(a)
   const kb = rowKeyOf(b)
@@ -1020,7 +1027,9 @@ function isSameRow(a, b) {
 function matchSelectionRow(item) {
   const dataRows = props.data
   if (item !== null && typeof item === 'object') {
-    if (dataRows.includes(item)) return item
+    const rawItem = toRaw(item)
+    const direct = dataRows.find((r) => r === item || toRaw(r) === rawItem)
+    if (direct) return direct
     if (props.rowKey) {
       const k = typeof props.rowKey === 'function' ? props.rowKey(item) : item?.[props.rowKey]
       return dataRows.find((r) => rowKeyOf(r) === k) ?? null
@@ -1135,13 +1144,17 @@ function clearSelection() {
 }
 
 // ─── 当前行 ───
-const currentRow = ref(null)
+const currentRow = shallowRef(null)
+
+function isCurrentRow(row) {
+  return currentRow.value != null && row != null && toRaw(currentRow.value) === toRaw(row)
+}
 
 function handleRowClick(row, index, e) {
   if (props.highlightCurrentRow) {
     const prev = currentRow.value
     currentRow.value = row
-    if (prev !== row) emit('current-change', row, prev)
+    if (!isCurrentRow(prev)) emit('current-change', row, prev)
   }
   emit('row-click', row, index, e)
 }
@@ -1150,7 +1163,7 @@ function handleRowClick(row, index, e) {
 function setCurrentRow(row) {
   const prev = currentRow.value
   currentRow.value = row
-  if (prev !== row) emit('current-change', row, prev)
+  if (prev !== row && (prev == null || row == null || toRaw(prev) !== toRaw(row))) emit('current-change', row, prev)
 }
 
 // ─── 最终渲染数据 ───

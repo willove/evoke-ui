@@ -276,6 +276,12 @@
 
   /* Table 固定列阴影 — 暗色模式下需要更深的值才能在深色背景上可见 */
   --eb-table-fixed-shadow:    0 0 8px rgba(0, 0, 0, 0.04);
+
+  /* Drawer 浮层外框与虚化遮罩 */
+  --eb-drawer-modal-blur:     6px;
+  --eb-drawer-modal-bg:       rgba(15, 23, 42, 0.16);
+  --eb-drawer-frame-border:   rgba(15, 23, 42, 0.08);
+  --eb-drawer-frame-ring:     rgba(255, 255, 255, 0.48);
 }
 
 /* ══════ 密度切换（html[data-eb-density]）══════ */

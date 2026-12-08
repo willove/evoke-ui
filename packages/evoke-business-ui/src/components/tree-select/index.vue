@@ -55,11 +55,13 @@
         v-if="filterable"
         ref="inputRef"
         class="eb-select__input"
+        :class="{ 'is-collapsed': !isFocused && !query }"
         :value="query"
         :disabled="isDisabled"
-        :placeholder="hasSelection && !isFocused ? selectedLabel : (placeholder || t('select.placeholder'))"
+        :placeholder="isFocused ? (hasSelection && !multiple ? selectedLabel : (multiple && selectedTags.length ? '' : (placeholder || t('select.placeholder')))) : ''"
         @input="handleQueryInput"
         @focus="isFocused = true"
+        @blur="!dropdownVisible && (isFocused = false)"
       />
 
       <span class="eb-select__suffix">

@@ -37,6 +37,34 @@
 .eb-data-table__total-badge strong {
   font-weight: var(--eb-font-weight-semibold);
 }
+.eb-data-table__selection-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 1px var(--eb-space-2);
+  border-radius: var(--eb-radius-full);
+  background-color: var(--eb-color-primary-light-9);
+  color: var(--eb-color-primary);
+  font-size: var(--eb-font-size-xs);
+  white-space: nowrap;
+}
+.eb-data-table__selection-badge strong {
+  font-weight: var(--eb-font-weight-semibold);
+}
+.eb-data-table__selection-clear {
+  border: none;
+  background: transparent;
+  padding: 0;
+  color: var(--eb-color-primary);
+  font-size: inherit;
+  cursor: pointer;
+  opacity: 0.78;
+  transition: opacity var(--eb-duration-fast) var(--eb-ease-out);
+}
+.eb-data-table__selection-clear:hover {
+  opacity: 1;
+  text-decoration: underline;
+}
 .eb-data-table__toolbar-right {
   display: flex;
   align-items: center;

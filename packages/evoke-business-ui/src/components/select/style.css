@@ -123,6 +123,14 @@
   padding: 0;
   height: 22px;
 }
+/* 未聚焦且无搜索词时收起输入壳，把整行宽度让给 placeholder / 已选文本，避免双占位与半行截断 */
+.eb-select.eb-select .eb-select__input.is-collapsed {
+  flex: 0 0 0;
+  width: 0;
+  min-width: 0;
+  padding: 0;
+  overflow: hidden;
+}
 .eb-select.eb-select .eb-select__input::placeholder {
   color: var(--eb-text-color-placeholder);
 }

@@ -141,6 +141,11 @@ html.dark {
 
   /* 暗色模式：固定列阴影加深以呈现层次 */
   --eb-table-fixed-shadow:    -4px 0 8px rgba(0, 0, 0, 0.5);
+
+  /* Drawer 浮层外框与虚化遮罩 */
+  --eb-drawer-modal-bg:       rgba(0, 0, 0, 0.42);
+  --eb-drawer-frame-border:   rgba(255, 255, 255, 0.10);
+  --eb-drawer-frame-ring:     rgba(255, 255, 255, 0.06);
 }
 
 /* Tooltip is-dark 气泡：其底色令牌（--eb-text-color-primary）在暗色下翻转为浅色，

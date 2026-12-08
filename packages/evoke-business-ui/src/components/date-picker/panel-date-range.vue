@@ -58,24 +58,46 @@
           :class="{ 'is-time-visible': activeTimePanel === 'left' }"
         >
           <div class="eb-date-range-picker__header">
-            <button
-              type="button"
-              class="eb-picker-panel__icon-btn eb-date-picker__prev-btn d-arrow-left"
-              :aria-label="t('datepicker.prevYear')"
-              @click="prevYear('left')"
-            >
-              <eb-icon name="d-arrow-left" />
-            </button>
-            <button
-              v-if="type !== 'monthrange'"
-              type="button"
-              class="eb-picker-panel__icon-btn eb-date-picker__prev-btn arrow-left"
-              :aria-label="t('datepicker.prevMonth')"
-              @click="prevMonth('left')"
-            >
-              <eb-icon name="arrow-left" />
-            </button>
-            <div>{{ leftLabel }}</div>
+            <div class="eb-date-range-picker__header-btns is-left">
+              <button
+                type="button"
+                class="eb-picker-panel__icon-btn eb-date-picker__prev-btn d-arrow-left"
+                :aria-label="t('datepicker.prevYear')"
+                @click="prevYear('left')"
+              >
+                <eb-icon name="d-arrow-left" />
+              </button>
+              <button
+                v-if="type !== 'monthrange'"
+                type="button"
+                class="eb-picker-panel__icon-btn eb-date-picker__prev-btn arrow-left"
+                :aria-label="t('datepicker.prevMonth')"
+                @click="prevMonth('left')"
+              >
+                <eb-icon name="arrow-left" />
+              </button>
+            </div>
+            <div class="eb-date-range-picker__header-label">{{ leftLabel }}</div>
+            <div class="eb-date-range-picker__header-btns is-right">
+              <button
+                v-if="unlinkPanels && type !== 'monthrange'"
+                type="button"
+                class="eb-picker-panel__icon-btn eb-date-picker__next-btn arrow-right"
+                :aria-label="t('datepicker.nextMonth')"
+                @click="nextMonth('left')"
+              >
+                <eb-icon name="arrow-right" />
+              </button>
+              <button
+                v-if="unlinkPanels"
+                type="button"
+                class="eb-picker-panel__icon-btn eb-date-picker__next-btn d-arrow-right"
+                :aria-label="t('datepicker.nextYear')"
+                @click="nextYear('left')"
+              >
+                <eb-icon name="d-arrow-right" />
+              </button>
+            </div>
           </div>
           <basic-date-table
             v-if="type !== 'monthrange'"
@@ -117,24 +139,46 @@
           :class="{ 'is-time-visible': activeTimePanel === 'right' }"
         >
           <div class="eb-date-range-picker__header">
-            <div>{{ rightLabel }}</div>
-            <button
-              v-if="type !== 'monthrange'"
-              type="button"
-              class="eb-picker-panel__icon-btn eb-date-picker__next-btn arrow-right"
-              :aria-label="t('datepicker.nextMonth')"
-              @click="nextMonth('right')"
-            >
-              <eb-icon name="arrow-right" />
-            </button>
-            <button
-              type="button"
-              class="eb-picker-panel__icon-btn eb-date-picker__next-btn d-arrow-right"
-              :aria-label="t('datepicker.nextYear')"
-              @click="nextYear('right')"
-            >
-              <eb-icon name="d-arrow-right" />
-            </button>
+            <div class="eb-date-range-picker__header-btns is-left">
+              <button
+                v-if="unlinkPanels"
+                type="button"
+                class="eb-picker-panel__icon-btn eb-date-picker__prev-btn d-arrow-left"
+                :aria-label="t('datepicker.prevYear')"
+                @click="prevYear('right')"
+              >
+                <eb-icon name="d-arrow-left" />
+              </button>
+              <button
+                v-if="unlinkPanels && type !== 'monthrange'"
+                type="button"
+                class="eb-picker-panel__icon-btn eb-date-picker__prev-btn arrow-left"
+                :aria-label="t('datepicker.prevMonth')"
+                @click="prevMonth('right')"
+              >
+                <eb-icon name="arrow-left" />
+              </button>
+            </div>
+            <div class="eb-date-range-picker__header-label">{{ rightLabel }}</div>
+            <div class="eb-date-range-picker__header-btns is-right">
+              <button
+                v-if="type !== 'monthrange'"
+                type="button"
+                class="eb-picker-panel__icon-btn eb-date-picker__next-btn arrow-right"
+                :aria-label="t('datepicker.nextMonth')"
+                @click="nextMonth('right')"
+              >
+                <eb-icon name="arrow-right" />
+              </button>
+              <button
+                type="button"
+                class="eb-picker-panel__icon-btn eb-date-picker__next-btn d-arrow-right"
+                :aria-label="t('datepicker.nextYear')"
+                @click="nextYear('right')"
+              >
+                <eb-icon name="d-arrow-right" />
+              </button>
+            </div>
           </div>
           <basic-date-table
             v-if="type !== 'monthrange'"

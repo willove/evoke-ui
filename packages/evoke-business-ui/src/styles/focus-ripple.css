@@ -15,27 +15,27 @@
 
 .eb-input__wrapper,
 .eb-select__wrapper,
-.eb-textarea,
+.eb-textarea__wrapper,
 .eb-mention {
   position: relative;
 }
 
 /* ─── 辐射量随尺寸分化 ───
    默认（中号）4px 写在下方用法的 fallback 里；此处只覆写大/小号。
-   变量落在涟漪层宿主（wrapper / textarea 自身）上，避免写在组件根上
+   变量落在涟漪层宿主（wrapper 自身）上，避免写在组件根上
    被宿主的继承值压过。
    不含 eb-input-number：步进器不做光环，激活反馈交给加减键。 */
 .eb-input--large .eb-input__wrapper,
 .eb-select--large .eb-select__wrapper,
 .eb-cascader--large .eb-input__wrapper,
-.eb-textarea--large {
+.eb-textarea--large .eb-textarea__wrapper {
   --eb-field-ring-spread: 6px;
 }
 
 .eb-input--small .eb-input__wrapper,
 .eb-select--small .eb-select__wrapper,
 .eb-cascader--small .eb-input__wrapper,
-.eb-textarea--small {
+.eb-textarea--small .eb-textarea__wrapper {
   --eb-field-ring-spread: 3px;
 }
 
@@ -44,23 +44,23 @@
    施加（组件自身未必带 is-error——纯 validate 触发而非 error prop 时就没有），
    涟漪色须跟随同一状态，否则出现「聚焦时蓝环配红框」。
    宿主范围与 item.css 的边框规则保持一致（.eb-input__wrapper / .eb-select__wrapper /
-   .eb-textarea）；mention 不参与表单校验，无需覆盖。 */
+   .eb-textarea__wrapper）；mention 不参与表单校验，无需覆盖。 */
 .eb-form-item.is-error .eb-input__wrapper,
 .eb-form-item.is-error .eb-select__wrapper,
-.eb-form-item.is-error .eb-textarea {
+.eb-form-item.is-error .eb-textarea__wrapper {
   --eb-field-ring-color: var(--eb-color-danger);
 }
 
 .eb-form-item.is-success .eb-input__wrapper,
 .eb-form-item.is-success .eb-select__wrapper,
-.eb-form-item.is-success .eb-textarea {
+.eb-form-item.is-success .eb-textarea__wrapper {
   --eb-field-ring-color: var(--eb-color-success);
 }
 
 /* 定位锚点：涟漪环静态就位在框体外 spread，默认透明不占视觉 */
 .eb-input__wrapper::before,
 .eb-select__wrapper::before,
-.eb-textarea::before,
+.eb-textarea__wrapper::before,
 .eb-mention::before {
   content: '';
   position: absolute;
@@ -88,20 +88,19 @@ html:not([data-eb-ripple='off']) .eb-ripple-off .eb-input__wrapper.is-focus::bef
 html:not([data-eb-ripple='off']) .eb-ripple-off.eb-input__wrapper.is-focus::before,
 html:not([data-eb-ripple='off']) .eb-ripple-off .eb-select__wrapper.is-focused::before,
 html:not([data-eb-ripple='off']) .eb-ripple-off.eb-select__wrapper.is-focused::before,
-html:not([data-eb-ripple='off']) .eb-ripple-off .eb-textarea.is-focus::before,
-html:not([data-eb-ripple='off']) .eb-ripple-off.eb-textarea.is-focus::before,
+html:not([data-eb-ripple='off']) .eb-ripple-off .eb-textarea__wrapper.is-focus::before,
 html:not([data-eb-ripple='off']) .eb-ripple-off.eb-mention.is-focus::before,
 html:not([data-eb-ripple='off']) .eb-form--ripple-off .eb-input__wrapper.is-focus::before,
 html:not([data-eb-ripple='off']) .eb-form--ripple-off .eb-select__wrapper.is-focused::before,
-html:not([data-eb-ripple='off']) .eb-form--ripple-off .eb-textarea.is-focus::before,
-html:not([data-eb-ripple='off']) .eb-form--ripple-off.eb-mention.is-focus::before {
+html:not([data-eb-ripple='off']) .eb-form--ripple-off .eb-textarea__wrapper.is-focus::before,
+html:not([data-eb-ripple='off']) .eb-form--ripple-off .eb-mention.is-focus::before {
   animation: none;
 }
 
 @media (prefers-reduced-motion: no-preference) {
   html:not([data-eb-ripple='off']) .eb-input__wrapper.is-focus::before,
   html:not([data-eb-ripple='off']) .eb-select__wrapper.is-focused::before,
-  html:not([data-eb-ripple='off']) .eb-textarea.is-focus::before,
+  html:not([data-eb-ripple='off']) .eb-textarea__wrapper.is-focus::before,
   html:not([data-eb-ripple='off']) .eb-mention.is-focus::before {
     animation: eb-field-ring 1.2s var(--eb-ease-in-out) 1;
   }

@@ -32,19 +32,25 @@ CRUD 场景的表格封装：工具栏（标题 + 计数角标 + 操作区）、
 
 <DemoBlock>
   <eb-data-table
+    ref="dtBatchRef"
     title="批量操作"
     selectable
     show-index
     :columns="[{ prop: 'name', label: '订单名称' }, { prop: 'owner', label: '负责人' }]"
     :data="dtRows"
+    :total="dtRows.length"
     @selection-change="(rows) => (dtSelection = rows)"
   >
+    <template #toolbar>
+      <eb-button size="small" :disabled="!dtSelection.length" @click="dtBatchRef?.clearSelection()">
+        清空选中{{ dtSelection.length ? `（${dtSelection.length}）` : '' }}
+      </eb-button>
+    </template>
     <template #operations="{ row }">
       <eb-button text type="primary" size="small">编辑</eb-button>
       <eb-button text type="danger" size="small">删除</eb-button>
     </template>
   </eb-data-table>
-  <p style="margin-top: 8px;">已选 {{ dtSelection.length }} 行</p>
 </DemoBlock>
 
 ## 插槽列与加载态
@@ -61,6 +67,7 @@ CRUD 场景的表格封装：工具栏（标题 + 计数角标 + 操作区）、
       { prop: 'amount', label: '金额', align: 'right' },
     ]"
     :data="dtRows"
+    :total="dtRows.length"
   >
     <template #toolbar>
       <eb-button @click="dtLoading = !dtLoading">{{ dtLoading ? '关闭加载态' : '模拟加载' }}</eb-button>
@@ -103,6 +110,7 @@ const dtStatuses = [
   { value: 'pending', label: '待支付', type: 'warning' },
   { value: 'closed', label: '已关闭', type: 'info' },
 ]
+const dtBatchRef = ref(null)
 const dtSelection = ref([])
 const dtLoading = ref(false)
 const dtPage = ref(1)

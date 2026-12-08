@@ -2,7 +2,7 @@
 
 > 下一代中后台设计系统与组件体系的需求、设计方向与参考实现。
 >
-> 状态：阶段 C 的契约与检查器已落地；视觉校准 v4 把案例按审批任务重组、线退为提示、面板停靠时内容整体让位；旧组件换肤四批与复合组件复核已做完；评审反馈一轮（九项）、二轮（十二项）与三轮（大版本历史负债全量清零、StatCard 按位翻动、时间滚轮默认暗色选中带与 datetime 桌面并排、FloatButtonGroup 居中对齐与统一尺寸、NG 表格外围容器边框与 TablePage 筛选区按钮/`fit`/`filters` 调优）已全部落地并验证；文档站另出了一份挂在 `/ng/` 下的 NG 站点 · 分支：`feat/evoke-business-ui-ng` · 基线：`@wil-works/evoke-business-ui@0.14.2`
+> 状态：阶段 C 的契约与检查器已落地；视觉校准 v4 把案例按审批任务重组、线退为提示、面板停靠时内容整体让位；旧组件换肤四批与复合组件复核已做完；评审反馈一轮（九项）、二轮（十二项）、三轮（大版本历史负债全量清零与五项体验调优）及四轮（十项交互/视觉缺陷修复与抽屉浮层外框/遮罩虚化增强）已全部落地并验证；文档站另出了一份挂在 `/ng/` 下的 NG 站点 · 分支：`feat/evoke-business-ui-ng` · 基线：`@wil-works/evoke-business-ui@0.14.2`
 >
 > 本目录是仓内工作稿，不进文档站构建。
 
@@ -38,7 +38,7 @@
 3. [差距清单与分批计划](./migration.md)：旧组件在 NG 外观下还差什么、规则落在哪里、分四批改完与每批的验收。
 4. [组件注册表](./generated/components.md)：33 个组件的用途、槽位、状态、令牌与禁用搭配。
 5. [订单审批配方](./generated/order-approval.md)：结构、状态矩阵、键盘路径与验收条件。
-6. [参考页验收图](./reference/)：浅色、风险详情、命令面板、新建、暗色、紧凑、空态、异常、移动端列表与详情、叠纸边，共 11 张；另有换肤的对照图：第一批 8 张在 `reference/skin-batch-1/`、第二批 10 张在 `reference/skin-batch-2/`、第三批 10 张在 `reference/skin-batch-3/`、第四批 11 张在 `reference/skin-batch-4/`、复合组件 64 张在 `reference/skin-composites/`，左侧默认外观、右侧 NG 外观；圆角与线那一轮 29 张在 `reference/skin-lines/`，左侧改动前的 NG 外观、右侧改动后；评审反馈一轮 18 张在 `reference/skin-fixes/`、二轮 24 张在 `reference/skin-fixes-r2/`、三轮验收图在 `reference/skin-fixes-r3/`。
+6. [参考页验收图](./reference/)：浅色、风险详情、命令面板、新建、暗色、紧凑、空态、异常、移动端列表与详情、叠纸边，共 11 张；另有换肤的对照图：第一批 8 张在 `reference/skin-batch-1/`、第二批 10 张在 `reference/skin-batch-2/`、第三批 10 张在 `reference/skin-batch-3/`、第四批 11 张在 `reference/skin-batch-4/`、复合组件 64 张在 `reference/skin-composites/`，左侧默认外观、右侧 NG 外观；圆角与线那一轮 29 张在 `reference/skin-lines/`，左侧改动前的 NG 外观、右侧改动后；评审反馈一轮 18 张在 `reference/skin-fixes/`、二轮 24 张在 `reference/skin-fixes-r2/`、三轮验收图在 `reference/skin-fixes-r3/`、四轮验收图在 `reference/skin-fixes-r4/`。
 7. [早期 HTML 原型](./prototype/index.html)及其[截图](./prototype/screenshots/)：第一阶段的记录，已被真实参考页取代。
 
 ## 关键决策

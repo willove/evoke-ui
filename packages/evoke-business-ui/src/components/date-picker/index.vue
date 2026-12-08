@@ -63,6 +63,7 @@
       <input
         class="eb-range-input"
         :value="startDisplay"
+        :title="startDisplay || undefined"
         :name="name"
         :placeholder="startPlaceholder || t('datepicker.startDate')"
         :readonly="!editable || isDisabled"
@@ -80,6 +81,7 @@
       <input
         class="eb-range-input"
         :value="endDisplay"
+        :title="endDisplay || undefined"
         :name="name"
         :placeholder="endPlaceholder || t('datepicker.endDate')"
         :readonly="!editable || isDisabled"
@@ -229,7 +231,7 @@ let datePanelSeq = 0
 const { isMobile: isMobilePlatform } = usePlatform()
 
 const props = defineProps({
-  modelValue: { type: [Date, String, Number, Array], default: null },
+  modelValue: { type: [Date, String, Number, Array], default: undefined },
   type: { type: String, default: 'date' },
   placeholder: { type: String, default: '' },
   startPlaceholder: { type: String, default: '' },
@@ -301,10 +303,14 @@ const singlePlaceholder = computed(() => {
 // 移动端 sheet 标题
 const sheetTitle = computed(() => (isRange.value ? t('datepicker.selectDateRange') : t('datepicker.selectDate')))
 
-// ─── 值解析 ───
-const parsedSingle = computed(() => toSingleDayjs(props.modelValue, props.valueFormat))
-const parsedDates = computed(() => toDatesDayjs(props.modelValue, props.valueFormat))
-const parsedRange = computed(() => toRangeDayjs(props.modelValue, props.valueFormat))
+// ─── 值解析（未传 v-model 时启用非受控兜底，避免演示或独立使用时点选无响应） ───
+const innerValue = ref(null)
+const isControlled = computed(() => props.modelValue !== undefined)
+const effectiveValue = computed(() => (isControlled.value ? props.modelValue : innerValue.value))
+
+const parsedSingle = computed(() => toSingleDayjs(effectiveValue.value, props.valueFormat))
+const parsedDates = computed(() => toDatesDayjs(effectiveValue.value, props.valueFormat))
+const parsedRange = computed(() => toRangeDayjs(effectiveValue.value, props.valueFormat))
 const parsedDefault = computed(() =>
   props.defaultValue ? toSingleDayjs(props.defaultValue, props.valueFormat) : null
 )
@@ -428,6 +434,7 @@ function handleFocus() {
 // ─── 值提交 ───
 function emitSingle(d) {
   const out = toOutValue(d, props.valueFormat)
+  if (!isControlled.value) innerValue.value = out
   emit('update:modelValue', out)
   emit('change', out)
   triggerFormValidate(formItem, 'change')
@@ -435,6 +442,7 @@ function emitSingle(d) {
 
 function emitRange([s, e]) {
   const out = [toOutValue(s, props.valueFormat), toOutValue(e, props.valueFormat)]
+  if (!isControlled.value) innerValue.value = out
   emit('update:modelValue', out)
   emit('change', out)
   triggerFormValidate(formItem, 'change')
@@ -442,6 +450,7 @@ function emitRange([s, e]) {
 
 function emitDates(list) {
   const out = list.map((d) => toOutValue(d, props.valueFormat))
+  if (!isControlled.value) innerValue.value = out
   emit('update:modelValue', out)
   emit('change', out)
   triggerFormValidate(formItem, 'change')
@@ -491,14 +500,17 @@ function handleCalendarChange(start, end) {
 
 function handleClear() {
   if (isRange.value) {
+    if (!isControlled.value) innerValue.value = [null, null]
     emit('update:modelValue', [null, null])
     emit('change', [null, null])
     triggerFormValidate(formItem, 'change')
   } else if (isMultiple.value) {
+    if (!isControlled.value) innerValue.value = []
     emit('update:modelValue', [])
     emit('change', [])
     triggerFormValidate(formItem, 'change')
   } else {
+    if (!isControlled.value) innerValue.value = null
     emit('update:modelValue', null)
     emit('change', null)
     triggerFormValidate(formItem, 'change')

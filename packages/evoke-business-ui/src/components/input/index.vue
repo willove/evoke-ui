@@ -5,23 +5,25 @@
     :class="[{ 'is-disabled': isDisabled, 'is-exceed': isExceed, 'is-focus': isFocused, 'eb-ripple-off': ripple === false }, sizeClass, attrs.class]"
     :style="attrs.style"
   >
-    <textarea
-      ref="textareaRef"
-      class="eb-textarea__inner"
-      v-bind="inputAttrs"
-      :value="innerValue"
-      :placeholder="placeholder"
-      :disabled="isDisabled"
-      :readonly="readonly"
-      :maxlength="maxlength"
-      :rows="rows"
-      :name="name"
-      :autocomplete="autocomplete"
-      @input="handleInput"
-      @blur="handleBlur"
-      @focus="handleFocus"
-      @change="handleChange"
-    />
+    <div class="eb-textarea__wrapper" :class="{ 'is-focus': isFocused }">
+      <textarea
+        ref="textareaRef"
+        class="eb-textarea__inner"
+        v-bind="inputAttrs"
+        :value="innerValue"
+        :placeholder="placeholder"
+        :disabled="isDisabled"
+        :readonly="readonly"
+        :maxlength="maxlength"
+        :rows="rows"
+        :name="name"
+        :autocomplete="autocomplete"
+        @input="handleInput"
+        @blur="handleBlur"
+        @focus="handleFocus"
+        @change="handleChange"
+      />
+    </div>
     <span
       v-if="wordLimitVisible"
       class="eb-input__count"

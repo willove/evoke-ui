@@ -88,8 +88,13 @@
 .eb-table.eb-table .eb-table__row:hover .eb-table__cell {
   background-color: var(--eb-table-row-hover-bg-color, var(--eb-fill-color-light));
 }
+.eb-table.eb-table .eb-table__row.is-selected .eb-table__cell,
 .eb-table.eb-table .eb-table__row.current-row .eb-table__cell {
   background-color: var(--eb-color-primary-light-9);
+}
+.eb-table.eb-table .eb-table__row.is-selected:hover .eb-table__cell,
+.eb-table.eb-table .eb-table__row.current-row:hover .eb-table__cell {
+  background-color: var(--eb-color-primary-light-8);
 }
 .eb-table.eb-table.eb-table--striped .eb-table__row--striped .eb-table__cell {
   background-color: var(--eb-fill-color-lighter);

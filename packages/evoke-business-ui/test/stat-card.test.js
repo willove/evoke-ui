@@ -70,10 +70,13 @@ describe('EbStatCard', () => {
     expect(wrapper.find('.eb-stat-card__suffix').text()).toBe('%')
   })
 
-  it('按位翻动：仅变更数位滚动，格式化字符串完整保留', async () => {
+  it('按位翻动：仅变更数位滚动，格式化字符串完整保留且进位不落空白区（30 行）', async () => {
     const wrapper = mount(EbStatCard, { props: { label: '库存', value: '8,641' } })
+    await nextTick()
+    await nextTick()
     expect(wrapper.find('.eb-stat-card__sr').text()).toBe('8,641')
     expect(wrapper.findAll('.eb-stat-card__cell')).toHaveLength(4)
+    expect(wrapper.findAll('.eb-stat-card__cell')[0].findAll('.eb-stat-card__row')).toHaveLength(30)
     const before = wrapper.findAll('.eb-stat-card__roll').map((r) => r.attributes('style'))
 
     await wrapper.setProps({ value: '8,649' })
@@ -86,6 +89,12 @@ describe('EbStatCard', () => {
     expect(after[1]).toBe(before[1])
     expect(after[2]).toBe(before[2])
     expect(after[3]).not.toBe(before[3])
+
+    // 9 → 0 进位滚到第 20 行（落在 30 行范围内，不出现空白）
+    await wrapper.setProps({ value: '8,650' })
+    await nextTick()
+    await nextTick()
+    expect(wrapper.findAll('.eb-stat-card__roll')[3].attributes('style')).toContain('calc(-20 *')
   })
 })
 

@@ -53,9 +53,9 @@
   </div>
 </DemoBlock>
 
-## loading 与数值翻动
+## loading 与实时刷新淡变
 
-`loading` 用占位点替代数值（拉取接口时）；`flip` 让数值按位翻动：写法变了的位上下滚动，没变的位原地不动，适合大屏轮询刷新：
+`loading` 用占位点替代数值（拉取接口时）；`flip` 让发生变化的数位按增减方向柔和淡入淡出，未变动的位原地静止，适合实时监控与大屏轮询刷新：
 
 <DemoBlock>
   <div style="display: flex; gap: 48px; flex-wrap: wrap; align-items: flex-start;">
@@ -92,7 +92,7 @@ onBeforeUnmount(() => clearInterval(timer))
 | value-style | Object | — | 作用于数值区的样式（字号/颜色等） |
 | formatter | Function | — | 自定义格式化 `(value) => string`，设置后 separator/precision 失效 |
 | loading | Boolean | `false` | 加载占位 |
-| flip | Boolean | `false` | 数值变化时按位翻动：变化的位上下滚动，不变的位不动 |
+| flip | Boolean | `false` | 数值变化时变化位按增减方向柔和淡入淡出，不变位原地静止 |
 
 ### Slots
 

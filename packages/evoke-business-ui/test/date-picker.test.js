@@ -754,4 +754,17 @@ describe('EbDatePicker 移动端底部面板', () => {
     expect(scope.querySelectorAll('.eb-date-table').length).toBe(2)
     expect(scope.querySelectorAll('.eb-date-table td').length).toBe(84)
   })
+
+  it('未传 v-model（非受控）仍可正常点选并回填输入框', async () => {
+    setPlatform('desktop')
+    const wrapper = mount(EbDatePicker, {
+      props: { type: 'datetime', defaultTime: '09:30:00' },
+      attachTo: document.body,
+    })
+    await openPanel(wrapper)
+    dayCell(15).click()
+    await flush()
+    expect(wrapper.find('.eb-input__inner').element.value).toMatch(/^\d{4}-\d{2}-15 09:30:00$/)
+    wrapper.unmount()
+  })
 })

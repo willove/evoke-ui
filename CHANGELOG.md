@@ -140,6 +140,14 @@
 - `EbStatCard`：抽离共享组合式 `useDigitRoll`，指标卡数值切换接入与 `EbStatistic` 一致的按位翻动滚轮（不变位静止，支持含千分位等格式化字符串不再被 `parseFloat` 截断）。
 - `EbTimePicker` / `EbDatePicker`：时间滚轮默认选中带改用 `--eb-border-color-dark`（修复默认暗色下与 `#1f2937` 浮层同色不可见的问题）；`datetime` 模式在桌面端改为日历与右侧常驻时间滚轮同屏并排（顶部时间头横跨两栏、日期占位与右侧时间读数精准对齐滚轮中心），移动端维持原有切换面板。
 - `EbTablePage` / `EbDataTable`：`EbTablePage` 修复 `<eb-data-table>` 写死 `fit` 忽略外部 `:fit="false"` 的缺陷；`EbDataTable` 透传列配置 `filters` / `filterMethod` 与 `filter-change` 事件；`EbButton` 补显式 `box-sizing: border-box`。
+- `EbTable` / `EbDataTable`：表格勾选状态改用 `shallowRef` + `toRaw` 比对（修复 `ref([])` 将行对象包装成 Proxy 后与原始行 `===` 恒不等导致勾选框不回显、重复累加的缺陷），选中行新增 `.is-selected` 淡主色高亮；`EbDataTable` 勾选后在工具栏呈现「已选 N 项 + 清空」徽标并同步回零。
+- `EbTextarea` / `EbInput`（`type="textarea"`）：文本域新增 `.eb-textarea__wrapper` 包裹原生 `<textarea>` 作为焦点涟漪宿主，字数统计 `show-word-limit` 留在外侧，聚焦光环与输入框严格对齐。
+- `EbSelect` / `EbTreeSelect` / `EbCascader`：可搜索态失焦时收拢内置过滤 `<input>`（宽 0、清空自身 `placeholder`），仅由外层展示文本或聚焦后的输入框单一显示占位，消除双段 placeholder 与失焦重影。
+- `EbCheckbox`：对勾伪元素垂直偏移由 `calc(50% - 1.5px)` 精调至 `calc(50% - 1px)`，像素取样上下留白等距（`dy = 0`）。
+- `EbDatePicker`：区间面板左右日历标题栏改为三列 Grid 各自水平居中；`datetimerange` 默认宽调至 `440px`、等宽数字且带 `title`，完整展示 `YYYY-MM-DD HH:mm:ss` 不截断；非受控（未传 `v-model`）时支持内部回退状态，格式化与默认时间演示均可正常选中。
+- `EbStatistic` / `EbStatCard`：数值动效按场景分流——`EbStatistic` 的 `flip` 改为按位轻微上下淡入淡出（fade），避免高频每秒刷新时滚轮抖动；`EbStatCard` 保留按位翻动并补足 `useDigitRoll` 为 30 行三段滚轮（修复 `9→0` 进位落入空白区）、支持挂载入场与双帧提交。
+- `EbDescriptions` / `EbCollapse`：NG 模式下描述列表补充 1px 浅淡灰外框与 8px 圆角（独立于表格的 `--eb-ng-border-strong`，走 `--eb-ng-border`）；折叠面板内容区去掉左右内边距实现与标题贴边对齐。
+- `EbDrawer`：新增 `bordered`（默认 `true`，12px 四周留白圆角浮层外边框 + 轻高光外环）与 `modalBlur`（默认 `true`，支持布尔/数值/CSS 长度控制遮罩 `backdrop-filter` 模糊强度，默认 `6px`）；重构四个方向的入场/退场位移与轻缩放曲线。
 
 **文档与测试**
 
@@ -165,7 +173,7 @@
 - 引导组件的文档演示此前没有放引导本身，「开始引导」点了没反应；演示补成两步引导。
 - 构建产物里 14 个组件页在浏览器控制台报水合不一致（默认外观下同样出现）。除组件侧的三处修正外，文档演示里依赖当前时间、依赖浏览器状态或把块级组件包在段落里的写法已逐个改掉；116 页现在是 0 条告警。
 - 文档站第二轮与三轮反馈清理与演示修复：移除已废弃的 `List` 文档页及 7 个对话旧路径跳转桩；清理过时 API 写法并全站同步新 API（`Pagination`、`Checkbox`、`Link`/`Text`/`StatusTag`、`Tree`/`TreeSelect`、`VirtualList`、`Icon`、`StatCard`、`FloatButton`、`TablePage` 等）；修复 `Loading` / `Slider` / `Carousel` / `Backtop` / `Affix` / `Anchor` / `PageHeader` / `TablePage` 演示问题。
-- 测试：全量 2709 项通过（158 个文件），三轮同步清理废弃兼容用例并补齐 FloatButtonGroup 尺寸对齐、TablePage `fit=false` / 列筛选、StatCard 按位翻动与格式化字符串测试。
+- 测试：全量 2712 项通过（158 个文件），三/四轮同步清理废弃兼容用例并补齐 FloatButtonGroup 尺寸对齐、TablePage `fit=false` / 列筛选、Table 普通对象勾选、Select 失焦单占位、DatePicker 非受控选值、Statistic 按位淡变、StatCard 30 行进位翻动与 Drawer 外边框/虚化属性测试。
 
 ### @wil-works/evoke-charts — 类目轴末位标签
 

@@ -124,11 +124,17 @@
   flex-direction: column;
   position: relative;
   width: 100%;
-  /* 涟漪层 border-radius: inherit 的取值来源 */
   border-radius: var(--eb-input-border-radius, var(--eb-radius-md));
   font-size: var(--eb-font-size-base);
 }
+/* 涟漪宿主仅包裹 textarea 本体，不含下方字数统计与校验提示 */
+.eb-textarea.eb-textarea .eb-textarea__wrapper {
+  position: relative;
+  width: 100%;
+  border-radius: var(--eb-input-border-radius, var(--eb-radius-md));
+}
 .eb-textarea.eb-textarea .eb-textarea__inner {
+  display: block;
   width: 100%;
   min-height: 32px;
   padding: 5px 11px;
@@ -137,7 +143,7 @@
   resize: vertical;
   background-color: var(--eb-fill-color-blank);
   background-image: none;
-  border-radius: var(--eb-radius-md);
+  border-radius: var(--eb-input-border-radius, var(--eb-radius-md));
   box-shadow: 0 0 0 1px var(--eb-input-border-color, var(--eb-border-color)) inset;
   color: var(--eb-input-text-color, var(--eb-text-color-regular));
   font-size: inherit;

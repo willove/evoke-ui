@@ -14,6 +14,9 @@ const resizeVisible = ref(false)
 const guardVisible = ref(false)
 const saving = ref(false)
 const destroyVisible = ref(false)
+const styleVisible = ref(false)
+const drawerBordered = ref(true)
+const drawerModalBlur = ref(true)
 
 function openDir(d) {
   dir.value = d
@@ -115,6 +118,31 @@ function guardClose(done) {
   </eb-drawer>
 </DemoBlock>
 
+## 外边框与遮罩虚化
+
+默认带圆角浮层外边框（`bordered`）与遮罩层背景虚化（`modal-blur`，默认 `6px`，传数字或 CSS 长度可自定义模糊半径）；均可按需关闭回退为传统贴边抽屉或纯色遮罩。
+
+<DemoBlock>
+  <div style="display: flex; align-items: center; gap: 16px; flex-wrap: wrap;">
+    <eb-button type="primary" @click="styleVisible = true">打开抽屉预览</eb-button>
+    <eb-checkbox v-model="drawerBordered">浮层外边框</eb-checkbox>
+    <eb-checkbox v-model="drawerModalBlur">遮罩虚化</eb-checkbox>
+  </div>
+  <eb-drawer
+    v-model="styleVisible"
+    title="任务详情"
+    size="420px"
+    :bordered="drawerBordered"
+    :modal-blur="drawerModalBlur"
+  >
+    <p>默认启用浮层外边框与柔和虚化遮罩，进场缓停、离场利落。</p>
+    <template #footer>
+      <eb-button @click="styleVisible = false">关闭</eb-button>
+      <eb-button type="primary" @click="styleVisible = false">保存</eb-button>
+    </template>
+  </eb-drawer>
+</DemoBlock>
+
 ## API
 
 <ApiTable title="Drawer Props" :rows="[
@@ -126,7 +154,9 @@ function guardClose(done) {
   { name: 'show-close', desc: '是否显示关闭按钮', type: 'boolean', default: 'true' },
   { name: 'destroy-on-close', desc: '关闭后销毁内容', type: 'boolean', default: 'false' },
   { name: 'append-to-body', desc: '挂载到 body', type: 'boolean', default: 'true' },
-  { name: 'modal', desc: '遮罩模式（false 时点击遮罩不关闭）', type: 'boolean', default: 'true' },
+  { name: 'modal', desc: '遮罩模式（false 时隐藏遮罩且点击背景不关闭）', type: 'boolean', default: 'true' },
+  { name: 'modal-blur', desc: '遮罩层背景模糊虚化（默认开启，传数字/字符串自定义半径）', type: 'boolean | number | string', default: 'true' },
+  { name: 'bordered', desc: '浮层外边框与四周留白圆角框架（false 回退贴边抽屉）', type: 'boolean', default: 'true' },
   { name: 'close-on-click-modal', desc: '点击遮罩关闭', type: 'boolean', default: 'true' },
   { name: 'close-on-press-escape', desc: 'ESC 关闭', type: 'boolean', default: 'true' },
   { name: 'lock-scroll', desc: '打开时锁定页面滚动', type: 'boolean', default: 'true' },

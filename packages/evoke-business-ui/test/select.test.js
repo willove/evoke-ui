@@ -333,6 +333,17 @@ describe('EbSelect', () => {
     wrapper.unmount()
   })
 
+  it('filterable 未聚焦态不产生双 placeholder（输入框收起且 placeholder 为空）', () => {
+    const wrapper = mount(EbSelect, {
+      props: { filterable: true, placeholder: '输入关键字搜索', options: [{ value: 'a', label: 'A' }] },
+    })
+    const input = wrapper.find('.eb-select__input')
+    expect(input.classes()).toContain('is-collapsed')
+    expect(input.attributes('placeholder')).toBe('')
+    expect(wrapper.find('.eb-select__placeholder').text()).toBe('输入关键字搜索')
+    wrapper.unmount()
+  })
+
   it('field-names：数据模式自定义字段映射', async () => {
     // v-model harness：承接 update:modelValue 驱动选中 label 回显
     const FieldNamesHarness = defineComponent({

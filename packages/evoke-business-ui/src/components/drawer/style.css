@@ -4,6 +4,18 @@
    overflow:auto 会让 enter 起始态屏外的抽屉撑出滚动区，聚焦时被浏览器滚进视口，动画方向表现反转 */
 .eb-overlay.eb-overlay.eb-overlay--drawer {
   overflow: hidden;
+  --eb-drawer-offset: 12px;
+  --eb-drawer-radius: 12px;
+}
+.eb-overlay.eb-overlay.eb-overlay--drawer.is-no-modal {
+  background-color: transparent;
+}
+@supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .eb-overlay.eb-overlay.eb-overlay--drawer.is-modal-blur {
+    background-color: var(--eb-drawer-modal-bg, rgba(15, 23, 42, 0.16));
+    -webkit-backdrop-filter: blur(var(--eb-drawer-modal-blur, 6px));
+    backdrop-filter: blur(var(--eb-drawer-modal-blur, 6px));
+  }
 }
 
 .eb-overlay.eb-overlay .eb-drawer.eb-drawer {
@@ -14,10 +26,12 @@
   background: var(--eb-bg-color);
   box-shadow: var(--eb-shadow-4);
   overflow: hidden;
-  transition: transform var(--eb-duration-base) var(--eb-ease-out);
+  box-sizing: border-box;
+  will-change: transform, opacity;
+  transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.24s ease-out;
 }
 
-/* 方向定位 */
+/* 方向定位（贴边基础态） */
 .eb-overlay .eb-drawer.eb-drawer--rtl.eb-drawer {
   left: auto;
   right: 0;
@@ -41,6 +55,45 @@
   bottom: 0;
   left: 0;
   right: 0;
+}
+
+/* 浮层外边框与四周留白圆角框架（bordered 默认开启） */
+.eb-overlay .eb-drawer.eb-drawer.is-bordered {
+  border-radius: var(--eb-drawer-radius, 12px);
+  border: 1px solid var(--eb-drawer-frame-border, var(--eb-border-color-light));
+  box-shadow:
+    0 0 0 4px var(--eb-drawer-frame-ring, rgba(255, 255, 255, 0.48)),
+    var(--eb-shadow-4);
+}
+.eb-overlay .eb-drawer.eb-drawer--rtl.eb-drawer.is-bordered {
+  top: var(--eb-drawer-offset);
+  bottom: var(--eb-drawer-offset);
+  right: var(--eb-drawer-offset);
+  max-width: calc(100% - var(--eb-drawer-offset) * 2);
+}
+.eb-overlay .eb-drawer.eb-drawer--ltr.eb-drawer.is-bordered {
+  top: var(--eb-drawer-offset);
+  bottom: var(--eb-drawer-offset);
+  left: var(--eb-drawer-offset);
+  max-width: calc(100% - var(--eb-drawer-offset) * 2);
+}
+.eb-overlay .eb-drawer.eb-drawer--ttb.eb-drawer.is-bordered {
+  top: var(--eb-drawer-offset);
+  left: var(--eb-drawer-offset);
+  right: var(--eb-drawer-offset);
+  max-height: calc(100% - var(--eb-drawer-offset) * 2);
+}
+.eb-overlay .eb-drawer.eb-drawer--btt.eb-drawer.is-bordered {
+  bottom: var(--eb-drawer-offset);
+  left: var(--eb-drawer-offset);
+  right: var(--eb-drawer-offset);
+  max-height: calc(100% - var(--eb-drawer-offset) * 2);
+}
+@media (max-width: 640px) {
+  .eb-overlay.eb-overlay.eb-overlay--drawer {
+    --eb-drawer-offset: 8px;
+    --eb-drawer-radius: 10px;
+  }
 }
 
 /* header */
@@ -94,67 +147,78 @@
   border-top: 1px solid var(--eb-border-color-lighter);
 }
 
-/* ─── 按方向滑入滑出 ─── */
-/* 遮罩 fade */
+/* ─── 按方向滑入滑出（进场缓停、离场利落，行程覆盖浮层边距） ─── */
 .eb-drawer-fade-rtl-enter-active,
-.eb-drawer-fade-rtl-leave-active,
 .eb-drawer-fade-ltr-enter-active,
-.eb-drawer-fade-ltr-leave-active,
 .eb-drawer-fade-ttb-enter-active,
+.eb-drawer-fade-btt-enter-active {
+  transition: opacity 0.28s var(--eb-ease-out);
+}
+.eb-drawer-fade-rtl-leave-active,
+.eb-drawer-fade-ltr-leave-active,
 .eb-drawer-fade-ttb-leave-active,
-.eb-drawer-fade-btt-enter-active,
 .eb-drawer-fade-btt-leave-active {
-  transition: opacity var(--eb-duration-slow) var(--eb-ease-out);
+  transition: opacity 0.22s ease-in;
 }
 .eb-drawer-fade-rtl-enter-active .eb-drawer,
-.eb-drawer-fade-rtl-leave-active .eb-drawer,
 .eb-drawer-fade-ltr-enter-active .eb-drawer,
-.eb-drawer-fade-ltr-leave-active .eb-drawer,
 .eb-drawer-fade-ttb-enter-active .eb-drawer,
+.eb-drawer-fade-btt-enter-active .eb-drawer {
+  transition:
+    transform 0.32s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.24s var(--eb-ease-out);
+}
+.eb-drawer-fade-rtl-leave-active .eb-drawer,
+.eb-drawer-fade-ltr-leave-active .eb-drawer,
 .eb-drawer-fade-ttb-leave-active .eb-drawer,
-.eb-drawer-fade-btt-enter-active .eb-drawer,
 .eb-drawer-fade-btt-leave-active .eb-drawer {
-  transition: transform var(--eb-duration-base) var(--eb-ease-out);
+  transition:
+    transform 0.22s cubic-bezier(0.4, 0, 1, 1),
+    opacity 0.18s ease-in;
 }
 
-/* rtl：右侧滑入 */
+/* rtl：右侧滑入 / 右侧滑出 */
 .eb-drawer-fade-rtl-enter-from,
 .eb-drawer-fade-rtl-leave-to {
   opacity: 0;
 }
 .eb-drawer-fade-rtl-enter-from .eb-drawer,
 .eb-drawer-fade-rtl-leave-to .eb-drawer {
-  transform: translateX(100%);
+  opacity: 0;
+  transform: translate3d(calc(100% + 28px), 0, 0) scale(0.985);
 }
 
-/* ltr：左侧滑入 */
+/* ltr：左侧滑入 / 左侧滑出 */
 .eb-drawer-fade-ltr-enter-from,
 .eb-drawer-fade-ltr-leave-to {
   opacity: 0;
 }
 .eb-drawer-fade-ltr-enter-from .eb-drawer,
 .eb-drawer-fade-ltr-leave-to .eb-drawer {
-  transform: translateX(-100%);
+  opacity: 0;
+  transform: translate3d(calc(-100% - 28px), 0, 0) scale(0.985);
 }
 
-/* ttb：顶部滑入 */
+/* ttb：顶部下滑 / 顶部收回 */
 .eb-drawer-fade-ttb-enter-from,
 .eb-drawer-fade-ttb-leave-to {
   opacity: 0;
 }
 .eb-drawer-fade-ttb-enter-from .eb-drawer,
 .eb-drawer-fade-ttb-leave-to .eb-drawer {
-  transform: translateY(-100%);
+  opacity: 0;
+  transform: translate3d(0, calc(-100% - 28px), 0) scale(0.985);
 }
 
-/* btt：底部滑入 */
+/* btt：底部上滑 / 底部收回 */
 .eb-drawer-fade-btt-enter-from,
 .eb-drawer-fade-btt-leave-to {
   opacity: 0;
 }
 .eb-drawer-fade-btt-enter-from .eb-drawer,
 .eb-drawer-fade-btt-leave-to .eb-drawer {
-  transform: translateY(100%);
+  opacity: 0;
+  transform: translate3d(0, calc(100% + 28px), 0) scale(0.985);
 }
 
 /* ─── 磨砂（glass）：EbConfigProvider 全局开关（html[data-eb-glass]）或组件 glass prop；

@@ -416,6 +416,35 @@ describe('EbTable loading 与 rowClassName', () => {
     await flushTable(stringWrapper)
     expect(stringWrapper.findAll('tbody .eb-table__row')[0].classes()).toContain('custom-row')
   })
+  it('普通非响应式 data 数组多选可正确勾选、取消并标记 is-selected（无 Proxy/Raw 错配）', async () => {
+    const plainRows = [
+      { id: 1, name: '订单 A' },
+      { id: 2, name: '订单 B' },
+    ]
+    const wrapper = mount(EbTable, {
+      props: { data: plainRows },
+      slots: {
+        default: () => h('div', [
+          h(EbTableColumn, { type: 'selection', width: 44 }),
+          h(EbTableColumn, { prop: 'name', label: '名称' }),
+        ]),
+      },
+    })
+    await flushTable(wrapper)
+    const rowCbs = wrapper.findAll('tbody .eb-checkbox__original')
+    await rowCbs[0].trigger('change')
+    await flushTable(wrapper)
+    expect(wrapper.findAll('tbody .eb-checkbox')[0].classes()).toContain('is-checked')
+    expect(wrapper.findAll('tbody .eb-table__row')[0].classes()).toContain('is-selected')
+    expect(wrapper.emitted('selection-change')[0][0]).toHaveLength(1)
+
+    // 再次点击应取消选中，而非重复追加
+    await rowCbs[0].trigger('change')
+    await flushTable(wrapper)
+    expect(wrapper.findAll('tbody .eb-checkbox')[0].classes()).not.toContain('is-checked')
+    expect(wrapper.findAll('tbody .eb-table__row')[0].classes()).not.toContain('is-selected')
+    expect(wrapper.emitted('selection-change')[1][0]).toHaveLength(0)
+  })
 })
 
 describe('EbTable 服务端排序', () => {

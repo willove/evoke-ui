@@ -9,6 +9,15 @@
   width: 220px;
   font-size: var(--eb-font-size-base);
 }
+.eb-date-editor.eb-date-editor--daterange {
+  width: 280px;
+}
+.eb-date-editor.eb-date-editor--monthrange {
+  width: 260px;
+}
+.eb-date-editor.eb-date-editor--datetimerange {
+  width: 440px;
+}
 .eb-date-editor.eb-date-editor.eb-input--large {
   font-size: var(--eb-font-size-base);
 }
@@ -130,9 +139,18 @@
   background: transparent;
   color: var(--eb-text-color-regular);
   font-size: inherit;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
   height: calc(var(--eb-component-size) - 4px);
   line-height: 1;
   cursor: pointer;
+}
+.eb-date-editor.eb-date-editor--datetimerange .eb-range-editor.eb-input__wrapper {
+  padding: 1px 10px;
+  gap: 2px;
+}
+.eb-date-editor.eb-date-editor--datetimerange .eb-range-separator {
+  padding: 0 2px;
 }
 .eb-date-editor.eb-date-editor .eb-range-input::placeholder {
   color: var(--eb-text-color-placeholder);
@@ -377,9 +395,24 @@
   grid-column: 1 / -1;
 }
 .eb-picker__popper.eb-picker__popper .eb-date-range-picker__header {
+  display: grid;
+  grid-template-columns: 52px minmax(0, 1fr) 52px;
+  align-items: center;
   font-size: var(--eb-font-size-md);
   font-weight: 500;
   color: var(--eb-text-color-regular);
+}
+.eb-picker__popper.eb-picker__popper .eb-date-range-picker__header-label {
+  text-align: center;
+  white-space: nowrap;
+}
+.eb-picker__popper.eb-picker__popper .eb-date-range-picker__header-btns {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+}
+.eb-picker__popper.eb-picker__popper .eb-date-range-picker__header-btns.is-right {
+  justify-content: flex-end;
 }
 
 /* ─── 日期表 ─── */

@@ -8,13 +8,14 @@
       <div
         v-if="visible"
         class="eb-overlay eb-overlay--drawer"
-        :style="{ zIndex }"
+        :class="{ 'is-modal-blur': modal && modalBlurEnabled, 'is-no-modal': !modal }"
+        :style="overlayStyle"
         @click.self="handleOverlayClick"
       >
         <div
           ref="drawerRef"
           class="eb-drawer"
-          :class="[`eb-drawer--${direction}`, { 'is-with-header': withHeader, 'is-glass': glass === true, 'no-glass': glass === false }]"
+          :class="[`eb-drawer--${direction}`, { 'is-with-header': withHeader, 'is-bordered': bordered, 'is-glass': glass === true, 'no-glass': glass === false }]"
           :style="[drawerStyle, glassVars]"
           role="dialog"
           aria-modal="true"
@@ -89,6 +90,10 @@ const props = defineProps({
   destroyOnClose: { type: Boolean, default: false },
   appendToBody: { type: Boolean, default: true },
   modal: { type: Boolean, default: true },
+  /** 遮罩层背景模糊虚化（默认开启）：true 用默认 6px，false 关闭，传数字/字符串可自定义半径 */
+  modalBlur: { type: [Boolean, Number, String], default: true },
+  /** 浮层外边框与四周留白圆角框架（false 回退贴边抽屉） */
+  bordered: { type: Boolean, default: true },
   closeOnClickModal: { type: Boolean, default: true },
   closeOnPressEscape: { type: Boolean, default: true },
   lockScroll: { type: Boolean, default: true },
@@ -118,6 +123,20 @@ const { lock, unlock } = useLockScroll()
 const visible = computed(() => props.modelValue)
 
 const glassVars = useGlassVars(props)
+
+const modalBlurEnabled = computed(() => props.modalBlur !== false && props.modalBlur !== 0 && props.modalBlur !== '0' && props.modalBlur !== '0px')
+
+const overlayStyle = computed(() => {
+  const style = { zIndex: zIndex.value }
+  if (typeof props.modalBlur === 'number' && props.modalBlur > 0) {
+    style['--eb-drawer-modal-blur'] = `${props.modalBlur}px`
+  } else if (typeof props.modalBlur === 'string' && props.modalBlur.trim() && props.modalBlur !== '0' && props.modalBlur !== '0px') {
+    style['--eb-drawer-modal-blur'] = /^\d+(\.\d+)?$/.test(props.modalBlur.trim())
+      ? `${props.modalBlur.trim()}px`
+      : props.modalBlur.trim()
+  }
+  return style
+})
 
 const isVertical = computed(() => props.direction === 'ttb' || props.direction === 'btt')
 

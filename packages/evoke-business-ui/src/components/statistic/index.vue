@@ -19,11 +19,19 @@
             <span class="eb-statistic__machine" aria-hidden="true">
               <template v-for="t in digitTokens" :key="t.key">
                 <span v-if="t.digit == null" class="eb-statistic__char">{{ t.char }}</span>
-                <span v-else class="eb-statistic__cell">&#8203;<span
-                  class="eb-statistic__roll"
-                  :class="{ 'is-instant': instant }"
-                  :style="rollStyle(t)"
-                ><span v-for="n in ROLL_ROWS" :key="n" class="eb-statistic__row">{{ (n - 1) % 10 }}</span></span></span>
+                <span v-else class="eb-statistic__cell">
+                  <span
+                    v-if="fading[t.key] && fading[t.key].from !== ''"
+                    :key="'out-' + fading[t.key].seq"
+                    class="eb-statistic__digit eb-statistic__digit--out"
+                    :class="fading[t.key].dir > 0 ? 'is-up' : 'is-down'"
+                  >{{ fading[t.key].from }}</span>
+                  <span
+                    :key="fading[t.key] ? 'in-' + fading[t.key].seq : 'stay'"
+                    class="eb-statistic__digit"
+                    :class="fading[t.key] ? ['eb-statistic__digit--in', fading[t.key].dir > 0 ? 'is-up' : 'is-down'] : null"
+                  >{{ t.digit }}</span>
+                </span>
               </template>
             </span>
           </span>
@@ -41,11 +49,10 @@
 /**
  * EbStatistic — 统计数值
  * 数值格式化（千分位/精度）、前后缀、formatter 定制、loading 骨架；
- * flip 用于数值轮播场景（如大屏看板实时刷新）：数值按位拆成一格一格的滚轮，
- * 写法变了的位上下滚动，没变的位不动。
+ * flip 用于实时刷新场景：仅发生变化的数位按增减方向柔和淡入淡出，未变动的位原地静止。
  */
-import { computed } from 'vue'
-import { useDigitRoll } from '../../composables/useDigitRoll'
+import { computed, onBeforeUnmount, reactive, ref, watch } from 'vue'
+import { rollDirection, toDigitTokens } from '../../composables/useDigitRoll'
 
 defineOptions({ name: 'EbStatistic' })
 
@@ -68,7 +75,7 @@ const props = defineProps({
   formatter: { type: Function, default: undefined },
   /** 加载中（数值区渲染占位点） */
   loading: { type: Boolean, default: false },
-  /** 数值变化时按位翻动 */
+  /** 数值变化时按位柔和淡入淡出 */
   flip: { type: Boolean, default: false },
 })
 
@@ -86,10 +93,49 @@ const displayValue = computed(() => {
   return decimal != null ? `${int}.${decimal}` : int
 })
 
-const { digitTokens, instant, rollStyle, ROLL_ROWS } = useDigitRoll(displayValue, {
-  enabled: () => props.flip,
-  duration: () => 320,
-  lineVar: '--eb-statistic-line',
+const digitTokens = ref(toDigitTokens(displayValue.value))
+const fading = reactive({})
+let fadeSeq = 0
+let clearTimer = null
+
+function clearFading() {
+  for (const k of Object.keys(fading)) delete fading[k]
+}
+
+onBeforeUnmount(() => {
+  if (clearTimer !== null) clearTimeout(clearTimer)
+})
+
+watch([displayValue, () => props.flip], ([text, on], old) => {
+  const prevText = String(old?.[0] ?? '')
+  const prevMap = new Map(
+    digitTokens.value.filter((t) => t.digit != null).map((t) => [t.key, t.digit]),
+  )
+  const nextTokens = toDigitTokens(String(text))
+  digitTokens.value = nextTokens
+
+  if (clearTimer !== null) {
+    clearTimeout(clearTimer)
+    clearTimer = null
+  }
+  clearFading()
+  if (!on || text === prevText) return
+
+  const dir = rollDirection(prevText, String(text))
+  let anyChanged = false
+  for (const t of nextTokens) {
+    if (t.digit == null) continue
+    const prevDigit = prevMap.has(t.key) ? prevMap.get(t.key) : ''
+    if (prevDigit === t.digit) continue
+    fading[t.key] = { from: prevDigit, dir, seq: ++fadeSeq }
+    anyChanged = true
+  }
+  if (anyChanged) {
+    clearTimer = setTimeout(() => {
+      clearTimer = null
+      clearFading()
+    }, 280)
+  }
 })
 </script>
 

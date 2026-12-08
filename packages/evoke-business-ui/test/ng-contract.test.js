@@ -377,7 +377,6 @@ describe('NG contract — 对旧组件的 NG 映射', () => {
       ['.eb-table.eb-table .eb-table__header .eb-table__cell', 'border-bottom-color'],
       ['.eb-calendar__header', 'border-bottom-color'],
       ['.eb-calendar__cell', 'border-right-color'],
-      ['.eb-descriptions.eb-descriptions.is-bordered .eb-descriptions__cell', 'border-color'],
       ['.eb-popper', 'border-color'],
       ['.eb-popper.eb-tooltip.is-light', 'border-color'],
       ['.eb-dropdown__popper.eb-dropdown__popper', 'border-color'],
@@ -392,6 +391,9 @@ describe('NG contract — 对旧组件的 NG 映射', () => {
     // 表格默认带浅灰外围容器框与面板圆角，border 态列间用极浅竖线
     expect(bodyOf('.eb-table.eb-table')).toMatch(/border:\s*1px solid var\(--eb-ng-border-strong\)/)
     expect(bodyOf('.eb-table.eb-table--border.eb-table .eb-table__body .eb-table__cell:not(:last-child)')).toMatch(/border-right-color:\s*var\(--eb-ng-border\)/)
+    // 描述列表采用最浅一档浅灰圆角外框（与表格的 --eb-ng-border-strong 区分开）
+    expect(bodyOf('.eb-descriptions.eb-descriptions .eb-descriptions__body')).toMatch(/border:\s*1px solid var\(--eb-ng-border\)/)
+    expect(bodyOf('.eb-descriptions.eb-descriptions.is-bordered .eb-descriptions__cell')).toMatch(/border-right:\s*1px solid var\(--eb-ng-border\)/)
     expect(bodyOf('.eb-popper')).toMatch(/--eb-arrow-edge:\s*transparent/)
   })
 
@@ -563,8 +565,8 @@ describe('NG contract — 对旧组件的 NG 映射', () => {
 
     const checkbox = rules(read('components/checkbox/style.css'))
     const mark = checkbox.find((rule) => rule.selectors.includes('.eb-checkbox.eb-checkbox .eb-checkbox__inner::after'))?.body ?? ''
-    // 对勾按方格中心定位，不再用固定的左上偏移（原先偏上约 1px）
-    expect(mark).toMatch(/top:\s*calc\(50% - 1\.5px\)/)
+    // 对勾按方格中心定位，不再用固定的左上偏移（微提 1px 对齐旋转 45° 后的墨迹重心，上下等距居中）
+    expect(mark).toMatch(/top:\s*calc\(50% - 1px\)/)
     expect(mark).toMatch(/left:\s*50%/)
     expect(mark).toMatch(/translate\(-50%, -50%\)/)
     expect(mark).not.toMatch(/\btop:\s*1px/)
@@ -584,11 +586,13 @@ describe('NG contract — 对旧组件的 NG 映射', () => {
     expect(read('components/date-picker/time-panel.css')).not.toMatch(/right:\s*33\.3%/)
   })
 
-  it('数值翻动按位滚动：Statistic 的 flip 不再整串替换，StatCard 的滚动动画保持原样', () => {
+  it('数值动效分流：Statistic 的 flip 按位柔和淡入淡出，StatCard 保持按位滚轮（30 行含进借位）', () => {
     const statistic = read('components/statistic/index.vue')
     expect(statistic).not.toMatch(/<transition name="eb-statistic-flip"/)
     expect(statistic).toMatch(/class="eb-statistic__cell"/)
     expect(statistic).toMatch(/class="eb-statistic__sr"/)
-    expect(rules(read('components/statistic/style.css')).find((rule) => rule.selectors.includes('.eb-statistic__cell'))?.body).toMatch(/contain:\s*paint/)
+    expect(statistic).toMatch(/eb-statistic__digit--in/)
+    expect(read('composables/useDigitRoll.js')).toMatch(/ROLL_ROWS\s*=\s*30/)
+    expect(rules(read('components/stat-card/style.css')).find((rule) => rule.selectors.includes('.eb-stat-card__cell'))?.body).toMatch(/contain:\s*paint/)
   })
 })

@@ -351,11 +351,12 @@ const filterActive = computed(() => props.filterable && query.value !== '')
  * 占位/已选文案整体让位，输入框占满整行，光标与占位文本起点一致
  */
 const inputActive = computed(() => props.filterable && dropdownVisible.value)
-/** 原生输入框占位：展开时显示提示文案；关闭且有选中时显示选中路径 */
+/** 原生输入框占位：仅展开搜索态由输入框接管占位（关闭态由 span 展示，避免重复） */
 const inputPlaceholder = computed(() => {
-  if (inputActive.value) return props.placeholder || t('select.placeholder')
-  if (hasSelection.value && !dropdownVisible.value) return selectedLabel.value
-  return ''
+  if (!inputActive.value) return ''
+  if (props.multiple && checkedTags.value.length) return ''
+  if (hasSelection.value && !props.multiple) return selectedLabel.value
+  return props.placeholder || t('select.placeholder')
 })
 /** 有过滤关键字时，占位/已选文案让位给过滤输入框；清空关键字后恢复 */
 

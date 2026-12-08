@@ -11,8 +11,16 @@ const multiDates = ref(['2026-03-02', '2026-03-05'])
 const weekV = ref('2026-12-07')
 const vYear = ref('')
 const vShort = ref('')
+const vDateRange = ref([])
 const dstr = ref('')
-const dstrTime = ref('')
+const dstrTime = ref([])
+const vDefaultTime = ref('')
+const vDefaultRange = ref([])
+const vNotEditable = ref('')
+const vDefaultLoc = ref('')
+const vSizeLg = ref('')
+const vSizeMd = ref('')
+const vSizeSm = ref('')
 const mDate = ref('')
 const dr = ref([])
 </script>
@@ -62,23 +70,25 @@ dayjs 驱动的日期选择器，`type` 覆盖日期、多日期、日期时间�
 区间类型为双输入框 + 双面板，`range-separator` 自定义分隔符，`unlink-panels` 让左右面板独立切换年月，`start-placeholder` / `end-placeholder` 分别设置两个输入框的占位。
 
 <DemoBlock>
-  <eb-date-picker
-    v-model="dstr"
-    type="daterange"
-    start-placeholder="开始日期"
-    end-placeholder="结束日期"
-    style="width: 320px;"
-  />
-  <eb-date-picker v-model="dstrTime" type="datetimerange" style="width: 400px;" />
-  <eb-date-picker
-    v-model="dr"
-    type="monthrange"
-    unlink-panels
-    range-separator="至"
-    start-placeholder="开始月份"
-    end-placeholder="结束月份"
-    style="width: 300px;"
-  />
+  <div class="demo-row">
+    <eb-date-picker
+      v-model="vDateRange"
+      type="daterange"
+      start-placeholder="开始日期"
+      end-placeholder="结束日期"
+      style="width: 300px;"
+    />
+    <eb-date-picker v-model="dstrTime" type="datetimerange" style="width: 440px;" />
+    <eb-date-picker
+      v-model="dr"
+      type="monthrange"
+      unlink-panels
+      range-separator="至"
+      start-placeholder="开始月份"
+      end-placeholder="结束月份"
+      style="width: 280px;"
+    />
+  </div>
 </DemoBlock>
 
 ## 快捷选项与禁用日期
@@ -105,8 +115,10 @@ dayjs 驱动的日期选择器，`type` 覆盖日期、多日期、日期时间�
 </DemoBlock>
 
 <DemoBlock>
-  <eb-date-picker type="datetime" default-time="09:30:00" style="width: 210px;" />
-  <eb-date-picker type="datetimerange" :default-time="['09:00:00', '18:00:00']" style="width: 400px;" />
+  <div class="demo-row">
+    <eb-date-picker v-model="vDefaultTime" type="datetime" default-time="09:30:00" style="width: 220px;" />
+    <eb-date-picker v-model="vDefaultRange" type="datetimerange" :default-time="['09:00:00', '18:00:00']" style="width: 440px;" />
+  </div>
 </DemoBlock>
 
 ## 手动输入与空值定位
@@ -114,8 +126,10 @@ dayjs 驱动的日期选择器，`type` 覆盖日期、多日期、日期时间�
 `editable` 允许在输入框按展示格式直接键入日期（无效输入自动回滚）；`default-value` 指定空值时面板默认定位到的日期，常用于"默认定位到业务月份"。
 
 <DemoBlock>
-  <eb-date-picker :editable="false" placeholder="不可手动输入" style="width: 200px;" />
-  <eb-date-picker default-value="2026-09-01" placeholder="默认定位 9 月" style="width: 200px;" />
+  <div class="demo-row">
+    <eb-date-picker v-model="vNotEditable" :editable="false" placeholder="不可手动输入" style="width: 200px;" />
+    <eb-date-picker v-model="vDefaultLoc" default-value="2026-09-01" placeholder="默认定位 9 月" style="width: 200px;" />
+  </div>
 </DemoBlock>
 
 ## 尺寸与禁用
@@ -123,10 +137,12 @@ dayjs 驱动的日期选择器，`type` 覆盖日期、多日期、日期时间�
 `size` 控制输入框高度（large / default / small），`disabled` 禁用后点击与输入均无响应；两者均可由所属 Form 的 size / disabled 注入。
 
 <DemoBlock>
-  <eb-date-picker size="large" placeholder="large" style="width: 180px;" />
-  <eb-date-picker placeholder="default" style="width: 180px;" />
-  <eb-date-picker size="small" placeholder="small" style="width: 180px;" />
-  <eb-date-picker disabled placeholder="禁用状态" style="width: 180px;" />
+  <div class="demo-row">
+    <eb-date-picker v-model="vSizeLg" size="large" placeholder="large" style="width: 180px;" />
+    <eb-date-picker v-model="vSizeMd" placeholder="default" style="width: 180px;" />
+    <eb-date-picker v-model="vSizeSm" size="small" placeholder="small" style="width: 180px;" />
+    <eb-date-picker disabled placeholder="禁用状态" style="width: 180px;" />
+  </div>
 </DemoBlock>
 
 ## 键盘操作

@@ -88,6 +88,7 @@ const isRollActive = computed(() => props.countUp && hasDigit.value)
 const { digitTokens, instant, rollStyle, ROLL_ROWS } = useDigitRoll(displayValue, {
   enabled: () => isRollActive.value,
   duration: () => props.countDuration,
+  appear: () => props.countUp,
   lineVar: '--eb-stat-card-line',
 })
 </script>

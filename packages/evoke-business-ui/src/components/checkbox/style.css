@@ -50,12 +50,11 @@
     background-color var(--eb-duration-fast) var(--eb-ease-out);
 }
 
-/* 对勾（伪元素绘制）：按方格的中心定位，方格尺寸变了勾也跟着居中。
-   勾的下端是折角的实心顶点、上端是斜切的笔尖，墨迹整体偏下，所以再上提 1px 让墨迹居中 */
+/* 对勾（伪元素绘制）：按方格中心定位，3.5×7 旋转 45° 后墨迹重心偏下 1px，微提 1px 实现上下左右精确等距居中 */
 .eb-checkbox.eb-checkbox .eb-checkbox__inner::after {
   content: '';
   position: absolute;
-  top: calc(50% - 1.5px);
+  top: calc(50% - 1px);
   left: 50%;
   width: 3.5px;
   height: 7px;

@@ -391,9 +391,36 @@ html.eb-ng-theme .eb-calendar__cell {
   border-right-color: transparent;
 }
 
-/* 描述列表：带边框的形态不画格子，标签列靠底色区分 */
+/* 描述列表：浅淡灰（--eb-ng-border）圆角外框与极轻内部细线，比表格（--eb-ng-border-strong + 深底表头）更轻、区隔数据表 */
+html.eb-ng-theme .eb-descriptions.eb-descriptions .eb-descriptions__body {
+  border: 1px solid var(--eb-ng-border);
+  border-radius: var(--eb-ng-radius-panel);
+  background-color: var(--eb-ng-surface);
+  overflow: hidden;
+}
+html.eb-ng-theme .eb-descriptions.eb-descriptions .eb-descriptions__table {
+  border-collapse: separate;
+  border-spacing: 0;
+  margin: 0;
+}
+html.eb-ng-theme .eb-descriptions.eb-descriptions:not(.is-bordered) .eb-descriptions__row:not(:last-child) > .eb-descriptions__cell,
+html.eb-ng-theme .eb-descriptions.eb-descriptions:not(.is-bordered) tbody:not(:last-child) .eb-descriptions__cell {
+  border-bottom: 1px solid var(--eb-ng-border);
+}
 html.eb-ng-theme .eb-descriptions.eb-descriptions.is-bordered .eb-descriptions__cell {
-  border-color: transparent;
+  border-top: none;
+  border-left: none;
+  border-right: 1px solid var(--eb-ng-border);
+  border-bottom: 1px solid var(--eb-ng-border);
+}
+html.eb-ng-theme .eb-descriptions.eb-descriptions.is-bordered .eb-descriptions__cell:last-child {
+  border-right: none;
+}
+html.eb-ng-theme .eb-descriptions.eb-descriptions.is-bordered tbody:last-child > .eb-descriptions__row:last-child > .eb-descriptions__cell {
+  border-bottom: none;
+}
+html.eb-ng-theme .eb-descriptions.eb-descriptions.is-bordered .eb-descriptions__label {
+  background-color: var(--eb-ng-surface-subtle);
 }
 
 /* 穿梭框：两块面板各留一圈描边；面板里的标题行有底色，不再画线 */

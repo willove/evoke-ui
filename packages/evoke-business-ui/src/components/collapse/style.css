@@ -64,7 +64,7 @@
 }
 
 .eb-collapse.eb-collapse .eb-collapse-item__content {
-  padding: var(--eb-space-3) var(--eb-space-4);
+  padding: 0 0 var(--eb-space-4);
   font-size: var(--eb-font-size-base);
   color: var(--eb-text-color-regular);
   line-height: var(--eb-line-height-loose);

@@ -59,59 +59,45 @@ describe('EbStatistic', () => {
     wrapper.unmount()
   })
 
-  it('flip：数值按位拆成滚轮，完整数值另存一份给读屏与复制', () => {
+  it('flip：数值按位拆分，完整数值另存一份给读屏与复制', () => {
     const wrapper = mount(EbStatistic, { props: { value: 12345, flip: true } })
     expect(wrapper.find('.eb-statistic__sr').text()).toBe('12,345')
     expect(wrapper.find('.eb-statistic__machine').attributes('aria-hidden')).toBe('true')
     expect(wrapper.findAll('.eb-statistic__cell')).toHaveLength(5)
     expect(wrapper.findAll('.eb-statistic__char').map((c) => c.text())).toEqual([','])
-    // 每格滚轮排两轮 0–9，初始停在中立位（第 10 行起算）
-    const rolls = wrapper.findAll('.eb-statistic__roll').map((r) => r.element)
-    expect(rolls[0].style.transform).toContain('calc(-11 *')
-    expect(rolls[4].style.transform).toContain('calc(-15 *')
+    expect(wrapper.findAll('.eb-statistic__digit').map((d) => d.text())).toEqual(['1', '2', '3', '4', '5'])
     wrapper.unmount()
   })
 
-  it('flip：数值变化时只有写法变了的位滚动', async () => {
-    const wrapper = mount(EbStatistic, { props: { value: 3281, flip: true } })
-    const rollOf = (index) => wrapper.findAll('.eb-statistic__roll')[index].element
-    const unchanged = [rollOf(0).style.transform, rollOf(1).style.transform]
-    await wrapper.setProps({ value: 3292 })
-    // 起点先无过渡落位，下一帧才带着过渡滚向目标
-    await nextTick()
-    await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)))
-    await nextTick()
-    // 千位 3、百位 2 没变，滚动位置原样
-    expect([rollOf(0).style.transform, rollOf(1).style.transform]).toEqual(unchanged)
-    expect(rollOf(2).style.transform).toContain('calc(-19 *')
-    expect(rollOf(3).style.transform).toContain('calc(-12 *')
-    wrapper.unmount()
-  })
-
-  it('flip：进位顺着方向滚过 9 与 0，滚完后无过渡回到中立位', async () => {
+  it('flip：数值增加/减少时仅变化位按方向淡入淡出，不变位原地静止', async () => {
     vi.useFakeTimers()
-    const raf = vi.spyOn(window, 'requestAnimationFrame').mockImplementation((cb) => {
-      cb(performance.now())
-      return 1
-    })
     try {
-      const wrapper = mount(EbStatistic, { props: { value: 19, flip: true } })
-      await wrapper.setProps({ value: 20 })
+      const wrapper = mount(EbStatistic, { props: { value: 3281, flip: true } })
+      await wrapper.setProps({ value: 3292 })
       await nextTick()
+      const cells = wrapper.findAll('.eb-statistic__cell')
+      // 千位 3、百位 2 未变化，无淡入/淡出节点
+      expect(cells[0].find('.eb-statistic__digit--in').exists()).toBe(false)
+      expect(cells[1].find('.eb-statistic__digit--in').exists()).toBe(false)
+      // 十位 8→9、个位 1→2 向上淡入，并保留旧数字淡出层
+      expect(cells[2].find('.eb-statistic__digit--in').classes()).toContain('is-up')
+      expect(cells[2].find('.eb-statistic__digit--out').text()).toBe('8')
+      expect(cells[3].find('.eb-statistic__digit--in').classes()).toContain('is-up')
+      expect(cells[3].find('.eb-statistic__digit--out').text()).toBe('1')
+
+      // 过渡结束后清理旧数字淡出层
+      vi.advanceTimersByTime(320)
       await nextTick()
-      const [tens, units] = wrapper.findAll('.eb-statistic__roll').map((r) => r.element)
-      expect(tens.style.transform).toContain('calc(-12 *')
-      // 个位 9 → 0：向上滚到第二轮的 0，不倒着往回滚
-      expect(units.style.transform).toContain('calc(-20 *')
-      expect(units.classList.contains('is-instant')).toBe(false)
-      vi.advanceTimersByTime(500)
+      expect(wrapper.find('.eb-statistic__digit--out').exists()).toBe(false)
+
+      // 数值减小时改向下淡入淡出
+      await wrapper.setProps({ value: 3190 })
       await nextTick()
-      await nextTick()
-      expect(units.style.transform).toContain('calc(-10 *')
-      expect(units.classList.contains('is-instant')).toBe(false)
+      const cellsDown = wrapper.findAll('.eb-statistic__cell')
+      expect(cellsDown[1].find('.eb-statistic__digit--in').classes()).toContain('is-down')
+      expect(cellsDown[3].find('.eb-statistic__digit--in').classes()).toContain('is-down')
       wrapper.unmount()
     } finally {
-      raf.mockRestore()
       vi.useRealTimers()
     }
   })
