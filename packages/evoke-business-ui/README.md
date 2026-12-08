@@ -1,6 +1,6 @@
 # @wil-works/evoke-business-ui
 
-面向中后台管理界面的 Vue 3 组件库：150+ 基础与业务组件（含应用壳、任务工作区、分列看板、上下文面板、筛选表单、数据表格、状态标签、双行单元格、详情描述、导入导出面板、审计时间线、列设置等），内置图标与明暗双主题。图表能力由独立包 `@wil-works/evoke-charts` 提供，两库样式已打通主题适配。
+面向中后台管理界面的 Vue 3 组件库：120+ 基础与业务组件（含应用壳、任务工作区、分列看板、上下文面板、筛选表单、数据表格、状态标签、双行单元格、详情描述、导入导出面板、审计时间线、列设置等），内置图标与明暗双主题。图表能力由独立包 `@wil-works/evoke-charts` 提供，两库样式已打通主题适配。
 
 [![npm](https://img.shields.io/npm/v/@wil-works/evoke-business-ui.svg)](https://www.npmjs.com/package/@wil-works/evoke-business-ui) · **在线文档**：[evoke-business-ui.wil-works.com](https://evoke-business-ui.wil-works.com)
 
@@ -113,7 +113,7 @@ document.documentElement.classList.add('eb-old-theme')
 - `EbInspector`：上下文面板。桌面停靠在内容区右侧，窄屏转为抽屉；Esc 关闭后焦点回到触发元素。
 - `EbWidget`：挂件卡。图标标题、可选说明与右上角的放大、更多，正文自行填充。
 - `EbBoard`：分列看板。列头与列体；窄屏自动折行显示。
-- `EbBoardCard`：看板卡片。编号与优先级、标题与补充信息、上级、截止、负责人与评论日期，点击即选中。
+- `EbBoardCard`：看板卡片。编号与优先级、标题与补充信息、上级、截止、负责人与评论日期；根节点为原生按钮，点击事件与选中态由业务控制。
 
 安装并引入 `@wil-works/evoke-business-ui/styles` 后直接可用，明暗主题与紧凑密度照常切换：
 

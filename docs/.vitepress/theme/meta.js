@@ -45,6 +45,23 @@ export const CATEGORIES = [
       { name: 'Scrollbar', zh: '滚动条', path: '/components/scrollbar' },
     ],
   },
+  /**
+   * 1.0 新增的组合组件。旧版存档站收录的是 0.x 已有的组件，这一组只在正式主站出现：
+   * 构建时整页排除（config.mts 的 srcExclude），导航、搜索与总览按 mainOnly 过滤。
+   */
+  {
+    name: '组合组件',
+    key: 'composition',
+    mainOnly: true,
+    components: [
+      { name: 'AppShell', zh: '应用壳', path: '/components/app-shell' },
+      { name: 'DataWorkspace', zh: '任务工作区', path: '/components/data-workspace' },
+      { name: 'Inspector', zh: '上下文面板', path: '/components/inspector' },
+      { name: 'Widget', zh: '挂件卡', path: '/components/widget' },
+      { name: 'Board', zh: '分列看板', path: '/components/board' },
+      { name: 'BoardCard', zh: '看板卡片', path: '/components/board-card' },
+    ],
+  },
   {
     name: '数据录入',
     key: 'input',
@@ -332,8 +349,37 @@ export const ALL_CHAT_PAGES = CHAT_NAV.flatMap((c) =>
 
 /** 扁平组件清单 */
 export const ALL_COMPONENTS = CATEGORIES.flatMap((c) =>
-  c.components.map((comp) => ({ ...comp, category: c.name })),
+  c.components.map((comp) => ({ ...comp, category: c.name, mainOnly: Boolean(c.mainOnly) })),
 )
+
+/** 只在正式主站出现的组件页（旧版存档站构建时整页排除） */
+export const MAIN_ONLY_COMPONENTS = ALL_COMPONENTS.filter((comp) => comp.mainOnly)
+
+/** 算作「组件」的条目：不含总览页与工具页；图标总览是 Icon 的浏览页，不算组件 */
+const isComponentEntry = (cat, comp) =>
+  cat.key !== 'overview' && cat.key !== 'utils' && comp.path !== '/components/icon-gallery'
+
+/** 移动端组件收在移动端分区，数组件时要并进来 */
+export const MOBILE_COMPONENT_COUNT = MOBILE_NAV.filter((cat) => cat.key.startsWith('mobile-comp')).reduce(
+  (n, cat) => n + cat.components.length,
+  0,
+)
+
+/** 某个分区里算作组件的条目数 */
+export const countCategoryComponents = (cat) =>
+  cat.components.filter((comp) => isComponentEntry(cat, comp)).length
+
+/** 一组分区里的组件数，加上移动端组件，就是对外的组件总数 */
+export function countComponents(categories) {
+  return categories.reduce((n, cat) => n + countCategoryComponents(cat), 0) + MOBILE_COMPONENT_COUNT
+}
+
+/**
+ * 对外的组件数：一种组件算一个，与 src/components 下的目录数一一对应
+ * （test/docs-component-count.test.js 守着这个等式）。
+ * 首页、组件总览页与 README 的组件数都以它为准。
+ */
+export const COMPONENT_COUNT = countComponents(CATEGORIES)
 
 /** 主题色与品牌 */
 export const BRAND = {

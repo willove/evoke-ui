@@ -1,10 +1,9 @@
 /**
  * 应用示例双版隔离清单（legacy / ng）
  *
- * 设计目标：
- * - 当前阶段：默认文档站消费 `legacy`，NG 独立站（`/ng/`）消费 `ng`（尚未迁移的示例自动回落到 `legacy`）。
- * - 未来迁移：当 NG 转正为 `main`、原 `main` 降级为 `old` 时，只需在 `docs/.vitepress/config.mts`
- *   反转 `EXAMPLE_EDITION` 一行映射即可全站切换，旧版源码与 NG 源码完全隔离，互不打包污染。
+ * - 正式主站（默认构建，`/`）：消费 `ng`（尚未迁移的示例自动回落到 `legacy`）。
+ * - 旧版存档站（`EB_DOCS_SITE=old`，`/old/`）：固定消费 `legacy`。
+ * - 映射关系在 `docs/.vitepress/config.mts` 中由 `EXAMPLE_EDITION` 控制，两套源码互不打包污染。
  */
 export const EXAMPLE_EDITIONS = {
   approval: {

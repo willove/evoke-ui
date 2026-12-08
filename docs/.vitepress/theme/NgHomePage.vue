@@ -61,7 +61,7 @@
 
           <div class="ng-hero__metrics" aria-label="组件库规模">
             <div class="ng-metric">
-              <strong>150+</strong>
+              <strong>{{ COMPONENT_COUNT }}</strong>
               <span>基础与业务组件</span>
             </div>
             <div class="ng-metric">
@@ -403,7 +403,7 @@
         <div class="ng-section__head">
           <h2>组件分区</h2>
           <a class="ng-section__link" :href="pageHref('/components/overview')" @click.prevent="go('/components/overview')">
-            全部 {{ totalDocPages }} 页
+            全部 {{ COMPONENT_COUNT }} 个
             <Icon name="arrow-right" :size="13" />
           </a>
         </div>
@@ -460,7 +460,7 @@ import { computed, reactive, ref } from 'vue'
 import { useRouter, withBase } from 'vitepress'
 import Icon from './Icon.vue'
 import { pageHref } from './pageHref.js'
-import { BRAND, CATEGORIES } from './meta.js'
+import { BRAND, CATEGORIES, COMPONENT_COUNT, countCategoryComponents } from './meta.js'
 
 const router = useRouter()
 const version = BRAND.version
@@ -579,14 +579,13 @@ async function copySnippet() {
   }
 }
 
-/* ── 分区目录（计数直接取自 meta.js；索引 4 保持 /components/table 以兼容跨站探针） ── */
-const totalDocPages = CATEGORIES.reduce((n, cat) => n + cat.components.length, 0)
+/* ── 分区目录（计数直接取自 meta.js，口径与组件总览页一致；索引 4 保持 /components/table 以兼容跨站探针） ── */
 const countOf = (...keys) =>
-  CATEGORIES.filter((cat) => keys.includes(cat.key)).reduce((n, cat) => n + cat.components.length, 0)
+  CATEGORIES.filter((cat) => keys.includes(cat.key)).reduce((n, cat) => n + countCategoryComponents(cat), 0)
 
 const directoryItems = [
-  { title: '组件总览', count: `${totalDocPages} 页`, desc: '按名称筛选、分类目录与平台兼容说明', path: '/components/overview' },
-  { title: '业务组件', count: `${countOf('business')} 个`, desc: '筛选表单、数据表格、审计时间线', path: '/components/search-filter' },
+  { title: '组件总览', count: `${COMPONENT_COUNT} 个`, desc: '按名称筛选、分类目录与平台兼容说明', path: '/components/overview' },
+  { title: '业务与组合', count: `${countOf('business', 'composition')} 个`, desc: '筛选表单、数据表格、应用壳、分列看板', path: '/components/search-filter' },
   { title: '通用与布局', count: `${countOf('general', 'layout')} 个`, desc: '按钮、卡片、应用框架、分隔面板', path: '/components/button' },
   { title: '数据录入', count: `${countOf('input')} 个`, desc: '表单、选择器、日期时间、上传', path: '/components/form' },
   { title: '数据展示', count: `${countOf('display')} 个`, desc: '表格、描述列表、树形、指标卡', path: '/components/table' },

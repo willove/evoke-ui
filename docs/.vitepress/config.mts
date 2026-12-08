@@ -5,6 +5,7 @@ import llmstxt from 'vitepress-plugin-llms'
 import { demoSourcePlugin } from './demo-source.mjs'
 import { resolveExamplePath } from './example-editions.mjs'
 import { withHtml } from './withHtml.mjs'
+import { MAIN_ONLY_COMPONENTS } from './theme/meta.js'
 import { getComponentEntries } from '../../packages/evoke-business-ui/scripts/component-entries.mjs'
 
 const pkgRoot = resolve(__dirname, '../../packages/evoke-business-ui')
@@ -130,8 +131,13 @@ export default defineConfig({
   /**
    * NG 的需求、设计与原型是内部工作稿，不进站点：既不生成页面，也不进 llms 汇总。
    * 其中指向 HTML 原型的链接按页面路由校验会判为死链并中断构建。
+   * 1.0 新增的组合组件只在正式主站出页；旧版存档站收录的是 0.x 已有的组件，
+   * 导航、搜索与总览页在主题里按同一个 mainOnly 标记过滤。
    */
-  srcExclude: ['ng/**'],
+  srcExclude: [
+    'ng/**',
+    ...(OLD_SITE ? MAIN_ONLY_COMPONENTS.map((comp) => `${comp.path.replace(/^\/+/, '')}.md`) : []),
+  ],
 
   vite: {
     // llms 汇总只出正式主站那一份

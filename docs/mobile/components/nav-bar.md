@@ -4,7 +4,7 @@
 触控热区不小于 44px。中后台内容页头（标题 + 副标题 + 操作区）见 PageHeader，
 二者一个面向 H5 导航、一个面向桌面文档流，不要混用。`fixed` 吸顶时自动吸收
 `env(safe-area-inset-top)`（刘海屏独立 PWA 生效，普通浏览器为 0），配
-`placeholder` 生成等高占位。与 evoke-ui 的 `EwNavBar` 同名同 API。
+`placeholder` 生成等高占位。与 evoke-ui 的 `EvNavBar` 同名同 API。
 
 ## 基础用法
 

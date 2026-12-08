@@ -1,0 +1,316 @@
+# DataWorkspace 任务工作区
+
+把中后台数据任务页收拢成一套固定结构：页头（标题、说明、成员/补充区、动作区）→ 挂件区 → 视图切换与筛选工具条 → 主内容区 → 右侧上下文面板，并内建了正常 / 加载 / 空数据 / 加载失败四种页面状态与批量选择条。
+
+组件只管结构、状态切换与面板让位，不接管业务请求。如果页面是标准的「查询表单 + 远程分页表格」，用 [TablePage](/components/table-page) 更省代码；需要同时排布挂件、视图切换（表格 / 看板）与右侧详情面板时，用 `DataWorkspace`。完整装配效果见[订单审批全屏示例](/examples/live/approval)。
+
+## 基础结构与卡片边框
+
+`framed` 会给主内容区包一层白底描边卡片，适合直接放表格（同时隐藏表格自带的第二条已选徽标，统一交给工作区的批量选择条）；如果主内容是本身带卡片的 [Board](/components/board)，保持默认的 `:framed="false"` 即可。
+
+<DemoBlock>
+  <eb-data-workspace
+    title="订单审批"
+    description="今日待处理 3 笔，其中 1 笔待风险核对。"
+    framed
+  >
+    <template #actions>
+      <eb-button @click="onExport">导出</eb-button>
+      <eb-button type="primary" @click="onCreate">新建订单</eb-button>
+    </template>
+    <template #views>
+      <eb-segmented v-model="basicView" :options="viewOptions" />
+    </template>
+    <template #filters>
+      <eb-input v-model="keyword" placeholder="搜索单号或客户" clearable style="width: 220px" />
+      <eb-select v-model="stageFilter" placeholder="全部阶段" clearable style="width: 140px">
+        <eb-option label="待审批" value="pending" />
+        <eb-option label="风险核对" value="risk" />
+        <eb-option label="已通过" value="approved" />
+      </eb-select>
+    </template>
+    <eb-data-table
+      :data="filteredBasicRows"
+      :columns="[
+        { prop: 'id', label: '单号', width: 136 },
+        { prop: 'customer', label: '客户' },
+        { prop: 'stage', label: '阶段', width: 100 },
+        { prop: 'amount', label: '金额', align: 'right', width: 110 },
+      ]"
+    />
+  </eb-data-workspace>
+</DemoBlock>
+
+## 挂件区与单列放大
+
+放进 `#widgets` 的 [Widget](/components/widget) 会等宽并排成一行，行高固定；给单个挂件加 `class="is-wide"` 可跨两格。当某个挂件触发放大时，把 `widgets-expanded` 设为 `true`，挂件区会切到单列并增高行高（360px）；容器宽 ≤ 859px 时挂件区会自动折成 3 列，`is-wide` 独占一行。
+
+<DemoBlock>
+  <eb-data-workspace
+    title="本周汇总"
+    :widgets-expanded="expandedKey !== ''"
+    :stacked="stackOn"
+  >
+    <template #actions>
+      <eb-button @click="stackOn = !stackOn">{{ stackOn ? '关闭叠纸边' : '开启叠纸边' }}</eb-button>
+    </template>
+    <template #widgets>
+      <eb-widget
+        v-if="!expandedKey || expandedKey === 'pending'"
+        title="待审批"
+        icon="file-list"
+        expandable
+        :expanded="expandedKey === 'pending'"
+        @expand="toggleWidget('pending')"
+      >
+        <div class="eb-ng-widget__metric">
+          <span class="eb-ng-widget__value">12</span><span class="eb-ng-widget__unit">笔</span>
+        </div>
+        <span class="eb-ng-widget__trend is-bad">其中 2 笔待风险核对</span>
+      </eb-widget>
+      <eb-widget
+        v-if="!expandedKey || expandedKey === 'sla'"
+        title="平均耗时"
+        caption="近 7 日"
+        icon="clock"
+        expandable
+        :expanded="expandedKey === 'sla'"
+        @expand="toggleWidget('sla')"
+      >
+        <div class="eb-ng-widget__metric">
+          <span class="eb-ng-widget__value">2.4</span><span class="eb-ng-widget__unit">小时</span>
+        </div>
+        <span class="eb-ng-widget__trend is-good">较上周缩短 18%</span>
+      </eb-widget>
+      <eb-widget
+        v-if="!expandedKey || expandedKey === 'done'"
+        title="已通过"
+        caption="本周"
+        icon="check-circle"
+        expandable
+        :expanded="expandedKey === 'done'"
+        @expand="toggleWidget('done')"
+      >
+        <div class="eb-ng-widget__metric">
+          <span class="eb-ng-widget__value">34</span><span class="eb-ng-widget__unit">笔</span>
+        </div>
+        <span class="eb-ng-widget__trend is-up">通过率 94.4%</span>
+      </eb-widget>
+      <eb-widget
+        v-if="!expandedKey || expandedKey === 'amount'"
+        class="is-wide"
+        title="审批金额"
+        caption="本月累计"
+        icon="bar-chart-h"
+        expandable
+        :expanded="expandedKey === 'amount'"
+        @expand="toggleWidget('amount')"
+      >
+        <div class="eb-ng-widget__metric">
+          <span class="eb-ng-widget__value">¥48.6</span><span class="eb-ng-widget__unit">万</span>
+        </div>
+        <span class="eb-ng-widget__trend is-up">较上月 +14.2%<span class="eb-ng-widget__trend-period"> · 已通过 34 笔</span></span>
+      </eb-widget>
+    </template>
+    <p style="margin: 0; font-size: 13px; color: var(--eb-ng-text-secondary)">点击任一挂件右上角的放大图标可查看单列放大效果。</p>
+  </eb-data-workspace>
+</DemoBlock>
+
+## 四种页面状态
+
+通过 `state` 在 `default`、`loading`、`empty`、`error` 之间切换。离开 `default` 时，已经打开的上下文面板会自动收起，避免空页或错误页还挂着旧详情；`error` 态自带「重新加载」按钮，点击触发 `retry` 事件。
+
+<DemoBlock>
+  <div style="margin-bottom: 12px">
+    <eb-segmented v-model="wsState" :options="stateOptions" />
+  </div>
+  <eb-data-workspace
+    title="客户合同"
+    description="切换上方分段器可预览内建的加载、空态与失败占位。"
+    :state="wsState"
+    framed
+    @retry="onRetry"
+  >
+    <template #empty-actions>
+      <eb-button type="primary" @click="wsState = 'default'">恢复演示数据</eb-button>
+    </template>
+    <eb-data-table
+      :data="stateRows"
+      :columns="[
+        { prop: 'id', label: '合同号', width: 130 },
+        { prop: 'customer', label: '签署方' },
+        { prop: 'due', label: '到期日', width: 110 },
+      ]"
+    />
+  </eb-data-workspace>
+</DemoBlock>
+
+## 批量选择条与上下文面板
+
+传入 `selection-count > 0` 会在主内容顶部展示批量选择条，默认提供「取消选择」按钮（触发 `clear-selection`），也可通过 `#selection-actions` 放入批量操作。提供 `#inspector` 插槽后，通过组件实例的 `openInspector()` / `closeInspector()` 控制右侧详情面板：桌面宽屏（≥ 1221px）面板停靠在右侧，工作区内容自动向左让出空间；窄屏（≤ 1220px）面板自动转为模态抽屉。
+
+<DemoBlock>
+  <div style="position: relative; transform: translateZ(0); min-height: 360px; overflow: hidden; --eb-ng-shell-gap: 0px; --eb-ng-header-h: 0px; --eb-ng-content-pad: 12px; --eb-ng-content-pad-x: 12px; --eb-ng-inspector-w: 280px">
+    <eb-data-workspace
+      ref="inspectWsRef"
+      title="待办订单"
+      framed
+      :selection-count="selectedIds.length"
+      :inspector-title="activeRow?.customer || ''"
+      :inspector-subtitle="activeRow?.id || ''"
+      @clear-selection="selectedIds = []"
+      @inspector-close="activeRow = null"
+    >
+      <template #selection-actions>
+        <eb-button size="small" type="primary" @click="batchApprove">批量通过</eb-button>
+        <eb-button size="small" @click="selectedIds = []">取消选择</eb-button>
+      </template>
+      <eb-data-table
+        :data="inspectRows"
+        :columns="[
+          { prop: 'id', label: '单号', width: 136 },
+          { prop: 'customer', label: '客户' },
+          { prop: 'amount', label: '金额', align: 'right', width: 100 },
+        ]"
+      >
+        <template #operations="{ row }">
+          <eb-button text type="primary" size="small" @click="inspectOrder(row)">查看</eb-button>
+          <eb-button text size="small" @click="togglePick(row.id)">{{ selectedIds.includes(row.id) ? '取消' : '勾选' }}</eb-button>
+        </template>
+      </eb-data-table>
+      <template #inspector>
+        <div v-if="activeRow" style="display: flex; flex-direction: column; gap: 10px; font-size: 13px">
+          <div><strong>单号：</strong>{{ activeRow.id }}</div>
+          <div><strong>客户：</strong>{{ activeRow.customer }}</div>
+          <div><strong>金额：</strong>{{ activeRow.amount }}</div>
+          <div><strong>负责人：</strong>{{ activeRow.owner }}</div>
+        </div>
+      </template>
+      <template #inspector-footer="{ close }">
+        <eb-button @click="close">关闭</eb-button>
+        <eb-button type="primary" @click="approveOne(close)">通过</eb-button>
+      </template>
+    </eb-data-workspace>
+  </div>
+</DemoBlock>
+
+## API
+
+<ApiTable title="DataWorkspace Props" :rows="[
+  { name: 'title', desc: '页头主标题', type: 'string', default: '空字符串' },
+  { name: 'description', desc: '页头标题下方的辅助说明', type: 'string', default: '空字符串' },
+  { name: 'state', desc: '页面状态：default / loading / empty / error', type: 'string', default: 'default' },
+  { name: 'framed', desc: '主内容区是否包一层白底卡片边框（表格建议开启，看板保持关闭）', type: 'boolean', default: 'false' },
+  { name: 'widgets-expanded', desc: '挂件区是否切为单列放大态（行高变为 360px）', type: 'boolean', default: 'false' },
+  { name: 'stacked', desc: '统一开启挂件区与看板卡片的叠纸边，单卡可通过自身 stacked 覆盖', type: 'boolean', default: 'false' },
+  { name: 'inspector-title', desc: '内置上下文面板标题', type: 'string', default: '空字符串' },
+  { name: 'inspector-subtitle', desc: '内置上下文面板副标题', type: 'string', default: '空字符串' },
+  { name: 'selection-count', desc: '当前勾选数量，大于 0 时在主内容顶部展示批量选择条', type: 'number', default: '0' },
+]" />
+
+<ApiTable title="DataWorkspace Slots" :rows="[
+  { name: 'default', desc: '主内容区（state 为 default 时渲染）', type: '—', default: '—' },
+  { name: 'aside', desc: '页头标题右侧、动作区左侧的补充区（如成员头像组）', type: '—', default: '—' },
+  { name: 'actions', desc: '页头最右侧操作按钮区', type: '—', default: '—' },
+  { name: 'widgets', desc: '指标与图表挂件区，子项加 is-wide 类名可跨两格', type: '—', default: '—' },
+  { name: 'views', desc: '工具条左侧的视图切换控件（如 Segmented）', type: '—', default: '—' },
+  { name: 'views-actions', desc: '工具条右侧的辅助图标按钮', type: '—', default: '—' },
+  { name: 'filters', desc: '视图工具条下方的筛选控件行，自动折行', type: '—', default: '—' },
+  { name: 'selection-actions', desc: '批量选择条右侧按钮，不传时默认显示「取消选择」', type: '—', default: '—' },
+  { name: 'loading / empty / error', desc: '分别覆盖加载中、空数据与加载失败的默认占位', type: '—', default: '—' },
+  { name: 'empty-actions', desc: '默认空数据占位下方的操作按钮区', type: '—', default: '—' },
+  { name: 'inspector-header / inspector / inspector-footer', desc: '内置上下文面板的头部、正文与底栏，作用域 { close }', type: '{ close: () => void }', default: '—' },
+]" />
+
+<ApiTable title="DataWorkspace Events" :rows="[
+  { name: 'retry', desc: '点击默认加载失败占位中的「重新加载」触发', type: '() => void', default: '—' },
+  { name: 'clear-selection', desc: '点击默认批量选择条中的「取消选择」触发', type: '() => void', default: '—' },
+  { name: 'inspector-close', desc: '内置上下文面板关闭时触发', type: '() => void', default: '—' },
+]" />
+
+<ApiTable title="DataWorkspace Expose" :rows="[
+  { name: 'openInspector', desc: '打开内置上下文面板（仅 state 为 default 时生效）', type: '() => void', default: '—' },
+  { name: 'closeInspector', desc: '关闭内置上下文面板', type: '() => void', default: '—' },
+  { name: 'inspectorOpen', desc: '面板当前是否展开的响应式布尔值', type: 'Ref<boolean>', default: '—' },
+]" />
+
+<script setup>
+import { computed, ref } from 'vue'
+import { EbMessage } from '@wil-works/evoke-business-ui'
+
+const basicView = ref('table')
+const viewOptions = [
+  { label: '表格', value: 'table' },
+  { label: '看板', value: 'board' },
+]
+const keyword = ref('')
+const stageFilter = ref('')
+const basicRows = [
+  { id: 'EB-2026-1206', customer: '云杉科技', stage: '待审批', stageKey: 'pending', amount: '¥12,800' },
+  { id: 'EB-2026-1205', customer: '山海智能', stage: '风险核对', stageKey: 'risk', amount: '¥8,650' },
+  { id: 'EB-2026-1204', customer: '拾光文化', stage: '待审批', stageKey: 'pending', amount: '¥4,200' },
+  { id: 'EB-2026-1203', customer: '北辰物流', stage: '已通过', stageKey: 'approved', amount: '¥23,600' },
+]
+const filteredBasicRows = computed(() =>
+  basicRows.filter((r) => {
+    const kw = keyword.value.trim()
+    if (kw && !r.id.includes(kw) && !r.customer.includes(kw)) return false
+    if (stageFilter.value && r.stageKey !== stageFilter.value) return false
+    return true
+  }),
+)
+
+const expandedKey = ref('')
+const stackOn = ref(false)
+function toggleWidget(key) {
+  expandedKey.value = expandedKey.value === key ? '' : key
+}
+
+const wsState = ref('default')
+const stateOptions = [
+  { label: '正常', value: 'default' },
+  { label: '加载中', value: 'loading' },
+  { label: '空数据', value: 'empty' },
+  { label: '加载失败', value: 'error' },
+]
+const stateRows = [
+  { id: 'HT-2026-081', customer: '云杉科技', due: '2026-12-31' },
+  { id: 'HT-2026-082', customer: '北辰物流', due: '2027-03-15' },
+]
+function onRetry() {
+  wsState.value = 'default'
+  EbMessage.success('已重新加载数据')
+}
+
+const inspectWsRef = ref(null)
+const selectedIds = ref([])
+const activeRow = ref(null)
+const inspectRows = [
+  { id: 'EB-2026-1206', customer: '云杉科技', owner: '蒋老师', amount: '¥12,800' },
+  { id: 'EB-2026-1205', customer: '山海智能', owner: '周宁', amount: '¥8,650' },
+  { id: 'EB-2026-1204', customer: '拾光文化', owner: '周宁', amount: '¥4,200' },
+]
+function inspectOrder(row) {
+  activeRow.value = row
+  inspectWsRef.value?.openInspector()
+}
+function togglePick(id) {
+  selectedIds.value = selectedIds.value.includes(id)
+    ? selectedIds.value.filter((item) => item !== id)
+    : [...selectedIds.value, id]
+}
+function batchApprove() {
+  EbMessage.success(`已批量通过 ${selectedIds.value.length} 笔订单`)
+  selectedIds.value = []
+}
+function approveOne(close) {
+  EbMessage.success(`订单 ${activeRow.value?.id} 已通过`)
+  close()
+}
+function onExport() {
+  EbMessage.info('已导出当前筛选结果')
+}
+function onCreate() {
+  EbMessage.success('点击了「新建订单」')
+}
+</script>

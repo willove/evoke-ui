@@ -10,7 +10,7 @@
 | `EbDataWorkspace` | composition | proposed | 组织页头、挂件区、视图切换、筛选、选择、主内容和 Inspector，统一任务页结构。桌面宽度下 Inspector 停靠在右侧，页头到主内容整体让位重排。 |
 | `EbInspector` | composition | proposed | 承载当前项上下文，桌面停靠在内容区右侧，窄屏转为抽屉。 |
 | `EbWidget` | composition | proposed | 任务页挂件卡：图标标题、可选说明与右上角工具位，正文由使用方填充。 |
-| `EbBoard` | composition | proposed | 按阶段分列的任务看板：列头、列体，以及窄容器下的整列横向滚动。每排列得下几列由容器宽度决定，放不下的列整列滚入视野。 |
+| `EbBoard` | composition | proposed | 按阶段分列的任务看板：列头、列体，以及窄容器下按容器宽度自动折行。每排列数由容器宽度决定，超出自动换行排布，无需横向拖拽。 |
 | `EbBoardCard` | composition | proposed | 看板卡片：编号与优先级、标题与补充信息、上级、截止、负责人与评论日期，一张卡讲清一件事。 |
 | `EbCommandPalette` | navigation | stable | 通过键盘检索和执行页面命令。 |
 | `EbDataTable` | data | stable | 展示高密度业务数据，处理选择、排序、分页与行操作。 |
@@ -84,11 +84,11 @@
 
 ### EbBoard
 
-- 用途：按阶段分列的任务看板：列头、列体，以及窄容器下的整列横向滚动。每排列得下几列由容器宽度决定，放不下的列整列滚入视野。
+- 用途：按阶段分列的任务看板：列头、列体，以及窄容器下按容器宽度自动折行。每排列数由容器宽度决定，超出自动换行排布，无需横向拖拽。
 - 适用：任务按阶段或归属流转；需要同屏比较各列数量与内容
 - 不适用：列数少于两个；需要精确对齐数值的比较
 - 槽位：`column-header`、`default`
-- 状态：default、stacked、scrolling、empty-column
+- 状态：default、stacked、wrapping、empty-column
 - 令牌：`--eb-ng-surface-subtle`、`--eb-ng-surface-hover`、`--eb-ng-radius-panel`、`--eb-ng-radius-small`、`--eb-ng-stack-h`
 - 禁止：看板列内放置非卡片内容；把拖拽与数据逻辑写进看板骨架；窄容器下压扁卡片；让半截列留在视野里
 

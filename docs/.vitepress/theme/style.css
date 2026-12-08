@@ -508,7 +508,7 @@ body.eb-scroll-locked .bd-header {
 .bd-doc {
   max-width: 860px;
 }
-.bd-doc h1 {
+.bd-doc h1:where(:not([class*='eb-'])) {
   margin: 0 0 6px;
   font-size: 28px;
   font-weight: 600;
@@ -519,19 +519,19 @@ body.eb-scroll-locked .bd-header {
   font-size: 14px;
   color: var(--bd-text-tertiary);
 }
-.bd-doc h2 {
+.bd-doc h2:where(:not([class*='eb-'])) {
   margin: 40px 0 16px;
   padding-bottom: 10px;
   border-bottom: 1px solid var(--bd-border-light);
   font-size: 20px;
   font-weight: 600;
 }
-.bd-doc h3 {
+.bd-doc h3:where(:not([class*='eb-'])) {
   margin: 28px 0 12px;
   font-size: 16px;
   font-weight: 600;
 }
-.bd-doc p {
+.bd-doc p:where(:not([class*='eb-'])) {
   margin: 0 0 14px;
   font-size: 14px;
   line-height: 1.8;

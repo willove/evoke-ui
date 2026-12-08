@@ -380,7 +380,7 @@ function storyFade(p, a, b) {
 </div>
 
 <div class="home-sibling-band">
-  <EvSection eyebrow="sibling" title="做中后台管理系统？" description="看看同族的姊妹库 Evoke Business UI：150+ 中后台组件、8 个业务场景组件与 20+ 种 Canvas 自绘图表，与 Evoke UI 同一设计血统。" align="center">
+  <EvSection eyebrow="sibling" title="做中后台管理系统？" description="看看同族的姊妹库 Evoke Business UI：120+ 中后台组件与 29 种 Canvas 自绘图表，与 Evoke UI 同一设计血统。" align="center">
     <EvButton variant="outline" icon-right="arrow-right" href="https://evoke-business-ui.wil-works.com" target="_blank" rel="noopener">访问 Evoke Business UI 文档</EvButton>
   </EvSection>
 </div>

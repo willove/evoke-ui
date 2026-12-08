@@ -25,7 +25,7 @@ const releases = [
     title: 'v1.0 正式版：NG 外观成为默认主题，原版降级为 old',
     latest: true,
     bullets: [
-      'NG 设计体系转正为 1.0 默认外观：引入 @wil-works/evoke-business-ui/styles 即生效，石墨黑主按钮、靛蓝强调色、收紧的圆角与描边层级、明暗双色全量覆盖 150+ 组件；如需保留 0.x 旧版外观，在 <html> 添加 eb-old-theme 类即可完整退回',
+      'NG 设计体系转正为 1.0 默认外观：引入 @wil-works/evoke-business-ui/styles 即生效，石墨黑主按钮、靛蓝强调色、收紧的圆角与描边层级、明暗双色覆盖全部组件；如需保留 0.x 旧版外观，在 <html> 添加 eb-old-theme 类即可完整退回',
       '新增六个中后台组合骨架组件：EbAppShell、EbDataWorkspace、EbInspector、EbWidget、EbBoard、EbBoardCard，支持窄屏自动折行、停靠上下文面板、可选叠纸外观（setStacked）与机器可读组件契约',
       '大版本历史负债清理：移除废弃别名与旧兼容属性（EbListy、EvChart 双注册、EbLoading.fullscreen、EbMessage/EbNotify.closeAll、Pagination/Tabs/Table/Checkbox/Link/Tree/Icon/Carousel 等旧接口），全站水合告警清零',
       '多轮交互与细节修复：Table 普通对象勾选高亮、DataTable 默认操作列 136px、Textarea 涟漪外包、Select/DatePicker 移动端底部面板 appendToBody 与退出交互、Drawer 默认外框与遮罩虚化、AppLayout/Menu 窄屏抽屉展开与桌面折叠对齐',

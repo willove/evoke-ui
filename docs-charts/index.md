@@ -79,7 +79,7 @@ layout: home
         <span class="cd-sibcard__tag">中后台 UI 框架</span>
       </div>
       <strong class="cd-sibcard__name">Evoke Business UI</strong>
-      <p class="cd-sibcard__desc">搭中后台管理界面：150+ 通用与业务组件，内嵌同一图表引擎（&lt;eb-chart&gt;），主题与暗色自动跟随组件库。</p>
+      <p class="cd-sibcard__desc">搭中后台管理界面：120+ 通用与业务组件，内嵌同一图表引擎（&lt;eb-chart&gt;），主题与暗色自动跟随组件库。</p>
       <span class="cd-sibcard__link">访问 Business UI 文档 <CdIcon name="arrow-right" :size="13" /></span>
     </a>
   </div>

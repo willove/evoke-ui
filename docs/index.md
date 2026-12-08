@@ -20,7 +20,7 @@ layout: home
     <a class="bd-hero__btn bd-hero__btn--ghost" href="/examples/live/dashboard">在线示例中心</a>
   </div>
   <div class="bd-hero__stats">
-    <div class="bd-hero__stat"><strong>145+</strong><span>通用与业务组件</span></div>
+    <div class="bd-hero__stat"><strong>115</strong><span>通用与业务组件</span></div>
     <div class="bd-hero__stat"><strong>29</strong><span>图表类型（Canvas 自绘）</span></div>
     <div class="bd-hero__stat"><strong>9 套</strong><span>场景示例工程</span></div>
     <div class="bd-hero__stat"><strong>441</strong><span>内置图标（可按需扩展）</span></div>
@@ -73,7 +73,7 @@ layout: home
 <div class="bd-banner">
   <div class="bd-banner__text">
     <h3>全屏示例中心</h3>
-    <p>工作台、CRUD 列表、分步表单、订单详情、项目协作、报销审批、知识库、移动端 H5——八个场景在线运行，无需本地启动任何工程。</p>
+    <p>工作台、CRUD 列表、分步表单、订单详情、项目协作、报销审批、知识库、AI 运营助手、移动端 H5——九个场景在线运行，无需本地启动任何工程。</p>
   </div>
   <a class="bd-banner__btn" href="/examples/live/dashboard">立即体验</a>
 </div>
@@ -103,7 +103,7 @@ layout: home
 </div>
 
 <div class="bd-quickstart">
-  <h2>30 秒上手</h2>
+  <h2>快速上手</h2>
   <h3>1. 安装</h3>
 
 ```bash
