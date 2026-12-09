@@ -484,7 +484,7 @@ charts 站的基线数随批次变化：14（现在）→ 16（第 6 批）→ 1
 | 业务文档站挂件组件页的示例直接写了图表色值 | `docs/components/widget.md:143-144` | 第 5 批 |
 | 示例工程读图表包的 `dist/`，文档站读 `src/` | `examples/ebui-example-dashboard/vite.config.js:17-30` | 不改。改了图表库源码、又要在示例工程里看到效果时，先重建图表包 |
 | 文档站重启后仍返回旧页面 | `vitepress preview` 把压缩后的页面缓存在内存里 | 重建后重启预览服务器再验 |
-| 末位 x 轴标签居中画在最后一个数据点上、不夹取，右留白小于标签半宽时末字被裁（预设右 16 时最多约 1.4px） | `src/renderer/axes.js:196` | 图表库给首末类目标签加画布夹取，另开小批 |
+| ~~末位 x 轴标签居中画在最后一个数据点上、不夹取~~ | `src/renderer/axes.js` | 已完成：首末类目标签画布夹取（留 2px），DESIGN §4 立标准，2026-12-10 小批落地 |
 | 默认外观下换主色，图表第 1 系列不再跟随主色（绑定把系列槽常供，`types.js:46` 槽 1 回退主色的路径不再触发） | `docs/guide/theming.md:25`、`:149`、`docs/components/config-provider.md:171`、业务库 `src/utils/theme.ts:13`、`src/components/config-provider/index.vue:35`、`docs-charts/guide/theme.md:44`、`guide/palette.md:3` 七处仍写「换主色图表跟随」 | 第 5 批统一改为「配色以色系为准」的说法（与已定决策 8.1.11 一致），不改代码 |
 
 ## 7. 回归命令
