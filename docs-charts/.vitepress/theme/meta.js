@@ -152,6 +152,26 @@ export const THREED_NAV = [
   },
 ]
 
+/** NG 档篇章导航 — 侧栏在 /ng 路由下展示 */
+export const NG_NAV = [
+  {
+    name: 'NG',
+    key: 'ng-basics',
+    components: [
+      { name: 'NG 档总览', zh: '', path: '/ng/' },
+    ],
+  },
+  {
+    name: '规划文档',
+    key: 'ng-docs',
+    components: [
+      { name: '需求', zh: '', path: '/ng/requirements' },
+      { name: '设计', zh: '', path: '/ng/design' },
+      { name: '迁移计划', zh: '', path: '/ng/migration' },
+    ],
+  },
+]
+
 /** 扁平指南清单（搜索用） */
 export const ALL_GUIDE_PAGES = GUIDE_NAV.flatMap((c) =>
   c.components.map((comp) => ({ ...comp, category: '指南' })),
@@ -165,6 +185,11 @@ export const ALL_CHART_PAGES = CHART_NAV.flatMap((c) =>
 /** 扁平三维篇章清单（搜索用） */
 export const ALL_THREED_PAGES = THREED_NAV.flatMap((c) =>
   c.components.map((comp) => ({ ...comp, category: '三维' })),
+)
+
+/** 扁平 NG 篇章清单（搜索用） */
+export const ALL_NG_PAGES = NG_NAV.flatMap((c) =>
+  c.components.map((comp) => ({ ...comp, category: 'NG' })),
 )
 
 /** 扁平案例清单（搜索用） */

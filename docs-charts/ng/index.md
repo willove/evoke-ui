@@ -46,59 +46,24 @@ const NG_SLOTS = [
 
 ## 效果
 
-下面两张图用上表的取值画出，三个系列取前三槽。
+下面的图用 `palette: 'ng'` 画出，随站点的明暗切换取色，三个系列取前三槽。
 
 <DemoBlock>
-  <div class="demo-row">
-    <div style="flex: 1 1 300px; min-width: 0; border: 1px solid #e4e4e9; border-radius: 8px; overflow: hidden;">
-      <ev-chart
-        :options="{
-          type: 'line',
-          title: '浅色',
-          smooth: true,
-          labels: ['周一', '周二', '周三', '周四', '周五', '周六', '周日'],
-          series: [
-            { name: '小程序', data: [312, 334, 301, 378, 390, 432, 418] },
-            { name: '门店', data: [268, 251, 279, 265, 301, 312, 298] },
-            { name: '直播', data: [96, 142, 120, 175, 163, 210, 236] }
-          ],
-          theme: {
-            backgroundColor: '#FFFFFF',
-            textColor: '#1A1A1C',
-            textColorSecondary: '#6B6B71',
-            gridColor: '#E6E6EC',
-            borderColor: '#E4E4E9',
-            colors: ['#5A5BDC', '#F28A2E', '#11A4BC']
-          }
-        }"
-        :height="250"
-      />
-    </div>
-    <div style="flex: 1 1 300px; min-width: 0; border: 1px solid #2d2d32; border-radius: 8px; overflow: hidden;">
-      <ev-chart
-        :options="{
-          type: 'line',
-          title: '暗色',
-          smooth: true,
-          labels: ['周一', '周二', '周三', '周四', '周五', '周六', '周日'],
-          series: [
-            { name: '小程序', data: [312, 334, 301, 378, 390, 432, 418] },
-            { name: '门店', data: [268, 251, 279, 265, 301, 312, 298] },
-            { name: '直播', data: [96, 142, 120, 175, 163, 210, 236] }
-          ],
-          theme: {
-            backgroundColor: '#222124',
-            textColor: '#F5F5F6',
-            textColorSecondary: '#A6A7AB',
-            gridColor: '#2D2D32',
-            borderColor: '#2D2D32',
-            colors: ['#7C7CF2', '#F59A4A', '#2FB6CC']
-          }
-        }"
-        :height="250"
-      />
-    </div>
-  </div>
+  <ev-chart
+    :options="{
+      type: 'line',
+      title: '近一周访问与转化',
+      smooth: true,
+      labels: ['周一', '周二', '周三', '周四', '周五', '周六', '周日'],
+      series: [
+        { name: '访问量', data: [312, 334, 301, 378, 390, 432, 418] },
+        { name: '转化数', data: [268, 251, 279, 265, 301, 312, 298] },
+        { name: '成交额（万元）', data: [96, 142, 120, 175, 163, 210, 236] }
+      ],
+      palette: 'ng'
+    }"
+    :height="250"
+  />
 </DemoBlock>
 
 ## 用法

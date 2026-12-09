@@ -47,6 +47,8 @@
 
 不想跟随宿主主题时，`options.palette` 一键应用内置色系——应用后这张图的系列色不再读令牌，换肤、换主色都不影响。八套现代色系与一键试色见[主题配色](/guide/palette)。
 
+NG 外观（Evoke Business UI 1.0 默认）下，tooltip 自动换成不描边、面板圆角与面板投影——宿主按钩子类 `ec-tooltip` 覆写，图表库自身样式不变。
+
 ## 相关
 
 - 令牌的完整清单与暗色示例值：evoke-ui 的 [主题与颜色](https://evoke-ui.wil-works.com/utils/theme-color)

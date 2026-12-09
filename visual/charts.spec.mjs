@@ -19,9 +19,11 @@ const PAGES = [
   ['3d-bar3d', '/3d/bar3d'],
   ['3d-surface3d', '/3d/surface3d'],
   ['3d-pie3d', '/3d/pie3d'],
+  ['ng-index', '/ng/'],
 ]
 
 const DARK_PAGES = [
+  ['ng-index', '/ng/'],
   ['chart-line', '/chart/line'],
   ['example-dashboard', '/examples/dashboard'],
   ['3d-bar3d', '/3d/bar3d'],
