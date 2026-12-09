@@ -118,6 +118,14 @@ export const chartOptionsSchema = {
         grid: {
           type: "object",
           properties: { show: { type: "boolean" }, style: { type: "string", enum: ["solid", "dashed"] } }
+        },
+        axisLine: {
+          type: "object",
+          properties: { show: { type: "boolean" }, color: { type: "string" }, width: { type: "number" } }
+        },
+        axisTick: {
+          type: "object",
+          properties: { show: { type: "boolean" }, length: { type: "number" } }
         }
       }
     },
@@ -134,6 +142,14 @@ export const chartOptionsSchema = {
         grid: {
           type: "object",
           properties: { show: { type: "boolean" }, style: { type: "string", enum: ["solid", "dashed"] } }
+        },
+        axisLine: {
+          type: "object",
+          properties: { show: { type: "boolean" }, color: { type: "string" }, width: { type: "number" } }
+        },
+        axisTick: {
+          type: "object",
+          properties: { show: { type: "boolean" }, length: { type: "number" } }
         }
       }
     },

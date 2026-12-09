@@ -108,6 +108,19 @@ export const SPEC_EXAMPLES = [
       pointLabels: true,
     },
   },
+  {
+    requirement: "看板挂件里放一条近 7 天成交额的迷你趋势",
+    spec: {
+      type: "line",
+      labels: ["周一", "周二", "周三", "周四", "周五", "周六", "周日"],
+      series: [{ name: "成交额", data: [320, 356, 401, 388, 520, 560, 610] }],
+      padding: { top: 8, right: 16, bottom: 24, left: 28 },
+      legend: { show: false },
+      animation: { enabled: false },
+      theme: { backgroundColor: "transparent" },
+      yAxis: { ticks: 3, axisLine: { show: false }, grid: { style: "dashed" } },
+    },
+  },
 ];
 
 export function formatExamples(maxCount = SPEC_EXAMPLES.length) {

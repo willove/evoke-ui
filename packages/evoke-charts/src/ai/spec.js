@@ -5,6 +5,7 @@ import { chartOptionsSchema } from "../schema";
 import { maxOf, minOf } from "../extent";
 import { parseDataTable, inferColumns, distinctCount } from "./table";
 import { planThreed } from "./threed";
+import { ngWidgetOptions } from "../presets";
 
 const INTENT_KEYWORDS = {
   trend: ["趋势", "走势", "变化", "随时间", "增长", "trend"],
@@ -76,7 +77,7 @@ function buildNarrative(spec, labels, seriesList) {
 }
 
 // 生成结果：{ spec, report }；spec 为 null 表示数据不可用，report 说明缘由
-export function generateChartSpec(data, hint = {}) {
+function generateSpecCore(data, hint = {}) {
   const table = parseDataTable(data);
   if (!table) {
     return {
@@ -262,6 +263,14 @@ export const SPEC_RULES = [
   "折线增强：多系列面积构成用 stackAreas: true，阶梯走势用 step: true，null 断点需跨接用 connectNulls: true，逐点标值用 showValues，阈值参考线用 markLines，事件区间强调用 markAreas",
   "瀑布图合计列用 waterfall.totalIndices 标记；漏斗尾段压缩用 funnelMinRatio；饼图环形化用 type: 'doughnut' 配 innerRadius",
   "叙述注解 annotations 单图不超过 3 处，emphasis 焦点最多 1 个系列",
+  "挂件小图（指标卡趋势、看板部件）用 ngWidgetOptions(options) 包装或按其预设手写：留白 8/16/24/28、yAxis 3 档刻度 + 虚线网格 + 不画 y 轴线、legend 关、animation 关、theme.backgroundColor 'transparent'；horizontal-bar 的数值轴在 x，轴设置落 xAxis；sparkline 不写 padding",
   "不使用 schema 之外的字段",
   `支持的图表类型：${chartOptionsSchema.properties.type.enum.join(" / ")}`,
 ];
+
+// 生成入口：hint.profile 为 "ng-widget" 时对产出的二维 spec 套挂件预设（NG 档挂件）
+export function generateChartSpec(data, hint = {}) {
+  const { spec, report } = generateSpecCore(data, hint);
+  if (!spec || hint.profile !== "ng-widget" || /3d$/.test(String(spec.type))) return { spec, report };
+  return { spec: ngWidgetOptions(spec), report };
+}

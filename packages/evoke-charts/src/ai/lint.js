@@ -8,6 +8,8 @@ import { renderChart, createSvgRecorder, estimateTextWidth, getTheme } from "../
 import { maxOf } from "../extent";
 
 const DEFAULT_SIZE = { width: 800, height: 450 };
+// 挂件预设（ng-widget profile）按看板挂件的实际尺寸做无头渲染
+const WIDGET_SIZE = { width: 320, height: 120 };
 
 function checkTextOverflow(svg, width, height) {
   const issues = [];
@@ -135,7 +137,7 @@ export function lintChartSpec(spec, opts = {}) {
 
   // 4. 柱状类目拥挤：单系列且类目名均宽超出每档空间 → 自动改横向条形
   if (fixed.type === "bar" && Array.isArray(fixed.series) && fixed.series.length === 1 && Array.isArray(fixed.labels)) {
-    const width = opts.width ?? DEFAULT_SIZE.width;
+    const width = opts.width ?? (opts.profile === "ng-widget" ? WIDGET_SIZE.width : DEFAULT_SIZE.width);
     const labels = fixed.labels.map(String);
     const maxLabelWidth = maxOf(labels.map((l) => estimateTextWidth(l, 12)), 0);
     const slots = Math.max(1, (width - 80) / Math.max(1, labels.length));
@@ -148,8 +150,8 @@ export function lintChartSpec(spec, opts = {}) {
   // 5. 无头渲染：文本越界检查（无 DOM 环境时跳过）
   if (typeof document !== "undefined" && fixed.type) {
     try {
-      const width = opts.width ?? DEFAULT_SIZE.width;
-      const height = opts.height ?? DEFAULT_SIZE.height;
+      const width = opts.width ?? (opts.profile === "ng-widget" ? WIDGET_SIZE.width : DEFAULT_SIZE.width);
+      const height = opts.height ?? (opts.profile === "ng-widget" ? WIDGET_SIZE.height : DEFAULT_SIZE.height);
       const canvas = document.createElement("canvas");
       canvas.width = width;
       canvas.height = height;

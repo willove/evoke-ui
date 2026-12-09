@@ -537,7 +537,7 @@ grep -rn "七套\|7 套\|classic / aurora\|五种图型\|五种三维" --include
 | 1 色系配置 | 完成 | `ng` 色系入注册表（明暗各 8 槽）+ `ng` 色带 + 三维取色改传 `isDarkMode()`（chart3d.vue / renderer/index.js）；单测 23 文件 451 项绿（新增 5 项）；「七套 / 7 套」三处与四处 id 清单改齐；包构建与文档站构建过、产物含 NG 行与试色按钮；视觉基线 14 张零差异；`/guide/palette` 与 `/3d/theme` 明暗切换截图验收通过（评审无头补验） |
 | 2 业务库令牌与绑定 | 完成 | 数据图形段扩到 8 槽（明暗，chart-3 改青）+ `:where` 系列色绑定 8 行与网格绑定行；EbChart 契约令牌清单更新并重新生成 docs；theme.ts 清除注释改「回到样式表里的取值」；新增 `ng-chart.test.js`（评审后加强：选择器精确断言 + 9 行整行格式校验）；业务库单测 74 文件 1271 项绿（Node 24）；令牌检查过；契约 33/1/402；业务构建过；无头探针全过（明暗 8 槽计算值、eb-old-theme 退出、运行时换色四条路径、真实图表落笔紫橙青品红）；视觉 9 张里 7 张零差异，`home` 明暗两张按预期重录（差异 = 第 2 系列变橙 + 网格变深，落在画布内） |
 | 3 tooltip | 完成 | 二维/三维 tooltip 根元素加钩子类 `ec-tooltip`（原类名保留）；图表库令牌检查只拦 `EcChart` 与 `ec-*` 类名、仅放行 `ec-tooltip`（评审 15 拦 / 9 放双向验证）；业务库 `ng-base.css` 覆写：不描边 + 面板圆角（8px，紧凑密度 6px）+ 面板投影；两库单测 24 文件 461 项绿（新增 2 个用例、另加 1 条断言）；双包构建过；视觉 23 张全过（容差 2%），零容差下 charts 7 张逐像素相同、另 7 张差 15–892px（组件数文案、暗色切换图标、曲面页色带说明，均不在画布），business 8 张逐像素相同、`/chart` 差 230px（侧栏选中态） |
-| 4 挂件预设与 AI 面 | 未开始 | |
+| 4 挂件预设与 AI 面 | 完成 | 新文件 src/presets.js 导出 ngWidgetOptions（六对象逐字段合并、horizontal-bar 轴设置落 xAxis、sparkline 不写 padding、不读 CSS 变量）；schema 的 xAxis/yAxis 补 axisLine/axisTick；SPEC_RULES 加挂件规则；generateChartSpec 接受 hint.profile='ng-widget'（三维 spec 不套）；examples 加挂件示例；lintChartSpec 按 profile 用 320×120 渲染；presets.test.js 12 项全绿（含 320×120 挂载探针：绘图区 8–96、y 刻度 ≤3、setLineDash([4,4])）；charts 24 文件 465 项绿；包构建过；不传 profile 的既有产出不变（ai.test.js 全过即证） |
 | 5 四处手写配置 | 未开始 | |
 | 6 文档站接入 | 未开始 | |
 | 7 排名变化图 | 未开始 | |
