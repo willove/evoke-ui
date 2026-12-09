@@ -4,7 +4,7 @@
 
 ## [Unreleased]
 
-### @wil-works/evoke-charts — NG 档（批 1–3）
+### @wil-works/evoke-charts — NG 档（批 1–5）
 - **新增**：内置色系 `ng`（明暗各 8 槽，Evoke Business UI 1.0 默认外观配套）与三维色带 `ng`；三维取色改为随暗色模式取对色系套（此前暗色下取到浅色套）。
 - **新增**：二维与三维 tooltip 根元素新增钩子类 `ec-tooltip`（原类名保留，缺省观感不变），供宿主主题按类名覆写；图表库不新增 CSS 变量。
 - **文档**：DESIGN.md 新增「NG 档」一章（NG.1–NG.7），线宽表勘误（K 线均线 1.25 单列）。

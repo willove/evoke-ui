@@ -1015,6 +1015,8 @@ const gmvChartOptions = computed(() => {
       { name: '退款额（万元）', data: gmvTrend.series[1].data, lineWidth: 1.5, showSymbol: false },
     ],
     yAxis: { min: 0, max: 140 },
+    // y 轴有三位数刻度（100），预设左 28 放不下，左留白放宽到 36
+    padding: { left: 36 },
     ariaLabel: '近 7 日 GMV 与退款额走势',
   })
 })
@@ -1417,15 +1419,15 @@ onBeforeUnmount(() => clearTimeout(timer))
 }
 
 .is-tone-1 {
-  background: var(--eb-ng-success);
-}
-
-.is-tone-2 {
   background: var(--eb-ng-chart-2);
 }
 
+.is-tone-2 {
+  background: var(--eb-ng-chart-3);
+}
+
 .is-tone-3 {
-  background: var(--eb-ng-border-strong);
+  background: var(--eb-ng-chart-4);
 }
 
 .ngd-bars {
