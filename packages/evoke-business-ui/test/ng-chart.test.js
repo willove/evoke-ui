@@ -36,6 +36,11 @@ const rootBlock = block(css, ':root {')
 const darkBlock = block(css, 'html.dark {')
 const whereBlock = block(css, ':where(html:not(.eb-old-theme)) {')
 const gridBind = css.includes('--ev' + '-border-color-light: var(--eb-ng-chart-grid)')
+// 注释剥除后的正文，供规则级断言（选择器精确、行数、禁用标记）
+const cssBody = css.replace(/\/\*[\s\S]*?\*\//g, '')
+const seriesRule = cssBody.match(/:where\(html:not\(\.eb-old-theme\)\)\s*\{([^}]*)\}/)
+const afterWhere = cssBody.slice(cssBody.indexOf(':where(html:not(.eb-old-theme))'))
+const gridRule = afterWhere.match(/html:not\(\.eb-old-theme\)\s*\{([^}]*)\}/)
 
 describe('NG 图表令牌', () => {
   it(':root 段的数据色 8 槽与色系注册表逐槽相等（不分大小写）', () => {
@@ -57,18 +62,26 @@ describe('NG 图表令牌', () => {
     expect(tokenValue(darkBlock, '--eb-ng-chart-track')).toBe('#333336')
   })
 
-  it('绑定规则结构：系列色 8 行在 :where 里，网格行不带 :where', () => {
+  it('系列色绑定：选择器只有 :where 一层，8 行映射齐且不带禁用标记', () => {
+    expect(seriesRule).toBeTruthy()
     for (let i = 1; i <= 8; i++) {
-      expect(whereBlock).toContain('--ev-color-series-' + i + ': var(--eb-ng-chart-' + i + ')')
+      expect(seriesRule[1]).toContain('--ev-color-series-' + i + ': var(--eb-ng-chart-' + i + ')')
     }
-    expect(gridBind).toBeTruthy()
+    expect(seriesRule[1].split('\n').filter((l) => l.trim()).length).toBe(8)
+    expect(seriesRule[1]).not.toContain('!important')
   })
 
-  it('绑定行符合令牌检查的映射放行格式', () => {
-    const re = /--ev-[a-z0-9-]+\s*:\s*var\(--eb-[a-z0-9-]+\)/
-    for (let i = 1; i <= 8; i++) {
-      expect(re.test('--ev-color-series-' + i + ': var(--eb-ng-chart-' + i + ')')).toBe(true)
-    }
-    expect(re.test('--ev-border-color-light: var(--eb-ng-chart-grid)')).toBe(true)
+  it('网格绑定：选择器是裸的 html:not(.eb-old-theme)，恰好一行', () => {
+    expect(gridRule).toBeTruthy()
+    expect(gridRule[1]).toContain('--ev' + '-border-color-light: var(--eb-ng-chart-grid)')
+    expect(gridRule[1].split('\n').filter((l) => l.trim()).length).toBe(1)
+    expect(gridRule[1]).not.toContain('!important')
+  })
+
+  it('文件里所有绑定行都是纯映射行（整行格式校验）', () => {
+    const re = new RegExp('^' + '--ev' + '-[a-z0-9-]+:\\s*var\\(--eb-[a-z0-9-]+\\);$')
+    const lines = css.split('\n').filter((l) => l.includes('--ev' + '-color-series-') || l.includes('--ev' + '-border-color-light:'))
+    expect(lines).toHaveLength(9)
+    for (const l of lines) expect(l.trim()).toMatch(re)
   })
 })

@@ -10,12 +10,12 @@
 
 | 项 | 浅色 | 暗色 | 怎么生效 | 状态 |
 | --- | --- | --- | --- | --- |
-| 数据色 8 槽 | 见 2.1 | 见 2.1 | 业务库 NG 外观下靠变量绑定（第 4 节）；任何宿主下靠 `palette: 'ng'`（第 5 节） | <span style="white-space: nowrap">未实现</span> |
-| 网格色 | `#E6E6EC` | `#2D2D32` | 浅色靠绑定；暗色已经由适配层映射到同一档 | <span style="white-space: nowrap">未实现</span> |
+| 数据色 8 槽 | 见 2.1 | 见 2.1 | 业务库 NG 外观下靠变量绑定（第 4 节）；任何宿主下靠 `palette: 'ng'`（第 5 节） | <span style="white-space: nowrap">已实现</span> |
+| 网格色 | `#E6E6EC` | `#2D2D32` | 浅色靠绑定；暗色已经由适配层映射到同一档 | <span style="white-space: nowrap">已实现</span> |
 | 轴、文字、背景、描边 | 见第 3 节 | 见第 3 节 | 适配层已经映射，不改 | 已有 |
 | 常规图的留白、线宽、字号 | 见第 3 节 | 同左 | 现有缺省，不改 | 已有 |
-| 挂件图的留白、刻度数、网格样式 | 见第 6 节 | 同左 | `ngWidgetOptions` | <span style="white-space: nowrap">未实现</span> |
-| tooltip 的描边、圆角、阴影 | 不描边、8px、面板投影 | 不描边、8px、面板投影 | 图表库加钩子类 `ec-tooltip`，业务库按类名覆写 | <span style="white-space: nowrap">未实现</span> |
+| 挂件图的留白、刻度数、网格样式 | 见第 6 节 | 同左 | `ngWidgetOptions` | <span style="white-space: nowrap">已实现</span> |
+| tooltip 的描边、圆角、阴影 | 不描边、8px、面板投影 | 不描边、8px、面板投影 | 图表库加钩子类 `ec-tooltip`，业务库按类名覆写 | <span style="white-space: nowrap">已实现</span> |
 
 ## 2. 色板
 
@@ -50,8 +50,8 @@
 
 ### 2.3 与状态色的关系
 
-- 第 2 槽和警示色同色：明色下 CIELAB 色差 6.2，暗色下两者同为 `#F59A4A`（`src/styles/ng-tokens.css:266`、`:272`）。两个都是已发布的取值，不改。文档里写明：橙色系列只表示第 2 个数据系列，不用来表达警示。
-- 色板不设纯绿和正红。150° 与 353° 两段留给成功色和危险色（`src/styles/ng-tokens.css:43-48`、`:264-269`）。绿系用 188° 的青和 82° 的黄绿，红系用 298° 的品红和 340° 的浅玫粉。
+- 第 2 槽和警示色同色：明色下 CIELAB 色差 6.2，暗色下两者同为 `#F59A4A`（`src/styles/ng-tokens.css:289`、`:295`）。两个都是已发布的取值，不改。文档里写明：橙色系列只表示第 2 个数据系列，不用来表达警示。
+- 色板不设纯绿和正红。150° 与 353° 两段留给成功色和危险色（`src/styles/ng-tokens.css:43-48`、`:287-292`）。绿系用 188° 的青和 82° 的黄绿，红系用 298° 的品红和 340° 的浅玫粉。
 - 挂件里不超过 3 条序列时，图上只有紫、橙、青三种彩色，符合 NG 的「同屏彩色种类 ≤ 3」（`docs/ng/design.md:68`）。
 
 ### 2.4 配色以色系为准
@@ -72,7 +72,7 @@
 
 ## 3. 结构色与像素缺省值
 
-下表是 NG 档的缺省值。「怎么生效」一栏里，适配层指业务库 `src/styles/variables.css:318-340` 的映射，它的取值在 NG 外观下由 `src/styles/ng-tokens.css:120-226` 换成 NG 的值。
+下表是 NG 档的缺省值。「怎么生效」一栏里，适配层指业务库 `src/styles/variables.css:318-340` 的映射，它的取值在 NG 外观下由 `src/styles/ng-tokens.css:125-231` 换成 NG 的值。
 
 | 项 | 缺省值 | 代码位置 | 怎么生效 |
 | --- | --- | --- | --- |
@@ -304,7 +304,7 @@ const options = ngWidgetOptions({
 
 现状：tooltip 的样式写在组件里，描边、圆角、投影是固定值（`src/chart.vue:2639-2641`，暗色在 `:2836-2841`；三维在 `src/3d/chart3d.vue:1065-1079`、`:1148-1153`）。
 
-NG 对浮层的要求：不描边，靠投影和底色浮在页面上（业务库 `src/styles/ng-base.css:430-448`）；圆角跟面板一档，8px，紧凑密度下 6px（`src/styles/ng-tokens.css:75`、`:330`）；投影用面板一级（`:112`、`:279`）。
+NG 对浮层的要求：不描边，靠投影和底色浮在页面上（业务库 `src/styles/ng-base.css:430-448`）；圆角跟面板一档，8px，紧凑密度下 6px（`src/styles/ng-tokens.css:80`、`:358`）；投影用面板一级（`:112`、`:279`）。
 
 ### 7.1 图表库：钩子类
 
@@ -366,7 +366,7 @@ html.dark .ec-tooltip.ec-tooltip {
 }
 ```
 
-两个投影值取自业务库的面板投影（`src/styles/ng-tokens.css:112`、`:279`）。
+两个投影值取自业务库的面板投影（`src/styles/ng-tokens.css:117`、`:307`）。
 
 ### 7.5 不动的部分
 
@@ -393,7 +393,7 @@ html.dark .ec-tooltip.ec-tooltip {
 
 曲面与色标散点的色带缺省取 `classic`（`src/3d/renderer/charts/surface3d.js:36-37`、`scatter3d.js:47-48`），不随色系切换。用 `palette: 'ng'` 画曲面，出现的是蓝色色带。
 
-随色系配置加一条 `ng` 色带，缺省行为不变，要同色系时显式指定：曲面写 `surface: { ramp: 'ng' }`，色标散点写 `scatter: { colorScale: 'ng' }`（两个字段在 `src/3d/schema.js:153`、`:144`）。取值（未经视觉校准）：浅色 `['#EEECFB', '#BCBDF4', '#7F80E6', '#5A5BDC', '#3A3BB8']`，暗色 `['#232358', '#4D4DBD', '#7C7CF2', '#A3A3F6', '#D0D0FB']`，浅色前三档取自 NG 主色色阶的 light-9/7/3，暗色只有第三档取自色阶（`src/styles/ng-tokens.css:121-127`、`:284-290`）。
+随色系配置加一条 `ng` 色带，缺省行为不变，要同色系时显式指定：曲面写 `surface: { ramp: 'ng' }`，色标散点写 `scatter: { colorScale: 'ng' }`（两个字段在 `src/3d/schema.js:153`、`:144`）。取值（未经视觉校准）：浅色 `['#EEECFB', '#BCBDF4', '#7F80E6', '#5A5BDC', '#3A3BB8']`，暗色 `['#232358', '#4D4DBD', '#7C7CF2', '#A3A3F6', '#D0D0FB']`，浅色前三档取自 NG 主色色阶的 light-9/7/3，暗色只有第三档取自色阶（`src/styles/ng-tokens.css:126-131`、`:311-317`）。
 
 `src/3d/palette.js:25` 的注释写的是「未指定时随色系联动」，与实现不符，同一批改掉。
 

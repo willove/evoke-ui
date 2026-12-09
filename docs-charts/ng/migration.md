@@ -15,7 +15,7 @@
 | charts 单测 | 23 个文件 446 项，全部通过 | 仓库根目录 `node_modules/.bin/vitest run packages/evoke-charts/test` |
 | 业务库单测 | 73 个文件 1266 项，全部通过 | 要用 Node 24.15.0。本机默认的 Node 26.14.0 下有 13 项持久化相关用例失败，是环境的假失败 |
 | charts 站视觉基线 | 14 张：明色 10、暗色 4 | `visual/charts.spec.mjs:11-29` |
-| 业务站视觉基线 | 9 张：明色 6、暗色 3。其中 `chart-embedded` 一张含图表 | `visual/business.spec.mjs:9-23`；该页的图表没设颜色（`docs/chart/index.md:23-32`） |
+| 业务站视觉基线 | 9 张：明色 6、暗色 3。其中 `home` 一张含活图（`NgHomePage.vue` 的内嵌图表，未设色） | `visual/business.spec.mjs:9-23`；`/chart` 页的示例是代码块，无活图 |
 | NG 契约 | 组件 33 个，配方 1 个，令牌 397 个 | `node packages/evoke-business-ui/scripts/ng-contract.mjs` |
 | 页面规则 | 扫描 3 个 Vue 文件，0 个错误，0 个警告 | `node packages/evoke-business-ui/scripts/ng-check.mjs` |
 | 两个库的令牌检查 | 都通过 | 各自的 `scripts/check-token-rule.mjs` |
@@ -194,7 +194,7 @@
   - `--ev-border-color-light` 浅色下是 `#e6e6ec`。
   - 同一页加 `eb-old-theme` 类后：8 个系列色变量的计算值是空串；`--ev-border-color-light` 等于 `--eb-border-color-light`。
   - 运行时换色的四条路径，明暗两种模式下图表都取注入值；清除后回到 NG 色板。
-- `pnpm visual:only -- --project=business`：9 张里 8 张零差异。`chart-embedded` 的差异只落在图表的画布内，变化是第 2 个系列从 `#5AD8A6` 变成 `#F28A2E`、网格线变深。核对后用 `node_modules/.bin/playwright test --project=business -g chart-embedded --update-snapshots` 重录这一张。
+- `pnpm visual:only -- --project=business`：9 张里 7 张零差异。`home` 与 `dark-home` 两张因绑定而变化（第 2 个系列从 `#5AD8A6` 变成 `#F28A2E`、网格线 `#F0F0F3` 变 `#E6E6EC`；暗色仅第 2 系列变 `#F59A4A`），核对后用 `node_modules/.bin/playwright test --project=business -g home --update-snapshots` 重录这两张。注意测试容差是 2%，「通过」不等于零差异，进度证据按实测差异数记。
 
 ### 第 3 批：tooltip
 
@@ -460,7 +460,7 @@ evoke-mcp 已在 2026-12-06 整包下线（提交 `02e456c`），目录数据在
 | --- | --- | --- |
 | charts | `visual/charts.spec.mjs:11-22` 的 `PAGES` | `/ng/`、每个新图型页、`/3d/funnel3d` 各一张 |
 | charts | `visual/charts.spec.mjs:24-29` 的 `DARK_PAGES` | 与上一行相同的四类页面各一张 |
-| business | `visual/business.spec.mjs:15` | 不加页。`chart-embedded` 一张在第 2 批按预期重录 |
+| business | `visual/business.spec.mjs:15` | 不加页。`home` 明暗两张在第 2 批按预期重录 |
 
 charts 站的基线数随批次变化：14（现在）→ 16（第 6 批）→ 18（第 7 批）→ 20（第 8 批）→ 22（第 10 批）→ 24（第 11 批）。
 
@@ -482,6 +482,7 @@ charts 站的基线数随批次变化：14（现在）→ 16（第 6 批）→ 1
 | 业务文档站挂件组件页的示例直接写了图表色值 | `docs/components/widget.md:143-144` | 第 5 批 |
 | 示例工程读图表包的 `dist/`，文档站读 `src/` | `examples/ebui-example-dashboard/vite.config.js:17-30` | 不改。改了图表库源码、又要在示例工程里看到效果时，先重建图表包 |
 | 文档站重启后仍返回旧页面 | `vitepress preview` 把压缩后的页面缓存在内存里 | 重建后重启预览服务器再验 |
+| 默认外观下换主色，图表第 1 系列不再跟随主色（绑定把系列槽常供，`types.js:46` 槽 1 回退主色的路径不再触发） | `docs/guide/theming.md:25`、`:149`、`docs/components/config-provider.md:171`、业务库 `src/utils/theme.ts:13`、`src/components/config-provider/index.vue:35`、`docs-charts/guide/theme.md:44`、`guide/palette.md:3` 七处仍写「换主色图表跟随」 | 第 5 批统一改为「配色以色系为准」的说法（与已定决策 8.1.11 一致），不改代码 |
 
 ## 7. 回归命令
 
@@ -506,7 +507,7 @@ pnpm docs-charts:build && pnpm docs:build
 pnpm visual:only
 
 # 只重录一张基线
-node_modules/.bin/playwright test --project=business -g chart-embedded --update-snapshots
+node_modules/.bin/playwright test --project=business -g home --update-snapshots
 
 # 发版前检查
 node scripts/pre-release-check.mjs
@@ -534,7 +535,7 @@ grep -rn "七套\|7 套\|classic / aurora\|五种图型\|五种三维" --include
 | --- | --- | --- |
 | 0 DESIGN.md 写入 NG 档 | 完成 | NG.1–NG.7 写入 + §2.1 `ng` 行 + 路线图 17–25 行；八槽表与规划文档 2.1 节逐槽比对一致；charts 单测 23 文件 446 项绿；5.4 评审通过后勘误（色差按 D65 + sRGB 解码复算修正，交叉引用与行号校准，独立接入样式补暗色轴线变量） |
 | 1 色系配置 | 完成 | `ng` 色系入注册表（明暗各 8 槽）+ `ng` 色带 + 三维取色改传 `isDarkMode()`（chart3d.vue / renderer/index.js）；单测 23 文件 451 项绿（新增 5 项）；「七套 / 7 套」三处与四处 id 清单改齐；包构建与文档站构建过、产物含 NG 行与试色按钮；视觉基线 14 张零差异；`/guide/palette` 与 `/3d/theme` 明暗切换截图验收通过（评审无头补验） |
-| 2 业务库令牌与绑定 | 完成 | 数据图形段扩到 8 槽（明暗，chart-3 改青）+ `:where` 系列色绑定 8 行与网格绑定行；EbChart 契约令牌清单更新并重新生成 docs；theme.ts 清除注释改「回到样式表里的取值」；新增 `ng-chart.test.js` 5 项；业务库单测 74 文件 1271 项绿（Node 24）；令牌检查过；契约 33/1/402；业务构建过；业务站视觉 9/9 零差异——`/chart` 页示例是代码块无活图，规划里「chart-embedded 出差异」的前提不成立，无需重录 |
+| 2 业务库令牌与绑定 | 完成 | 数据图形段扩到 8 槽（明暗，chart-3 改青）+ `:where` 系列色绑定 8 行与网格绑定行；EbChart 契约令牌清单更新并重新生成 docs；theme.ts 清除注释改「回到样式表里的取值」；新增 `ng-chart.test.js`（评审后加强：选择器精确断言 + 9 行整行格式校验）；业务库单测 74 文件 1271 项绿（Node 24）；令牌检查过；契约 33/1/402；业务构建过；无头探针全过（明暗 8 槽计算值、eb-old-theme 退出、运行时换色四条路径、真实图表落笔紫橙青品红）；视觉 9 张里 7 张零差异，`home` 明暗两张按预期重录（差异 = 第 2 系列变橙 + 网格变深，落在画布内） |
 | 3 tooltip | 未开始 | |
 | 4 挂件预设与 AI 面 | 未开始 | |
 | 5 四处手写配置 | 未开始 | |
