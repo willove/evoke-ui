@@ -14,7 +14,7 @@
 | 网格色 | `#E6E6EC` | `#2D2D32` | 浅色靠绑定；暗色已经由适配层映射到同一档 | <span style="white-space: nowrap">已实现</span> |
 | 轴、文字、背景、描边 | 见第 3 节 | 见第 3 节 | 适配层已经映射，不改 | 已有 |
 | 常规图的留白、线宽、字号 | 见第 3 节 | 同左 | 现有缺省，不改 | 已有 |
-| 挂件图的留白、刻度数、网格样式 | 见第 6 节 | 同左 | `ngWidgetOptions` | <span style="white-space: nowrap">未实现</span> |
+| 挂件图的留白、刻度数、网格样式 | 见第 6 节 | 同左 | `ngWidgetOptions` | <span style="white-space: nowrap">已实现</span> |
 | tooltip 的描边、圆角、阴影 | 不描边、8px、面板投影 | 不描边、8px、面板投影 | 图表库加钩子类 `ec-tooltip`，业务库按类名覆写 | <span style="white-space: nowrap">已实现</span> |
 
 ## 2. 色板
