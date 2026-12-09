@@ -2,7 +2,7 @@
 // 名次轴在左（第 1 名在最上），每个名次一条横向网格线；直线段 + 实心圆点；
 // 恰好两个时期时两端标系列名。名次矩阵按系列数 × 时期数线性扫描。
 
-import { categoryToX, renderXAxis } from "./axes";
+import { categoryToX, renderXAxis, renderYAxis } from "./axes";
 import { focusAlpha } from "./core";
 import { traceSmoothSegment } from "./charts-basic";
 
@@ -353,7 +353,10 @@ export function renderViolinChart(renderCtx) {
   const vRange = vMax - vMin || 1
   const yFor = (v) => plotArea.y + plotArea.height - ((v - vMin) / vRange) * plotArea.height
 
-  renderXAxis(renderCtx)
+  // 注入类目标签供 renderXAxis 读取（violin 用 violinData[].label，非顶层 labels）
+  const axisCtx = { ...renderCtx, options: { ...options, labels } }
+  renderYAxis(axisCtx, 'left')
+  renderXAxis(axisCtx, true)
 
   const points = []
   data.forEach((d, di) => {

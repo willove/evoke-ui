@@ -1468,6 +1468,28 @@ function getHoveredData(x, y) {
     if (nearestIndex < 0 || minDist > 30) return null;
     return radarAxisHover(nearestIndex, indicators, series, options, theme);
   }
+  // 小提琴图：violinData[].label 为类目，无顶层 series——按列命中并返回对应样本统计
+  if (options.type === "violin" && Array.isArray(options.violinData) && options.violinData.length > 0) {
+    const vd = options.violinData;
+    const slot = plotArea.width / vd.length;
+    const idx = Math.floor((canvasX - plotArea.x) / slot);
+    if (idx < 0 || idx >= vd.length) return null;
+    const d = vd[idx];
+    const sorted = Array.isArray(d.values) ? [...d.values].sort((a, b) => a - b) : [];
+    if (!sorted.length) return null;
+    const color = theme.colors[idx % theme.colors.length];
+    return {
+      index: idx,
+      params: [{
+        name: d.label || String(idx + 1),
+        seriesName: d.label || String(idx + 1),
+        dataIndex: idx,
+        seriesIndex: idx,
+        value: sorted[Math.floor(sorted.length / 2)],
+        color,
+      }],
+    };
+  }
   const labels = options.labels || [];
   if (labels.length === 0) return null;
   const dataIndex = xToCategoryIndex(options, plotArea, labels, canvasX);

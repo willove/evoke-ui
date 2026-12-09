@@ -79,6 +79,14 @@ const CASES = {
     ],
     smooth: true,
   },
+  violin: {
+    type: 'violin',
+    violinData: [
+      { label: 'A', values: [10, 20, 30, 40, 50] },
+      { label: 'B', values: [15, 25, 35, 45, 55] },
+      { label: 'C', values: [5, 15, 25, 35, 45] },
+    ],
+  },
   bump: {
     type: 'bump',
     labels: ['一季度', '二季度', '三季度'],

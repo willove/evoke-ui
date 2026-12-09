@@ -26,7 +26,7 @@
       title: '版本发布耗时',
       violinData: [
         { label: 'v1.0', values: [3, 5, 4, 6, 2, 7, 5, 4] },
-        { label: 'v1.1', values: [2, 3, 2, 4, 3] },
+        { label: 'v1.1', values: [4, 2] },
         { label: 'v1.2', values: [5, 7, 6, 8, 9, 6, 7] }
       ]
     }"

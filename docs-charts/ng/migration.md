@@ -362,7 +362,7 @@
 
 验收：
 
-- 计算单测：给定一组样本，带宽等于 `1.06 × 标准差 × n^(−1/5)`；采样点 64 个，范围等于样本的最小值与最大值；最大密度处的半宽等于类目槽宽的 40%。
+- 计算单测：给定一组样本，带宽等于 `1.06 × 标准差 × n^(−1/5)`；采样点 64 个，范围等于样本的最小值与最大值；密度最大处等于类目槽宽的 40%。
 - 退化：样本少于 3 个，或标准差为 0 时，只有箱线、没有密度外形。
 - 箱线五数由样本算出，中位数线是 2px。
 - 悬浮：tooltip 给样本数、中位数、均值、Q1、Q3。
@@ -546,7 +546,7 @@ grep -rn "七套\|7 套\|classic / aurora\|五种图型\|五种三维" --include
 | 7 排名变化图 | 完成（评审退回后返修毕） | DESIGN §3.13 立标准；新文件 src/renderer/charts-stat.js（竞赛排名矩阵 + 渲染，并列 1、2、2、4，缺失断线，maxRank 截断，两期端点内侧标签）；dispatcher 分支与悬浮高亮带接 bump；chart.vue 空态与 KEYNAV_TYPES；schema 类型枚举与 bump 对象；SPEC_RULES/示例/生成器（排名变化|名次变化|排行变化 触发）/lint 超 12 系列提示；stat-charts.test.js 5 项布局单测 + type-coverage bump 冒烟；chart/bump.md 双 DemoBlock 进导航；图型数 29→30（15 处）+ 包 README 清单加排名变化图；基线 16→18；charts 27 文件 481 项绿；评审退回四项返修 + 复核二轮两项：焦点淡化改传 renderCtx（首版误传画布上下文，focusSeries 恒 undefined 空操作）、高亮带消费侧改「第一个在该列有点的系列」（隐藏塞空数组曾让高亮带丢失，折线/面积图同享此修）、端点标签 alpha 跟随焦点与入场、renderChart 级消费侧测试三场景、api.md 断言加强为 type 行集合比对、api.md 补 bump 配置行与选型链接：悬浮点结构改每系列数组（缺失 [NaN,NaN]，此前完整数据无准线、缺失数据悬浮抛错）、悬浮列空心圆环、端点标签主文字色与对称避让（此前误用不存在的 textColorPrimary 继承系列色）、endLabels 语义定版（缺省仅两期/true 恒画首末/false 恒不画）、图例悬浮与 emphasis 焦点淡化接入 focusAlpha、避让加边界放不下不标、api.md 枚举与选型指南补 bump 并加导航测试断言、文档与实现对齐（tooltip 名次随后补并写明） |
 | 8 河流图 | 完成 | DESIGN §3.14 立标准；charts-stat.js 增 computeStreamLayout（列合计×比例沿中线对齐、负值/缺失断开）与 renderStreamChart（层带填充浅 80%/暗 85%、smooth 单调插值、指针所在层保持其余 22%、单列窄带兜底）；dispatcher/空态/KEYNAV/schema 接线；tooltip 附加列钩子（bump 名次 + stream 占比保留一位小数，chart.vue statTooltipExtras）；SPEC_RULES/示例/生成器（河流|此消彼长）/lint 负值提示；stat-charts.test.js 河流布局 3 项（对称/零合计/负值断开）；chart/streamgraph.md 双 DemoBlock 进折线与面积组；图型数 30→31（15 处）+ 包 README 清单；基线 18→20；charts 27 文件 486 项绿；api.md type 行断言抓到漏登记并当场修正；**评审退回（1 P0 + 4 P1）返修毕**——smooth 下边界先落笔再插值（P0 右缘缺口，bezier 第二份拷贝的起笔缺陷，收敛为 charts-basic 导出的 traceSmoothSegment 共享函数）、命中层随同列竖移重绘、tooltip extras 与行同源过滤（缺失行错位）、bump 名次按系列名取原下标（隐藏系列错位）、暗色 85% 经 renderCtx.isDark 修通、左留白 16、隐藏让位重新归一、窄带裁剪、生成器河流词前置、streamgraph 负值走 lint 通道、type-coverage 冒烟 + smooth 闭合回归锁定；基线 20 张全过 |
 | 9 三维堆叠柱林与尺寸通道 | 完成 | DESIGN 三维篇章补堆叠与尺寸细则；3d/schema.js 加 bar.stack 与 scatter.sizeRange；bar3d.js 堆叠分支（z 轴量程=列合计最大、进深占满、自下而上叠放、meta 带累计值）；scatter3d.js 尺寸通道（第 4 元素→sizeRange 线性映射、无 size 取下限、meta 带 size）；SPEC_RULES_3D 两条 + 示例一条；3d/bar3d.md 与 scatter3d.md 补 DemoBlock；3d-renderer.test.js 加 3 项；charts 27 文件 490 项绿 |
-| 10 小提琴图 | 完成 | DESIGN §3.15 立标准；charts-stat.js 增 computeViolinBandwidth（1.06σ·n^(−1/5)）+ computeViolinDensity（高斯核 64 采样点）+ computeViolinStats（五数概括）+ renderViolinChart（密度外形 25% 填充 + 内嵌箱线 + 退化只画箱线）；chart.vue 空态/KEYNAV/tooltip 附加（样本数/中位数/均值/Q1/Q3）；schema 加 violinData 与 violin 配置；SPEC_RULES/示例/生成器（分布|小提琴|离群）/lint 样本<3 提示；stat-charts.test.js 布局 4 项；chart/violin.md 双 DemoBlock 进分布与关系组；图型数 31→32（15 处）；基线 20→22；charts 27 文件 496 项绿 |
+| 10 小提琴图 | 完成（一审退回后返修毕） | DESIGN §3.15 立标准；charts-stat.js 增 computeViolinBandwidth（1.06σ·n^(−1/5)）+ computeViolinDensity（高斯核 64 采样点）+ computeViolinStats（五数概括）+ renderViolinChart（密度外形 25% 填充 + 内嵌箱线 + 退化只画箱线）；chart.vue 空态/KEYNAV/tooltip 附加（样本数/中位数/均值/Q1/Q3）；schema 加 violinData 与 violin 配置；SPEC_RULES/示例/生成器（分布|小提琴|离群）/lint 样本<3 提示；stat-charts.test.js 布局 4 项；chart/violin.md 双 DemoBlock 进分布与关系组；图型数 31→32（15 处）；基线 20→22；charts 27 文件 497 项绿；一审退回（1 P0 + 3 P1）返修毕——P0 悬浮命中分支补齐（chart.vue getHoveredData 加 violin case，此前 tooltip/准线/描边全链路失效）、renderYAxis/renderXAxis 补齐（此前无数值刻度与类目标签）、type-coverage 补 violin 冒烟、migration 半宽措辞统一、violin.md 退化 Demo 换 <3 样本数据、api.md 补 violinData/violin 行 |
 | 11 三维漏斗 | 未开始 | |
 | 12 看板配方 | 未开始 | |
 | 13 MCP 目录同步（库外） | 未开始 | |
