@@ -34,7 +34,7 @@ z = f(x, y) 的高度场：矩阵进、波面出。颜色按高度走连续色�
 - `surfaceData`：`{ x, y, z }`，`z` 为数值矩阵（行对应 y、列对应 x）；行列不必等长；
 - `surface.wireframe`（默认开）：白色细线框，旋转到暗色主题自动换深色；
 - `surface.opacity`：面片透明度，需要透视下层时降到 0.6 左右；
-- `surface.ramp`：色带 id（classic / aurora / sunset / viridis / heat / mono），缺省随 `palette`；
+- `surface.ramp`：色带 id（classic / aurora / sunset / viridis / heat / mono / ng），不指定时取 classic，不随 palette 切换；
 - 矩阵过大时自动按 48×48 面片上限抽稀，首末行列保留。
 
 ## 相关

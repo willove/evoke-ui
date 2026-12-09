@@ -99,6 +99,19 @@ describe('EvChart3d 挂载与四态', () => {
     wrapper.unmount()
   })
 
+  it('html.dark 切换后重绘取到色系的暗色一套', async () => {
+    document.documentElement.classList.remove('dark')
+    const wrapper = await mountChart({ ...baseOptions(), palette: 'aurora' })
+    expect(wrapper.vm.getProjected().theme.colors[0]).toBe('#3B82F6')
+    document.documentElement.classList.add('dark')
+    await flushRender()
+    expect(wrapper.vm.getProjected().theme.colors[0]).toBe('#60A5FA')
+    document.documentElement.classList.remove('dark')
+    await flushRender()
+    expect(wrapper.vm.getProjected().theme.colors[0]).toBe('#3B82F6')
+    wrapper.unmount()
+  })
+
   it('空数据：无 canvas、显示空态', async () => {
     const wrapper = await mountChart({ type: 'bar3d', labels: [], series: [], animation: { enabled: false } })
     expect(wrapper.find('canvas').exists()).toBe(false)

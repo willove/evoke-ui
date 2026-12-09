@@ -55,7 +55,7 @@
   { name: 'bar', desc: '柱体样式：{ width, depth（占带位比例，默认 0.62）, shadow（默认开）, shadowStrength（投影深浅，默认 0.1）, shadowOffset（[dx, dy] 世界偏移） }', type: 'object', default: '—' },
   { name: 'line', desc: '折线样式：{ area（落地面带）, dropLines（落地投影线，默认开）, width, points, pointRadius }', type: 'object', default: '—' },
   { name: 'scatter', desc: '散点样式：{ size（默认 5）, dropLines, colorScale（true 或色带 id）, depthScale（按视深缩点，默认开） }', type: 'object', default: '—' },
-  { name: 'surface', desc: '曲面样式：{ wireframe（默认开）, opacity, ramp（色带 id，默认随 palette） }', type: 'object', default: '—' },
+  { name: 'surface', desc: '曲面样式：{ wireframe（默认开）, opacity, ramp（色带 id，不指定时取 classic） }', type: 'object', default: '—' },
   { name: 'pie', desc: '饼样式：{ radius（默认 0.42）, innerRadius（大于 0 即环形）, thickness（默认 0.18）, startAngle, padAngle, shadow, shadowStrength（盘底投影深浅，默认 0.09） }', type: 'object', default: '—' },
   { name: 'label', desc: 'pie3d 外部标签：{ show }，显示名称与占比', type: 'object', default: '{ show: false }' },
 ]" />
