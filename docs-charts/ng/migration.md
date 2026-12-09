@@ -189,7 +189,7 @@
 - 切到 Node 24 后 `node_modules/.bin/vitest run packages/evoke-business-ui`：73 个原有文件全过，加 1 个新文件。
 - `pnpm --filter @wil-works/evoke-business-ui build` 通过。
 - `node packages/evoke-business-ui/scripts/ng-contract.mjs --check-docs` 输出「令牌 402 个」（改动前 397，新增 `--eb-ng-chart-4` 到 `--eb-ng-chart-8`）。
-- 浏览器探针，在构建出的业务文档站 `/chart` 页上做明暗两种模式各一遍：
+- 浏览器探针，在构建出的业务文档站首页（活图在 `NgHomePage.vue`，`/chart` 页无活图）明暗两种模式各一遍：
   - 8 个系列色变量的计算值去掉首尾空白后与色板表逐槽相等。
   - `--ev-border-color-light` 浅色下是 `#e6e6ec`。
   - 同一页加 `eb-old-theme` 类后：8 个系列色变量的计算值是空串；`--ev-border-color-light` 等于 `--eb-border-color-light`。
@@ -202,12 +202,12 @@
 
 - `src/chart.vue:67`：tooltip 根元素的 class 改成 `"ev-chart__tooltip ec-tooltip"`。
 - `src/3d/chart3d.vue:69`：改成 `"ev-chart3d__tooltip ec-tooltip"`。
-- `scripts/check-token-rule.mjs:52-54`：注释与拦截条件按 design.md 7.1 改，只放行 `ec-tooltip`。
-- `test/robustness.test.js:125`、`test/3d-component.test.js:158` 两处各加一条断言：tooltip 根元素的类名含 `ec-tooltip`。
+- `scripts/check-token-rule.mjs:52-57`：注释与拦截条件按 design.md 7.1 改，只放行 `ec-tooltip`。
+- `test/robustness.test.js:127`、`test/3d-component.test.js:172` 两处各加一条断言：tooltip 根元素的类名含 `ec-tooltip`。
 
 改动，业务库：
 
-- `src/styles/ng-base.css`：在浮层一节（现 `:430-448`）末尾加 design.md 7.2 的规则。
+- `src/styles/ng-base.css`：在浮层一节（现 `:430-455`）末尾加 design.md 7.2 的规则。
 - `test/ng-chart.test.js` 加静态断言：`ng-base.css` 里有一条选择器为 `html:not(.eb-old-theme) .ec-tooltip.ec-tooltip` 的规则，声明恰好是 `border-color: transparent`、`border-radius: var(--eb-ng-radius-panel)`、`box-shadow: var(--eb-ng-shadow-panel)` 三行。
 
 验收：
@@ -215,7 +215,7 @@
 - charts 站 14 张视觉基线零差异；`/chart/line` 悬浮出的 tooltip 计算样式与改动前逐项相同（圆角 10px、1px 描边、投影 `rgba(15, 23, 42, 0.12) 0px 6px 20px`），截图留证。
 - 图表库令牌检查通过。在 `src/chart.vue` 里临时加一个别的 `ec-` 类名，检查脚本报违规；去掉后恢复通过。
 - 两个库的单测全过；`node packages/evoke-business-ui/scripts/check-token-rule.mjs` 通过。
-- 浏览器探针，在构建出的业务文档站 `/chart` 页上做明暗两种模式各一遍：
+- 浏览器探针，在构建出的业务文档站首页（活图在 `NgHomePage.vue`，`/chart` 页无活图）明暗两种模式各一遍：
   - NG 外观下：tooltip 的 `border-color` 是 `rgba(0, 0, 0, 0)`，`border-radius` 是 8px，`box-shadow` 等于 `--eb-ng-shadow-panel` 的计算值。
   - 紧凑密度下圆角是 6px。
   - 加 `eb-old-theme` 后：1px 描边、圆角 10px、投影是图表库的缺省值。
@@ -536,7 +536,7 @@ grep -rn "七套\|7 套\|classic / aurora\|五种图型\|五种三维" --include
 | 0 DESIGN.md 写入 NG 档 | 完成 | NG.1–NG.7 写入 + §2.1 `ng` 行 + 路线图 17–25 行；八槽表与规划文档 2.1 节逐槽比对一致；charts 单测 23 文件 446 项绿；5.4 评审通过后勘误（色差按 D65 + sRGB 解码复算修正，交叉引用与行号校准，独立接入样式补暗色轴线变量） |
 | 1 色系配置 | 完成 | `ng` 色系入注册表（明暗各 8 槽）+ `ng` 色带 + 三维取色改传 `isDarkMode()`（chart3d.vue / renderer/index.js）；单测 23 文件 451 项绿（新增 5 项）；「七套 / 7 套」三处与四处 id 清单改齐；包构建与文档站构建过、产物含 NG 行与试色按钮；视觉基线 14 张零差异；`/guide/palette` 与 `/3d/theme` 明暗切换截图验收通过（评审无头补验） |
 | 2 业务库令牌与绑定 | 完成 | 数据图形段扩到 8 槽（明暗，chart-3 改青）+ `:where` 系列色绑定 8 行与网格绑定行；EbChart 契约令牌清单更新并重新生成 docs；theme.ts 清除注释改「回到样式表里的取值」；新增 `ng-chart.test.js`（评审后加强：选择器精确断言 + 9 行整行格式校验）；业务库单测 74 文件 1271 项绿（Node 24）；令牌检查过；契约 33/1/402；业务构建过；无头探针全过（明暗 8 槽计算值、eb-old-theme 退出、运行时换色四条路径、真实图表落笔紫橙青品红）；视觉 9 张里 7 张零差异，`home` 明暗两张按预期重录（差异 = 第 2 系列变橙 + 网格变深，落在画布内） |
-| 3 tooltip | 完成 | 二维/三维 tooltip 根元素加钩子类 `ec-tooltip`（原类名保留）；图表库令牌检查改为拦截 `EcChart` 与 `ec-*` 类名、仅放行 `ec-tooltip`（正反两向验证）；业务库 `ng-base.css` 浮层节加 `.ec-tooltip.ec-tooltip` 覆写（透明描边 + 面板圆角 + 面板投影）；两库单测 24 文件 461 项绿（新增 3 项）；双包构建过；charts 14 张基线零差异（不写覆写的宿主观感不变）、business 9 张全过 |
+| 3 tooltip | 完成 | 二维/三维 tooltip 根元素加钩子类 `ec-tooltip`（原类名保留）；图表库令牌检查只拦 `EcChart` 与 `ec-*` 类名、仅放行 `ec-tooltip`（评审 15 拦 / 9 放双向验证）；业务库 `ng-base.css` 覆写：不描边 + 面板圆角（8px，紧凑密度 6px）+ 面板投影；两库单测 24 文件 461 项绿（新增 2 个用例、另加 1 条断言）；双包构建过；视觉 23 张全过（容差 2%），零容差下 charts 7 张逐像素相同、另 7 张差 15–892px（组件数文案、暗色切换图标、曲面页色带说明，均不在画布），business 8 张逐像素相同、`/chart` 差 230px（侧栏选中态） |
 | 4 挂件预设与 AI 面 | 未开始 | |
 | 5 四处手写配置 | 未开始 | |
 | 6 文档站接入 | 未开始 | |

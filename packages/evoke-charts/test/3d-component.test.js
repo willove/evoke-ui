@@ -112,20 +112,6 @@ describe('EvChart3d 挂载与四态', () => {
     wrapper.unmount()
   })
 
-  it('tooltip 根元素带 ec-tooltip 钩子类', async () => {
-    const wrapper = await mountChart()
-    const faces = wrapper.vm.getProjected().projected.items.filter((i) => i.visible !== false && i.pickable && i.kind === 'face')
-    const target = faces[0]
-    const cx = Math.round(target.screen.reduce((s, p) => s + p[0], 0) / target.screen.length)
-    const cy = Math.round(target.screen.reduce((s, p) => s + p[1], 0) / target.screen.length)
-    wrapper.find('canvas').element.dispatchEvent(new MouseEvent('pointermove', { clientX: cx, clientY: cy, bubbles: true }))
-    await flushRender()
-    const tip = wrapper.find('.ev-chart3d__tooltip')
-    expect(tip.exists()).toBe(true)
-    expect(tip.classes()).toContain('ec-tooltip')
-    wrapper.unmount()
-  })
-
   it('空数据：无 canvas、显示空态', async () => {
     const wrapper = await mountChart({ type: 'bar3d', labels: [], series: [], animation: { enabled: false } })
     expect(wrapper.find('canvas').exists()).toBe(false)
@@ -183,6 +169,7 @@ describe('EvChart3d 指针交互', () => {
     await flushRender()
     expect(wrapper.emitted('hover')).toBeTruthy()
     expect(wrapper.find('.ev-chart3d__tooltip').exists()).toBe(true)
+    expect(wrapper.find('.ev-chart3d__tooltip').classes()).toContain('ec-tooltip')
     expect(wrapper.find('.ev-chart3d__tooltip').text()).toContain('华东')
     firePointer(canvas, 'pointerleave', -10, -10)
     await flushRender()

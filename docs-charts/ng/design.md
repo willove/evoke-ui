@@ -14,7 +14,7 @@
 | 网格色 | `#E6E6EC` | `#2D2D32` | 浅色靠绑定；暗色已经由适配层映射到同一档 | <span style="white-space: nowrap">已实现</span> |
 | 轴、文字、背景、描边 | 见第 3 节 | 见第 3 节 | 适配层已经映射，不改 | 已有 |
 | 常规图的留白、线宽、字号 | 见第 3 节 | 同左 | 现有缺省，不改 | 已有 |
-| 挂件图的留白、刻度数、网格样式 | 见第 6 节 | 同左 | `ngWidgetOptions` | <span style="white-space: nowrap">已实现</span> |
+| 挂件图的留白、刻度数、网格样式 | 见第 6 节 | 同左 | `ngWidgetOptions` | <span style="white-space: nowrap">未实现</span> |
 | tooltip 的描边、圆角、阴影 | 不描边、8px、面板投影 | 不描边、8px、面板投影 | 图表库加钩子类 `ec-tooltip`，业务库按类名覆写 | <span style="white-space: nowrap">已实现</span> |
 
 ## 2. 色板
@@ -302,9 +302,9 @@ const options = ngWidgetOptions({
 
 ## 7. tooltip
 
-现状：tooltip 的样式写在组件里，描边、圆角、投影是固定值（`src/chart.vue:2639-2641`，暗色在 `:2836-2841`；三维在 `src/3d/chart3d.vue:1065-1079`、`:1148-1153`）。
+现状：tooltip 的样式写在组件里，描边、圆角、投影是固定值（`src/chart.vue:2639-2641`，暗色在 `:2836-2841`；三维在 `src/3d/chart3d.vue:1066-1079`、`:1149-1154`）。
 
-NG 对浮层的要求：不描边，靠投影和底色浮在页面上（业务库 `src/styles/ng-base.css:430-448`）；圆角跟面板一档，8px，紧凑密度下 6px（`src/styles/ng-tokens.css:80`、`:358`）；投影用面板一级（`:112`、`:279`）。
+NG 对浮层的要求：不描边，靠投影和底色浮在页面上（业务库 `src/styles/ng-base.css:430-448`）；圆角跟面板一档，8px，紧凑密度下 6px（`src/styles/ng-tokens.css:80`、`:358`）；投影用面板一级（`:117`、`:307`）。
 
 ### 7.1 图表库：钩子类
 
@@ -313,7 +313,7 @@ NG 对浮层的要求：不描边，靠投影和底色浮在页面上（业务�
 - `src/chart.vue:67`：`class="ev-chart__tooltip ec-tooltip"`
 - `src/3d/chart3d.vue:69`：`class="ev-chart3d__tooltip ec-tooltip"`
 
-`ec-` 是 tooltip 独用的前缀，现在没有任何包在用（各包的类名前缀是 `eb-` 与 `ev-`）。图表库的令牌检查现在只拦 `ec-chart` / `EcChart`（`scripts/check-token-rule.mjs:52-54`），第 3 批补全拦截并只放行 `ec-tooltip`：
+`ec-` 是 tooltip 独用的前缀，现在没有任何包在用（各包的类名前缀是 `eb-` 与 `ev-`）。图表库的令牌检查现在只拦 `ec-chart` / `EcChart`（`scripts/check-token-rule.mjs:52-57`），第 3 批已补全拦截、仅放行 `ec-tooltip`：
 
 - 注释写明：`ev` 是本库唯一命名空间，`ec-tooltip` 是给宿主主题覆写用的钩子类。
 - 拦截条件改成：出现 `EcChart`，或出现 `ec-` 开头的类名而它不是 `ec-tooltip`，都判违规。`--ec-*` 令牌照旧拦截。
@@ -342,14 +342,14 @@ html:not(.eb-old-theme) .ec-tooltip.ec-tooltip {
 | 覆写只写一遍类名：`html:not(.…) .tooltip` | 0,2,1 | 与暗色规则打平。排在图表样式之前时，暗色下描边与投影被图表自己的规则盖回去 |
 | 覆写把类名写两遍：`html:not(.…) .tooltip.tooltip` | 0,3,1 | 明暗都生效，排在图表样式之前也生效 |
 
-`ng-base.css` 里其他覆写规则也是把类名写两遍（`:434-446`），照这个写法。
+`ng-base.css` 里其他覆写规则也是把类名写两遍（`:434-446`），照这个写法。覆写规则天然排在图表库规则之前，暗色下只写一遍类名会被图表库的暗色规则盖回——写两遍是必需，不只是防御（批 3 评审实测：同一张样式表第 148 条对第 2421、2444 条）。
 
-紧凑密度下 `--eb-ng-radius-panel` 已经是 6px（`src/styles/ng-tokens.css:330`），tooltip 的圆角随之变化，不用另写规则。加 `eb-old-theme` 后规则不命中。
+紧凑密度下 `--eb-ng-radius-panel` 已经是 6px（`src/styles/ng-tokens.css:358`），tooltip 的圆角随之变化，不用另写规则。加 `eb-old-theme` 后规则不命中。
 
 ### 7.3 这条规则要满足的现有检查
 
 - 业务库令牌检查：规则里没有 `--ev-*`，也没有 `ev-*` 类名（`scripts/check-token-rule.mjs:71`、`:74`）。`var(--eb-ng-radius-panel)` 与 `var(--eb-ng-shadow-panel)` 不带回退值，两个令牌在库内有定义（同文件的规则 5）。
-- `test/ng-contract.test.js:150-153`：`ng-base.css` 的每条规则都挂在 `html:not(.eb-old-theme)` 下。
+- `test/ng-contract.test.js:153-156`：`ng-base.css` 的每条规则都挂在 `html:not(.eb-old-theme)` 下。
 
 ### 7.4 独立使用时
 

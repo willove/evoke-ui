@@ -5,7 +5,7 @@
  * 规则：
  *   1. 源码（src/）禁止出现第三方令牌命名空间（--el-* 等，统一使用 --ev-*）
  *   2. 源码禁止第三方类名/组件名前缀（el-* / El*，import / 字符串 / 注释均不允许）
- *   3. 源码禁止其他 Evoke 库的命名空间回流（--ec-* / EcChart / ec-chart / --ew-* / Ew*）
+ *   3. 源码禁止其他 Evoke 库的命名空间回流（--ec-* / EcChart / ec-* 类名 / --ew-* / Ew*；ec-* 仅放行钩子类 ec-tooltip）
  *   4. package.json 运行时依赖白名单制，禁止引入第三方组件库
  *   5. 令牌引用完整性：var(--ev-xxx) 不带 fallback 时，--ev-xxx 必须在库内某处有定义
  *
