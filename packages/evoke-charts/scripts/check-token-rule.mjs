@@ -49,9 +49,12 @@ for (const file of files) {
     if (/--el-/.test(line)) violations.push(`${file}:${i + 1}  出现第三方 --el-* 令牌（应使用 --ev-*）: ${line.trim().slice(0, 100)}`)
     if (/\bel-[a-z][a-z0-9]*(-[a-z0-9]+)*/.test(line)) violations.push(`${file}:${i + 1}  出现第三方 el-* 类名: ${line.trim().slice(0, 100)}`)
     if (/\bEl[A-Z]/.test(line)) violations.push(`${file}:${i + 1}  出现第三方 El* 组件命名: ${line.trim().slice(0, 100)}`)
-    // 其他 Evoke 库的命名空间不得回流进本库（ev 是本库唯一命名空间）
+    // 其他 Evoke 库的命名空间不得回流进本库（ev 是本库唯一命名空间）；
+    // ec-tooltip 是给宿主主题覆写 tooltip 用的钩子类，唯一放行的 ec- 命名
     if (/--ec-[a-z]/.test(line)) violations.push(`${file}:${i + 1}  出现其他库 --ec-* 令牌（应使用 --ev-*）: ${line.trim().slice(0, 100)}`)
-    if (/ec-chart|EcChart/.test(line)) violations.push(`${file}:${i + 1}  出现其他库组件/类名命名（应使用 EvChart / ev-chart）: ${line.trim().slice(0, 100)}`)
+    const ecNames = line.match(/(?<![\w-])ec-[a-z][a-z0-9-]*/g)
+    if (ecNames && ecNames.some((name) => name !== 'ec-tooltip')) violations.push(`${file}:${i + 1}  出现其他库 ec-* 类名（钩子类仅放行 ec-tooltip）: ${line.trim().slice(0, 100)}`)
+    if (/EcChart/.test(line)) violations.push(`${file}:${i + 1}  出现其他库组件命名 EcChart（应使用 EvChart）: ${line.trim().slice(0, 100)}`)
     if (/--ew-[a-z]/.test(line)) violations.push(`${file}:${i + 1}  出现其他库 --ew-* 令牌（应使用 --ev-*）: ${line.trim().slice(0, 100)}`)
     if (/\bEw[A-Z]/.test(line)) violations.push(`${file}:${i + 1}  出现其他库 Ew* 组件命名: ${line.trim().slice(0, 100)}`)
   })

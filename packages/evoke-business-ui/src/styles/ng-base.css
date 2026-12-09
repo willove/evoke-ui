@@ -447,6 +447,13 @@ html:not(.eb-old-theme) .eb-command-palette__panel {
   border-color: transparent;
 }
 
+/* 图表 tooltip：钩子类由图表库提供，不占 ev-* 命名 */
+html:not(.eb-old-theme) .ec-tooltip.ec-tooltip {
+  border-color: transparent;
+  border-radius: var(--eb-ng-radius-panel);
+  box-shadow: var(--eb-ng-shadow-panel);
+}
+
 /* ─── 线：其余画在同一个组件内部的分隔线 ─── */
 
 /* 水平菜单：不画整条底线，只留选中项的短条 */

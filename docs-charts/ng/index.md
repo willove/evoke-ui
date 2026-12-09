@@ -11,7 +11,7 @@
 | NG 外观下不写配置 | `<eb-chart :options="options" />`，不设 `color`、`gridColor` | 已实现 |
 | 色系 `ng` | `palette: 'ng'` | 已实现 |
 | 挂件预设 | `ngWidgetOptions(options)` | 未实现 |
-| tooltip 的圆角与投影 | 不用配置 | 未实现 |
+| tooltip 的圆角与投影 | 不用配置 | 已实现 |
 
 ## 色板
 

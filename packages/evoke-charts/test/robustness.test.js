@@ -124,6 +124,7 @@ describe('tooltip 默认模板转义', () => {
     await flushRender()
     const tip = wrapper.find('.ev-chart__tooltip')
     expect(tip.exists()).toBe(true)
+    expect(tip.classes()).toContain('ec-tooltip')
     const html = tip.html()
     // 命中的正是恶意名扇区：原始 <img> 标签必须以文本形态出现（&lt;img），而非真实元素
     expect(html).toContain('&lt;img src=x')

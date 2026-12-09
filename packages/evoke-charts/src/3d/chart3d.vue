@@ -66,7 +66,7 @@
       <div
         v-if="tooltipVisible && tooltipContent"
         ref="tooltipRef"
-        class="ev-chart3d__tooltip"
+        class="ev-chart3d__tooltip ec-tooltip"
         :class="`ev-chart3d__tooltip--${tooltipPlacement}`"
         :style="tooltipStyle"
         role="tooltip"

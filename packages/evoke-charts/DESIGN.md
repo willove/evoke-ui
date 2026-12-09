@@ -546,7 +546,7 @@
 | 16 | scenes 编排时间轴（reveal / step / loop，静态首帧） | ✅ | 分幕演示三幕推进 + 事件载荷单测；`getEffectiveSpec` 可核对生效 Spec |
 | 17 | NG 档标准（本章 NG.1–NG.7） | ✅ | 八槽色值与 `docs-charts/ng/design.md` 2.1 逐槽比对通过；绑定、预设、tooltip 规则成文 |
 | 18 | 色系与色带 `ng`、三维暗色取对色系 | ✅ | `palette: 'ng'` 进二维/三维枚举；色带明暗各 5 档；三维暗色取暗色一套 |
-| 19 | tooltip 钩子类 `ec-tooltip` | 🔜 | 二维/三维 tooltip 根元素带钩子类；不写覆写的宿主观感与 0.7.0 逐项相同 |
+| 19 | tooltip 钩子类 `ec-tooltip` | ✅ | 二维/三维 tooltip 根元素带钩子类；不写覆写的宿主观感与 0.7.0 逐项相同 |
 | 20 | 挂件预设 `ngWidgetOptions` | 🔜 | 预设产出过 schema 校验与 lint；320×120 挂件画布渲染验收 |
 | 21 | 排名变化图 bump | 🔜 | 并列名次 / 缺失断线 / maxRank 布局单测；文档页 + 明暗视觉基线 |
 | 22 | 河流图 streamgraph | 🔜 | 中线对称布局单测；负值断层；文档页 + 明暗视觉基线 |

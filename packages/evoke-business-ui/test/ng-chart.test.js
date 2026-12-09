@@ -84,4 +84,18 @@ describe('NG 图表令牌', () => {
     expect(lines).toHaveLength(9)
     for (const l of lines) expect(l.trim()).toMatch(re)
   })
+
+  it('业务库对 tooltip 钩子类的覆写规则成文（声明恰好三行）', () => {
+    const base = readFileSync(join(pkg, 'src/styles/ng-base.css'), 'utf8')
+    const sel = 'html:not(.eb-old-theme) .ec-tooltip.ec-tooltip'
+    const j = base.indexOf(sel + ' {')
+    expect(j).toBeGreaterThan(0)
+    const body = base.slice(base.indexOf('{', j) + 1, base.indexOf('}', j))
+    const decls = body.split('\n').map((l) => l.trim()).filter(Boolean)
+    expect(decls).toEqual([
+      'border-color: transparent;',
+      'border-radius: var(--eb-ng-radius-panel);',
+      'box-shadow: var(--eb-ng-shadow-panel);',
+    ])
+  })
 })

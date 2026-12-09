@@ -64,7 +64,7 @@
       <div
         v-if="tooltipVisible && tooltipContent"
         ref="tooltipRef"
-        class="ev-chart__tooltip"
+        class="ev-chart__tooltip ec-tooltip"
         :class="`ev-chart__tooltip--${tooltipPlacement}`"
         :style="tooltipStyle"
         role="tooltip"
