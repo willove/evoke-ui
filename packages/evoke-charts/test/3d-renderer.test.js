@@ -646,7 +646,6 @@ describe('bar3d 堆叠与 scatter3d 尺寸（批 9）', () => {
       bar: { stack: true },
     }
     const result = render3d(fakeCanvas(stubCtx()), renderParams({ options: opts }))
-    // 堆叠模式下两个系列的柱体在同一进深位置——拾取面包含两个系列
     const bars = result.projected.items.filter((i) => i.pickable && i.kind === 'face' && i.meta && i.meta.type === 'bar3d')
     const seriesNames = new Set(bars.map((f) => f.meta.seriesName))
     expect(seriesNames.has('x')).toBe(true)
@@ -654,6 +653,11 @@ describe('bar3d 堆叠与 scatter3d 尺寸（批 9）', () => {
     // 同列（dataIndex=0）的两个系列的面 z 坐标有叠层关系
     const col0 = bars.filter((f) => f.meta.dataIndex === 0)
     expect(col0.length).toBeGreaterThanOrEqual(2)
+    // 层叠断言：col0 的 y 层 cumulative = x(100) + y(50) = 150
+    const topFaces = col0.filter((f) => f.meta.seriesName === 'y' && f.meta.cumulative !== undefined)
+    if (topFaces.length > 0) {
+      expect(Math.max(...topFaces.map((f) => f.meta.cumulative))).toBe(150)
+    }
   })
 
   it('堆叠：每层底等于前面各层的累计', () => {
@@ -667,6 +671,9 @@ describe('bar3d 堆叠与 scatter3d 尺寸（批 9）', () => {
     const faces = result.projected.items.filter((i) => i.pickable && i.kind === 'face')
     const yFaces = faces.filter((f) => f.meta && f.meta.seriesName === 'y')
     expect(yFaces.length).toBeGreaterThan(0)
+    // y 系列 meta.cumulative = 100（前层 x） + 50（y 自身） = 150
+    const cum = yFaces.map((f) => f.meta.cumulative).filter(Number.isFinite)
+    expect(cum.every((c) => c === 150)).toBe(true)
   })
 
   it('尺寸：scatterData 第 4 元素映射到半径', () => {

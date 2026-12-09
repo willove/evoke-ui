@@ -161,8 +161,8 @@ export function planThreed({ hint, intent, numbers, times, cats, table, labels }
   const isTrend = !wantsBars && (times.length > 0 || intent === "trend");
   const type = isTrend ? "line3d" : "bar3d";
   const spec = { type, labels, series: seriesList };
-  // 堆叠意图：需求含「堆叠」或「构成」时给柱林加 bar.stack
-  if (/堆叠|构成/.test(text)) {
+  // 堆叠意图：仅柱林 + 多系列 + 需求含「堆叠」
+  if (type === "bar3d" && seriesList.length > 1 && /堆叠/.test(text)) {
     spec.bar = { stack: true };
     report.push({ level: "info", message: "堆叠柱林：各系列沿 z 轴叠放看构成" });
   }
@@ -181,7 +181,7 @@ export function planThreed({ hint, intent, numbers, times, cats, table, labels }
 export const SPEC_RULES_3D = [
   "type 必填，取值限定三维 schema enum：bar3d / line3d / scatter3d / surface3d / pie3d",
   "bar3d / line3d 用 labels（X 类目）+ series（Y 系列，data 为标量数组），series[].data 长度必须与 labels 一致，系列建议 ≤5（过多互相遮挡）",
-  "scatter3d 用 scatterData：{ x, y, z, label? } 三元组数组，三轴均为数值",
+  "scatter3d 用 scatterData：[x, y, z] 三元组数组（或含第 4 元素 size 的四元组），三轴均为数值",
   "surface3d 用 surfaceData：{ x: 列值数组, y: 行值数组, z: 行×列矩阵 }，z.length 必须等于 y.length 且每行长度等于 x.length",
   "pie3d 用 pieData：{ name, value } 数组，扇区 ≤8 项，正值才参与",
   "渲染组件是 <ev-chart3d>（来自 @wil-works/evoke-charts/3d 子入口）；二维专属字段（annotations / dataZoom / yAxisRight / markLines 等）在三维 schema 中不存在，不要使用",

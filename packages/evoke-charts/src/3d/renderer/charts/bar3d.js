@@ -76,8 +76,9 @@ export function buildBar3dScene(rc) {
 
   if (isStack) {
     // ── 堆叠柱林：所有系列共享同一进深带（柱体占满），自下而上按声明顺序叠放 ──
-    const y0 = 0
-    const y1 = yBand
+    const yStart = frame.y.scale.start(0)
+    const y0 = yStart
+    const y1 = yStart + yBand
     series.forEach((s, si) => {
       for (let i = 0; i < frame.x.scale.count; i++) {
         const v = Number(s.data[i])
