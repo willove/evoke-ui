@@ -193,7 +193,12 @@ function renderXAxis(ctx, centerAlign = false) {
       canvasCtx.fillText(displayLabel, 0, 0);
       canvasCtx.restore();
     } else {
-      canvasCtx.fillText(displayLabel, x, plotArea.y + plotArea.height + 10);
+      // 首末类目标签夹进画布（DESIGN §4）：居中画在数据点上，越出画布边缘时向内收（留 2px）
+      const half = canvasCtx.measureText(String(displayLabel)).width / 2;
+      const minX = half + 2;
+      const maxX = Math.max(minX, ctx.width - half - 2);
+      const drawX = Math.min(Math.max(x, minX), maxX);
+      canvasCtx.fillText(displayLabel, drawX, plotArea.y + plotArea.height + 10);
     }
   });
   drawAxisLine(
