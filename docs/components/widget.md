@@ -134,22 +134,19 @@
 <script setup>
 import { ref } from 'vue'
 import { EbMessage } from '@wil-works/evoke-business-ui'
+import { ngWidgetOptions } from '@wil-works/evoke-charts'
 
-const trendOptions = {
+const trendOptions = ngWidgetOptions({
   type: 'line',
   smooth: true,
   labels: ['12-01', '12-03', '12-05', '12-07', '12-09', '12-11', '12-13'],
   series: [
-    { name: '提交', data: [6, 9, 11, 8, 12, 9, 13], color: '#5a5bdc', lineWidth: 1.5, showSymbol: false },
-    { name: '通过', data: [5, 7, 9, 7, 11, 8, 12], color: '#f28a2e', lineWidth: 1.5, showSymbol: false, area: true },
+    { name: '提交', data: [6, 9, 11, 8, 12, 9, 13], lineWidth: 1.5, showSymbol: false },
+    { name: '通过', data: [5, 7, 9, 7, 11, 8, 12], lineWidth: 1.5, showSymbol: false, area: true },
   ],
-  legend: { show: false },
-  animation: { enabled: false },
-  xAxis: { show: true, grid: { show: false } },
-  yAxis: { min: 0, max: 14, ticks: 3, axisLine: { show: false }, grid: { show: true, style: 'dashed' } },
-  padding: { top: 8, right: 16, bottom: 22, left: 26 },
+  yAxis: { min: 0, max: 14 },
   ariaLabel: '近两周提交与通过走势',
-}
+})
 
 const isMax = ref(false)
 const widgetMenu = [

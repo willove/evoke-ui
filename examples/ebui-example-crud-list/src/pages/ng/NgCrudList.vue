@@ -527,6 +527,7 @@
 <script setup>
 import { computed, onMounted, reactive, ref, watch } from 'vue'
 import { EbMessage, isStacked, setDensity, setStacked, useDarkMode } from '@wil-works/evoke-business-ui'
+import { ngWidgetOptions } from '@wil-works/evoke-charts'
 import {
   DEPTS,
   LEVEL_LABEL,
@@ -689,31 +690,16 @@ function membersOfLevel(level) {
   return filteredMembers.value.filter((m) => m.level === level)
 }
 
-function readToken(name) {
-  if (typeof window === 'undefined') return ''
-  return getComputedStyle(document.documentElement).getPropertyValue(name).trim()
-}
-
 const deptChartOptions = computed(() => {
   void isDark.value
   const counts = DEPTS.map((d) => allMembers.value.filter((m) => m.dept === d).length)
-  return {
+  return ngWidgetOptions({
     type: 'bar',
     labels: DEPTS,
-    series: [{ name: '会员数', data: counts, color: readToken('--eb-ng-chart-1') || '#6d62e4' }],
-    legend: { show: false },
-    animation: { enabled: false },
-    xAxis: { show: true, grid: { show: false } },
-    yAxis: { min: 0, ticks: 3, axisLine: { show: false }, grid: { show: true, style: 'dashed' } },
-    padding: { top: 8, right: 16, bottom: 24, left: 28 },
-    theme: {
-      backgroundColor: 'transparent',
-      textColor: readToken('--eb-ng-text-muted'),
-      textColorSecondary: readToken('--eb-ng-text-muted'),
-      gridColor: readToken('--eb-ng-chart-grid'),
-    },
+    series: [{ name: '会员数', data: counts }],
+    yAxis: { min: 0 },
     ariaLabel: '各部门负责会员分布柱状图',
-  }
+  })
 })
 
 /* ── 交互动作 ── */

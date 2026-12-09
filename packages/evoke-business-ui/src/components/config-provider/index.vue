@@ -32,7 +32,7 @@ const props = defineProps({
   zIndex: { type: Number, default: 2000 },
   /** 容器环境：auto（自动探测）/ desktop / mobile——移动端下 Select、DatePicker 等呈现底部弹出形态 */
   platform: { type: String, default: 'auto' },
-  /** 运行时主色（十六进制），注入后全库 7 档梯度与图表色板自动跟随 */
+  /** 运行时主色（十六进制），注入后全库 7 档梯度自动跟随（默认外观下图表配色以色系为准） */
   themeColor: { type: String, default: undefined },
   /** 全局密度：compact / default / loose（作用于 html[data-eb-density]） */
   density: { type: String, default: undefined },

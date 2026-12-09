@@ -35,9 +35,9 @@ const options = {
 
 ## 主题与配色
 
-图表默认跟随组件库主题与暗色；运行时换肤（含品牌换色）自动重绘。需要定制图表数据配色时：
+图表默认跟随组件库主题与暗色；运行时换肤（含品牌换色）自动重绘。默认外观下不用设系列色——图表取当前外观的数据色板。需要定制图表数据配色时：
 
-- 声明式：`<eb-config-provider :series="['#175DFF', '#5AD8A6', ...]">`（≤8 色槽位）；
+- 声明式：`<eb-config-provider :series="[...]">`（≤8 色槽位；默认外观下不用设）；
 - 命令式：`setSeriesPalette(colors)` / `clearSeriesPalette()`（主题工具导出）。
 
 契约与配色方案说明见独立文档站的[主题接入](https://evoke-charts.wil-works.com/guide/theme)与[设计规范](https://evoke-charts.wil-works.com/guide/design)。

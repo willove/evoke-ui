@@ -513,6 +513,7 @@
 <script setup>
 import { computed, nextTick, onBeforeUnmount, reactive, ref } from 'vue'
 import { EbMessage, isStacked, setDensity, setStacked, useDarkMode } from '@wil-works/evoke-business-ui'
+import { ngWidgetOptions } from '@wil-works/evoke-charts'
 import { CHANNELS, createOrder, orders, PRIORITIES, STAGES, STAGE_MAP } from './orders.js'
 
 const { isDark, toggleDark } = useDarkMode()
@@ -615,36 +616,21 @@ const sparkLine = SPARK.map(
 ).join(' ')
 const sparkArea = `${sparkLine} L100 32 L0 32 Z`
 
-function readToken(name) {
-  if (typeof window === 'undefined') return ''
-  return getComputedStyle(document.documentElement).getPropertyValue(name).trim()
-}
-
 const trendOptions = computed(() => {
   void isDark.value
-  return {
+  return ngWidgetOptions({
     type: 'line',
     smooth: true,
     labels: ['12-01', '12-02', '12-03', '12-04', '12-05', '12-06', '12-07', '12-08', '12-09', '12-10', '12-11', '12-12', '12-13', '12-14'],
     series: [
-      { name: '提交', data: [6, 9, 7, 11, 8, 5, 4, 10, 12, 9, 7, 13, 11, 8], color: readToken('--eb-ng-chart-1'), lineWidth: 1.5, showSymbol: false },
-      { name: '通过', data: [5, 7, 8, 9, 10, 6, 4, 8, 11, 10, 8, 12, 12, 9], color: readToken('--eb-ng-chart-2'), lineWidth: 1.5, showSymbol: false, area: true },
+      { name: '提交', data: [6, 9, 7, 11, 8, 5, 4, 10, 12, 9, 7, 13, 11, 8], lineWidth: 1.5, showSymbol: false },
+      { name: '通过', data: [5, 7, 8, 9, 10, 6, 4, 8, 11, 10, 8, 12, 12, 9], lineWidth: 1.5, showSymbol: false, area: true },
     ],
-    legend: { show: false },
-    animation: { enabled: false },
     // 类目轴的标签密度由图表按可用宽度自动抽稀，不指定步长
-    xAxis: { show: true, grid: { show: false } },
-    yAxis: { min: 0, max: 14, ticks: 3, axisLine: { show: false }, grid: { show: true, style: 'dashed' } },
+    yAxis: { min: 0, max: 14 },
     // 底部要装下 10px 刻度间距 + 12px 标签，否则标签会压到挂件底边
-    padding: { top: 8, right: 26, bottom: 24, left: 28 },
-    theme: {
-      backgroundColor: 'transparent',
-      textColor: readToken('--eb-ng-text-muted'),
-      textColorSecondary: readToken('--eb-ng-text-muted'),
-      gridColor: readToken('--eb-ng-chart-grid'),
-    },
     ariaLabel: '近两周每日提交与通过的订单数',
-  }
+  })
 })
 
 /* ── 审批进度 ── */

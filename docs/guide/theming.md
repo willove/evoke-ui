@@ -22,7 +22,7 @@ html {
 
 > 交互式预览见[主题定制器](/guide/customizer)：主色 / 语义色 / 密度 / 磨砂即改即见，并生成等效配置代码。
 
-`setPrimaryColor` 一条语句注入全部 7 档梯度 + rgb 三元组，图表色板自动跟随重绘：
+`setPrimaryColor` 一条语句注入全部 7 档梯度 + rgb 三元组；默认外观下图表配色以色系为准，不随主色变化，业务组件跟随重绘：
 
 ```js
 import { setPrimaryColor } from '@wil-works/evoke-business-ui'
@@ -146,7 +146,7 @@ initDarkMode()
 
 ## 图表跟随主题
 
-图表分类色板在每次渲染时从 `--eb-color-*` / `--eb-color-ext-*` 令牌实时读取，因此换主色、切暗色、改扩展色后图表自动跟随，无需额外配置；`setPrimaryColor` / `useDarkMode` 触发的重绘由库内部完成。
+默认外观下图表的系列色来自 NG 数据色板（配色以色系为准），不随主色变化；暗色切换与运行时换肤仍自动重绘。要换图表配色用 `palette` 指定内置色系或 `setSeriesPalette` 注入。
 
 ## 样式覆盖
 

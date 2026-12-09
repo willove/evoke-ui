@@ -10,7 +10,7 @@
  *   自动重注入（单例 MutationObserver，resetTheme 时断开）。
  * - 全部 DOM 访问在函数内守卫（SSR / Electron 安全）。
  * - 换色会派发全局 'eb-theme-change' 与 'ev-theme-change'（图表库读取面）事件，
- *   detail 均携带 { dark }；图表组件监听后者重绘，色板随即跟随新主色。
+ *   detail 均携带 { dark }；图表组件监听后者重绘；默认外观下图表配色以色系为准，不随新主色变化。
  * - 持久化：saveThemeConfig / loadThemeConfig / clearThemeConfig，
  *   存取 localStorage 'eb-theme-config'（{ primary, semantic }）。
  * - 颜色基元实现在 utils/color.ts（TS 试点模块）。

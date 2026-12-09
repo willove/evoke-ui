@@ -168,7 +168,7 @@ const role = ref('admin')
 | namespace | String | `'eb'` | 类名前缀（保留扩展位） |
 | zIndex | Number | `2000` | 弹层 z-index 基准（保留扩展位） |
 | platform | String | `'auto'` | 容器环境 `auto` / `desktop` / `mobile`；移动端下 Select、DatePicker 呈底部弹出形态 |
-| themeColor | String | — | 运行时主色（十六进制）；注入后 7 档色阶与图表色板自动跟随，卸载时恢复默认 |
+| themeColor | String | — | 运行时主色（十六进制）；注入后 7 档色阶自动跟随（默认外观下图表配色以色系为准，不随主色），卸载时恢复默认 |
 | density | String | — | 全局密度 `compact` / `default` / `loose`，作用于 `html[data-eb-density]` |
 | glass | Boolean | `false` | 全局磨砂，作用于 `html[data-eb-glass]`；容器组件级 glass prop 可单独覆盖 |
 | semantic | Object | — | 运行时语义色 `{ success, warning, danger, info }`（十六进制），各生成完整梯度 |

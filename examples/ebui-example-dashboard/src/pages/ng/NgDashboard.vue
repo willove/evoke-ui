@@ -758,6 +758,7 @@
 <script setup>
 import { computed, onBeforeUnmount, reactive, ref } from 'vue'
 import { EbMessage, isStacked, setDensity, setStacked, useDarkMode } from '@wil-works/evoke-business-ui'
+import { ngWidgetOptions } from '@wil-works/evoke-charts'
 import {
   CAMPAIGN_STATUS,
   CAMPAIGN_TYPE,
@@ -1003,34 +1004,19 @@ const inspectorHeader = computed(() => {
 })
 
 /* ── 图表配置 ── */
-function readToken(name) {
-  if (typeof window === 'undefined') return ''
-  return getComputedStyle(document.documentElement).getPropertyValue(name).trim()
-}
-
 const gmvChartOptions = computed(() => {
   void isDark.value
-  return {
+  return ngWidgetOptions({
     type: 'line',
     smooth: true,
     labels: gmvTrend.labels,
     series: [
-      { name: 'GMV（万元）', data: gmvTrend.series[0].data, color: readToken('--eb-ng-chart-1'), lineWidth: 1.75, showSymbol: false, area: true },
-      { name: '退款额（万元）', data: gmvTrend.series[1].data, color: readToken('--eb-ng-chart-2'), lineWidth: 1.5, showSymbol: false },
+      { name: 'GMV（万元）', data: gmvTrend.series[0].data, lineWidth: 1.75, showSymbol: false, area: true },
+      { name: '退款额（万元）', data: gmvTrend.series[1].data, lineWidth: 1.5, showSymbol: false },
     ],
-    legend: { show: false },
-    animation: { enabled: false },
-    xAxis: { show: true, grid: { show: false } },
-    yAxis: { min: 0, max: 140, ticks: 3, axisLine: { show: false }, grid: { show: true, style: 'dashed' } },
-    padding: { top: 8, right: 20, bottom: 24, left: 32 },
-    theme: {
-      backgroundColor: 'transparent',
-      textColor: readToken('--eb-ng-text-muted'),
-      textColorSecondary: readToken('--eb-ng-text-muted'),
-      gridColor: readToken('--eb-ng-chart-grid'),
-    },
+    yAxis: { min: 0, max: 140 },
     ariaLabel: '近 7 日 GMV 与退款额走势',
-  }
+  })
 })
 
 const channelChartOptions = computed(() => {
@@ -1041,16 +1027,7 @@ const channelChartOptions = computed(() => {
     pieData: channelShare.pieData,
     animation: { enabled: false },
     legend: { show: true, position: 'bottom' },
-    theme: {
-      backgroundColor: 'transparent',
-      textColor: readToken('--eb-ng-text-secondary'),
-      colors: [
-        readToken('--eb-ng-chart-1') || '#6d62e4',
-        readToken('--eb-ng-success') || '#179c64',
-        readToken('--eb-ng-chart-2') || '#e58a3c',
-        readToken('--eb-ng-border-strong') || '#9ca3af',
-      ],
-    },
+    theme: { backgroundColor: 'transparent' },
     ariaLabel: '销售渠道占比环形图',
   }
 })
