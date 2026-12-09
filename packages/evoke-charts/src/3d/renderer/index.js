@@ -21,6 +21,7 @@ import { buildLine3dScene } from './charts/line3d.js'
 import { buildScatter3dScene } from './charts/scatter3d.js'
 import { buildSurface3dScene } from './charts/surface3d.js'
 import { buildPie3dScene } from './charts/pie3d.js'
+import { buildFunnel3dScene } from './charts/funnel3d.js'
 
 export { pickScene }
 
@@ -30,6 +31,7 @@ export const CHART3D_BUILDERS = {
   scatter3d: buildScatter3dScene,
   surface3d: buildSurface3dScene,
   pie3d: buildPie3dScene,
+  funnel3d: buildFunnel3dScene,
 }
 
 /** 归一化标题配置 */

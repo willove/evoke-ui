@@ -23,9 +23,11 @@ const PAGES = [
   ['chart-bump', '/chart/bump'],
   ['chart-streamgraph', '/chart/streamgraph'],
   ['chart-violin', '/chart/violin'],
+  ['3d-funnel3d', '/3d/funnel3d'],
 ]
 
 const DARK_PAGES = [
+  ['3d-funnel3d', '/3d/funnel3d'],
   ['chart-violin', '/chart/violin'],
   ['chart-streamgraph', '/chart/streamgraph'],
   ['chart-bump', '/chart/bump'],

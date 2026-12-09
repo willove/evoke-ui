@@ -150,6 +150,7 @@ export const THREED_NAV = [
       { name: '三维散点图', zh: 'scatter3d', path: '/3d/scatter3d' },
       { name: '三维曲面图', zh: 'surface3d', path: '/3d/surface3d' },
       { name: '三维饼图 / 环形图', zh: 'pie3d', path: '/3d/pie3d' },
+      { name: '三维漏斗', zh: 'funnel3d', path: '/3d/funnel3d' },
       { name: 'API 参考', zh: '', path: '/3d/api' },
     ],
   },

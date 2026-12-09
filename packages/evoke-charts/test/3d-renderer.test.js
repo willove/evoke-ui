@@ -687,3 +687,28 @@ describe('bar3d 堆叠与 scatter3d 尺寸（批 9）', () => {
     expect(pts.length).toBeGreaterThan(0)
   })
 })
+
+
+describe('funnel3d 三维漏斗（批 11）', () => {
+  it('半径按值等比：最大层与最小层都有拾取面', () => {
+    const opts = {
+      type: 'funnel3d',
+      funnelData: [
+        { name: '浏览', value: 5000 },
+        { name: '加购', value: 2400 },
+        { name: '支付', value: 800 },
+      ],
+    }
+    const result = render3d(fakeCanvas(stubCtx()), renderParams({ options: opts }))
+    const faces = result.projected.items.filter((i) => i.pickable && i.kind === 'face' && i.meta && i.meta.type === 'funnel3d')
+    expect(faces.length).toBeGreaterThan(0)
+    const names = new Set(faces.map((f) => f.meta.seriesName))
+    expect(names.has('浏览')).toBe(true)
+    expect(names.has('支付')).toBe(true)
+  })
+
+  it('空 funnelData 返回有效结果', () => {
+    const result = render3d(fakeCanvas(stubCtx()), renderParams({ options: { type: 'funnel3d', funnelData: [] } }))
+    expect(result).toBeTruthy()
+  })
+})

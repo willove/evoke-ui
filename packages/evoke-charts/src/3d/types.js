@@ -69,7 +69,7 @@ export function resolveI18n(options, isDark) {
 }
 
 /** 支持的图型清单 — schema 枚举与运行时分发的唯一事实源 */
-export const CHART3D_TYPES = ['bar3d', 'line3d', 'scatter3d', 'surface3d', 'pie3d']
+export const CHART3D_TYPES = ['bar3d', 'line3d', 'scatter3d', 'surface3d', 'pie3d', 'funnel3d']
 
 /** 进场/补间缓动 — 与 evoke-charts 的 easings 同名同义 */
 export const easings = {

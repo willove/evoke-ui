@@ -174,6 +174,19 @@ export function formatExamples(maxCount = SPEC_EXAMPLES.length) {
 // surface3d = x/y/z 高度场；pie3d = pieData。每条都要过 validateOptions3d。
 export const SPEC_EXAMPLES_3D = [
   {
+    requirement: "三维漏斗看电商购物车的转化率逐级递减",
+    spec: {
+      type: "funnel3d",
+      title: "购物车转化漏斗",
+      funnelData: [
+        { name: "浏览", value: 5000 },
+        { name: "加购", value: 2400 },
+        { name: "下单", value: 1200 },
+        { name: "支付", value: 800 },
+      ],
+    },
+  },
+  {
     requirement: "三维堆叠看各区域按季度的能耗构成",
     spec: {
       type: "bar3d",

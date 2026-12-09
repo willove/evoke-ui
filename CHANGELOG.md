@@ -4,9 +4,10 @@
 
 ## [Unreleased]
 
-### @wil-works/evoke-charts — NG 档（批 1–10）
+### @wil-works/evoke-charts — NG 档（批 1–11）
 - **新增**：内置色系 `ng`（明暗各 8 槽，Evoke Business UI 1.0 默认外观配套）与三维色带 `ng`；三维取色改为随暗色模式取对色系套（此前暗色下取到浅色套）。
 - **新增**：二维与三维 tooltip 根元素新增钩子类 `ec-tooltip`（原类名保留，缺省观感不变），供宿主主题按类名覆写；图表库不新增 CSS 变量。
+- **新增**：三维漏斗 `funnel3d`——`funnelData` 逐层圆盘叠放，半径按 √(value/maxValue) 等比，颜色一色到底逐层提亮，悬浮上浮；适合看转化率或流程递减。
 - **新增**：小提琴图 `violin`——`violinData` 每类目一组样本，高斯核密度估计 + 内嵌箱线，悬浮给样本数/中位数/均值/Q1/Q3；样本 <3 只画箱线；AI 生成器识别「分布/小提琴/离群」。
 - **新增**：三维堆叠柱林（`bar3d` + `bar: { stack: true }`）与三维散点尺寸通道（`scatterData` 第 4 元素 + `scatter: { sizeRange }`）。
 - **新增**：河流图 `streamgraph`——每列沿中线对齐看构成随时间此消彼长，值不小于 0（负值层断开），悬浮层强调 + tooltip 占比；AI 生成器识别「河流 / 此消彼长」。

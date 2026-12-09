@@ -155,6 +155,15 @@ export const chart3dOptionsSchema = {
         ramp: { type: 'string' },
       },
     },
+    funnelData: { type: 'array' },
+    funnel: {
+      type: 'object',
+      properties: {
+        radius: { type: 'number' },
+        thickness: { type: 'number' },
+        color: { type: 'string' },
+      },
+    },
     pie: {
       type: 'object',
       properties: {
