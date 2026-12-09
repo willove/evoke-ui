@@ -114,6 +114,7 @@ export const EXAMPLES_NAV = [
     name: '案例',
     key: 'examples',
     components: [
+      { name: '看板配方', zh: '', path: '/examples/widgets' },
       { name: '案例总览', zh: '', path: '/examples/' },
       { name: '运营数据看板', zh: '', path: '/examples/dashboard' },
       { name: '服务器指标监控', zh: '', path: '/examples/monitor' },

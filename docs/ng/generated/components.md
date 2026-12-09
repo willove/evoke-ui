@@ -1,6 +1,6 @@
 # NG 组件注册表
 
-契约版本：`ng-0.3` · 组件：33 个 · 状态：`stable`
+契约版本：`ng-0.3` · 组件：35 个 · 状态：`stable`
 
 覆盖组合骨架、看板与挂件、订单审批配方用到的基础组件，以及少量通用的数据展示组件；后续按迁移顺序扩展。
 
@@ -39,6 +39,8 @@
 | `EbMessage` | feedback | stable | 对动作结果提供非阻塞反馈。 |
 | `EbTag` | data | stable | 标记分类、状态或轻量元信息。 |
 | `EbStack` | data | stable | 把一组同级对象摞成一叠，逐张查看或取出。 |
+| `EbStatistic` | data | stable | 展示单个核心数值与单位、可选涨跌徽标。 |
+| `EbProgress` | feedback | stable | 展示单个指标的完成百分比（线性或环形）。 |
 
 ## 槽位、状态与约束
 
@@ -127,7 +129,7 @@
 - 用途：在挂件与面板内呈现趋势、占比和分布，随主题令牌换色。
 - 适用：挂件里的趋势或燃尽图；需要与主题同步换色的数据图形
 - 不适用：一个挂件里塞三条以上序列；数据只有一两个点
-- 槽位：无
+- 槽位：`default`
 - 状态：default
 - 令牌：`--eb-ng-chart-1`、`--eb-ng-chart-2`、`--eb-ng-chart-3`、`--eb-ng-chart-4`、`--eb-ng-chart-5`、`--eb-ng-chart-6`、`--eb-ng-chart-7`、`--eb-ng-chart-8`、`--eb-ng-chart-grid`、`--eb-ng-text-secondary`
 - 禁止：图表色绕过令牌硬编码；挂件行高被图表撑开
@@ -371,3 +373,23 @@
 - 状态：default、peeled、leaving、entering、empty、focus
 - 令牌：`--eb-bg-color`、`--eb-border-color-light`、`--eb-border-color-dark`、`--eb-radius-md`、`--eb-shadow-1`、`--eb-shadow-2`
 - 禁止：放进会裁切的容器却不给离开的卡片留 padding；用 item 插槽重画一套卡片皮肤；同一屏放多叠主操作
+
+### EbStatistic
+
+- 用途：展示单个核心数值与单位、可选涨跌徽标。
+- 适用：看板首屏的核心数值
+- 不适用：一屏放多个同级数值
+- 槽位：`default`
+- 状态：default
+- 令牌：`--eb-ng-text`、`--eb-ng-text-secondary`
+- 禁止：一个卡片放两个核心数值
+
+### EbProgress
+
+- 用途：展示单个指标的完成百分比（线性或环形）。
+- 适用：看板挂件的进度环
+- 不适用：多个进度条同屏竞争
+- 槽位：`default`
+- 状态：default
+- 令牌：`--eb-ng-primary`、`--eb-ng-border`
+- 禁止：进度色写死不走主题

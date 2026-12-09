@@ -1,0 +1,88 @@
+{
+  "schemaVersion": 1,
+  "id": "progress-ring",
+  "version": "1.0.0",
+  "title": "进度环",
+  "status": "reference",
+  "intent": "看单个指标的完成百分比。",
+  "primaryTask": "看百分比 → 看标签确认指标名",
+  "reference": "docs/components/progress.md",
+  "components": [
+    {
+      "id": "progress",
+      "role": "进度环"
+    },
+    {
+      "id": "widget",
+      "role": "卡片壳"
+    }
+  ],
+  "structure": [
+    {
+      "order": 1,
+      "slot": "default",
+      "component": "widget",
+      "required": true,
+      "rule": "卡片壳"
+    },
+    {
+      "order": 2,
+      "slot": "default",
+      "component": "progress",
+      "required": true,
+      "rule": "circle 形态"
+    }
+  ],
+  "dataShape": {
+    "percent": "number",
+    "label": "string"
+  },
+  "stateMatrix": [
+    {
+      "state": "default",
+      "behavior": "正常渲染"
+    },
+    {
+      "state": "loading",
+      "behavior": "骨架占位"
+    },
+    {
+      "state": "empty",
+      "behavior": "空态占位"
+    },
+    {
+      "state": "error",
+      "behavior": "显示错误占位，图表不渲染"
+    }
+  ],
+  "keyboard": [
+    {
+      "keys": "Tab",
+      "behavior": "聚焦图表容器"
+    }
+  ],
+  "tokens": [
+    "--eb-ng-canvas",
+    "--eb-ng-page",
+    "--eb-ng-surface",
+    "--eb-ng-surface-subtle",
+    "--eb-ng-text",
+    "--eb-ng-text-secondary",
+    "--eb-ng-border",
+    "--eb-ng-border-strong"
+  ],
+  "forbidden": [
+    "进度环旁再放进度条重复表达",
+    "写死进度条颜色"
+  ],
+  "acceptance": [
+    "百分比 0 到 100 之间",
+    "进度色走主题色",
+    "标签不遮环"
+  ],
+  "verification": {
+    "contract": "pnpm ng:contract",
+    "static": "pnpm ng:check",
+    "tests": "pnpm test"
+  }
+}

@@ -1,0 +1,97 @@
+{
+  "schemaVersion": 1,
+  "id": "kpi-card",
+  "version": "1.0.0",
+  "title": "KPI 指标卡",
+  "status": "reference",
+  "intent": "看一个核心数值及其同比或环比变化，可选迷你趋势。",
+  "primaryTask": "看数值 → 看涨跌徽标 → 确认趋势",
+  "reference": "examples/ebui-example-dashboard/src/pages/ng/NgDashboard.vue",
+  "components": [
+    {
+      "id": "statistic",
+      "role": "大数字"
+    },
+    {
+      "id": "widget",
+      "role": "卡片壳"
+    }
+  ],
+  "structure": [
+    {
+      "order": 1,
+      "slot": "default",
+      "component": "widget",
+      "required": true,
+      "rule": "卡片壳"
+    },
+    {
+      "order": 2,
+      "slot": "default",
+      "component": "statistic",
+      "required": true,
+      "rule": "大数字+单位"
+    },
+    {
+      "order": 3,
+      "slot": "default",
+      "component": "chart",
+      "required": false,
+      "rule": "迷你趋势（sparkline 或 line），可选"
+    }
+  ],
+  "dataShape": {
+    "value": "number",
+    "unit": "string",
+    "delta": "number"
+  },
+  "stateMatrix": [
+    {
+      "state": "default",
+      "behavior": "正常渲染"
+    },
+    {
+      "state": "loading",
+      "behavior": "骨架占位"
+    },
+    {
+      "state": "empty",
+      "behavior": "空态占位"
+    },
+    {
+      "state": "error",
+      "behavior": "显示错误占位，图表不渲染"
+    }
+  ],
+  "keyboard": [
+    {
+      "keys": "Tab",
+      "behavior": "聚焦图表容器"
+    }
+  ],
+  "tokens": [
+    "--eb-ng-canvas",
+    "--eb-ng-page",
+    "--eb-ng-surface",
+    "--eb-ng-surface-subtle",
+    "--eb-ng-text",
+    "--eb-ng-text-secondary",
+    "--eb-ng-border",
+    "--eb-ng-border-strong"
+  ],
+  "forbidden": [
+    "一个卡片放两个以上核心数值",
+    "迷你趋势图比大数字抢眼",
+    "写死图表色值"
+  ],
+  "acceptance": [
+    "卡片内只有一个核心数值",
+    "图表不写 color/gridColor",
+    "涨跌用 delta 徽标"
+  ],
+  "verification": {
+    "contract": "pnpm ng:contract",
+    "static": "pnpm ng:check",
+    "tests": "pnpm test"
+  }
+}

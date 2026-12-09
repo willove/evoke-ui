@@ -1,0 +1,89 @@
+{
+  "schemaVersion": 1,
+  "id": "trend-widget",
+  "version": "1.0.0",
+  "title": "迷你趋势卡",
+  "status": "reference",
+  "intent": "看一条折线或柱状的近期走势。",
+  "primaryTask": "看走势方向 → 可选悬浮看数值",
+  "reference": "examples/ebui-example-approval/src/pages/ng/NgOrderApproval.vue",
+  "components": [
+    {
+      "id": "chart",
+      "role": "迷你趋势图"
+    },
+    {
+      "id": "widget",
+      "role": "卡片壳"
+    }
+  ],
+  "structure": [
+    {
+      "order": 1,
+      "slot": "default",
+      "component": "widget",
+      "required": true,
+      "rule": "卡片壳 flush 贴底"
+    },
+    {
+      "order": 2,
+      "slot": "default",
+      "component": "chart",
+      "required": true,
+      "rule": "line 或 bar ngWidgetOptions 包装"
+    }
+  ],
+  "dataShape": {
+    "labels": "string[]",
+    "series": "object[]"
+  },
+  "stateMatrix": [
+    {
+      "state": "default",
+      "behavior": "正常渲染"
+    },
+    {
+      "state": "loading",
+      "behavior": "骨架占位"
+    },
+    {
+      "state": "empty",
+      "behavior": "空态占位"
+    },
+    {
+      "state": "error",
+      "behavior": "显示错误占位，图表不渲染"
+    }
+  ],
+  "keyboard": [
+    {
+      "keys": "Tab",
+      "behavior": "聚焦图表容器"
+    }
+  ],
+  "tokens": [
+    "--eb-ng-canvas",
+    "--eb-ng-page",
+    "--eb-ng-surface",
+    "--eb-ng-surface-subtle",
+    "--eb-ng-text",
+    "--eb-ng-text-secondary",
+    "--eb-ng-border",
+    "--eb-ng-border-strong"
+  ],
+  "forbidden": [
+    "图表带图例",
+    "写死图表色值",
+    "带精确数值轴刻度"
+  ],
+  "acceptance": [
+    "图表通过 ngWidgetOptions 包装",
+    "图例不显示",
+    "进场动画关闭"
+  ],
+  "verification": {
+    "contract": "pnpm ng:contract",
+    "static": "pnpm ng:check",
+    "tests": "pnpm test"
+  }
+}
