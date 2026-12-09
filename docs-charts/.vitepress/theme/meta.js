@@ -31,6 +31,7 @@ export const CHART_NAV = [
     name: '折线与面积',
     key: 'chart-line',
     components: [
+      { name: '河流图', zh: 'streamgraph', path: '/chart/streamgraph' },
       { name: '折线图', zh: 'line', path: '/chart/line' },
       { name: '面积图', zh: 'area', path: '/chart/area' },
       { name: '迷你趋势图', zh: 'sparkline', path: '/chart/sparkline' },

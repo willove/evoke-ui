@@ -66,5 +66,5 @@ import '@wil-works/evoke-ui/styles' // 样式聚合为单一产物，一次引�
 ```
 
 ::: tip 姊妹库推荐
-做中后台管理系统？推荐同族的 [Evoke Business UI](https://evoke-business-ui.wil-works.com) —— 120+ 中后台组件与 30 种 Canvas 自绘图表，包名 [`@wil-works/evoke-business-ui`](https://www.npmjs.com/package/@wil-works/evoke-business-ui)。
+做中后台管理系统？推荐同族的 [Evoke Business UI](https://evoke-business-ui.wil-works.com) —— 120+ 中后台组件与 31 种 Canvas 自绘图表，包名 [`@wil-works/evoke-business-ui`](https://www.npmjs.com/package/@wil-works/evoke-business-ui)。
 :::

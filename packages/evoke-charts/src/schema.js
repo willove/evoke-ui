@@ -9,7 +9,7 @@ const CHART_TYPES = [
   "pie", "doughnut", "rose", "radar", "scatter", "scatter-matrix",
   "funnel", "gauge", "heatmap", "calendar-heatmap", "candle", "bin", "bullet",
   "treemap", "sparkline", "waterfall", "boxplot", "sunburst", "mixed",
-  "sankey", "venn", "chord", "arc", "gantt", "bump"
+  "sankey", "venn", "chord", "arc", "gantt", "bump", "streamgraph"
 ];
 
 const seriesSchema = {

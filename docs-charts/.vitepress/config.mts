@@ -14,7 +14,7 @@ const uiRoot = resolve(__dirname, '../../packages/evoke-ui')
 export default defineConfig({
   lang: 'zh-CN',
   title: 'Evoke Charts',
-  description: '零依赖 Canvas 自绘图表库（Vue 3）：30 种二维图型 + 三维篇章（柱林/折线/散点/曲面/饼环，无需 WebGL）',
+  description: '零依赖 Canvas 自绘图表库（Vue 3）：31 种二维图型 + 三维篇章（柱林/折线/散点/曲面/饼环，无需 WebGL）',
   head: [['link', { rel: 'icon', type: 'image/svg+xml', href: '/logo.svg' }]],
 
   vite: {

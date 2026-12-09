@@ -1411,6 +1411,7 @@ function renderRadarChart(ctx) {
 }
 export {
   buildPieSlices,
+  monotoneTangents,
   computeFacetGrids,
   computeMatrixCells,
   computePieMaxRadius,

@@ -21,9 +21,11 @@ const PAGES = [
   ['3d-pie3d', '/3d/pie3d'],
   ['ng-index', '/ng/'],
   ['chart-bump', '/chart/bump'],
+  ['chart-streamgraph', '/chart/streamgraph'],
 ]
 
 const DARK_PAGES = [
+  ['chart-streamgraph', '/chart/streamgraph'],
   ['chart-bump', '/chart/bump'],
   ['ng-index', '/ng/'],
   ['chart-line', '/chart/line'],

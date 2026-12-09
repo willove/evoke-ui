@@ -176,3 +176,43 @@ describe('悬浮高亮带消费侧（renderChart 级）', () => {
     expect(run(series, 1, ['a', 'b', 'c'])).toBe(0)
   })
 })
+
+
+describe('computeStreamLayout 河流布局', () => {
+  const PLOT = { x: 16, y: 18, width: 560, height: 336 }
+  const S = [
+    { name: 'a', data: [100, 0, 60, 40] },
+    { name: 'b', data: [100, 50, 60, 40] },
+    { name: 'c', data: [100, 50, 60, null] },
+  ]
+
+  it('列合计大的列更高，每列沿垂直中线对齐', async () => {
+    const { computeStreamLayout } = await import('../src/renderer/charts-stat.js')
+    const { layers, totals } = computeStreamLayout(['w1', 'w2', 'w3', 'w4'], S, PLOT)
+    expect(totals[0]).toBeCloseTo(300)
+    const mid = PLOT.y + PLOT.height / 2
+    // 每列：上缘到中线 == 中线到下缘（对称）
+    for (let i = 0; i < 4; i++) {
+      const tops = layers.map((col) => col[i]).filter(Boolean).map((l) => l.y1)
+      const bots = layers.map((col) => col[i]).filter(Boolean).map((l) => l.y0)
+      const gapTop = mid - Math.min(...tops)
+      const gapBottom = Math.max(...bots) - mid
+      expect(gapTop).toBeCloseTo(gapBottom, 5)
+    }
+  })
+
+  it('列合计为 0 的列高度为 0', async () => {
+    const { computeStreamLayout } = await import('../src/renderer/charts-stat.js')
+    const { layers } = computeStreamLayout(['w1', 'w2'], [{ name: 'a', data: [50, 0] }], PLOT)
+    // w2 全列合计 0 → 层高 0
+    expect(layers[0][1].y0).toBe(layers[0][1].y1)
+  })
+
+  it('负值与缺失一样：该层在该列断开', async () => {
+    const { computeStreamLayout } = await import('../src/renderer/charts-stat.js')
+    const { layers } = computeStreamLayout(['w1', 'w2', 'w3'], [{ name: 'a', data: [50, -5, 60] }], PLOT)
+    expect(layers[0][1]).toBeNull()
+    expect(layers[0][0]).toBeTruthy()
+    expect(layers[0][2]).toBeTruthy()
+  })
+})

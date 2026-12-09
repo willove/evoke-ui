@@ -47,7 +47,7 @@ import { renderBinChart, renderBulletChart, renderTreemapChart, renderSparklineC
 import { renderWaterfallChart, renderBoxplotChart, renderSunburstChart, renderMixedChart, computeBoxplotGeometry, boxplotHitTest } from "./charts-extra";
 import { renderSankeyChart, renderVennChart, renderChordChart, renderArcChart, sankeyHitTest, vennHitTest, chordHitTest, arcHitTest, computeSankeyLayout, computeVennLayout, computeChordLayout, computeArcLayout } from "./charts-relation";
 import { renderGanttChart, computeGanttLayout, ganttHitTest } from "./charts-gantt";
-import { renderBumpChart } from "./charts-stat";
+import { renderBumpChart, renderStreamChart, computeBumpRanks } from "./charts-stat";
 import { renderDataZoomSlider } from "./dataZoom";
 import { calculateRange } from "./core";
 import { easings, getTheme as getTheme2, createAnimation, updateAnimation, getPadding as getPadding2 } from "./core";
@@ -383,6 +383,9 @@ function renderChart(canvas, params) {
     case "bump":
       points = renderBumpChart(renderCtx);
       break;
+    case "streamgraph":
+      points = renderStreamChart(renderCtx);
+      break;
     default:
       break;
   }
@@ -390,7 +393,7 @@ function renderChart(canvas, params) {
   if (leftRange && (options.annotation || (options.annotations && options.annotations.length > 0))) {
     renderAnnotations(renderCtx, leftRange);
   }
-  if ((options.type === "line" || options.type === "area" || options.type === "bump") && points.length > 0) {
+  if ((options.type === "line" || options.type === "area" || options.type === "bump" || options.type === "streamgraph") && points.length > 0) {
     renderHoverHighlight(renderCtx, points);
   }
   if (points.length > 0) {
@@ -425,6 +428,7 @@ function renderChart(canvas, params) {
 }
 export {
   applyLogTransform2 as applyLogTransform,
+  computeBumpRanks,
   boxplotHitTest,
   buildPieSlices,
   calendarHitTest,

@@ -4,6 +4,7 @@
 
 import { categoryToX, renderXAxis } from "./axes";
 import { focusAlpha } from "./core";
+import { monotoneTangents } from "./charts-basic";
 
 /** 竞赛排名：每期按值从大到小，并列同名次（1、2、2、4），缺失值该期无名次（NaN） */
 export function computeBumpRanks(seriesList, labels, maxRank) {
@@ -169,5 +170,138 @@ export function renderBumpChart(renderCtx) {
     ctx.restore();
   }
   ctx.restore();
+  return allPoints;
+}
+
+
+// ─── 河流图 streamgraph（DESIGN §3.14）───
+// 每列自下而上按声明顺序叠放，整列沿绘图区垂直中线对齐；负值与缺失该层断开；
+// 只画 x 轴类目标签；指针所在层保持原样、其余层降到 22%。
+
+let streamNegWarned = false;
+
+/** 河流布局：layers[si][i] = { y0（下缘）, y1（上缘） }（像素），totals[i] 列合计（像素） */
+export function computeStreamLayout(labels, seriesList, plotArea) {
+  const n = labels.length;
+  const finite = seriesList.map((s) =>
+    (s.data || []).map((v) => (typeof v === "number" && Number.isFinite(v) && v >= 0 ? v : NaN)),
+  );
+  const totals = new Array(n).fill(0);
+  for (let i = 0; i < n; i++) {
+    for (const col of finite) if (Number.isFinite(col[i])) totals[i] += col[i];
+  }
+  const maxTotal = Math.max(...totals, 0);
+  const scale = maxTotal > 0 ? plotArea.height / maxTotal : 0;
+  const mid = plotArea.y + plotArea.height / 2;
+  const layers = seriesList.map(() => new Array(n).fill(null));
+  for (let i = 0; i < n; i++) {
+    const bottom = mid + (totals[i] * scale) / 2;
+    let acc = 0;
+    for (let si = 0; si < seriesList.length; si++) {
+      const v = finite[si][i];
+      if (!Number.isFinite(v)) continue;
+      const h = v * scale;
+      layers[si][i] = { y0: bottom - acc, y1: bottom - acc - h };
+      acc += h;
+    }
+  }
+  return { layers, totals, scale };
+}
+
+/** 单调三次插值路径段（与折线图 smooth 同一算法） */
+function pathSmoothSegment(canvasCtx, pts) {
+  const m = monotoneTangents(pts);
+  for (let i = 0; i < pts.length - 1; i++) {
+    const dx = (pts[i + 1][0] - pts[i][0]) / 3;
+    canvasCtx.bezierCurveTo(
+      pts[i][0] + dx, pts[i][1] + m[i] * dx,
+      pts[i + 1][0] - dx, pts[i + 1][1] - m[i + 1] * dx,
+      pts[i + 1][0], pts[i + 1][1],
+    );
+  }
+}
+
+export function renderStreamChart(renderCtx) {
+  const { ctx, theme, plotArea, options, hiddenSeries, hoverIndex, progress, mouseY } = renderCtx;
+  const labels = options.labels || [];
+  const allSeries = options.series || [];
+  const { layers, totals } = computeStreamLayout(labels, allSeries, plotArea);
+  const xFor = (i) => categoryToX(options, plotArea, labels, i);
+  const slot = plotArea.width / (labels.length || 1);
+
+  // 负值提示一次（数据契约：值应当不小于 0）
+  if (!streamNegWarned) {
+    for (const s of allSeries) {
+      if ((s.data || []).some((v) => typeof v === "number" && Number.isFinite(v) && v < 0)) {
+        console.warn("[ev-chart] streamgraph 的值应当不小于 0，负值与缺失一样按断开处理");
+        streamNegWarned = true;
+        break;
+      }
+    }
+  }
+
+  renderXAxis(renderCtx);
+
+  // 指针所在层：悬浮列上 mouseY 落进谁的竖向区间
+  let hoverLayer = -1;
+  if (hoverIndex >= 0 && Number.isFinite(mouseY)) {
+    let best = -1;
+    allSeries.forEach((s, si) => {
+      if (hiddenSeries.has(s.name)) return;
+      const l = layers[si][hoverIndex];
+      if (!l) return;
+      if (mouseY >= Math.min(l.y0, l.y1) - 0.5 && mouseY <= Math.max(l.y0, l.y1) + 0.5) best = si;
+    });
+    hoverLayer = best;
+  }
+
+  const isDark = theme.isDark === true;
+  const baseAlpha = isDark ? 0.85 : 0.8;
+  const allPoints = [];
+  allSeries.forEach((s, si) => {
+    if (hiddenSeries.has(s.name)) return;
+    const color = s.color || theme.colors[si % theme.colors.length];
+    const alpha = focusAlpha(renderCtx, s.name || "") * (progress === undefined ? 1 : progress);
+    // 连续段（缺失/负值断开）
+    const segs = [];
+    let cur = [];
+    for (let i = 0; i < labels.length; i++) {
+      const l = layers[si][i];
+      if (!l) {
+        if (cur.length) segs.push(cur);
+        cur = [];
+        continue;
+      }
+      cur.push({ x: xFor(i), top: l.y1, bottom: l.y0 });
+    }
+    if (cur.length) segs.push(cur);
+
+    ctx.save();
+    // 指针所在层保持原样，其余层降到 22%（DESIGN §13.2 焦点淡化档）
+    const layerAlpha = hoverLayer >= 0 ? (si === hoverLayer ? 1 : 0.22) : 1;
+    ctx.globalAlpha = alpha * layerAlpha * baseAlpha;
+    ctx.fillStyle = color;
+    segs.forEach((seg) => {
+      if (seg.length === 1) {
+        // 单列层：以该列为中心画一个窄带
+        const half = Math.min(slot * 0.3, 15);
+        ctx.fillRect(seg[0].x - half, seg[0].top, half * 2, seg[0].bottom - seg[0].top);
+        return;
+      }
+      const topPts = seg.map((p) => [p.x, p.top]);
+      const botPts = seg.map((p) => [p.x, p.bottom]).reverse();
+      ctx.beginPath();
+      ctx.moveTo(topPts[0][0], topPts[0][1]);
+      if (options.smooth === true) pathSmoothSegment(ctx, topPts);
+      else topPts.forEach((p) => ctx.lineTo(p[0], p[1]));
+      if (options.smooth === true) pathSmoothSegment(ctx, botPts);
+      else botPts.forEach((p) => ctx.lineTo(p[0], p[1]));
+      ctx.closePath();
+      ctx.fill();
+    });
+    ctx.restore();
+    // 管线点：层中点 [x, yMid]，缺失 [NaN, NaN]（准线 / 高亮带 / tooltip 同折线图结构）
+    allPoints.push(layers[si].map((l, i) => (l ? [xFor(i), (l.y0 + l.y1) / 2] : [NaN, NaN])));
+  });
   return allPoints;
 }

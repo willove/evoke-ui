@@ -109,6 +109,20 @@ export const SPEC_EXAMPLES = [
     },
   },
   {
+    requirement: "看各渠道半年的流量河流，看构成怎么此消彼长",
+    spec: {
+      type: "streamgraph",
+      title: "各渠道流量构成",
+      labels: ["1月", "2月", "3月", "4月", "5月", "6月"],
+      series: [
+        { name: "搜索", data: [320, 300, 342, 360, 331, 350] },
+        { name: "信息流", data: [220, 268, 240, 286, 310, 296] },
+        { name: "社群", data: [140, 150, 168, 158, 175, 190] },
+      ],
+      smooth: true,
+    },
+  },
+  {
     requirement: "看各渠道月销量的排名变化",
     spec: {
       type: "bump",
