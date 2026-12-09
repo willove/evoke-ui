@@ -233,7 +233,7 @@ import PlatformCompat from './PlatformCompat.vue'
 import NgHomePage from './NgHomePage.vue'
 import { pageHref } from './pageHref.js'
 import { withHtml } from '../withHtml.mjs'
-import { CATEGORIES, ALL_COMPONENTS, MAIN_ONLY_COMPONENTS, BRAND, GUIDE_NAV, CHART_NAV, ALL_CHART_PAGES, CHAT_NAV, ALL_CHAT_PAGES, EXAMPLES_NAV, ALL_EXAMPLES, MOBILE_NAV, ALL_MOBILE_PAGES } from './meta.js'
+import { CATEGORIES, ALL_COMPONENTS, MAIN_ONLY_COMPONENTS, BRAND, GUIDE_NAV, CHART_NAV, ALL_CHART_PAGES, CHAT_NAV, ALL_CHAT_PAGES, EXAMPLES_NAV, ALL_EXAMPLES, MOBILE_NAV, ALL_MOBILE_PAGES, exampleName } from './meta.js'
 
 const route = useRoute()
 const router = useRouter()
@@ -275,6 +275,10 @@ const peerHref = computed(() => peerEntry.value + withHtml(pagePath.value))
 const pageIsMainOnly = computed(() => MAIN_ONLY_COMPONENTS.some((comp) => comp.path === pagePath.value))
 const siteCategories = computed(() => (isOldSite.value ? CATEGORIES.filter((cat) => !cat.mainOnly) : CATEGORIES))
 const siteComponents = computed(() => (isOldSite.value ? ALL_COMPONENTS.filter((comp) => !comp.mainOnly) : ALL_COMPONENTS))
+/** 有 NG 版的示例在两站名字不同，搜索结果跟着所在站点取名 */
+const siteExamples = computed(() =>
+  ALL_EXAMPLES.map((entry) => ({ ...entry, name: exampleName(entry, isOldSite.value) })),
+)
 
 const isHome = computed(() => pagePath.value === '/')
 const isGuide = computed(() => pagePath.value.startsWith('/guide'))
@@ -308,7 +312,7 @@ const sidebarGroups = computed(() => {
   if (isExamples.value) {
     return EXAMPLES_NAV.map((cat) => ({
       ...cat,
-      components: cat.components.map((c) => ({ ...c, label: c.name, suffix: '' })),
+      components: cat.components.map((c) => ({ ...c, label: exampleName(c, isOldSite.value), suffix: '' })),
     }))
   }
   if (isMobileDocs.value) {
@@ -354,7 +358,7 @@ const navItems = computed(() => [
 const results = computed(() => {
   const q = keyword.value.trim().toLowerCase()
   if (!q) return []
-  const pool = [...siteComponents.value, ...ALL_CHART_PAGES, ...ALL_CHAT_PAGES, ...ALL_EXAMPLES, ...ALL_MOBILE_PAGES]
+  const pool = [...siteComponents.value, ...ALL_CHART_PAGES, ...ALL_CHAT_PAGES, ...siteExamples.value, ...ALL_MOBILE_PAGES]
   return pool.filter(
     (c) => c.name.toLowerCase().includes(q) || c.zh.includes(q) || c.category.includes(q),
   ).slice(0, 8)

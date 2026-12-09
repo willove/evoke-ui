@@ -256,7 +256,10 @@ export const CHART_NAV = [
   },
 ]
 
-/** 示例分区导航 — 侧栏在 /examples 路由下展示（对应 examples/ 下的独立示例工程） */
+/**
+ * 示例分区导航 — 侧栏在 /examples 路由下展示（对应 examples/ 下的独立示例工程）
+ * 有 NG 版的示例带 legacyName：正式主站用 name（NG 版的名字），旧版存档站用 legacyName，见 exampleName
+ */
 export const EXAMPLES_NAV = [
   {
     name: '应用示例',
@@ -264,18 +267,22 @@ export const EXAMPLES_NAV = [
     components: [
       { name: '总览', zh: '', path: '/examples/' },
       { name: '全屏示例中心', zh: '', path: '/examples/live/dashboard' },
-      { name: '工作台 Dashboard', zh: '', path: '/examples/dashboard' },
-      { name: '标准 CRUD 列表', zh: '', path: '/examples/crud-list' },
+      { name: '运营中台', legacyName: '工作台 Dashboard', zh: '', path: '/examples/dashboard' },
+      { name: '会员资产台账', legacyName: '标准 CRUD 列表', zh: '', path: '/examples/crud-list' },
       { name: '分步表单', zh: '', path: '/examples/step-form' },
       { name: '详情页', zh: '', path: '/examples/detail' },
       { name: '项目协作', zh: '', path: '/examples/project' },
-      { name: '报销审批', zh: '', path: '/examples/approval' },
+      { name: '订单审批', legacyName: '报销审批', zh: '', path: '/examples/approval' },
       { name: '知识库', zh: '', path: '/examples/knowledge' },
       { name: 'AI 运营助手', zh: '', path: '/examples/ai-workbench' },
       { name: '移动端 H5', zh: '', path: '/examples/mobile' },
     ],
   },
 ]
+
+/** 示例名称随站点版本走：旧版存档站取 legacyName，没登记 legacyName 的示例两站同名 */
+export const exampleName = (entry, oldSite = false) =>
+  oldSite && entry.legacyName ? entry.legacyName : entry.name
 
 /** 移动端分区导航 — 侧栏在 /mobile 路由下展示（桌面组件的移动表达与容器规范） */
 export const MOBILE_NAV = [
@@ -317,14 +324,14 @@ export const ALL_MOBILE_PAGES = MOBILE_NAV.flatMap((c) =>
     .map((comp) => ({ ...comp, category: '移动端' })),
 )
 
-/** 示例子站点（/examples/live/*）— 微型顶栏切换用的清单 */
+/** 示例子站点（/examples/live/*）— 微型顶栏切换用的清单，名字同样按站点版本取（见 exampleName） */
 export const LIVE_EXAMPLES = [
-  { key: 'dashboard', name: '工作台', path: '/examples/live/dashboard' },
-  { key: 'crud-list', name: 'CRUD 列表', path: '/examples/live/crud-list' },
+  { key: 'dashboard', name: '运营中台', legacyName: '工作台', path: '/examples/live/dashboard' },
+  { key: 'crud-list', name: '会员资产台账', legacyName: 'CRUD 列表', path: '/examples/live/crud-list' },
   { key: 'step-form', name: '分步表单', path: '/examples/live/step-form' },
   { key: 'detail', name: '详情页', path: '/examples/live/detail' },
   { key: 'project', name: '项目协作', path: '/examples/live/project' },
-  { key: 'approval', name: '报销审批', path: '/examples/live/approval' },
+  { key: 'approval', name: '订单审批', legacyName: '报销审批', path: '/examples/live/approval' },
   { key: 'knowledge', name: '知识库', path: '/examples/live/knowledge' },
   { key: 'ai-workbench', name: 'AI 运营助手', path: '/examples/live/ai-workbench' },
   { key: 'mobile', name: '移动端', path: '/examples/live/mobile' },

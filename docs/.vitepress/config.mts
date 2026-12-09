@@ -3,7 +3,7 @@ import type { HeadConfig } from 'vitepress'
 import { resolve } from 'node:path'
 import llmstxt from 'vitepress-plugin-llms'
 import { demoSourcePlugin } from './demo-source.mjs'
-import { resolveExamplePath } from './example-editions.mjs'
+import { LEGACY_INTRO_PAGES, resolveExamplePath } from './example-editions.mjs'
 import { withHtml } from './withHtml.mjs'
 import { MAIN_ONLY_COMPONENTS } from './theme/meta.js'
 import { getComponentEntries } from '../../packages/evoke-business-ui/scripts/component-entries.mjs'
@@ -23,6 +23,13 @@ const examplesRoot = resolve(__dirname, '../../examples')
  * 开发时两套各起一个服务器（pnpm docs:dev 与 pnpm docs:old:dev），顶栏切换徽标跳到对端源；构建产物同域留空即可。
  */
 const OLD_SITE = process.env.EB_DOCS_SITE === 'old'
+/**
+ * 示例介绍页按站点分两份、路由相同：
+ * 正式主站把 examples/ng/ 下的 NG 版介绍改写到 /examples/<key>，并排除原路径下的旧版介绍；
+ * 旧版存档站不收 examples/ng/，直接用原路径的旧版介绍
+ */
+const INTRO_REWRITES = OLD_SITE ? undefined : { 'examples/ng/:page': 'examples/:page' }
+const introExcludes = OLD_SITE ? ['examples/ng/**'] : LEGACY_INTRO_PAGES
 /** 应用示例版本：正式主站优先消费 NG 版，旧版存档隔离保留 legacy 版 */
 const EXAMPLE_EDITION = OLD_SITE ? 'legacy' : 'ng'
 const DEV = process.env.NODE_ENV !== 'production'
@@ -128,6 +135,9 @@ export default defineConfig({
   /** 旧版存档站的每一页在输出时带上 eb-old-theme 外观类 */
   transformHtml: OLD_SITE ? withOldHtmlClass : undefined,
 
+  /** 示例介绍页的站点分版见文件头部的 INTRO_REWRITES */
+  rewrites: INTRO_REWRITES,
+
   /**
    * NG 的需求、设计与原型是内部工作稿，不进站点：既不生成页面，也不进 llms 汇总。
    * 其中指向 HTML 原型的链接按页面路由校验会判为死链并中断构建。
@@ -136,6 +146,7 @@ export default defineConfig({
    */
   srcExclude: [
     'ng/**',
+    ...introExcludes,
     ...(OLD_SITE ? MAIN_ONLY_COMPONENTS.map((comp) => `${comp.path.replace(/^\/+/, '')}.md`) : []),
   ],
 

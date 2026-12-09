@@ -96,12 +96,13 @@ Business UI 场景示例（每条命令独立运行一个完整页面）：
 
 | 命令 | 场景 |
 |------|------|
-| `pnpm example:ebui-dashboard` | 工作台仪表盘 |
-| `pnpm example:ebui-crud-list` | 增删改查列表 |
+| `pnpm example:ebui-dashboard` | 工作台仪表盘（1.0 新版「运营中台」在 `/ng.html`） |
+| `pnpm example:ebui-crud-list` | 增删改查列表（1.0 新版「会员资产台账」在 `/ng.html`） |
 | `pnpm example:ebui-step-form` | 分步表单 |
 | `pnpm example:ebui-detail` | 订单详情页 |
 | `pnpm example:ebui-project` | 项目管理 |
-| `pnpm example:ebui-approval` | 订单审批流 |
+| `pnpm example:ebui-approval` | 报销审批流（0.x 旧版） |
+| `pnpm example:ebui-ng` | 订单审批（1.0 新版，打开 `/ng.html`） |
 | `pnpm example:ebui-knowledge` | 知识库 |
 | `pnpm example:ebui-ai` | AI 运营助手 |
 | `pnpm example:ebui-mobile` | 移动端 |
