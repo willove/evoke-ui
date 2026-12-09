@@ -38,7 +38,7 @@ function pageRoutes() {
   for (const full of walkMd(siteRoot)) {
     const rel = full.slice(siteRoot.length + 1)
     if (rel === 'index.md') continue // 站点首页不进导航
-    const route = rel === 'ng/index.md' || rel.endsWith('/index.md')
+    const route = rel.endsWith('/index.md')
       ? '/' + rel.slice(0, -9) // 去掉 index.md（9 字符），目录即路由
       : '/' + rel.slice(0, -3)
     set.add(normalize(route))

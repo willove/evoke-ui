@@ -404,7 +404,7 @@ evoke-mcp 已在 2026-12-06 整包下线（提交 `02e456c`），目录数据在
 
 库外要做的三件事：
 
-1. 目录生成器对着本仓重跑一次。新增可检索的页面有 9 个：`/ng/`、`/ng/requirements`、`/ng/design`、`/ng/migration`、`/chart/bump`、`/chart/streamgraph`、`/chart/violin`、`/3d/funnel3d`、`/examples/widgets`。生成器要读 `NG_NAV`，它此前漏读过 `THREED_NAV`（`CHANGELOG.md:1200-1201`）。
+1. 目录生成器对着本仓重跑一次。新增可检索的页面有 9 个：`/ng/` 、 `/ng/requirements` 、 `/ng/design` 、 `/ng/migration` 、 `/chart/bump` 、 `/chart/streamgraph` 、 `/chart/violin` 、 `/3d/funnel3d` 、 `/examples/widgets`。生成器要读 `NG_NAV`，它此前漏读过 `THREED_NAV`（`CHANGELOG.md:1200-1201`）。
 2. MCP 对图表包的依赖升到 1.0.0 并重建。工具读的是图表包的构建产物，新图型、色系 `ng`、挂件预设的规则要等依赖升级后才在工具里出现。
 3. 冒烟：`list_components` 或 `search_components` 能搜到「排名变化图」与「NG 档」；`generate_chart_spec` 对「看各渠道的排名变化」产出 `type: 'bump'`。
 
@@ -542,7 +542,7 @@ grep -rn "七套\|7 套\|classic / aurora\|五种图型\|五种三维" --include
 | 3 tooltip | 完成 | 二维/三维 tooltip 根元素加钩子类 `ec-tooltip`（原类名保留）；图表库令牌检查只拦 `EcChart` 与 `ec-*` 类名、仅放行 `ec-tooltip`（评审 15 拦 / 9 放双向验证）；业务库 `ng-base.css` 覆写：不描边 + 面板圆角（8px，紧凑密度 6px）+ 面板投影；两库单测 24 文件 461 项绿（新增 2 个用例、另加 1 条断言）；双包构建过；视觉 23 张全过（容差 2%），零容差下 charts 7 张逐像素相同、另 7 张差 15–892px（组件数文案、暗色切换图标、曲面页色带说明，均不在画布），business 8 张逐像素相同、`/chart` 差 230px（侧栏选中态） |
 | 4 挂件预设与 AI 面 | 完成 | 新文件 src/presets.js 导出 ngWidgetOptions（六对象逐字段合并、horizontal-bar 轴设置落 xAxis、sparkline 不写 padding、不读 CSS 变量）；schema 的 xAxis/yAxis 补 axisLine/axisTick；SPEC_RULES 加挂件规则；generateChartSpec 接受 hint.profile='ng-widget'（三维 spec 不套）；examples 加挂件示例；lintChartSpec 按 profile 用 320×120 渲染；presets.test.js 12 项全绿（含 320×120 挂载探针：绘图区 8–96、y 刻度 ≤3、setLineDash([4,4])）；charts 24 文件 465 项绿；包构建过；不传 profile 的既有产出不变（ai.test.js 全过即证）；评审通过后收尾：sparkline 自带 padding 不删（逐字段合并）、horizontal-bar 入参 yAxis 原样保留、生成路径无轴图型只套图例/动画/底色且生成器图例让位预设、buildChartPrompt 用例签名修正并断言示例句、17 项用例全绿（469） |
 | 5 四处手写配置 | 完成 | 四个文件改用 ngWidgetOptions（dashboard 折线 + crud-list 柱状 + approval 折线 + 挂件组件页），各自保留计划点名的字段；dashboard 环形图不套预设、删 theme.colors，四扇区走 NG 绑定；readToken 三页清零；xAxis 手写行四处全删；docs/chart/index.md 示例去旧色值并补「默认外观下不用设系列色」；七个「换主色跟随」说法改为「配色以色系为准」（migration §6 存量行兑现）；crud-list/approval 两示例工程补 charts workspace 依赖；三示例构建过、业务库令牌检查过、业务站 9 张基线过（chart-embedded 因文案变化重录）、charts 站 14 张过 |
-| 6 文档站接入 | 完成 | meta.js 加 NG_NAV（NG / 规划文档两组）与 ALL_NG_PAGES；DocLayout 加 isNg 分支、顶栏 star 图标 NG 入口、侧栏分组、搜索池、路径匹配；新增 test/docs-site-nav.test.js（双向零遗漏，67 页）；/ng/ 首页预览换单张 palette:'ng' 真图；guide/design.md 加 NG 档小节链 /ng/、guide/theme.md 补 ec-tooltip 句；视觉基线 14→16（ng-index 明暗录入并眼验）；docs-charts:build 过、charts 26 文件 472 项绿 |
+| 6 文档站接入 | 完成 | meta.js 加 NG_NAV（NG / 规划文档两组）与 ALL_NG_PAGES；DocLayout 加 isNg 分支、顶栏 star 图标 NG 入口、侧栏分组、搜索池、路径匹配；新增 test/docs-site-nav.test.js（双向零遗漏；63 个 md 含首页，测试覆盖 62 个路由）；/ng/ 首页预览换单张 palette:'ng' 真图；guide/design.md 加 NG 档小节链 /ng/、guide/theme.md 补 ec-tooltip 句；视觉基线 14→16（ng-index 明暗录入并眼验）；docs-charts:build 过、charts 26 文件 472 项绿 |
 | 7 排名变化图 | 未开始 | |
 | 8 河流图 | 未开始 | |
 | 9 三维堆叠与尺寸 | 未开始 | |

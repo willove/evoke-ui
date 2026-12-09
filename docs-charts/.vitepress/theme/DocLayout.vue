@@ -218,7 +218,7 @@ const results = computed(() => {
   if (!q) return []
   const pool = [...ALL_CHART_PAGES, ...ALL_THREED_PAGES, ...ALL_GUIDE_PAGES, ...ALL_EXAMPLES, ...ALL_NG_PAGES]
   return pool.filter(
-    (c) => c.name.toLowerCase().includes(q) || c.zh.includes(q) || c.category.includes(q),
+    (c) => c.name.toLowerCase().includes(q) || c.zh.includes(q) || c.category.toLowerCase().includes(q),
   ).slice(0, 8)
 })
 

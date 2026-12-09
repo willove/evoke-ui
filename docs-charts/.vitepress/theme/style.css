@@ -536,6 +536,7 @@ a {
   border-radius: 4px;
   background: var(--cd-bg-secondary);
   border: 1px solid var(--cd-border-light);
+  overflow-wrap: anywhere;
   font-family: var(--cd-mono);
   font-size: 13px;
   color: var(--cd-primary);
@@ -1331,5 +1332,13 @@ a.cd-header__btn {
 @media (min-width: 1025px) {
   .cd-sidebar__group--nav {
     display: none;
+  }
+}
+
+/* 窄屏：裸 markdown 表格给滚动容器，不撑宽布局视口（NG 规划文档三页的手机回归） */
+@media (max-width: 1024px) {
+  .cd-doc table:not([class*='ev-']) {
+    display: block;
+    overflow-x: auto;
   }
 }
