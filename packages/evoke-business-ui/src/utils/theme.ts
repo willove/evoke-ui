@@ -218,7 +218,7 @@ export function setSeriesPalette(
 }
 
 /**
- * 清除图表系列色板，回到 evoke-charts 内置成套色板
+ * 清除图表系列色板，回到样式表里的取值
  */
 export function clearSeriesPalette(options?: RuntimeThemeOptions | null): void {
   const opts = options ?? {}

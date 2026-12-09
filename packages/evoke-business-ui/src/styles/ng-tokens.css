@@ -50,7 +50,12 @@
   /* ── 数据图形 ── */
   --eb-ng-chart-1: #5a5bdc;
   --eb-ng-chart-2: #f28a2e;
-  --eb-ng-chart-3: #f27822;
+  --eb-ng-chart-3: #11a4bc;
+  --eb-ng-chart-4: #c73ccb;
+  --eb-ng-chart-5: #3d8ee0;
+  --eb-ng-chart-6: #7fae2b;
+  --eb-ng-chart-7: #ec7fa3;
+  --eb-ng-chart-8: #8a909b;
   --eb-ng-chart-grid: #e6e6ec;
   --eb-ng-chart-track: #ececf1;
 
@@ -225,6 +230,24 @@ html:not(.eb-old-theme) {
   --eb-header-border: var(--eb-ng-border);
 }
 
+/* 图表：系列色 8 槽。选择器包在 :where() 里，不带特异性，
+   运行时换色注入的规则与内联样式都排在它前面 */
+:where(html:not(.eb-old-theme)) {
+  --ev-color-series-1: var(--eb-ng-chart-1);
+  --ev-color-series-2: var(--eb-ng-chart-2);
+  --ev-color-series-3: var(--eb-ng-chart-3);
+  --ev-color-series-4: var(--eb-ng-chart-4);
+  --ev-color-series-5: var(--eb-ng-chart-5);
+  --ev-color-series-6: var(--eb-ng-chart-6);
+  --ev-color-series-7: var(--eb-ng-chart-7);
+  --ev-color-series-8: var(--eb-ng-chart-8);
+}
+
+/* 图表：浅色网格线 */
+html:not(.eb-old-theme) {
+  --ev-border-color-light: var(--eb-ng-chart-grid);
+}
+
 /* 基础密度规则的权重低于上面那段，NG 的档位值在这里重申：
    紧凑 30 / 大号 32，宽松 36 / 大号 40 */
 html:not(.eb-old-theme)[data-eb-density='compact'] {
@@ -270,7 +293,12 @@ html.dark {
 
   --eb-ng-chart-1: #7c7cf2;
   --eb-ng-chart-2: #f59a4a;
-  --eb-ng-chart-3: #f59a4a;
+  --eb-ng-chart-3: #2fb6cc;
+  --eb-ng-chart-4: #cf5fdf;
+  --eb-ng-chart-5: #6aa8ec;
+  --eb-ng-chart-6: #a9d25e;
+  --eb-ng-chart-7: #f8a6c0;
+  --eb-ng-chart-8: #9ba2ae;
   --eb-ng-chart-grid: #2e2e33;
   --eb-ng-chart-track: #333336;
 

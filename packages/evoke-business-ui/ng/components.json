@@ -214,7 +214,7 @@
       "slots": [],
       "events": [],
       "states": ["default"],
-      "tokens": ["--eb-ng-chart-1", "--eb-ng-chart-2", "--eb-ng-chart-grid", "--eb-ng-text-muted"],
+      "tokens": ["--eb-ng-chart-1", "--eb-ng-chart-2", "--eb-ng-chart-3", "--eb-ng-chart-4", "--eb-ng-chart-5", "--eb-ng-chart-6", "--eb-ng-chart-7", "--eb-ng-chart-8", "--eb-ng-chart-grid", "--eb-ng-text-secondary"],
       "a11y": ["图表提供 ariaLabel", "颜色不是唯一的数据编码"],
       "forbidden": ["图表色绕过令牌硬编码", "挂件行高被图表撑开"]
     },

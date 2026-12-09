@@ -129,7 +129,7 @@
 - 不适用：一个挂件里塞三条以上序列；数据只有一两个点
 - 槽位：无
 - 状态：default
-- 令牌：`--eb-ng-chart-1`、`--eb-ng-chart-2`、`--eb-ng-chart-grid`、`--eb-ng-text-muted`
+- 令牌：`--eb-ng-chart-1`、`--eb-ng-chart-2`、`--eb-ng-chart-3`、`--eb-ng-chart-4`、`--eb-ng-chart-5`、`--eb-ng-chart-6`、`--eb-ng-chart-7`、`--eb-ng-chart-8`、`--eb-ng-chart-grid`、`--eb-ng-text-secondary`
 - 禁止：图表色绕过令牌硬编码；挂件行高被图表撑开
 
 ### EbButton
