@@ -254,8 +254,8 @@
 
 | 文件 | 位置 | 保留 |
 | --- | --- | --- |
-| `examples/ebui-example-dashboard/src/pages/ng/NgDashboard.vue` | `:1011-1034` 趋势折线图 | `smooth`、`lineWidth`、`showSymbol`、`area`；`yAxis` 的 `min: 0, max: 140`；`ariaLabel` |
-| 同上 | `:1036-1056` 渠道环形图 | 不套预设，预设的留白是给带轴的图定的。删掉 `theme.colors` 与 `theme.textColor`，`theme` 只留 `backgroundColor: 'transparent'`，四个扇区取色系的第 1 到 4 槽。配色以色系为准，不为它手选槽位 |
+| `examples/ebui-example-dashboard/src/pages/ng/NgDashboard.vue` | `:1007-1022` 趋势折线图 | `smooth`、`lineWidth`、`showSymbol`、`area`；`yAxis` 的 `min: 0, max: 140`；`padding` 的 `left: 36`（三位数刻度）；`ariaLabel` |
+| 同上 | `:1024-1035` 渠道环形图 | 不套预设，预设的留白是给带轴的图定的。删掉 `theme.colors` 与 `theme.textColor`，`theme` 只留 `backgroundColor: 'transparent'`，四个扇区取色系的第 1 到 4 槽。配色以色系为准，不为它手选槽位 |
 | `examples/ebui-example-crud-list/src/pages/ng/NgCrudList.vue` | `:697-715` | `yAxis` 的 `min: 0`；`ariaLabel` |
 | `examples/ebui-example-approval/src/pages/ng/NgOrderApproval.vue` | `:623-648` | `smooth`、`lineWidth`、`showSymbol`、`area`；`yAxis` 的 `min: 0, max: 14`；两行注释；`ariaLabel` |
 | `docs/components/widget.md` | `:138-152` | `smooth`、`lineWidth`、`showSymbol`、`area`；`yAxis` 的 `min: 0, max: 14`；`ariaLabel` |
@@ -270,10 +270,10 @@
 - `readToken` 在三个示例页里出现 0 次；`docs/components/widget.md` 里没有 `'#5a5bdc'`、`'#f28a2e'` 字面量。
 - 四个文件里不再出现 `theme.colors`、`gridColor`、`ticks: 3`、`padding: { top: 8`。
 - 与改动前的截图逐页对照，允许的差异只有这些：
-  - 三个示例页的折线、柱状图：轴文字从弱文字 `#95959B` 变成次文字 `#6B6B71`；留白归一成 8 / 16 / 24 / 28。系列色与网格色不变。挂件页的轴文字本来就是次文字色，无变化。
+  - 三个示例页的折线、柱状图：轴文字从弱文字 `#95959B` 变成次文字 `#6B6B71`；留白归一成 8 / 16 / 24 / 28，GMV 图例外——y 轴有三位数刻度，左留白覆写为 36。系列色与网格色不变。挂件页的轴文字本来就是次文字色，无变化。
   - dashboard 的渠道环形图：四段依次是色系的紫、橙、青、品红。原来是紫、成功绿、橙、灰。页面内渠道圆点与磁贴图例的 tone 类同步改到 chart-2/3/4，同屏一处一色。
-- 环形图外侧标签删 `theme.textColor` 后取主文字色（`#6B6B71` → `#1A1A1C`），图例文字不变。
-- 末位 x 轴标签在右留白 16 下可能贴边（末字最多约 1.4px 被裁）；要彻底解决需图表库给首末标签加画布夹取，已记入第 6 节存量表。
+  - 环形图外侧标签删 `theme.textColor` 后取主文字色（`#6B6B71` → `#1A1A1C`），图例文字不变。
+  - 末位 x 轴标签在右留白 16 下可能贴边（末字最多约 2px 被裁）；图表库首末标签夹取另开小批（第 6 节存量表）。
 - 三个示例工程的构建通过；`node packages/evoke-business-ui/scripts/check-token-rule.mjs` 通过，它的范围包含 `examples/`（该脚本 `:22-26`）。
 - 业务站 9 张基线零差异。挂件组件页与三个示例页不在基线里，另截图留证。
 

@@ -24,8 +24,9 @@ const DARK_PAGES = [
 
 async function shoot(page, path, name) {
   await page.goto(path, { waitUntil: 'networkidle' })
-  // 侧栏选中态由前端路由水合后写入，等它落定再截，避免时序竞态把「没选中」固化进基线
-  await page.waitForSelector('.bd-sidebar__link.is-active', { timeout: 5_000 }).catch(() => {})
+  // 桌面侧栏里的选中链接。「导航」分组在桌面宽度下是隐藏的，不能当等待目标；首页没有侧栏分组
+  const active = page.locator('.bd-sidebar__group:not(.bd-sidebar__group--nav) .bd-sidebar__link.is-active')
+  await expect(active).toHaveCount(path === '/' ? 0 : 1)
   await settle(page)
   await expect(page).toHaveScreenshot(`${name}.png`, { fullPage: true })
 }
