@@ -276,6 +276,8 @@ const options = ngWidgetOptions({
 5. `type` 为 `sparkline` 时不写 `padding`。迷你图缺省四周 6px（`src/renderer/core.js:364-372`），保持不变。
 6. 预设里不写 `xAxis`。折线、柱状这类图的 x 轴网格缺省不画（`src/renderer/axes.js:238`），四处手写配置里的 `xAxis: { show: true, grid: { show: false } }` 可以直接删。
 7. 不碰 `series`、`palette`、`tooltip`；不读任何 CSS 变量。同样的入参永远得到同样的输出。
+8. `type: 'sparkline'` 且入参自带 `padding` 时不删除，按上一条逐字段合并；`horizontal-bar` 入参自带的 `yAxis`（类目轴配置）原样保留，只有预设的轴设置写到 `xAxis`；`padding` 为数字时视为整体覆写。
+9. 生成入口 `hint.profile: 'ng-widget'`：生成器按系列数写的图例让位预设（挂件图例关）；pie / doughnut 无轴，只套图例、动画与底色。
 
 `axisLine` 渲染器早就支持（`src/renderer/axes.js:28-38`），但不在 schema 里。随预设一起把 `axisLine`（`show`、`color`、`width`）与 `axisTick`（`show`、`length`）补进 `xAxis`、`yAxis` 的 schema（`src/schema.js:109-139`）。
 

@@ -268,9 +268,19 @@ export const SPEC_RULES = [
   `支持的图表类型：${chartOptionsSchema.properties.type.enum.join(" / ")}`,
 ];
 
+// 无轴图型：预设的留白与轴设置不适用，只套图例 / 动画 / 底色
+const AXISLESS_TYPES = new Set(["pie", "doughnut"]);
+
 // 生成入口：hint.profile 为 "ng-widget" 时对产出的二维 spec 套挂件预设（NG 档挂件）
 export function generateChartSpec(data, hint = {}) {
   const { spec, report } = generateSpecCore(data, hint);
   if (!spec || hint.profile !== "ng-widget" || /3d$/.test(String(spec.type))) return { spec, report };
-  return { spec: ngWidgetOptions(spec), report };
+  delete spec.legend; // 生成器按系列数写的图例让位预设：挂件图例关
+  const presetted = ngWidgetOptions(spec);
+  if (AXISLESS_TYPES.has(String(spec.type))) {
+    delete presetted.padding;
+    delete presetted.yAxis;
+    delete presetted.xAxis;
+  }
+  return { spec: presetted, report };
 }

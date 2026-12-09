@@ -49,6 +49,22 @@ describe('ngWidgetOptions', () => {
     expect(out.padding).toBeUndefined()
   })
 
+  it('sparkline 自带 padding 时不再删除，按逐字段合并', () => {
+    const out = ngWidgetOptions({ type: 'sparkline', series: [{ name: 'x', data: [1, 2, 3] }], padding: { top: 2, bottom: 2 } })
+    expect(out.padding).toEqual({ top: 2, right: 16, bottom: 2, left: 28 })
+  })
+
+  it('horizontal-bar 入参 yAxis 原样保留', () => {
+    const out = ngWidgetOptions({
+      type: 'horizontal-bar',
+      labels: ['a', 'b', 'c'],
+      series: [{ name: 'x', data: [3, 2, 1] }],
+      yAxis: { show: false },
+    })
+    expect(out.yAxis).toEqual({ show: false })
+    expect(out.xAxis).toEqual({ ticks: 3, axisLine: { show: false }, grid: { style: 'dashed' } })
+  })
+
   it('horizontal-bar 的轴设置落 xAxis，yAxis 里没有', () => {
     const out = ngWidgetOptions({
       type: 'horizontal-bar',
@@ -88,8 +104,27 @@ describe('AI 面接预设', () => {
   })
 
   it('buildChartPrompt 含挂件规则与示例', () => {
-    const prompt = buildChartPrompt(data, {})
+    const prompt = buildChartPrompt({ data })
     expect(prompt).toContain('ngWidgetOptions')
+    expect(prompt).toContain('看板挂件里放一条近 7 天成交额的迷你趋势')
+  })
+
+  it('profile 生成饼图不套留白与轴，图例关', () => {
+    const csv = '渠道,销售额\n小程序,320\n门店,268\n直播,96'
+    const { spec } = generateChartSpec(csv, { profile: 'ng-widget', intent: 'share' })
+    expect(spec.type).toBe('pie')
+    expect(spec.padding).toBeUndefined()
+    expect(spec.yAxis).toBeUndefined()
+    expect(spec.legend).toEqual({ show: false })
+    expect(spec.animation).toEqual({ enabled: false })
+    expect(spec.theme).toEqual({ backgroundColor: 'transparent' })
+  })
+
+  it('profile 生成多系列折线图例也是关的', () => {
+    const csv = '日期,线上,线下\n周一,320,280\n周二,356,302\n周三,401,346\n周四,388,331'
+    const { spec } = generateChartSpec(csv, { profile: 'ng-widget' })
+    expect(spec.legend).toEqual({ show: false })
+    expect(spec.yAxis.ticks).toBe(3)
   })
 })
 
@@ -130,12 +165,12 @@ describe('挂件渲染（320×120）', () => {
     // 虚线网格：setLineDash 收到 [4, 4]
     const dashes = (calls.get('setLineDash')?.mock.calls || []).map((c) => c[0])
     expect(dashes).toContainEqual([4, 4])
-    // 绘图区纵向范围：网格/折线的落笔 y 都在 [7.5, 96.5]，跨度 ≥86
+    // 绘图区纵向范围：绘图区 [8, 96]（高 88），x 轴短横再向下 5px 到 101
     const ys = (calls.get('lineTo')?.mock.calls || []).map((c) => c[1]).filter((y) => typeof y === 'number')
     expect(ys.length).toBeGreaterThan(0)
     expect(Math.min(...ys)).toBeGreaterThanOrEqual(7.5)
-    // 绘图区底缘 96（=120−8−24），x 轴短横再向下 5px
     expect(Math.max(...ys)).toBeLessThanOrEqual(101.5)
+    expect(Math.max(...ys) - Math.min(...ys)).toBeGreaterThanOrEqual(86)
     wrapper.unmount()
   })
 })

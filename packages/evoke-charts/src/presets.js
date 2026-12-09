@@ -29,11 +29,12 @@ export function ngWidgetOptions(options = {}) {
     }
   }
   if (src.type === 'horizontal-bar') {
-    const axis = out.yAxis
-    delete out.yAxis
-    out.xAxis = { ...clone(WIDGET_PRESET.xAxis || {}), ...axis, ...(src.xAxis || {}) }
+    // 预设的 yAxis 轴设置写到 xAxis；入参自己的 yAxis 原样保留（类目轴配置）
+    out.xAxis = { ...clone(WIDGET_PRESET.yAxis || {}), ...(src.xAxis || {}) }
+    if (src.yAxis !== undefined) out.yAxis = src.yAxis
+    else delete out.yAxis
     if (!Object.keys(out.xAxis).length) delete out.xAxis
   }
-  if (src.type === 'sparkline') delete out.padding
+  if (src.type === 'sparkline' && src.padding === undefined) delete out.padding
   return out
 }
