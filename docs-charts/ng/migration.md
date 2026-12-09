@@ -1,0 +1,549 @@
+# NG 迁移与分批计划
+
+本文记录 NG 档分几批做完、每批改哪里、怎么验收。实现方按批次顺序提交，每批单独验收、单独回退。要做什么与为什么见 [requirements.md](./requirements.md)，取值与取舍见 [design.md](./design.md)。
+
+设计取舍已经全部定下，清单见 [requirements.md 的 8.1 节](./requirements.md#_8-1-已定-不再讨论)。没有需要先拍板才能开工的批次。留给发版那一步的只有三件事：Release 的 tag 名、业务库的版本号、发布时机。
+
+下文路径都相对仓库根目录。图表库的源码路径省略前缀 `packages/evoke-charts/`，业务库的源码路径省略前缀 `packages/evoke-business-ui/`。`src/`、`scripts/`、`test/` 开头的路径两个库都有，按所在句子点名的库取。`docs/` 是业务文档站，`docs-charts/` 是图表文档站，`examples/` 是示例工程。
+
+## 1. 改动前的基线
+
+2026-12-09 实测。
+
+| 项目 | 基线 | 怎么得到 |
+| --- | --- | --- |
+| charts 单测 | 23 个文件 446 项，全部通过 | 仓库根目录 `node_modules/.bin/vitest run packages/evoke-charts/test` |
+| 业务库单测 | 73 个文件 1266 项，全部通过 | 要用 Node 24.15.0。本机默认的 Node 26.14.0 下有 13 项持久化相关用例失败，是环境的假失败 |
+| charts 站视觉基线 | 14 张：明色 10、暗色 4 | `visual/charts.spec.mjs:11-29` |
+| 业务站视觉基线 | 9 张：明色 6、暗色 3。其中 `chart-embedded` 一张含图表 | `visual/business.spec.mjs:9-23`；该页的图表没设颜色（`docs/chart/index.md:23-32`） |
+| NG 契约 | 组件 33 个，配方 1 个，令牌 397 个 | `node packages/evoke-business-ui/scripts/ng-contract.mjs` |
+| 页面规则 | 扫描 3 个 Vue 文件，0 个错误，0 个警告 | `node packages/evoke-business-ui/scripts/ng-check.mjs` |
+| 两个库的令牌检查 | 都通过 | 各自的 `scripts/check-token-rule.mjs` |
+| 图表文档站页面与导航 | 63 个页面，不在导航里的只有首页与四个 NG 页 | 脚本比对 `docs-charts/**/*.md` 与 `meta.js` 的导航 |
+| 包版本 | charts 0.7.0，business-ui 1.0.0 | 两个包的 `package.json:3` |
+| 已占用的 Release tag | 最新是 `v1.0.0`，对应 business-ui 1.0.0 | `gh release list` |
+
+### 1.1 会锁住数量的既有断言
+
+只允许动这几处，都在图表库的 `test/` 下：
+
+| 位置 | 现在的内容 | 何时要改 |
+| --- | --- | --- |
+| `test/palettes.test.js:35-38` | 标题「7 套色系」；id 数组写死 7 个 | 第 1 批 |
+| `test/3d-schema-palette.test.js:82-83` | 标题「7 套色系」；`toHaveLength(7)` | 第 1 批 |
+| `test/3d-schema-palette.test.js:101` | 色带数量 ≥ 5 | 加 `ng` 色带时不用改 |
+| `test/docs-site-version.test.js:27-44` | 站点版本号等于包版本 | 第 14 批 |
+
+没有任何断言锁住图型数量。
+
+### 1.2 写死了数量的文案
+
+行号会随改动漂移，动手前按第 7 节的搜索命令重新定位。
+
+图型数「29」，共 16 处、9 个文件：
+
+| 文件 | 位置 |
+| --- | --- |
+| `README.md`（仓库根） | `:3`、`:11`、`:50`、`:54` |
+| `packages/evoke-charts/README.md` | `:5`、`:11`。`:11` 是逐个列出图型名的清单，末尾要加新图型 |
+| `packages/evoke-charts/package.json` | `:4` |
+| `docs-charts/.vitepress/config.mts` | `:17` |
+| `docs-charts/index.md` | `:6`、`:11`、`:23` |
+| `docs/index.md` | `:44` |
+| `docs/.vitepress/theme/NgHomePage.vue` | `:317`、`:592` |
+| `docs-web/index.md` | `:383` |
+| `docs-web/guide/getting-started.md` | `:69` |
+
+色系数「七套」与 7 个 id 的清单：
+
+| 文件 | 位置 |
+| --- | --- |
+| `docs-charts/guide/palette.md` | `:48` 七套；`:70` id 清单 |
+| `docs-charts/guide/theme.md` | `:48` 七套 |
+| `docs-charts/chart/api.md` | `:32` id 清单 |
+| `docs-charts/3d/api.md` | `:44` id 清单 |
+| `docs-charts/3d/theme.md` | `:39-40` id 清单；`:41`「每套都带明暗双份」不用改 |
+| `packages/evoke-charts/README.md` | `:15` 7 套 |
+| `packages/evoke-charts/DESIGN.md` | `:55-63` 表 |
+| `packages/evoke-charts/src/3d/palette.js` | `:4` 注释 |
+| 两个测试的标题 | `test/palettes.test.js:35`、`test/3d-schema-palette.test.js:82` |
+
+`docs-charts/guide/changelog.md:73` 是更新记录，不改。
+
+三维图型「五种」：
+
+| 文件 | 位置 |
+| --- | --- |
+| `docs-charts/3d/index.md` | `:3`；`:7-13` 的选型表加一行 |
+| `docs-charts/3d/design.md` | `:29`，进场动画那句。漏斗走同一条进场进度才改 |
+| `packages/evoke-charts/README.md` | `:12`、`:140` |
+| `docs-charts/index.md` | `:107` 图型清单 |
+| `docs-charts/.vitepress/config.mts`、`README.md`（仓库根） | 都是 `:17`、`:11` 的图型清单，加「漏斗」 |
+
+## 2. 批次总览
+
+| 批次 | 内容 | 改动位置 | 依赖 | 执行方 |
+| --- | --- | --- | --- | --- |
+| 0 | DESIGN.md 写入 NG 档 | charts 文档 | 无 | Flash |
+| 1 | 色系配置：`ng` 色系、`ng` 色带、三维暗色取对色系 | charts | 0 | Flash |
+| 2 | 业务库的令牌与绑定 | business-ui | 1（色值要对得上） | Flash |
+| 3 | tooltip：钩子类与业务库覆写 | charts、business-ui | 0 | Flash |
+| 4 | 挂件预设与 AI 面 | charts | 0 | Flash |
+| 5 | 四处手写配置改用绑定与预设 | examples、业务文档站 | 2、4 | Flash |
+| 6 | 文档站接入 `/ng/`、导航覆盖测试、视觉基线 | docs-charts、visual | 1、4 | Flash |
+| 7 | 排名变化图 `bump` | charts、docs-charts | 0 | Flash |
+| 8 | 河流图 `streamgraph` | charts、docs-charts | 7（同一个新文件） | Flash |
+| 9 | 三维：堆叠柱林与尺寸通道 | charts、docs-charts | 0 | Flash |
+| 10 | 小提琴图 `violin` | charts、docs-charts | 7 | Flash |
+| 11 | 三维漏斗 `funnel3d` | charts、docs-charts | 9 | Flash |
+| 12 | 看板配方 | business-ui、docs-charts | 4 | Flash |
+| 13 | MCP 目录同步 | 库外 | 6 到 12 的新页面全部登记 | 用户 |
+| 14 | 发版准备 1.0.0 | 版本号、更新记录 | 以上全部 | Flash 改文件，用户发布 |
+
+- 第 0 到 5 批是 NG 档成立的最短路径。第 7 批起的新图型与第 2 批互不依赖，可以并行。
+- 第 7 到 11 批建议排在第 6 批之后：新页面登记进导航后，有导航覆盖测试把关。
+- 每批做完要同步三处：`docs-charts/ng/index.md` 的「现状」表、本文第 8 节的进度表、`packages/evoke-charts/DESIGN.md` §14 路线图对应行的状态。
+- 每批的提交里不改与本批无关的断言和文案。
+
+## 3. 兼容性承诺
+
+1. `CHART_PALETTES` 只在末尾追加。前 7 项的 id、顺序、色值不变，`slice(0, 7)` 与改动前深相等。
+2. 不传 `palette` 的图，系列色的读取路径与内置缺省色板都不变（`src/types.js:45-96`）。charts 站现有 14 张视觉基线零差异。
+3. `<html>` 带 `eb-old-theme` 时，绑定与 tooltip 覆写都不命中：8 个系列色变量没有定义，`--ev-border-color-light` 回到业务库 `src/styles/variables.css:335` 的映射，tooltip 回到图表库自己的样式。
+4. `--eb-ng-chart-1`、`--eb-ng-chart-2`、`--eb-ng-chart-grid`、`--eb-ng-chart-track` 的取值不变。`--eb-ng-chart-3` 改值，它目前没有任何引用。
+5. 现有导出不改名、不改签名。新增导出只有 `ngWidgetOptions`；新增类名只有钩子类 `ec-tooltip`，不新增 CSS 变量。
+6. 取值顺序不变：`series[].color` > `theme.colors` > `palette` > 运行时注入 > 样式表里的槽位 > 内置缺省槽。运行时换色的四条路径在绑定之上。
+7. 现有图型的留白、线宽、字号、网格样式一律不动。挂件预设只作用于显式调用它的配置。
+8. `CHART3D_RAMPS` 只追加 `ng` 一条。不指定色带时仍取 `classic`。
+9. 生成器的新分支只在需求里出现明确的图型词时触发。不带这些词时，选型与现在一致。
+10. 图表包是纯 JS，没有类型声明文件，新增导出不涉及类型产物。
+
+## 4. 每批的改动与验收
+
+### 第 0 批：DESIGN.md 写入 NG 档
+
+改动：
+
+- `packages/evoke-charts/DESIGN.md`，落点见 [design.md 第 13 节](./design.md#_13-designmd-改动清单)：
+  - §2.1 内置色系表（`:55-63`）加 `ng` 一行，标 🔜；`:65-66` 补一句「NG 八槽与业务库的图表令牌逐槽相等」。
+  - 文末新增一级章节「NG 档」，小节 NG.1 到 NG.7，内容取自 design.md 第 1 到 8 节。
+  - §14 路线图（`:528-545`）追加第 17 到 25 行，对应关系见 design.md 第 13 节。除第 17 行（本章）标 ✅ 外，其余标 🔜。
+
+验收：
+
+- DESIGN.md 有「# NG 档」标题与 NG.1 到 NG.7 七个小节。
+- NG.2 的八槽色值表与 `docs-charts/ng/design.md` 2.1 节逐槽相同，用脚本比对两张表。
+- §2.1 的表有 `ng` 行；路线图有第 17 到 25 行。
+- 不涉及代码：`node_modules/.bin/vitest run packages/evoke-charts/test` 仍是 23 个文件 446 项通过。
+
+### 第 1 批：色系配置
+
+三件事一起做：`ng` 色系、`ng` 色带、三维在暗色下取对色系。
+
+改动，都在 charts：
+
+- `src/palettes.js`：数组末尾追加 `ng` 条目，字面量见 design.md 5.1。
+- `src/3d/palette.js:16-23`：`CHART3D_RAMPS` 末尾加 `ng` 一条，取值见 design.md 8.3；`:25` 的注释改成「未指定时取 classic」。
+- `src/3d/chart3d.vue:196-198` 与 `src/3d/renderer/index.js:145`：取色系时把写死的 `undefined` 与 `false` 换成 `isDarkMode()`（`src/3d/core/color.js:232-238`，读的是 `html.dark`）。组件已经在监听明暗切换，`src/3d/chart3d.vue:791-800` 的 MutationObserver 发现 `dark` 类变化后重绘，重绘时重新取色，不用另加触发。
+- `test/palettes.test.js:35-38`：标题改成「8 套色系」，期望数组末尾加 `'ng'`。
+- `test/3d-schema-palette.test.js:82-83`：标题改成「8 套色系」，`toHaveLength(7)` 改成 `8`。
+- `test/palettes.test.js` 新增断言：
+  - `getTheme(false, undefined, 'ng').colors` 与 `getTheme(true, undefined, 'ng').colors` 逐槽等于色板表。
+  - `CHART_PALETTES.slice(0, 7)` 与改动前的 7 项深相等。
+  - `validateOptions({ type: 'bar', palette: 'ng' }).ok` 为 `true`；`validateOptions3d({ type: 'bar3d', palette: 'ng' }).ok` 为 `true`。
+- `test/3d-schema-palette.test.js` 新增断言：
+  - `html` 带 `dark` 类时，`palette: 'aurora'` 的三维图主题色首槽是 `#60A5FA`；不带时是 `#3B82F6`。`render3d` 在未传 `theme` 时同样。
+  - `resolveChartRamp('ng', false)` 与 `resolveChartRamp('ng', true)` 各返回 5 个色值；不指定色带时曲面与散点的取值与改动前相同。
+- 文案，位置见 1.2：
+  - 「七套」改「八套」：`docs-charts/guide/palette.md:48`、`docs-charts/guide/theme.md:48`、`packages/evoke-charts/README.md:15`、`src/3d/palette.js:4` 的注释。
+  - id 清单加 `ng`：`docs-charts/guide/palette.md:70`、`docs-charts/chart/api.md:32`、`docs-charts/3d/api.md:44`、`docs-charts/3d/theme.md:39-40`。
+- DESIGN.md：§2.1 的 `ng` 行改成已实现，路线图第 18 行改 ✅。
+
+验收：
+
+- `node_modules/.bin/vitest run packages/evoke-charts/test` 全过；除上面点名的两处，没有改动既有断言。
+- 缺省路径不变：`getTheme(false, undefined).colors[0]` 是 `#175DFF`，`getTheme(true, undefined).colors[0]` 是 `#4d8bff`。
+- `pnpm --filter @wil-works/evoke-charts build` 通过。
+- `pnpm docs-charts:build` 通过。打开 `/guide/palette`，试色按钮里有「NG」，总览里有 8 行，截图留证。
+- `docs-charts/3d/theme.md:33` 的演示在暗色下切到暗色色系，截图留证。
+- `pnpm visual:only -- --project=charts`：14 张零差异。
+
+### 第 2 批：业务库的令牌与绑定
+
+改动，都在 `packages/evoke-business-ui/`：
+
+- `src/styles/ng-tokens.css`：design.md 4.1 列的三处（`:root` 段、`html.dark` 段、绑定规则）。
+- `ng/components.json:217`：`EbChart` 的令牌清单改成 `--eb-ng-chart-1` 到 `--eb-ng-chart-8`、`--eb-ng-chart-grid`、`--eb-ng-text-secondary`。
+- `pnpm ng:docs`，重新生成 `docs/ng/generated/components.md`。
+- `src/utils/theme.ts:220-222` 的注释改成「回到样式表里的取值」。
+- 新增测试 `test/ng-chart.test.js`（第 3 批往里加断言）：
+  - 读 `src/styles/ng-tokens.css` 的文本。`:root` 段的 `--eb-ng-chart-1..8`、`html.dark` 段的对应值，与 `packages/evoke-charts/src/palettes.js` 里 `ng` 的 `light`、`dark` 逐槽相等，比较时不分大小写。
+  - 系列色的 8 行写在 `:where(html:not(.eb-old-theme))` 里；网格色的 1 行写在 `html:not(.eb-old-theme)` 里。
+  - `--eb-ng-chart-1`、`--eb-ng-chart-2`、`--eb-ng-chart-grid` 的明暗取值与改动前相同。
+  - 每一行绑定都符合业务库令牌检查的放行格式（`scripts/check-token-rule.mjs:57-59` 的正则）。
+
+写 `ng-tokens.css` 时注意：令牌检查按整行文本匹配，不区分注释。注释里出现 `--ev-` 字样又不成映射，会被判违规。注释里不要写令牌名。
+
+验收：
+
+- 切到 Node 24 后 `node_modules/.bin/vitest run packages/evoke-business-ui`：73 个原有文件全过，加 1 个新文件。
+- `pnpm --filter @wil-works/evoke-business-ui build` 通过。
+- `node packages/evoke-business-ui/scripts/ng-contract.mjs --check-docs` 输出「令牌 402 个」（改动前 397，新增 `--eb-ng-chart-4` 到 `--eb-ng-chart-8`）。
+- 浏览器探针，在构建出的业务文档站 `/chart` 页上做明暗两种模式各一遍：
+  - 8 个系列色变量的计算值去掉首尾空白后与色板表逐槽相等。
+  - `--ev-border-color-light` 浅色下是 `#e6e6ec`。
+  - 同一页加 `eb-old-theme` 类后：8 个系列色变量的计算值是空串；`--ev-border-color-light` 等于 `--eb-border-color-light`。
+  - 运行时换色的四条路径，明暗两种模式下图表都取注入值；清除后回到 NG 色板。
+- `pnpm visual:only -- --project=business`：9 张里 8 张零差异。`chart-embedded` 的差异只落在图表的画布内，变化是第 2 个系列从 `#5AD8A6` 变成 `#F28A2E`、网格线变深。核对后用 `node_modules/.bin/playwright test --project=business -g chart-embedded --update-snapshots` 重录这一张。
+
+### 第 3 批：tooltip
+
+改动，图表库：
+
+- `src/chart.vue:67`：tooltip 根元素的 class 改成 `"ev-chart__tooltip ec-tooltip"`。
+- `src/3d/chart3d.vue:69`：改成 `"ev-chart3d__tooltip ec-tooltip"`。
+- `scripts/check-token-rule.mjs:52-54`：注释与拦截条件按 design.md 7.1 改，只放行 `ec-tooltip`。
+- `test/robustness.test.js:125`、`test/3d-component.test.js:158` 两处各加一条断言：tooltip 根元素的类名含 `ec-tooltip`。
+
+改动，业务库：
+
+- `src/styles/ng-base.css`：在浮层一节（现 `:430-448`）末尾加 design.md 7.2 的规则。
+- `test/ng-chart.test.js` 加静态断言：`ng-base.css` 里有一条选择器为 `html:not(.eb-old-theme) .ec-tooltip.ec-tooltip` 的规则，声明恰好是 `border-color: transparent`、`border-radius: var(--eb-ng-radius-panel)`、`box-shadow: var(--eb-ng-shadow-panel)` 三行。
+
+验收：
+
+- charts 站 14 张视觉基线零差异；`/chart/line` 悬浮出的 tooltip 计算样式与改动前逐项相同（圆角 10px、1px 描边、投影 `rgba(15, 23, 42, 0.12) 0px 6px 20px`），截图留证。
+- 图表库令牌检查通过。在 `src/chart.vue` 里临时加一个别的 `ec-` 类名，检查脚本报违规；去掉后恢复通过。
+- 两个库的单测全过；`node packages/evoke-business-ui/scripts/check-token-rule.mjs` 通过。
+- 浏览器探针，在构建出的业务文档站 `/chart` 页上做明暗两种模式各一遍：
+  - NG 外观下：tooltip 的 `border-color` 是 `rgba(0, 0, 0, 0)`，`border-radius` 是 8px，`box-shadow` 等于 `--eb-ng-shadow-panel` 的计算值。
+  - 紧凑密度下圆角是 6px。
+  - 加 `eb-old-theme` 后：1px 描边、圆角 10px、投影是图表库的缺省值。
+- 三维 tooltip 与二维共用同一个钩子类和同一条规则。业务文档站没有三维图的演示页，三维这一侧以上面的类名断言为准。
+
+### 第 4 批：挂件预设与 AI 面
+
+改动，都在 charts：
+
+- 新文件 `src/presets.js`，`src/index.js` 导出 `ngWidgetOptions`。
+- `src/schema.js:109-139`：`xAxis`、`yAxis` 补 `axisLine`（`show`、`color`、`width`）与 `axisTick`（`show`、`length`）。
+- `src/ai/spec.js`：`SPEC_RULES`（`:249-267`）加一条挂件规则；`generateChartSpec(data, hint)`（`:79`）的 `hint` 新增可选键 `profile`，值为 `'ng-widget'` 时对产出的二维配置套用预设。
+- `src/ai/examples.js`：加一条挂件场景的示例。
+- `src/ai/lint.js`：带 `profile` 的配置按 320×120 做无头渲染。
+- 新文件 `test/presets.test.js`。
+
+验收：
+
+- `test/presets.test.js` 逐条：
+  1. 入参在调用前后深相等。
+  2. 传 `padding: { top: 0 }`，结果是 `{ top: 0, right: 16, bottom: 24, left: 28 }`。
+  3. 只传 `type`、`labels`、`series` 时，输出等于 design.md 6.2 的预设。
+  4. 传 `theme: { textColor: '#111111' }`，结果的 `theme` 是 `{ backgroundColor: 'transparent', textColor: '#111111' }`。
+  5. `type: 'sparkline'` 时输出没有 `padding`。
+  6. `type: 'horizontal-bar'` 时，`ticks`、`axisLine`、`grid` 在 `xAxis` 里，`yAxis` 里没有。
+  7. 输出过 `validateOptions` 零告警，过 `lintChartSpec` 零 error。
+  8. 同样的入参调用两次，结果深相等。
+- `generateChartSpec(data, { profile: 'ng-widget' })` 的产出带预设字段；不传 `profile` 时，`test/ai.test.js` 里现有的每个数据集产出与改动前深相等。
+- `buildChartPrompt` 的文本含新规则与新示例；示例库自一致测试（`test/ai.test.js:195`）通过。
+- 320×120 的画布上挂载预设产出的折线图：绘图区高 88px，y 轴刻度不超过 3 个，画布的调用序列里有 `setLineDash([4, 4])`。
+- `pnpm --filter @wil-works/evoke-charts build` 通过。示例工程读的是图表包的 `dist/`，第 5 批依赖这次构建。
+
+### 第 5 批：四处手写配置改用绑定与预设
+
+四个文件做同一件事：删掉逐条读令牌的取色，颜色交给绑定；删掉手写的留白、刻度、轴线、网格样式、图例开关、动画开关，配置外层包 `ngWidgetOptions(...)`。各文件要保留的东西见下表。
+
+| 文件 | 位置 | 保留 |
+| --- | --- | --- |
+| `examples/ebui-example-dashboard/src/pages/ng/NgDashboard.vue` | `:1011-1034` 趋势折线图 | `smooth`、`lineWidth`、`showSymbol`、`area`；`yAxis` 的 `min: 0, max: 140`；`ariaLabel` |
+| 同上 | `:1036-1056` 渠道环形图 | 不套预设，预设的留白是给带轴的图定的。删掉 `theme.colors` 与 `theme.textColor`，`theme` 只留 `backgroundColor: 'transparent'`，四个扇区取色系的第 1 到 4 槽。配色以色系为准，不为它手选槽位 |
+| `examples/ebui-example-crud-list/src/pages/ng/NgCrudList.vue` | `:697-715` | `yAxis` 的 `min: 0`；`ariaLabel` |
+| `examples/ebui-example-approval/src/pages/ng/NgOrderApproval.vue` | `:623-648` | `smooth`、`lineWidth`、`showSymbol`、`area`；`yAxis` 的 `min: 0, max: 14`；两行注释；`ariaLabel` |
+| `docs/components/widget.md` | `:138-152` | `smooth`、`lineWidth`、`showSymbol`、`area`；`yAxis` 的 `min: 0, max: 14`；`ariaLabel` |
+
+- 三个示例页里 `readToken` 函数没有使用者了，一并删掉（`NgDashboard.vue:1006-1009`、`NgCrudList.vue:692-695`、`NgOrderApproval.vue:618-621`）。
+- `void isDark.value` 那一行保留。它让明暗切换时配置对象换新，图随之重绘。
+- `xAxis: { show: true, grid: { show: false } }` 四处都删。折线、柱状这类图的 x 轴网格缺省不画（图表库 `src/renderer/axes.js:238`）。
+- 业务文档站 `docs/chart/index.md:38` 的示例色值是旧色板（`#175DFF`、`#5AD8A6`）。主站与旧版站共用这一页，改成不写色值的写法，前面补一句「默认外观下不用设系列色」。
+
+验收：
+
+- `readToken` 在三个示例页里出现 0 次；`docs/components/widget.md` 里没有 `'#5a5bdc'`、`'#f28a2e'` 字面量。
+- 四个文件里不再出现 `theme.colors`、`gridColor`、`ticks: 3`、`padding: { top: 8`。
+- 与改动前的截图逐页对照，允许的差异只有这些：
+  - 三个示例页与挂件页的折线、柱状图：轴文字从弱文字 `#95959B` 变成次文字 `#6B6B71`；留白归一成 8 / 16 / 24 / 28。系列色与网格色不变。
+  - dashboard 的渠道环形图：四段依次是色系的紫、橙、青、品红。原来是紫、成功绿、橙、灰。
+- 三个示例工程的构建通过；`node packages/evoke-business-ui/scripts/check-token-rule.mjs` 通过，它的范围包含 `examples/`（该脚本 `:22-26`）。
+- 业务站 9 张基线零差异。挂件组件页与三个示例页不在基线里，另截图留证。
+
+### 第 6 批：文档站接入、导航覆盖测试、视觉基线
+
+扩展点见第 5 节。
+
+改动：
+
+- `docs-charts/.vitepress/theme/meta.js`：加 `NG_NAV`（两组：使用、规划文档）与扁平清单 `ALL_NG_PAGES`。
+- `docs-charts/.vitepress/theme/DocLayout.vue`：顶栏入口、`isNg`、侧栏分支、搜索池、路径匹配。
+- 新文件 `test/docs-site-nav.test.js`（导航覆盖测试）：
+  - 读 `docs-charts/.vitepress/theme/meta.js`，把 `GUIDE_NAV`、`CHART_NAV`、`EXAMPLES_NAV`、`THREED_NAV`、`NG_NAV` 里每个条目的 `path` 规范化后收进集合：去掉首尾斜杠与 `.html`。
+  - 遍历 `docs-charts/` 下除 `node_modules` 与 `.vitepress` 以外的 `.md`，换算成路由：去掉 `.md`；`某目录/index.md` 就是 `/某目录`；根目录的 `index.md` 是首页，跳过。
+  - 断言两件事：每个页面的路由都在集合里；集合里每个路径都有对应的页面。
+  - 加上 `NG_NAV` 后应当零遗漏。这条测试防的是「新页面没进导航」——库外的 MCP 目录生成器此前漏读过 `THREED_NAV`（`CHANGELOG.md:1200-1201`），三维 11 个页面一度检索不到。
+- `docs-charts/ng/index.md`：
+  - 两张静态预览换成一张 `palette: 'ng'` 的图，随站点的明暗切换取色。
+  - 用法一节的三段示例从「未实现」改成可用写法，挂件预设一段按第 4 批的实际接口核对。
+  - 「现状」表里本批完成的行改成「已实现」。全部改成已发布是第 14 批的事。
+- `docs-charts/guide/design.md`：加「NG 档」一小节，链到 `/ng/`。`docs-charts/guide/theme.md`：补一句 tooltip 的钩子类 `ec-tooltip` 与覆写写法。
+- `visual/charts.spec.mjs`：`PAGES` 与 `DARK_PAGES` 各加 `['ng-index', '/ng/']`。
+
+验收：
+
+- `pnpm docs-charts:build` 通过；全站没有死链，没有水合告警。
+- 顶栏有「NG」入口；`/ng` 路由下侧栏显示 `NG_NAV` 两组；搜索能搜到 `/ng/` 下的四个页面。
+- `test/docs-site-nav.test.js` 通过：加上 `NG_NAV` 后，站点现有的 63 个页面零遗漏。
+- charts 站视觉基线从 14 张变成 16 张，新增的两张已录入。
+
+### 第 7 批：排名变化图 bump
+
+改动，按先后：
+
+1. DESIGN.md 加 §3.13，内容取自 design.md 9.2。
+2. 新文件 `src/renderer/charts-stat.js`，先放 `bump` 的布局计算、渲染。
+3. `src/renderer/index.js`：导入，`switch`（`:158-384`）加分支，悬浮高亮带的条件（`:389-391`）加 `bump`。
+4. `src/chart.vue`：空态判定（`:170-226`）加分支，`KEYNAV_TYPES`（`:2033`）加 `bump`。
+5. `src/schema.js`：`CHART_TYPES`（`:7-13`）加 `bump`，加 `bump` 对象。
+6. AI 面：`SPEC_RULES` 加一条；示例库加一条；生成器在需求带「排名变化」「名次变化」「排行变化」时产出 `bump`；lint 在系列超过 12 条时提示。
+7. 测试：`test/type-coverage.test.js` 的 `CASES`（`:60` 起）加一条；新文件 `test/stat-charts.test.js`。
+8. 文档：新页面 `docs-charts/chart/bump.md`；`docs-charts/.vitepress/theme/meta.js:59-66` 的「指标与目标」组加一页；图型数 29 改 30，1.2 节表里的 16 处在同一个提交里改齐，`packages/evoke-charts/README.md:11` 的清单加「排名变化图」；DESIGN.md 路线图第 21 行改 ✅。
+
+验收：
+
+- 布局单测，用 5 个系列、4 个时期的数据：
+  - 名次矩阵逐点正确。
+  - 两个系列同值时同名次，后面跳一名。
+  - 缺失值所在的列没有名次。
+  - `bump: { maxRank: 3 }` 时，第 4 名以后的点不画。
+- 渲染冒烟：不进空态，画布有落笔。
+- `labels` 是 2 个时两端画出系列名；是 3 个时不画。
+- 键盘：方向键改变悬浮列，Enter 触发 `click`。
+- 生成器：需求「看各渠道的排名变化」产出 `type: 'bump'`；现有用例的产出不变。
+- 文档页至少 2 个 `DemoBlock`，`pnpm docs-charts:build` 通过；`test/docs-site-nav.test.js` 通过（新页面已在导航里）。
+- 视觉基线加 `['chart-bump', '/chart/bump']` 与对应的暗色一张，共 18 张。
+
+### 第 8 批：河流图 streamgraph
+
+改动与第 7 批同类，落点在 `charts-stat.js`。先写 DESIGN.md §3.14。图型数 30 改 31。
+
+验收：
+
+- 布局单测：每一列各层上下对称，各层中点的纵向平均值落在绘图区的垂直中线上；列合计为 0 时高度为 0；负值处该层断开。
+- 画布调用序列里没有数值刻度的 `fillText`，只有类目标签。
+- 悬浮：命中层保持原样，其余层的不透明度是 0.22；tooltip 的占比保留一位小数。
+- 生成器：需求「看各渠道的流量河流」产出 `type: 'streamgraph'`。
+- 文档页 `docs-charts/chart/streamgraph.md`，「折线与面积」组（`docs-charts/.vitepress/theme/meta.js:30-38`）加一页；视觉基线明暗各一张，共 20 张。
+
+### 第 9 批：三维堆叠柱林与尺寸通道
+
+先在 DESIGN.md 三维篇章 §3.5 之后写细则。
+
+改动：`src/3d/schema.js`（`bar.stack`、`scatter.sizeRange`、`scatterData[].size`）、`src/3d/renderer/charts/bar3d.js`、`scatter3d.js`、`src/ai/threed.js`（规则与选型）、`src/ai/examples.js`（`SPEC_EXAMPLES_3D` 加一条）、`docs-charts/3d/bar3d.md` 与 `scatter3d.md` 补示例、`docs-charts/3d/design.md` 补细则。
+
+验收：
+
+- 堆叠：每一层的底等于前面各层的累计；z 轴量程等于各列合计的最大值；拾取时每一层单独命中，tooltip 带该层的数值与累计值；图例隐藏一个系列后，上面的层落下来。
+- 尺寸：`size` 的最小值映射到 4px，最大值映射到 12px，中间线性；没有 `size` 的点是 4px；tooltip 带出 `size`。
+- `test/3d-renderer.test.js`、`test/3d-component.test.js` 各加断言；三维示例库自一致（`test/ai.test.js:589`）通过。
+- 视觉基线：`3d-bar3d` 的明暗两张因为页面多了示例而重录；其余 12 张零差异。
+
+### 第 10 批：小提琴图 violin
+
+先写 DESIGN.md §3.15。`src/chart.vue` 另加按类目列命中的悬浮分支（design.md 9.5）。图型数 31 改 32。
+
+验收：
+
+- 计算单测：给定一组样本，带宽等于 `1.06 × 标准差 × n^(−1/5)`；采样点 64 个，范围等于样本的最小值与最大值；最大密度处的半宽等于类目槽宽的 40%。
+- 退化：样本少于 3 个，或标准差为 0 时，只有箱线、没有密度外形。
+- 箱线五数由样本算出，中位数线是 2px。
+- 悬浮：tooltip 给样本数、中位数、均值、Q1、Q3。
+- 文档页 `docs-charts/chart/violin.md`，「分布与关系」组（`docs-charts/.vitepress/theme/meta.js:67-78`）加一页；视觉基线明暗各一张，共 22 张。
+
+### 第 11 批：三维漏斗 funnel3d
+
+改动：新文件 `src/3d/renderer/charts/funnel3d.js`；`src/3d/types.js:72`、`src/3d/renderer/index.js:26-32`、`src/3d/schema.js` 登记新类型与 `funnelData`；文档页 `docs-charts/3d/funnel3d.md`；`THREED_NAV`（`docs-charts/.vitepress/theme/meta.js:141-152`）加一页；`docs-charts/3d/design.md` 补细则；「五种图型」按 1.2 节改成「六种」。
+
+验收：
+
+- 半径按值等比：最大值那层的半径等于给定的外半径，其余层的半径按平方根等比（面积即数值，与韦恩图同一条规矩）。
+- 颜色一色到底，逐层向背景方向提亮；相邻两层的色值不同。
+- 悬浮时该层上浮，离开后回到原位。
+- `test/3d-renderer.test.js`、`test/3d-component.test.js` 各加断言；三维示例库自一致（`test/ai.test.js:589`）通过。
+- 视觉基线加明暗各一张，共 24 张。
+
+### 第 12 批：看板配方
+
+改动：
+
+- `packages/evoke-business-ui/ng/recipes/`：新增 `kpi-card`、`ranking`、`progress-ring`、`trend-widget` 四个配方，结构照 `order-approval.json`。
+- `docs-charts/examples/widgets.md`：图表库视角的看板配方页，只讲图形与预设。`docs-charts/examples/index.md` 加一张案例卡，`docs-charts/.vitepress/theme/meta.js:114-123` 加一页。
+- `pnpm ng:docs` 重新生成配方文档。
+
+验收：
+
+- `node packages/evoke-business-ui/scripts/ng-contract.mjs --check-docs` 通过，配方数是 5。
+- 四个配方各有一份可运行的示例代码，示例里没有写死的图表色值。
+- `docs-charts/examples/widgets.md` 至少 4 个 `DemoBlock`，构建通过。
+
+### 第 13 批：MCP 目录同步
+
+这一批在本仓库没有代码改动，由用户在库外执行。
+
+evoke-mcp 已在 2026-12-06 整包下线（提交 `02e456c`），目录数据在仓库之外生成。下线前的目录生成器读本仓的导航：`docs-charts/.vitepress/theme/meta.js` 的 `CHART_NAV`、`GUIDE_NAV`、`EXAMPLES_NAV`、`THREED_NAV`，以及业务文档站 `docs/.vitepress/theme/meta.js` 的 `CATEGORIES`；各工具从 `@wil-works/evoke-charts/ai` 与 `/3d` 取 schema、校验与生成器。
+
+本仓这边到第 12 批结束时，新页面都已登记进导航，第 6 批的导航覆盖测试保证没有漏网的页面。
+
+库外要做的三件事：
+
+1. 目录生成器对着本仓重跑一次。新增可检索的页面有 9 个：`/ng/`、`/ng/requirements`、`/ng/design`、`/ng/migration`、`/chart/bump`、`/chart/streamgraph`、`/chart/violin`、`/3d/funnel3d`、`/examples/widgets`。生成器要读 `NG_NAV`，它此前漏读过 `THREED_NAV`（`CHANGELOG.md:1200-1201`）。
+2. MCP 对图表包的依赖升到 1.0.0 并重建。工具读的是图表包的构建产物，新图型、色系 `ng`、挂件预设的规则要等依赖升级后才在工具里出现。
+3. 冒烟：`list_components` 或 `search_components` 能搜到「排名变化图」与「NG 档」；`generate_chart_spec` 对「看各渠道的排名变化」产出 `type: 'bump'`。
+
+验收：三件事各有输出留证。
+
+### 第 14 批：发版准备 1.0.0
+
+这一批只把仓库改到可发布的状态。tag、Release、npm 与文档站部署由用户按 `scripts/RELEASE.md` 执行。
+
+改动：
+
+- 版本号三处改成 1.0.0：`packages/evoke-charts/package.json:3`、`docs-charts/index.md:6` 的徽标、`docs-charts/.vitepress/theme/meta.js:181`。
+- `CHANGELOG.md`：把 `## [Unreleased]` 下图表库的条目归并到 `## [charts 1.0.0] — <日期>`，日期在发版当天填。业务库的条目同样归并，版本号由用户定后填。
+- `docs-charts/guide/changelog.md`：`releases` 数组头部加 1.0.0 的条目，`tag` 填 Release 的 tag 名。
+- 数量口径最后核对一遍：二维图型 32 种、三维图型 6 种、色系 8 套。
+- `docs-charts/ng/index.md`：撤掉「规划中」的说明，「现状」表逐项改成已实现；`migration.md` 第 8 节的进度表填齐证据。
+
+验收：
+
+- `node_modules/.bin/vitest run packages/evoke-charts/test` 全过，其中 `test/docs-site-version.test.js:27-44` 的三项对应 1.0.0。
+- `node scripts/pre-release-check.mjs` 通过。
+- `pnpm docs-charts:build` 通过，首页徽标是 v1.0.0。
+
+发布步骤（用户执行，照 `scripts/RELEASE.md`）：
+
+1. `gh release list` 查 tag 占用。tag 取共享序列的下一个，`v1.0.0` 已被 business-ui 1.0.0 的 Release 占用。
+2. 业务库先定版本号。它本地是 1.0.0 且已在 npm 上，不改的话 Release 触发 `publish.yml` 时会被「已发布」守卫跳过，第 2、3、12 批的改动到不了 npm。
+3. 建 Release。`publish.yml` 会发布所有本地版本不在 npm 上的包；只想发图表库时用 workflow_dispatch 选 `charts`。
+4. 发布后按 `scripts/RELEASE.md` 第 5 节核验 npm，再按第 6 节部署文档站。
+
+## 5. 文档站与视觉基线的扩展点
+
+### 5.1 导航
+
+图表文档站没有在 `config.mts` 里配侧栏，导航写在主题里（`docs-charts/.vitepress/config.mts:44-46`）：
+
+| 要改的地方 | 现在的样子 | 怎么加 |
+| --- | --- | --- |
+| `docs-charts/.vitepress/theme/meta.js:129-153` | `THREED_NAV`，两组 | 照它的结构加 `NG_NAV`：第一组「NG」放篇章首页，第二组「规划文档」放需求、设计、迁移三页 |
+| `docs-charts/.vitepress/theme/meta.js:166-168` | `ALL_THREED_PAGES` | 加 `ALL_NG_PAGES` |
+| `docs-charts/.vitepress/theme/meta.js:21-106` | `CHART_NAV`，按图型分组 | 新图型页加进对应的组 |
+| `docs-charts/.vitepress/theme/meta.js:109-126` | `EXAMPLES_NAV` | 第 12 批加一页 |
+| `docs-charts/.vitepress/theme/DocLayout.vue:148` | 导入各导航 | 加 `NG_NAV` 与 `ALL_NG_PAGES` |
+| `docs-charts/.vitepress/theme/DocLayout.vue:159-163` | 按路由前缀判断当前分区 | 加 `isNg`，前缀 `/ng` |
+| `docs-charts/.vitepress/theme/DocLayout.vue:166-189` | 各分区的侧栏分组 | 在最后的不命中分支之前加 `isNg` 一支 |
+| `docs-charts/.vitepress/theme/DocLayout.vue:195` | 顶栏的「三维图表」入口 | 照它加一个「NG」入口，路径 `/ng/`。图标名要在 evoke-ui 核心图标集里，现有 80 个，`star` 在其中 |
+| `docs-charts/.vitepress/theme/DocLayout.vue:211` | 站内搜索的页面池 | 并入 `ALL_NG_PAGES` |
+| `docs-charts/.vitepress/theme/DocLayout.vue:217-225` | 路径匹配 | 照 `/3d/` 的写法补 `/ng/index.html` |
+
+窄屏的抽屉导航由 `navItems` 拍平而来（`docs-charts/.vitepress/theme/DocLayout.vue:234-240`），顶栏加了入口它会自己出现。`isChart` 的判断排除了 `/3d` 前缀（`:161`），`/ng` 与 `/chart` 没有前缀重叠，这一处不用改。
+
+### 5.2 视觉基线
+
+| 站 | 文件 | 加什么 |
+| --- | --- | --- |
+| charts | `visual/charts.spec.mjs:11-22` 的 `PAGES` | `/ng/`、每个新图型页、`/3d/funnel3d` 各一张 |
+| charts | `visual/charts.spec.mjs:24-29` 的 `DARK_PAGES` | 与上一行相同的四类页面各一张 |
+| business | `visual/business.spec.mjs:15` | 不加页。`chart-embedded` 一张在第 2 批按预期重录 |
+
+charts 站的基线数随批次变化：14（现在）→ 16（第 6 批）→ 18（第 7 批）→ 20（第 8 批）→ 22（第 10 批）→ 24（第 11 批）。
+
+### 5.3 规划页的发布
+
+`docs-charts/ng/` 的四个页面都发布：不加 `srcExclude`，都进 `NG_NAV`，`llms.txt` 与 `llms-full.txt` 也会带上它们。业务文档站对 `docs/ng` 是整个排除的（`docs/.vitepress/config.mts:147-151`），两站做法不同，这是定下来的。
+
+站点的部署由用户手动触发，本计划不含部署步骤。
+
+## 6. 顺带发现的存量问题
+
+| 问题 | 位置 | 处理 |
+| --- | --- | --- |
+| 三维在暗色下取到色系的浅色一套 | `src/3d/chart3d.vue:196-198`、`src/3d/renderer/index.js:145` | 第 1 批修 |
+| 色带的注释说「未指定时随色系联动」，实现是缺省取 `classic` | `src/3d/palette.js:25` | 第 1 批改注释 |
+| `axisLine`、`axisTick` 渲染器支持，schema 里没有 | 图表库 `src/renderer/axes.js:28-50` 对照 `src/schema.js:109-139` | 第 4 批补 |
+| `clearSeriesPalette` 的注释说清除后回到内置色板，NG 外观下不是 | 业务库 `src/utils/theme.ts:220-222` | 第 2 批改 |
+| 业务文档站内嵌图表页推荐的系列色是旧的蓝色一套 | `docs/chart/index.md:38` | 第 5 批改成不写色值 |
+| 业务文档站挂件组件页的示例直接写了图表色值 | `docs/components/widget.md:143-144` | 第 5 批 |
+| 示例工程读图表包的 `dist/`，文档站读 `src/` | `examples/ebui-example-dashboard/vite.config.js:17-30` | 不改。改了图表库源码、又要在示例工程里看到效果时，先重建图表包 |
+| 文档站重启后仍返回旧页面 | `vitepress preview` 把压缩后的页面缓存在内存里 | 重建后重启预览服务器再验 |
+
+## 7. 回归命令
+
+都在仓库根目录执行。
+
+```bash
+# charts 单测
+node_modules/.bin/vitest run packages/evoke-charts/test
+
+# 业务库单测（要用 Node 24）
+PATH="$HOME/.nvm/versions/node/v24.15.0/bin:$PATH" node_modules/.bin/vitest run packages/evoke-business-ui
+
+# 两个包的构建，各自内含令牌检查
+pnpm --filter @wil-works/evoke-charts build
+pnpm --filter @wil-works/evoke-business-ui build
+
+# NG 契约、文档漂移、页面规则
+pnpm ng:verify
+
+# 文档站构建与视觉回归（先构建，再比对；产物已是最新的话只跑第二行）
+pnpm docs-charts:build && pnpm docs:build
+pnpm visual:only
+
+# 只重录一张基线
+node_modules/.bin/playwright test --project=business -g chart-embedded --update-snapshots
+
+# 发版前检查
+node scripts/pre-release-check.mjs
+```
+
+改数量文案之前重新定位：
+
+```bash
+grep -rn "29 种" --include='*.md' --include='*.vue' --include='*.mts' --include='*.json' . \
+  | grep -v "node_modules\|/dist\|CHANGELOG\|changelog"
+grep -rn "七套\|7 套\|classic / aurora\|五种图型\|五种三维" --include='*.md' --include='*.js' . \
+  | grep -v "node_modules\|/dist\|changelog"
+```
+
+注意事项：
+
+- 两个文档站都经别名直接读图表库的 `src/`（`docs-charts/.vitepress/config.mts:24-27`、`docs/.vitepress/config.mts:179-180`），业务文档站读业务库的样式也是 `src/`（同文件 `:163-164`）。改完源码重新构建文档站就生效，不用先重建两个包。
+- 两份 VitePress 构建共用 `.temp` 目录，必须一个跑完再跑另一个。
+- 视觉回归的配置会给三站各拉起一台预览服务器，不分 project（`playwright.config.mjs:42-55`）。只跑一站时另外两站的构建产物也要在。
+- 重录基线只重录本批点名的那几张，重录前先核对差异确实来自预期的变化。
+
+## 8. 进度
+
+| 批次 | 状态 | 证据 |
+| --- | --- | --- |
+| 0 DESIGN.md 写入 NG 档 | 未开始 | |
+| 1 色系配置 | 未开始 | |
+| 2 业务库令牌与绑定 | 未开始 | |
+| 3 tooltip | 未开始 | |
+| 4 挂件预设与 AI 面 | 未开始 | |
+| 5 四处手写配置 | 未开始 | |
+| 6 文档站接入 | 未开始 | |
+| 7 排名变化图 | 未开始 | |
+| 8 河流图 | 未开始 | |
+| 9 三维堆叠与尺寸 | 未开始 | |
+| 10 小提琴图 | 未开始 | |
+| 11 三维漏斗 | 未开始 | |
+| 12 看板配方 | 未开始 | |
+| 13 MCP 目录同步（库外） | 未开始 | |
+| 14 发版准备 1.0.0 | 未开始 | |
