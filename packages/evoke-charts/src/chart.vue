@@ -188,6 +188,8 @@ const isEmpty = computed(() => {
       return !opt.calendarData || opt.calendarData.length === 0;
     case "candle":
       return !opt.candleData || opt.candleData.length === 0;
+    case "bump":
+      return !opt.labels || opt.labels.length === 0 || !opt.series || opt.series.length === 0;
     case "bullet":
       return !opt.bulletData || opt.bulletData.length === 0;
     case "treemap":
@@ -2030,7 +2032,7 @@ function handleEscapeKey(e) {
 // 键盘巡历（DESIGN §13.7 期 1–2）：容器聚焦后，直角系类目图用方向键在类目间
 // 步进悬浮（横向图 ↑/↓，其余 ←/→），Home / End 跳首末；合成坐标直接走指针
 // 悬浮同一管线——准线、tooltip、aria-live 播报与 hover 事件全通道一致
-const KEYNAV_TYPES = /* @__PURE__ */ new Set(["line", "area", "bar", "stacked-bar", "waterfall", "mixed", "horizontal-bar"]);
+const KEYNAV_TYPES = /* @__PURE__ */ new Set(["line", "area", "bar", "stacked-bar", "waterfall", "mixed", "horizontal-bar", "bump"]);
 // 键盘巡历的合成坐标（供 Enter / Space 触发 click 时复用同一次命中）
 let keyboardClientX = -1;
 let keyboardClientY = -1;

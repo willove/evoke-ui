@@ -9,7 +9,7 @@ const CHART_TYPES = [
   "pie", "doughnut", "rose", "radar", "scatter", "scatter-matrix",
   "funnel", "gauge", "heatmap", "calendar-heatmap", "candle", "bin", "bullet",
   "treemap", "sparkline", "waterfall", "boxplot", "sunburst", "mixed",
-  "sankey", "venn", "chord", "arc", "gantt"
+  "sankey", "venn", "chord", "arc", "gantt", "bump"
 ];
 
 const seriesSchema = {
@@ -154,6 +154,13 @@ export const chartOptionsSchema = {
       }
     },
     yAxisRight: { $ref: "#/properties/yAxis" },
+    bump: {
+      type: "object",
+      properties: {
+        maxRank: { type: "integer" },
+        endLabels: { type: "boolean" }
+      }
+    },
     padding: paddingSchema,
     dataZoom: {
       type: "object",

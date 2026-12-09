@@ -127,6 +127,11 @@ export function lintChartSpec(spec, opts = {}) {
     issues.push({ level: "info", message: "注解超过 3 处，已按焦点预算裁剪", rule: "annotation-budget" });
   }
 
+  // 2.5 排名变化图：系列过多时名次线挤成一团，建议拆分
+  if (fixed.type === "bump" && Array.isArray(fixed.series) && fixed.series.length > 12) {
+    issues.push({ level: "warn", message: `排名变化图 ${fixed.series.length} 条系列过多（>12），名次线会挤成一团，建议拆分`, rule: "bump-series-count" });
+  }
+
   // 3. 饼类扇区数量：>8 物理可读性差，建议改条形
   if ((fixed.type === "pie" || fixed.type === "doughnut") && Array.isArray(fixed.pieData) && fixed.pieData.length > 8) {
     issues.push({ level: "warn", message: `饼图 ${fixed.pieData.length} 个扇区过多（>8），建议改用横向条形图`, rule: "pie-slices" });

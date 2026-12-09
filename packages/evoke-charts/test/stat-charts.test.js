@@ -1,0 +1,65 @@
+// 统计图型：bump 排名变化图的布局单测（名次矩阵 / 并列 / 缺失 / maxRank）
+import { describe, it, expect } from 'vitest'
+import { computeBumpLayout, computeBumpRanks } from '../src/renderer/charts-stat.js'
+
+const SERIES_5x4 = [
+  { name: 'A', data: [9, 5, 7, 8] },
+  { name: 'B', data: [7, 9, 5, 6] },
+  { name: 'C', data: [5, 7, 9, 4] },
+  { name: 'D', data: [3, 3, 3, 9] },
+  { name: 'E', data: [1, 1, 1, 2] },
+]
+
+describe('computeBumpRanks 布局', () => {
+  it('5 系列 4 时期的名次矩阵逐点正确', () => {
+    const { ranks } = computeBumpLayout(['w1', 'w2', 'w3', 'w4'], SERIES_5x4)
+    // w1: A1 B2 C3 D4 E5；w2: B1 C2 A3 D4 E5；w3: C1 A2 B3 D4 E5；w4: D1 A2 B3 C4 E5
+    expect(ranks[0]).toEqual([1, 3, 2, 2])
+    expect(ranks[1]).toEqual([2, 1, 3, 3])
+    expect(ranks[2]).toEqual([3, 2, 1, 4])
+    expect(ranks[3]).toEqual([4, 4, 4, 1])
+    expect(ranks[4]).toEqual([5, 5, 5, 5])
+  })
+
+  it('并列取同一名次，后续跳位（1、2、2、4）', () => {
+    const ranks = computeBumpRanks(
+      [{ name: 'a', data: [9, 1] }, { name: 'b', data: [9, 1] }, { name: 'c', data: [5, 1] }, { name: 'd', data: [1, 1] }],
+      ['w1', 'w2'],
+      4,
+    )
+    expect(ranks.map((r) => r[0])).toEqual([1, 1, 3, 4])
+    // 末期四值并列 → 同为第 1
+    expect(ranks.map((r) => r[1])).toEqual([1, 1, 1, 1])
+  })
+
+  it('缺失值所在的列没有名次，线在那里断开', () => {
+    const ranks = computeBumpRanks(
+      [{ name: 'a', data: [5, NaN, 7] }, { name: 'b', data: [3, 6, 2] }],
+      ['w1', 'w2', 'w3'],
+      2,
+    )
+    expect(Number.isNaN(ranks[0][1])).toBe(true)
+    expect(ranks[1][1]).toBe(1)
+  })
+
+  it('maxRank: 3 时第 4 名以后不画（无名次）', () => {
+    const { ranks, maxRank } = computeBumpLayout(
+      ['w1', 'w2'],
+      SERIES_5x4.slice(0, 5).map((s) => ({ ...s, data: s.data.slice(0, 2) })),
+      { maxRank: 3 },
+    )
+    expect(maxRank).toBe(3)
+    expect(ranks[3][0]).toBe(NaN)
+    expect(ranks[4][0]).toBe(NaN)
+    expect(ranks[0][0]).toBe(1)
+  })
+
+  it('labels 恰好 2 个时展示两端标签；3 个时不展示；endLabels 可强制', () => {
+    const two = computeBumpLayout(['w1', 'w2'], SERIES_5x4.slice(0, 3))
+    expect(two.endLabels).toBe(true)
+    const three = computeBumpLayout(['w1', 'w2', 'w3'], SERIES_5x4.slice(0, 3))
+    expect(three.endLabels).toBe(false)
+    const forced = computeBumpLayout(['w1', 'w2', 'w3'], SERIES_5x4.slice(0, 3), { endLabels: true })
+    expect(forced.endLabels).toBe(false) // 强制只在两期时有意义，三期仍不画（设计 9.2 只在两端点旁标）
+  })
+})

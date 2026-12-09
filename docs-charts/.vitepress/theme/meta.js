@@ -60,6 +60,7 @@ export const CHART_NAV = [
     name: '指标与目标',
     key: 'chart-kpi',
     components: [
+      { name: '排名变化图', zh: 'bump', path: '/chart/bump' },
       { name: '仪表盘', zh: 'gauge', path: '/chart/gauge' },
       { name: '子弹图', zh: 'bullet', path: '/chart/bullet' },
     ],

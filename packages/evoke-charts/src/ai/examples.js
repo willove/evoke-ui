@@ -109,6 +109,21 @@ export const SPEC_EXAMPLES = [
     },
   },
   {
+    requirement: "看各渠道月销量的排名变化",
+    spec: {
+      type: "bump",
+      title: "渠道月销量排名变化",
+      labels: ["1月", "2月", "3月", "4月"],
+      series: [
+        { name: "线上商城", data: [320, 286, 401, 358] },
+        { name: "线下门店", data: [280, 342, 296, 310] },
+        { name: "社群团购", data: [150, 168, 190, 175] },
+        { name: "仓储会员", data: [96, 88, 120, 132] },
+      ],
+      bump: { maxRank: 4 },
+    },
+  },
+  {
     requirement: "看板挂件里放一条近 7 天成交额的迷你趋势",
     spec: {
       type: "line",
