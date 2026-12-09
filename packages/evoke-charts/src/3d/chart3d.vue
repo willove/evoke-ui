@@ -482,6 +482,9 @@ function buildTooltipRows(meta) {
     push(i18n.tooltip.x, formatTooltipValue(meta.x), meta.color)
     push(i18n.tooltip.y, formatTooltipValue(meta.y), meta.color)
     push(i18n.tooltip.z, formatTooltipValue(meta.z), meta.color)
+    if (meta.size !== undefined && Number.isFinite(meta.size)) {
+      push('规模', formatTooltipValue(meta.size), meta.color)
+    }
     return rows
   }
   if (meta.type === 'surface3d') {
@@ -496,6 +499,9 @@ function buildTooltipRows(meta) {
     return rows
   }
   push(meta.seriesName, formatTooltipValue(meta.value), meta.color)
+  if (meta.cumulative !== undefined && Number.isFinite(meta.cumulative)) {
+    push('累计', formatTooltipValue(meta.cumulative), meta.color)
+  }
   return rows
 }
 

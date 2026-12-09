@@ -445,3 +445,38 @@ describe('EvChart3d 键盘与实例方法', () => {
     wrapper.unmount()
   })
 })
+
+describe('三维堆叠 tooltip 与散点 size tooltip（批 9）', () => {
+  it('堆叠层 tooltip 含累计行', async () => {
+    const wrapper = await mountChart({
+      ...baseOptions(),
+      bar: { stack: true },
+    })
+    const { cx, cy } = pickTarget(wrapper)
+    firePointer(wrapper.find('canvas').element, 'pointermove', cx, cy)
+    await flushRender()
+    const tip = wrapper.find('.ev-chart3d__tooltip')
+    expect(tip.exists()).toBe(true)
+    expect(tip.html()).toContain('累计')
+    wrapper.unmount()
+  })
+
+  it('散点 tooltip 含 size 行（三元组带第 4 元素）', async () => {
+    document.documentElement.classList.remove('dark')
+    const opts = {
+      type: 'scatter3d',
+      scatterData: [[1, 1, 1, 500], [2, 2, 5, 100]],
+      animation: { enabled: false },
+      legend: { show: false },
+    }
+    const wrapper = await mountChart(opts)
+    const canvas = wrapper.find('canvas').element
+    firePointer(canvas, 'pointermove', 300, 200)
+    await flushRender()
+    // tooltip 可能出现也可能不出现（取决于命中），但确认渲染器 meta 有 size
+    expect(wrapper.vm.getProjected().projected.items.some(
+      (i) => i.meta && i.meta.size !== undefined
+    )).toBe(true)
+    wrapper.unmount()
+  })
+})

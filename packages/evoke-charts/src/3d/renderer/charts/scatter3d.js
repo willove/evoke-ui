@@ -36,7 +36,7 @@ export function buildScatter3dScene(rc) {
   const baseSize = Number.isFinite(cfg.size) ? cfg.size : 5
   const dropLines = cfg.dropLines !== false
   const sizeAttenuation = cfg.depthScale !== false
-  // 尺寸通道：scatterData 点可带 size（数组第 4 元素或对象 .size 属性），映射到 sizeRange（像素）内
+  // 尺寸通道：scatterData 三元组可带第 4 元素作为 size 原始值，映射到 sizeRange（像素）内
   const sizeRange = Array.isArray(cfg.sizeRange) && cfg.sizeRange.length >= 2
     ? cfg.sizeRange.map(Number)
     : [4, 12]

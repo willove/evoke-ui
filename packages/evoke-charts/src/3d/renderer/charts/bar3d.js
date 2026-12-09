@@ -96,10 +96,10 @@ export function buildBar3dScene(rc) {
         if (shadow && shadowStrength > 0) {
           const [ox, oy] = shadowOffset
           addFace(scene, [
-            [x0 - d * 0.12 + ox, y0 - d * 0.12 + oy, 0.0012],
-            [x1 + d * 0.12 + ox, y0 - d * 0.12 + oy, 0.0012],
-            [x1 + d * 0.12 + ox, y1 + d * 0.12 + oy, 0.0012],
-            [x0 - d * 0.12 + ox, y1 + d * 0.12 + oy, 0.0012],
+            [x0 - yBand * 0.12 + ox, y0 - yBand * 0.12 + oy, 0.0012],
+            [x1 + yBand * 0.12 + ox, y0 - yBand * 0.12 + oy, 0.0012],
+            [x1 + yBand * 0.12 + ox, y1 + yBand * 0.12 + oy, 0.0012],
+            [x0 - yBand * 0.12 + ox, y1 + yBand * 0.12 + oy, 0.0012],
           ], {
             color: '#000000',
             alpha: shadowStrength * p,

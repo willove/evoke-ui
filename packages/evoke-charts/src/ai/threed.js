@@ -161,6 +161,11 @@ export function planThreed({ hint, intent, numbers, times, cats, table, labels }
   const isTrend = !wantsBars && (times.length > 0 || intent === "trend");
   const type = isTrend ? "line3d" : "bar3d";
   const spec = { type, labels, series: seriesList };
+  // 堆叠意图：需求含「堆叠」或「构成」时给柱林加 bar.stack
+  if (/堆叠|构成/.test(text)) {
+    spec.bar = { stack: true };
+    report.push({ level: "info", message: "堆叠柱林：各系列沿 z 轴叠放看构成" });
+  }
   if (seriesList.length > 1) spec.legend = { show: true };
   if (seriesList.length === 1) spec.zAxis = { name: seriesList[0].name };
   report.push({
