@@ -57,6 +57,28 @@
 - 缺失值（null / NaN）不占位，零值柱保留；
 - 数值轴名写进 `zAxis.name`，轴名会在防碰撞后贴在刻度外侧。
 
+## 堆叠柱林
+
+`bar: { stack: true }` 开启堆叠模式：同一类目的各系列沿 z 轴自下而上叠放，z 量程自动取各列合计的最大值，柱体占满进深带。
+
+<DemoBlock>
+  <ev-chart3d
+    :options="{
+      type: 'bar3d',
+      title: '各区域季度能耗堆叠',
+      labels: ['Q1', 'Q2', 'Q3', 'Q4'],
+      series: [
+        { name: '华北', data: [320, 302, 341, 374] },
+        { name: '华东', data: [280, 256, 312, 348] },
+        { name: '华南', data: [180, 168, 200, 226] }
+      ],
+      bar: { stack: true },
+      animation: { enabled: false }
+    }"
+    :height="360"
+  />
+</DemoBlock>
+
 ## 相关
 
 - 相机与事件：[相机与交互](/3d/camera)

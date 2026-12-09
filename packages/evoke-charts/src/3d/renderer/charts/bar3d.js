@@ -24,19 +24,35 @@ export function buildBar3dScene(rc) {
 
   const labels = Array.isArray(options.labels) ? options.labels.map(String) : []
   const series = normalizeSeries(options, theme, hiddenSeries)
+  const bar = options.bar && typeof options.bar === 'object' ? options.bar : {}
+  const isStack = bar.stack === true
 
-  const values = []
-  for (const s of series) {
-    for (const v of s.data) {
-      const n = Number(v)
-      if (Number.isFinite(n)) values.push(n)
+  // z 轴量程：堆叠时按各列合计的最大值
+  let values = []
+  if (isStack) {
+    const colTotals = labels.map((_, i) => {
+      let sum = 0
+      for (const s of series) {
+        const n = Number(s.data[i])
+        if (Number.isFinite(n)) sum += n
+      }
+      return sum
+    })
+    values = colTotals
+  } else {
+    for (const s of series) {
+      for (const v of s.data) {
+        const n = Number(v)
+        if (Number.isFinite(n)) values.push(n)
+      }
     }
   }
 
-  const bar = options.bar && typeof options.bar === 'object' ? options.bar : {}
   const frame = buildFrame(
     categoryAxis(labels, [-WORLD_HALF, WORLD_HALF], { ...(options.xAxis || {}), padding: 0.24 }),
-    categoryAxis(series.map((s) => s.name), [-WORLD_HALF, WORLD_HALF], { ...(options.yAxis || {}), padding: 0.24 }),
+    isStack
+      ? categoryAxis(['合计'], [-WORLD_HALF, WORLD_HALF], { padding: 0.24 })
+      : categoryAxis(series.map((s) => s.name), [-WORLD_HALF, WORLD_HALF], { ...(options.yAxis || {}), padding: 0.24 }),
     valueAxis(values, [0, Z_HEIGHT], { includeZero: true, ...(options.zAxis || {}) }),
   )
   frame.x.ticks = categoryTicks(frame.x)
@@ -58,6 +74,59 @@ export function buildBar3dScene(rc) {
   const stagger = resolveStagger(options)
   const cols = frame.x.scale.count
 
+  if (isStack) {
+    // ── 堆叠柱林：所有系列共享同一进深带（柱体占满），自下而上按声明顺序叠放 ──
+    const y0 = 0
+    const y1 = yBand
+    series.forEach((s, si) => {
+      for (let i = 0; i < frame.x.scale.count; i++) {
+        const v = Number(s.data[i])
+        if (isMissing(v)) continue
+        const p = staggerProgress(progress, i, cols, stagger)
+        const xStart = frame.x.scale.start(i)
+        const x0 = xStart + (xBand - w) / 2
+        const x1 = x0 + w
+        // 累计底 = 前面各可见系列的和
+        const cum = series.slice(0, si).reduce((sum, prev) => {
+          const pv = Number(prev.data[i])
+          return Number.isFinite(pv) && pv > 0 ? sum + pv : sum
+        }, 0)
+        const zBottom = frame.z.scale.map(cum) * p
+        const zTop = frame.z.scale.map(cum + v) * p
+        if (shadow && shadowStrength > 0) {
+          const [ox, oy] = shadowOffset
+          addFace(scene, [
+            [x0 - d * 0.12 + ox, y0 - d * 0.12 + oy, 0.0012],
+            [x1 + d * 0.12 + ox, y0 - d * 0.12 + oy, 0.0012],
+            [x1 + d * 0.12 + ox, y1 + d * 0.12 + oy, 0.0012],
+            [x0 - d * 0.12 + ox, y1 + d * 0.12 + oy, 0.0012],
+          ], {
+            color: '#000000',
+            alpha: shadowStrength * p,
+            layer: 'back',
+            flat: true,
+            pickable: false,
+          })
+        }
+        addBox(scene, boxFaces([x0, y0, zBottom], [x1, y1, zTop]), {
+          color: s.color,
+          cull: true,
+          solid: true,
+          meta: {
+            key: `bar:${s.__index}:${i}`,
+            type: 'bar3d',
+            seriesName: s.name,
+            seriesIndex: s.__index,
+            dataIndex: i,
+            name: labels[i] !== undefined ? labels[i] : String(i + 1),
+            value: v,
+            cumulative: cum + v,
+            color: s.color,
+          },
+        })
+      }
+    })
+  } else {
   series.forEach((s, si) => {
     const yStart = frame.y.scale.start(s.__index)
     const y0 = yStart + (yBand - d) / 2
@@ -106,6 +175,7 @@ export function buildBar3dScene(rc) {
     }
     void si
   })
+  } // end else (non-stacked)
 
   return { scene, frame }
 }

@@ -163,6 +163,21 @@ export function formatExamples(maxCount = SPEC_EXAMPLES.length) {
 // surface3d = x/y/z 高度场；pie3d = pieData。每条都要过 validateOptions3d。
 export const SPEC_EXAMPLES_3D = [
   {
+    requirement: "三维堆叠看各区域按季度的能耗构成",
+    spec: {
+      type: "bar3d",
+      title: "各区域季度能耗堆叠",
+      labels: ["Q1", "Q2", "Q3", "Q4"],
+      series: [
+        { name: "华北", data: [320, 302, 341, 374] },
+        { name: "华东", data: [280, 256, 312, 348] },
+        { name: "华南", data: [180, 168, 200, 226] },
+      ],
+      bar: { stack: true },
+    },
+  },
+
+  {
     requirement: "三维看温度、湿度与设备故障率的关系",
     spec: {
       type: "scatter3d",

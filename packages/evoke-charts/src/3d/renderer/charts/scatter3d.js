@@ -36,6 +36,12 @@ export function buildScatter3dScene(rc) {
   const baseSize = Number.isFinite(cfg.size) ? cfg.size : 5
   const dropLines = cfg.dropLines !== false
   const sizeAttenuation = cfg.depthScale !== false
+  // 尺寸通道：scatterData 点可带 size（数组第 4 元素或对象 .size 属性），映射到 sizeRange（像素）内
+  const sizeRange = Array.isArray(cfg.sizeRange) && cfg.sizeRange.length >= 2
+    ? cfg.sizeRange.map(Number)
+    : [4, 12]
+  const sizeMin = Math.max(1, Math.min(...sizeRange))
+  const sizeMax = Math.max(sizeMin + 1, Math.max(...sizeRange))
   // 进场错峰：三元组模式按点序、类目模式按类目序依次升起
   const stagger = resolveStagger(options)
 
@@ -57,10 +63,24 @@ export function buildScatter3dScene(rc) {
     series.forEach((s) => {
       for (const raw of s.data) {
         if (!isTriple(raw)) continue
-        triples.push({ s, v: [Number(raw[0]), Number(raw[1]), Number(raw[2])] })
+        const size = raw.length >= 4 && Number.isFinite(Number(raw[3])) ? Number(raw[3]) : undefined
+        triples.push({ s, v: [Number(raw[0]), Number(raw[1]), Number(raw[2])], size })
       }
     })
-    for (const d of freeData) triples.push({ s: null, v: d.map(Number) })
+    for (const d of freeData) {
+      const size = Array.isArray(d) && d.length >= 4 && Number.isFinite(Number(d[3])) ? Number(d[3]) : undefined
+      triples.push({ s: null, v: d.map(Number).slice(0, 3), size })
+    }
+
+    // 尺寸通道：收集 size 值定域，映射到 sizeRange
+    const sizeVals = triples.map((t) => t.size).filter(Number.isFinite)
+    const sMin = sizeVals.length ? Math.min(...sizeVals) : 0
+    const sMax = sizeVals.length ? Math.max(...sizeVals) : 1
+    const sSpan = sMax - sMin
+    const radiusFor = (raw) => {
+      if (!Number.isFinite(raw) || sSpan <= 0) return sizeMin
+      return sizeMin + ((raw - sMin) / sSpan) * (sizeMax - sizeMin)
+    }
 
     const xs = triples.map((t) => t.v[0])
     const ys = triples.map((t) => t.v[1])
@@ -83,11 +103,12 @@ export function buildScatter3dScene(rc) {
       const zNorm = zDomain && zDomain[1] > zDomain[0]
         ? (t.v[2] - zDomain[0]) / (zDomain[1] - zDomain[0])
         : 0.5
+      const radius = t.size !== undefined ? radiusFor(t.size) : sizeMin
       points.push({
         prog: p,
         world: [frame.x.scale.map(t.v[0]), frame.y.scale.map(t.v[1]), frame.z.scale.map(t.v[2]) * p],
         color: colorScaleOn ? gradientAt(ramp, zNorm) : s ? s.color : theme.colors[0],
-        size: baseSize,
+        size: radius,
         meta: {
           key: `pt:${idx}`,
           type: 'scatter3d',
@@ -98,6 +119,7 @@ export function buildScatter3dScene(rc) {
           y: t.v[1],
           z: t.v[2],
           value: t.v[2],
+          size: t.size,
           name: null,
           color: colorScaleOn ? gradientAt(ramp, zNorm) : s ? s.color : theme.colors[0],
         },

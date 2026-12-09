@@ -119,6 +119,7 @@ export const chart3dOptionsSchema = {
     bar: {
       type: 'object',
       properties: {
+        stack: { type: 'boolean' },
         width: { type: 'number' },
         depth: { type: 'number' },
         shadow: { type: 'boolean' },
@@ -140,6 +141,7 @@ export const chart3dOptionsSchema = {
       type: 'object',
       properties: {
         size: { type: 'number' },
+        sizeRange: { type: 'array' },
         dropLines: { type: 'boolean' },
         colorScale: { type: ['boolean', 'string'] },
         depthScale: { type: 'boolean' },

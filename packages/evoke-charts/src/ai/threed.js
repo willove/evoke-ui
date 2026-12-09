@@ -182,5 +182,7 @@ export const SPEC_RULES_3D = [
   "渲染组件是 <ev-chart3d>（来自 @wil-works/evoke-charts/3d 子入口）；二维专属字段（annotations / dataZoom / yAxisRight / markLines 等）在三维 schema 中不存在，不要使用",
   "相机交互默认已含拖拽环绕、滚轮缩放与双击复位，一般无需配置 camera；展厅氛围场景才设 camera.autoRotate: true",
   "palette / theme / colors 与二维同一套：色系 id 限定三维 schema enum；theme.colors 与 palette 同时出现时以 theme.colors 为准",
+  "bar3d 堆叠柱林：bar: { stack: true } 时同一类目的各系列沿 z 轴叠放，z 量程自动取各列合计最大值，柱体占满进深带",
+  "scatter3d 尺寸通道：scatterData 点可带第 4 个元素作为 size 值（如 [1, 2, 3, 500]），配合 scatter: { sizeRange: [4, 12] } 映射到像素半径",
   "数值格式化用 valueFormatter（函数）或 i18n 文案对象；不使用三维 schema 之外的字段",
 ];

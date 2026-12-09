@@ -58,6 +58,32 @@
 - `scatter.depthScale`（默认开）：远处的点更小，增强透视感；需要等大点时关闭；
 - `scatter.size`：点半径（px），悬浮命中区比视觉半径更大，细点也好悬停。
 
+## 尺寸通道
+
+`scatterData` 的点可带第 4 个元素作为 size 值，配合 `scatter: { sizeRange: [4, 12] }` 把规模、权重等第四维编码到点大小。
+
+<DemoBlock>
+  <ev-chart3d
+    :options="{
+      type: 'scatter3d',
+      title: '温度-湿度-故障率（点大小 = 装机容量）',
+      scatterData: [
+        [22, 40, 1.2, 300],
+        [28, 55, 2.8, 800],
+        [31, 62, 4.5, 1200],
+        [25, 48, 1.9, 500],
+        [27, 51, 3.2, 650],
+        [23, 44, 0.8, 200],
+        [29, 58, 3.8, 950],
+        [26, 47, 2.1, 400]
+      ],
+      scatter: { sizeRange: [4, 12] },
+      animation: { enabled: false }
+    }"
+    :height="360"
+  />
+</DemoBlock>
+
 ## 相关
 
 - 色带与色标：[主题接入](/3d/theme)

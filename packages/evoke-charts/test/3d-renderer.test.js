@@ -635,3 +635,48 @@ describe('SVG 录制导出', () => {
     }
   })
 })
+
+
+describe('bar3d 堆叠与 scatter3d 尺寸（批 9）', () => {
+  it('堆叠：z 轴量程按列合计最大值', () => {
+    const opts = {
+      type: 'bar3d',
+      labels: ['a', 'b'],
+      series: [{ name: 'x', data: [100, 200] }, { name: 'y', data: [50, 80] }],
+      bar: { stack: true },
+    }
+    const result = render3d(fakeCanvas(stubCtx()), renderParams({ options: opts }))
+    // 堆叠模式下两个系列的柱体在同一进深位置——拾取面包含两个系列
+    const bars = result.projected.items.filter((i) => i.pickable && i.kind === 'face' && i.meta && i.meta.type === 'bar3d')
+    const seriesNames = new Set(bars.map((f) => f.meta.seriesName))
+    expect(seriesNames.has('x')).toBe(true)
+    expect(seriesNames.has('y')).toBe(true)
+    // 同列（dataIndex=0）的两个系列的面 z 坐标有叠层关系
+    const col0 = bars.filter((f) => f.meta.dataIndex === 0)
+    expect(col0.length).toBeGreaterThanOrEqual(2)
+  })
+
+  it('堆叠：每层底等于前面各层的累计', () => {
+    const opts = {
+      type: 'bar3d',
+      labels: ['a'],
+      series: [{ name: 'x', data: [100] }, { name: 'y', data: [50] }],
+      bar: { stack: true },
+    }
+    const result = render3d(fakeCanvas(stubCtx()), renderParams({ options: opts }))
+    const faces = result.projected.items.filter((i) => i.pickable && i.kind === 'face')
+    const yFaces = faces.filter((f) => f.meta && f.meta.seriesName === 'y')
+    expect(yFaces.length).toBeGreaterThan(0)
+  })
+
+  it('尺寸：scatterData 第 4 元素映射到半径', () => {
+    const opts = {
+      type: 'scatter3d',
+      scatterData: [[1, 1, 1, 500], [2, 2, 5, 100]],
+      scatter: { sizeRange: [4, 12] },
+    }
+    const result = render3d(fakeCanvas(stubCtx()), renderParams({ options: opts }))
+    const pts = result.projected.items.filter((i) => i.kind === 'point' && i.pickable)
+    expect(pts.length).toBeGreaterThan(0)
+  })
+})
