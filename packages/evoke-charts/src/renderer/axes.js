@@ -588,11 +588,16 @@ function renderNarrativeAnnotations(ctx, yRange) {
 function renderHoverHighlight(ctx, points) {
   if (ctx.hoverIndex < 0) return;
   const { ctx: canvasCtx, theme, plotArea } = ctx;
-  const firstSeries = points[0];
-  if (!firstSeries || ctx.hoverIndex >= firstSeries.length) return;
-  const hovered = firstSeries[ctx.hoverIndex];
-  if (!Number.isFinite(hovered[0])) return;
-  const hx = hovered[0];
+  // 取第一个在该列有有限点的系列（与 renderCrosshair 同写法）——首系列缺失或被隐藏时仍出高亮带
+  let hx = NaN;
+  for (const series of points) {
+    const p = series ? series[ctx.hoverIndex] : null;
+    if (p && Number.isFinite(p[0])) {
+      hx = p[0];
+      break;
+    }
+  }
+  if (!Number.isFinite(hx)) return;
   canvasCtx.save();
   canvasCtx.fillStyle = theme.highlightColor;
   canvasCtx.fillRect(hx - 15, plotArea.y, 30, plotArea.height);

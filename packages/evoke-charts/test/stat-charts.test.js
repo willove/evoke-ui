@@ -121,3 +121,58 @@ describe('renderBumpChart 悬浮路径', () => {
     expect(arcs.some((c) => c[2] === 4.5)).toBe(true)
   })
 })
+
+describe('悬浮高亮带消费侧（renderChart 级）', () => {
+  it('正常 / 首系列隐藏 / 首系列缺失 三种情况都出高亮带，全隐藏不出', async () => {
+    const { renderChart } = await import('../src/renderer/index.js')
+    const { vi } = await import('vitest')
+    function run(series, hoverIndex, hidden) {
+      const calls = new Map()
+      const target = {
+        measureText: (t) => ({ width: String(t).length * 8 }),
+        canvas: { width: 600, height: 300 },
+        createLinearGradient: () => ({ addColorStop() {} }),
+        createRadialGradient: () => ({ addColorStop() {} }),
+      }
+      const ctx = new Proxy(target, {
+        get(obj, prop) {
+          if (prop in obj) return obj[prop]
+          if (!calls.has(prop)) calls.set(prop, vi.fn())
+          return calls.get(prop)
+        },
+        set(obj, prop, value) { obj[prop] = value; return true },
+      })
+      renderChart({ width: 600, height: 300, getContext: () => ctx }, {
+        options: {
+          type: 'bump',
+          labels: ['w1', 'w2', 'w3'],
+          series,
+          bump: { maxRank: 3 },
+          animation: { enabled: false },
+          legend: { show: false },
+        },
+        ctx,
+        width: 600,
+        height: 300,
+        dpr: 1,
+        progress: 1,
+        hoverIndex,
+        hiddenSeries: new Set(hidden),
+        showCrosshair: true,
+        mouseX: -1,
+        mouseY: -1,
+      })
+      const rects = (calls.get('fillRect')?.mock.calls || []).filter((c) => c[2] === 30)
+      return rects.length
+    }
+    const series = [
+      { name: 'a', data: [5, 1, 7] },
+      { name: 'b', data: [3, 6, 2] },
+      { name: 'c', data: [1, 4, 5] },
+    ]
+    expect(run(series, 1, [])).toBe(1)
+    expect(run(series, 1, ['a'])).toBe(1)
+    expect(run([{ name: 'a', data: [null, 1, 2] }, ...series.slice(1)], 1, [])).toBe(1)
+    expect(run(series, 1, ['a', 'b', 'c'])).toBe(0)
+  })
+})

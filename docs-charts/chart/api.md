@@ -16,6 +16,7 @@ EvChart 全部能力的字段与方法速查。示例与场景见左侧其余章
 所有类型共用；数据字段按图表类型二选一（见下一节）。
 
 <ApiTable title="Options 通用字段" :rows="[
+  { name: 'bump', desc: '排名变化图配置：{ maxRank（只画前几名，缺省等于系列数）, endLabels（两端系列名：缺省仅两期画 / true 恒画首末 / false 不画） }', type: 'object', default: '—' },
   { name: 'type', desc: '图表类型：line / bar / area / stacked-bar / horizontal-bar / pie / doughnut / rose / scatter / scatter-matrix / funnel / gauge / radar / heatmap / calendar-heatmap / candle / bullet / treemap / sunburst / boxplot / waterfall / bin / sparkline / mixed / sankey / venn / chord / arc / gantt / bump', type: 'string', default: '—' },
   { name: 'title / subtitle', desc: '主标题 / 副标题', type: 'string', default: '—' },
   { name: 'labels', desc: 'x 轴类目数组，直角系与 sparkline / waterfall / mixed 的数据基线', type: 'array', default: '[]' },

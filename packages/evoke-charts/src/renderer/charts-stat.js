@@ -80,7 +80,8 @@ export function renderBumpChart(renderCtx) {
       return;
     }
     const color = s.color || theme.colors[si % theme.colors.length];
-    const alpha = focusAlpha(ctx, s.name || "") * (progress === undefined ? 1 : progress);
+    // focusAlpha 收 renderCtx（focusSeries / focusAnimProgress 挂在渲染上下文，不是画布）
+    const alpha = focusAlpha(renderCtx, s.name || "") * (progress === undefined ? 1 : progress);
     const pts = [];
     for (let i = 0; i < labels.length; i++) {
       const r = ranks[si][i];
@@ -130,8 +131,8 @@ export function renderBumpChart(renderCtx) {
       const a = pts[0];
       const b = pts[pts.length - 1];
       // 标签画在点的绘图区内侧；左端文字上移 9px、右端下移 9px，避开自身延伸的线
-      if (Number.isFinite(a?.[0])) endLabelItems.push({ text: s.name, color, x: a[0] + 14, y: a[1] - 9, dotX: a[0] + 6, dotY: a[1], align: "left" });
-      if (Number.isFinite(b?.[0])) endLabelItems.push({ text: s.name, color, x: b[0] - 14, y: b[1] + 9, dotX: b[0] - 6, dotY: b[1], align: "right" });
+      if (Number.isFinite(a?.[0])) endLabelItems.push({ text: s.name, color, x: a[0] + 14, y: a[1] - 9, dotX: a[0] + 6, dotY: a[1], align: "left", alpha });
+      if (Number.isFinite(b?.[0])) endLabelItems.push({ text: s.name, color, x: b[0] - 14, y: b[1] + 9, dotX: b[0] - 6, dotY: b[1], align: "right", alpha });
     }
   });
 
@@ -156,6 +157,7 @@ export function renderBumpChart(renderCtx) {
       }
       if (!room) return;
       seen[side].push(y);
+      ctx.globalAlpha = l.alpha;
       ctx.textAlign = l.align;
       ctx.fillStyle = l.color;
       ctx.beginPath();

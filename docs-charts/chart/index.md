@@ -66,7 +66,7 @@ function switchType() {
 | 想回答的问题 | 推荐类型 |
 | --- | --- |
 | 趋势怎么走？多组趋势对比？ | [折线图](/chart/line) / [面积图](/chart/area) / [迷你趋势图](/chart/sparkline) |
-| 看名次怎么变 | `bump` 排名变化图，名次轴在左、并列同名次，两期即斜率对比 |
+| 看名次怎么变 | [排名变化图](/chart/bump)，名次轴在左、并列同名次，两期即斜率对比 |
 | 分类之间比大小？构成怎么堆叠？ | [柱状图](/chart/bar) / [堆叠柱状图](/chart/stacked-bar) / [条形图](/chart/horizontal-bar) |
 | 增减瀑布？两个量纲悬殊的指标同看？ | [瀑布图](/chart/waterfall) / [混合图 · 双轴](/chart/mixed) |
 | 占比构成？部分与整体？ | [饼图](/chart/pie) / [环形图](/chart/doughnut) / [玫瑰图](/chart/rose) / [漏斗图](/chart/funnel) |

@@ -48,11 +48,12 @@ function pageRoutes() {
 }
 
 describe('docs-charts 导航覆盖', () => {
-  it('api.md 的 type 清单覆盖 schema 枚举', () => {
+  it('api.md 的 type 行覆盖 schema 枚举', () => {
     const api = readFileSync(join(siteRoot, 'chart/api.md'), 'utf8')
-    for (const t of chartOptionsSchema.properties.type.enum) {
-      expect(api).toContain(t)
-    }
+    const row = api.split('\n').find((l) => l.includes("name: 'type'"))
+    expect(row).toBeTruthy()
+    const listed = row.split('图表类型：')[1].split("', type:")[0].split('/').map((s) => s.trim())
+    expect(new Set(listed)).toEqual(new Set(chartOptionsSchema.properties.type.enum))
   })
 
   it('每个页面都在导航里，导航里每个路径都有页面', () => {
