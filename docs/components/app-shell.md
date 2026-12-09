@@ -109,11 +109,6 @@
         <eb-icon name="file-text" :size="16" /><span>合同台账</span>
       </eb-menu-item>
     </template>
-    <template #sidebar-utility>
-      <button class="eb-ng-app-shell__utility-item" type="button" @click="onBack">
-        <eb-icon name="arrow-left" :size="16" /><span>返回订单列表</span>
-      </button>
-    </template>
     <template #topbar-actions>
       <button class="eb-ng-app-shell__action" type="button" @click="onShare">
         <eb-icon name="link" :size="16" /><span>分享</span>

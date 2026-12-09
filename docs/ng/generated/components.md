@@ -1,17 +1,17 @@
 # NG 组件注册表
 
-契约版本：`ng-0.3` · 组件：33 个 · 状态：`draft`
+契约版本：`ng-0.3` · 组件：33 个 · 状态：`stable`
 
 覆盖组合骨架、看板与挂件、订单审批配方用到的基础组件，以及少量通用的数据展示组件；后续按迁移顺序扩展。
 
 | 组件 | 分类 | 状态 | 用途 |
 | --- | --- | --- | --- |
-| `EbAppShell` | composition | proposed | 提供应用壳结构：浮层窗口、分组侧栏、顶栏与内容区，不拥有业务数据。 |
-| `EbDataWorkspace` | composition | proposed | 组织页头、挂件区、视图切换、筛选、选择、主内容和 Inspector，统一任务页结构。桌面宽度下 Inspector 停靠在右侧，页头到主内容整体让位重排。 |
-| `EbInspector` | composition | proposed | 承载当前项上下文，桌面停靠在内容区右侧，窄屏转为抽屉。 |
-| `EbWidget` | composition | proposed | 任务页挂件卡：图标标题、可选说明与右上角工具位，正文由使用方填充。 |
-| `EbBoard` | composition | proposed | 按阶段分列的任务看板：列头、列体，以及窄容器下按容器宽度自动折行。每排列数由容器宽度决定，超出自动换行排布，无需横向拖拽。 |
-| `EbBoardCard` | composition | proposed | 看板卡片：编号与优先级、标题与补充信息、上级、截止、负责人与评论日期，一张卡讲清一件事。 |
+| `EbAppShell` | composition | stable | 提供应用壳结构：浮层窗口、分组侧栏、顶栏与内容区，不拥有业务数据。 |
+| `EbDataWorkspace` | composition | stable | 组织页头、挂件区、视图切换、筛选、选择、主内容和 Inspector，统一任务页结构。桌面宽度下 Inspector 停靠在右侧，页头到主内容整体让位重排。 |
+| `EbInspector` | composition | stable | 承载当前项上下文，桌面停靠在内容区右侧，窄屏转为抽屉。 |
+| `EbWidget` | composition | stable | 任务页挂件卡：图标标题、可选说明与右上角工具位，正文由使用方填充。 |
+| `EbBoard` | composition | stable | 按阶段分列的任务看板：列头、列体，以及窄容器下按容器宽度自动折行。每排列数由容器宽度决定，超出自动换行排布，无需横向拖拽。 |
+| `EbBoardCard` | composition | stable | 看板卡片：编号与优先级、标题与补充信息、上级、截止、负责人与评论日期，一张卡讲清一件事。 |
 | `EbCommandPalette` | navigation | stable | 通过键盘检索和执行页面命令。 |
 | `EbDataTable` | data | stable | 展示高密度业务数据，处理选择、排序、分页与行操作。 |
 | `EbChart` | data | stable | 在挂件与面板内呈现趋势、占比和分布，随主题令牌换色。 |
@@ -28,8 +28,8 @@
 | `EbDropdownMenu` | overlay | stable | 下拉菜单的列表容器。 |
 | `EbDropdownItem` | overlay | stable | 下拉菜单里的单个命令。 |
 | `EbMenuItem` | navigation | stable | 表达应用主导航中的单个入口。 |
-| `EbSubMenu` | navigation | proposed | 承载可展开的二级导航，父级表达分组，子级表达具体页面。 |
-| `EbMenuItemGroup` | navigation | proposed | 把主导航条目按职能分组，组标题可折叠，长菜单保持可扫读。 |
+| `EbSubMenu` | navigation | stable | 承载可展开的二级导航，父级表达分组，子级表达具体页面。 |
+| `EbMenuItemGroup` | navigation | stable | 把主导航条目按职能分组，组标题可折叠，长菜单保持可扫读。 |
 | `EbDialog` | overlay | stable | 承载需要聚焦完成的短任务。 |
 | `EbPopover` | overlay | stable | 在触发元素旁展开一块轻量面板，承载筛选或勾选。 |
 | `EbPopconfirm` | overlay | stable | 对单一动作做轻量二次确认。 |

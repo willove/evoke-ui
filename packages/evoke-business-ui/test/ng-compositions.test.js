@@ -63,6 +63,28 @@ describe('EbAppShell — NG 应用壳', () => {
     await flushPromises()
     expect(wrapper.emitted('toggle')).toHaveLength(1)
   })
+
+  it('未传辅助入口或账户插槽时，侧栏底部不回落到底层布局的默认收起按钮', () => {
+    const bare = mount(EbAppShell, { props: { collapsible: false } })
+    expect(bare.find('.eb-layout__collapse-btn').exists()).toBe(false)
+    expect(bare.find('.eb-ng-app-shell__collapse').exists()).toBe(false)
+    expect(bare.find('.eb-ng-app-shell__utility').exists()).toBe(false)
+    expect(bare.find('.eb-ng-app-shell__account').exists()).toBe(false)
+
+    const onlyAccount = mount(EbAppShell, {
+      slots: { 'sidebar-footer': () => h('span', { class: 'ng-user' }, '蒋老师') },
+    })
+    expect(onlyAccount.find('.eb-layout__collapse-btn').exists()).toBe(false)
+    expect(onlyAccount.find('.eb-ng-app-shell__utility').exists()).toBe(false)
+    expect(onlyAccount.find('.eb-ng-app-shell__account .ng-user').text()).toBe('蒋老师')
+
+    const onlyUtility = mount(EbAppShell, {
+      slots: { 'sidebar-utility': () => h('button', { class: 'ng-utility' }, '设置') },
+    })
+    expect(onlyUtility.find('.eb-layout__collapse-btn').exists()).toBe(false)
+    expect(onlyUtility.find('.eb-ng-app-shell__account').exists()).toBe(false)
+    expect(onlyUtility.find('.eb-ng-app-shell__utility .ng-utility').text()).toBe('设置')
+  })
 })
 
 describe('EbDataWorkspace — 任务工作区', () => {

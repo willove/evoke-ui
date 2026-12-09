@@ -55,6 +55,11 @@
       >
         <slot name="sidebar-footer" :collapsed="effectiveCollapsed" />
       </div>
+      <!-- 两个插槽都没传时补一个空节点：只含注释的插槽会被底层布局当成没传，回落出默认的收起按钮 -->
+      <span
+        v-if="!$slots['sidebar-utility'] && !$slots['sidebar-footer']"
+        class="eb-ng-app-shell__footer-anchor"
+      />
     </template>
 
     <template #topbar-left>

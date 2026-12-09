@@ -18,6 +18,11 @@
 - **修复**：`EbConfigProvider` 同步给 `v-permission` 指令的权限码表只在浏览器里登记。服务端渲染不会卸载组件，此前登记后一直留在进程里，同一进程接着渲染的页面（SSR 服务里即后续请求）会读到上一个页面或请求的权限码表。
 - 行为变化：服务端渲染时 `hasPermission()` 读不到 `EbConfigProvider` 的 `permissions`，组件内请改用 `usePermission()`（经 provide/inject 取得，两端结果一致）。
 
+### @wil-works/evoke-business-ui — 应用壳侧栏底部不再多出收起按钮
+
+- **修复**：`EbAppShell` 没有传 `sidebar-utility` 与 `sidebar-footer` 插槽时，侧栏底部会多出底层 `EbAppLayout` 默认的「收起」按钮（`collapsible` 为 `false` 时同样出现）。现在两个插槽都不传时侧栏底部留空。
+- 契约：`EbAppShell`、`EbDataWorkspace`、`EbInspector`、`EbWidget`、`EbBoard`、`EbBoardCard`、`EbSubMenu`、`EbMenuItemGroup` 在 `ng/components.json` 中的状态由 `proposed` 改为 `stable`，契约整体状态由 `draft` 改为 `stable`。
+
 ## [business-ui 1.0.0] — 2026-12-09
 
 ### @wil-works/evoke-business-ui@1.0.0 — 正式版：NG 外观成为默认主题、原版降级为 old 与大版本清理
