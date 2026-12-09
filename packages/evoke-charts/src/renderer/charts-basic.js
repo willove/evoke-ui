@@ -38,7 +38,7 @@ function alphaHex(opacity) {
   return Math.round(Math.max(0, Math.min(1, opacity)) * 255).toString(16).padStart(2, "0");
 }
 /** 单调三次插值切线（Fritsch–Carlson 限幅）：平滑但不过冲，曲线必过每个数据点 */
-/** 单调三次插值描线：从当前点继续，逐段 bezierCurveTo（bump/stream 与折线图共用） */
+/** 单调三次插值描线：从当前点继续，逐段 bezierCurveTo（统计图型 bump/stream 使用；折线图为内联同算法） */
 export function traceSmoothSegment(canvasCtx, pts) {
   const m = monotoneTangents(pts);
   for (let i = 0; i < pts.length - 1; i++) {

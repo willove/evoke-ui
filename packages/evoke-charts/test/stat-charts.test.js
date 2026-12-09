@@ -218,21 +218,20 @@ describe('computeStreamLayout 河流布局', () => {
 })
 
 describe('smooth 河流右缘闭合（批 8 评审 P0 回归锁定）', () => {
-  it('smooth 模式下边界先落笔再插值，填充路径闭合到下边界左端', async () => {
+  it('smooth 模式下边界先落笔再插值：每个含 bezier 的填充块都有到下边界右端的 lineTo', async () => {
     const { renderStreamChart } = await import('../src/renderer/charts-stat.js')
-    const { vi } = await import('vitest')
-    const calls = new Map()
+    const ops = []
     const target = {
       measureText: (t) => ({ width: String(t).length * 8 }),
       canvas: { width: 600, height: 300 },
       createLinearGradient: () => ({ addColorStop() {} }),
       createRadialGradient: () => ({ addColorStop() {} }),
     }
+    // 单一有序操作日志：每次调用记 [属性名, 参数]，保留全局顺序
     const ctx = new Proxy(target, {
       get(obj, prop) {
         if (prop in obj) return obj[prop]
-        if (!calls.has(prop)) calls.set(prop, vi.fn())
-        return calls.get(prop)
+        return (...args) => ops.push([String(prop), args])
       },
       set(obj, prop, value) { obj[prop] = value; return true },
     })
@@ -246,13 +245,28 @@ describe('smooth 河流右缘闭合（批 8 评审 P0 回归锁定）', () => {
       progress: 1, hoverIndex: -1, hiddenSeries: new Set(), mouseY: NaN,
       isDark: false,
     })
-    // 下边界描线前必须显式落笔到其左端：lineTo 的调用里应含 botPts[0]（右端 x, 下缘）
-    const lineTos = (calls.get('lineTo')?.mock.calls || []).map((c) => [c[0], c[1]])
-    const beziers = calls.get('bezierCurveTo')?.mock.calls || []
-    expect(beziers.length).toBeGreaterThan(0)
-    // 右端下缘点必须先被 lineTo 到达（闭合起点）
-    // 布局：末列合计 13 为最大 → 该列占满高 240；下缘 = 中线 138 + 120 = 258
-    const midY = 18 + 120
-    expect(lineTos.some(([x, y]) => Math.abs(x - 576) < 1 && Math.abs(y - (midY + 120)) < 1)).toBe(true)
+    // 按 beginPath 切块：含 bezierCurveTo 的块是平滑填充层
+    const blocks = []
+    let cur = null
+    for (const [name, args] of ops) {
+      if (name === 'beginPath') {
+        cur = []
+        blocks.push(cur)
+      } else if (cur) {
+        cur.push([name, args])
+      }
+    }
+    const fillBlocks = blocks.filter((b) => b.some(([n]) => n === 'bezierCurveTo'))
+    expect(fillBlocks.length).toBe(2) // 两个可见系列
+    // 每个填充块的下边界右端 = 该系列层在末列的 y0（先 lineTo 到达再插值——P0 缺失时不存在）
+    const { computeStreamLayout } = await import('../src/renderer/charts-stat.js')
+    const { layers } = computeStreamLayout(labels, series, { x: 16, y: 18, width: 560, height: 240 })
+    fillBlocks.forEach((block, i) => {
+      const y0 = layers[i][labels.length - 1].y0
+      const hasClosure = block.some(
+        ([n, a]) => n === 'lineTo' && Math.abs(a[0] - 576) < 1 && Math.abs(a[1] - y0) < 1,
+      )
+      expect(hasClosure).toBe(true)
+    })
   })
 })

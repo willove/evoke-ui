@@ -900,7 +900,9 @@ const LEGEND_INTERACTIVE_TYPES = [
   "chord",
   "arc",
   "venn",
-  "candle"
+  "candle",
+  "bump",
+  "streamgraph"
 ];
 function checkLegendHit(x, y) {
   const canvas = canvasRef.value;
@@ -1856,8 +1858,6 @@ function handlePointerMove(e, fromKeyboard = false) {
       } else {
         scheduleHoverRedraw();
       }
-      // 河流图：同列内竖向移动会换命中层，需要重绘层强调
-      if (props.options.type === "streamgraph") scheduleHoverRedraw();
       if (prevIndex === -1 || fromKeyboard) {
         const emitParams = Array.isArray(result.params) ? result.params[0] : result.params;
         if (prevIndex === -1) {
@@ -1878,6 +1878,8 @@ function handlePointerMove(e, fromKeyboard = false) {
       // 出场动画进行中指针又回到了同一元素：掉头播入场
       startHoverAnimation(1);
     }
+    // 河流图：同列内竖向移动会换命中层，必须每次指针移动都重绘层强调
+    if (props.options.type === "streamgraph") scheduleHoverRedraw();
     applyTooltipContent(result.params);
     if (props.options.tooltip?.trigger === "click") return;
     lastMouseClientX = e.clientX;
@@ -1950,7 +1952,6 @@ function statTooltipExtras(params) {
   }
   if (opt.type === "streamgraph") {
     // 占比与行同源：直接对 picked 行的值求列合计（隐藏系列让位后口径一致）
-    const i = params[0]?.dataIndex ?? -1;
     let total = 0;
     params.forEach((p) => {
       if (typeof p.value === "number" && Number.isFinite(p.value) && p.value >= 0) total += p.value;

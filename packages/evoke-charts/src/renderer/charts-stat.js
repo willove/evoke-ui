@@ -210,7 +210,8 @@ export function renderStreamChart(renderCtx) {
   const { ctx, theme, plotArea, options, hiddenSeries, hoverIndex, progress, mouseY, isDark } = renderCtx;
   const labels = options.labels || [];
   // 隐藏系列让位并按可见项重新归一（与堆叠面积图同一语义）
-  const visible = (options.series || []).filter((s) => !hiddenSeries.has(s.name));
+  // 保留原下标 gi：层色按全量系列槽位取（与图例、tooltip 圆点一致）
+  const visible = (options.series || []).map((s, gi) => ({ ...s, gi })).filter((s) => !hiddenSeries.has(s.name));
   const { layers, totals } = computeStreamLayout(labels, visible, plotArea);
   const xFor = (i) => categoryToX(options, plotArea, labels, i);
   const slot = plotArea.width / (labels.length || 1);
@@ -232,7 +233,7 @@ export function renderStreamChart(renderCtx) {
   const baseAlpha = isDark ? 0.85 : 0.8;
   const allPoints = [];
   visible.forEach((s, si) => {
-    const color = s.color || theme.colors[si % theme.colors.length];
+    const color = s.color || theme.colors[s.gi % theme.colors.length];
     const alpha = focusAlpha(renderCtx, s.name || "") * (progress === undefined ? 1 : progress);
     // 连续段（缺失/负值断开）
     const segs = [];
