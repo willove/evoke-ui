@@ -216,3 +216,43 @@ describe('computeStreamLayout 河流布局', () => {
     expect(layers[0][2]).toBeTruthy()
   })
 })
+
+describe('smooth 河流右缘闭合（批 8 评审 P0 回归锁定）', () => {
+  it('smooth 模式下边界先落笔再插值，填充路径闭合到下边界左端', async () => {
+    const { renderStreamChart } = await import('../src/renderer/charts-stat.js')
+    const { vi } = await import('vitest')
+    const calls = new Map()
+    const target = {
+      measureText: (t) => ({ width: String(t).length * 8 }),
+      canvas: { width: 600, height: 300 },
+      createLinearGradient: () => ({ addColorStop() {} }),
+      createRadialGradient: () => ({ addColorStop() {} }),
+    }
+    const ctx = new Proxy(target, {
+      get(obj, prop) {
+        if (prop in obj) return obj[prop]
+        if (!calls.has(prop)) calls.set(prop, vi.fn())
+        return calls.get(prop)
+      },
+      set(obj, prop, value) { obj[prop] = value; return true },
+    })
+    const labels = ['w1', 'w2', 'w3', 'w4']
+    const series = [{ name: 'a', data: [5, 6, 4, 7] }, { name: 'b', data: [3, 4, 5, 6] }]
+    renderStreamChart({
+      ctx, width: 600, height: 300, dpr: 1,
+      theme: { colors: ['#111', '#222'], backgroundColor: '#fff', textColor: '#111', textColorSecondary: '#666', gridColor: '#eee' },
+      options: { type: 'streamgraph', labels, series, smooth: true, animation: { enabled: false }, legend: { show: false } },
+      plotArea: { x: 16, y: 18, width: 560, height: 240 },
+      progress: 1, hoverIndex: -1, hiddenSeries: new Set(), mouseY: NaN,
+      isDark: false,
+    })
+    // 下边界描线前必须显式落笔到其左端：lineTo 的调用里应含 botPts[0]（右端 x, 下缘）
+    const lineTos = (calls.get('lineTo')?.mock.calls || []).map((c) => [c[0], c[1]])
+    const beziers = calls.get('bezierCurveTo')?.mock.calls || []
+    expect(beziers.length).toBeGreaterThan(0)
+    // 右端下缘点必须先被 lineTo 到达（闭合起点）
+    // 布局：末列合计 13 为最大 → 该列占满高 240；下缘 = 中线 138 + 120 = 258
+    const midY = 18 + 120
+    expect(lineTos.some(([x, y]) => Math.abs(x - 576) < 1 && Math.abs(y - (midY + 120)) < 1)).toBe(true)
+  })
+})

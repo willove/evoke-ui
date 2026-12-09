@@ -138,6 +138,7 @@ function renderChart(canvas, params) {
     width,
     height,
     dpr,
+    isDark,
     theme,
     options,
     plotArea,

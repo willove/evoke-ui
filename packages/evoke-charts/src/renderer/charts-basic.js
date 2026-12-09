@@ -38,6 +38,18 @@ function alphaHex(opacity) {
   return Math.round(Math.max(0, Math.min(1, opacity)) * 255).toString(16).padStart(2, "0");
 }
 /** 单调三次插值切线（Fritsch–Carlson 限幅）：平滑但不过冲，曲线必过每个数据点 */
+/** 单调三次插值描线：从当前点继续，逐段 bezierCurveTo（bump/stream 与折线图共用） */
+export function traceSmoothSegment(canvasCtx, pts) {
+  const m = monotoneTangents(pts);
+  for (let i = 0; i < pts.length - 1; i++) {
+    const dx = (pts[i + 1][0] - pts[i][0]) / 3;
+    canvasCtx.bezierCurveTo(
+      pts[i][0] + dx, pts[i][1] + m[i] * dx,
+      pts[i + 1][0] - dx, pts[i + 1][1] - m[i + 1] * dx,
+      pts[i + 1][0], pts[i + 1][1],
+    );
+  }
+}
 function monotoneTangents(pts) {
   const n = pts.length;
   const m = new Array(n).fill(0);

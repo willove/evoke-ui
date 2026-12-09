@@ -1856,6 +1856,8 @@ function handlePointerMove(e, fromKeyboard = false) {
       } else {
         scheduleHoverRedraw();
       }
+      // 河流图：同列内竖向移动会换命中层，需要重绘层强调
+      if (props.options.type === "streamgraph") scheduleHoverRedraw();
       if (prevIndex === -1 || fromKeyboard) {
         const emitParams = Array.isArray(result.params) ? result.params[0] : result.params;
         if (prevIndex === -1) {
@@ -1938,17 +1940,20 @@ function statTooltipExtras(params) {
   if (opt.type === "bump" && Array.isArray(opt.series) && Array.isArray(opt.labels)) {
     const maxRank = Math.max(1, Math.min(opt.bump?.maxRank || opt.series.length, opt.series.length));
     const ranks = computeBumpRanks(opt.series, opt.labels, maxRank);
+    // p.seriesIndex 是可见序号，名次按全量系列算——按系列名取原下标
     return params.map((p) => {
-      const r = ranks[p.seriesIndex]?.[p.dataIndex];
+      const si = opt.series.findIndex((s) => s.name === p.seriesName);
+      if (si < 0) return "";
+      const r = ranks[si]?.[p.dataIndex];
       return Number.isFinite(r) ? `第 ${r} 名` : "";
     });
   }
-  if (opt.type === "streamgraph" && Array.isArray(opt.series)) {
+  if (opt.type === "streamgraph") {
+    // 占比与行同源：直接对 picked 行的值求列合计（隐藏系列让位后口径一致）
     const i = params[0]?.dataIndex ?? -1;
     let total = 0;
-    opt.series.forEach((s) => {
-      const v = s.data?.[i];
-      if (typeof v === "number" && Number.isFinite(v) && v >= 0) total += v;
+    params.forEach((p) => {
+      if (typeof p.value === "number" && Number.isFinite(p.value) && p.value >= 0) total += p.value;
     });
     return params.map((p) => {
       const v = p.value;
@@ -1967,9 +1972,10 @@ function applyTooltipContent(params) {
   }
   if (Array.isArray(params)) {
     const title = params[0]?.name || "";
-    const extras = statTooltipExtras(params);
-    // 空值行不渲染（DESIGN 交互规范 13.5）
-    const rows = pickTooltipRows(params).map(
+    // extras 与行必须同源：先过空值行过滤，再算附加列（否则缺失行导致错位）
+    const picked = pickTooltipRows(params);
+    const extras = statTooltipExtras(picked);
+    const rows = picked.map(
       (p, ri) => `
       <div class="ev-chart__tooltip-item">
         <span class="ev-chart__tooltip-dot" style="background: ${escapeHtml(p.color)}"></span>
@@ -2733,6 +2739,11 @@ defineExpose({
   margin-left: auto;
   padding-left: 12px;
   font-variant-numeric: tabular-nums;
+}
+:deep(.ev-chart__tooltip-extra) {
+  margin-left: 6px;
+  font-weight: 400;
+  color: var(--ev-text-color-secondary, #6b7280);
 }
 
 /* ══════ 空数据占位 ══════ */

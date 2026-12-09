@@ -69,6 +69,16 @@ const CASES = {
     labels: ['一', '二', '三'],
     series: [{ name: 'A', data: [1, 3, 2] }, { name: 'B', data: [2, 1, 3] }],
   },
+  streamgraph: {
+    type: 'streamgraph',
+    labels: ['一', '二', '三', '四'],
+    series: [
+      { name: 'A', data: [3, 5, 4, 6] },
+      { name: 'B', data: [5, 4, 6, 3] },
+      { name: 'C', data: [2, 3, 2, 4] },
+    ],
+    smooth: true,
+  },
   bump: {
     type: 'bump',
     labels: ['一季度', '二季度', '三季度'],

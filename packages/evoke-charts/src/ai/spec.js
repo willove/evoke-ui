@@ -136,6 +136,17 @@ function generateSpecCore(data, hint = {}) {
     report.push({ level: "warn", message: `数值列超过 8 个，仅取前 8 列（${seriesList.map((s) => s.name).join("、")}）` });
   }
 
+  const wantsStream = /河流|此消彼长/.test([hint.title, hint.hint].filter(Boolean).join(" "));
+  if (wantsStream && labels.length >= 2 && seriesList.length >= 2) {
+    spec.type = "streamgraph";
+    report.push({ level: "info", message: "河流图：看各系列的构成怎么随时间此消彼长" });
+    spec.labels = labels;
+    spec.series = seriesList;
+    if (seriesList.length > 1) spec.legend = { show: true };
+    finishCartesian(spec, hint, labels, seriesList, report);
+    return { spec, report };
+  }
+
   // 占比意图：单度量按类目切饼；多度量按「度量合计」切饼（如各渠道总销售额占比）
   if (intent === "share") {
     if (seriesList.length === 1 && labels.length <= 8) {
@@ -174,16 +185,6 @@ function generateSpecCore(data, hint = {}) {
 
   // 量级悬殊的多度量 → 双轴混合：最大度量柱走左轴，其余线走右轴
   const splitIdx = intent === "trend" ? planDualAxis(seriesList) : -1;
-  const wantsStream = /河流|此消彼长/.test([hint.title, hint.hint].filter(Boolean).join(" "));
-  if (wantsStream && labels.length >= 2 && seriesList.length >= 2) {
-    spec.type = "streamgraph";
-    report.push({ level: "info", message: "河流图：看各系列的构成怎么随时间此消彼长" });
-    spec.labels = labels;
-    spec.series = seriesList;
-    if (seriesList.length > 1) spec.legend = { show: true };
-    finishCartesian(spec, hint, labels, seriesList, report);
-    return { spec, report };
-  }
   const wantsBump = /排名变化|名次变化|排行变化/.test([hint.title, hint.hint].filter(Boolean).join(" "));
   if (wantsBump && labels.length >= 2 && seriesList.length >= 2) {
     spec.type = "bump";
