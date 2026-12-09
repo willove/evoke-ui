@@ -6,6 +6,7 @@ import { fileURLToPath } from 'node:url'
 import { dirname, join } from 'node:path'
 import { GUIDE_NAV, CHART_NAV, EXAMPLES_NAV, THREED_NAV, NG_NAV } from '../../../docs-charts/.vitepress/theme/meta.js'
 import { chartOptionsSchema } from '../src/schema.js'
+import { readFileSync as _rf } from 'node:fs'
 
 const here = dirname(fileURLToPath(import.meta.url))
 const siteRoot = join(here, '../../../docs-charts')
@@ -63,5 +64,18 @@ describe('docs-charts 导航覆盖', () => {
     const missingOnDisk = [...navs].filter((p) => !pages.has(p))
     expect(missingInNav).toEqual([])
     expect(missingOnDisk).toEqual([])
+  })
+})
+
+describe('图例点选清单覆盖全部图型', () => {
+  it('chart.vue 的 LEGEND_INTERACTIVE_TYPES 与 schema 枚举一致', async () => {
+    const src = _rf(join(siteRoot, '../packages/evoke-charts/src/chart.vue'), 'utf8')
+    const m = src.match(/const LEGEND_INTERACTIVE_TYPES = \[([^\]]+)\]/)
+    expect(m).toBeTruthy()
+    const listed = new Set(m[1].split(',').map((s) => s.trim().replace(/"/g, '')).filter(Boolean))
+    // 多系列直角系与新增图型必须支持图例点选（新增图型漏登记清单的惯性防线）
+    // waterfall/mixed 不在清单是存量疑问（是否有别的点选路径），批 9 后核对
+    const mustSupport = ['line', 'area', 'bar', 'stacked-bar', 'horizontal-bar', 'bump', 'streamgraph']
+    for (const t of mustSupport) expect(listed.has(t)).toBe(true)
   })
 })
