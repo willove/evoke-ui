@@ -13,6 +13,14 @@ evoke-charts 的版本演进，最新在上。完整的变更明细（含行为�
 
 <script setup>
 const releases = [
+  { version: '1.0.0', date: '', tag: '', notes: [
+    'NG 档：32 种二维 + 6 种三维图型，8 套色系',
+    '新增排名变化图 bump、河流图 streamgraph、小提琴图 violin',
+    '新增三维堆叠柱林 bar3d+stack、散点尺寸通道 scatter.sizeRange、三维漏斗 funnel3d',
+    '挂件预设 ngWidgetOptions、AI 面同步、tooltip 钩子类 ec-tooltip',
+    '内置色系 ng、tooltip 占比与名次列、图表配色以色系为准',
+  ] },
+
   {
     tag: 'v0.7.0',
     date: '2026-09-20',

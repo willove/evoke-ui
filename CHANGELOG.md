@@ -2,7 +2,7 @@
 
 本库遵循 [Semantic Versioning](https://semver.org/)。
 
-## [Unreleased]
+## [charts 1.0.0] — 2026-12-10
 
 ### @wil-works/evoke-charts — NG 档（批 1–11）
 - **新增**：内置色系 `ng`（明暗各 8 槽，Evoke Business UI 1.0 默认外观配套）与三维色带 `ng`；三维取色改为随暗色模式取对色系套（此前暗色下取到浅色套）。

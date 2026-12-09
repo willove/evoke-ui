@@ -2,7 +2,7 @@
 
 图表在 Evoke Business UI 1.0 默认外观下的取值：8 槽数据色、1 个网格色，明暗各一套。离开业务库时写 `palette: 'ng'` 即可。
 
-> 规划中，尚未发布，目标版本 1.0.0。要做什么见[需求](/ng/requirements)，取值与取舍见[设计](/ng/design)，分批与验收见[迁移计划](/ng/migration)。
+> 已随 @wil-works/evoke-charts 1.0.0 发布。历史规划文档见[需求](/ng/requirements)、[设计](/ng/design)、[迁移计划](/ng/migration)。
 
 ## 现状
 

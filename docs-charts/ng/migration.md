@@ -549,5 +549,5 @@ grep -rn "七套\|7 套\|classic / aurora\|五种图型\|五种三维" --include
 | 10 小提琴图 | 完成（一审退回后返修毕） | DESIGN §3.15 立标准；charts-stat.js 增 computeViolinBandwidth（1.06σ·n^(−1/5)）+ computeViolinDensity（高斯核 64 采样点）+ computeViolinStats（五数概括）+ renderViolinChart（密度外形 25% 填充 + 内嵌箱线 + 退化只画箱线）；chart.vue 空态/KEYNAV/tooltip 附加（样本数/中位数/均值/Q1/Q3）；schema 加 violinData 与 violin 配置；SPEC_RULES/示例/生成器（分布|小提琴|离群）/lint 样本<3 提示；stat-charts.test.js 布局 4 项；chart/violin.md 双 DemoBlock 进分布与关系组；图型数 31→32（15 处）；基线 20→22；charts 27 文件 497 项绿；一审退回（1 P0 + 3 P1）返修毕——P0 悬浮命中分支补齐（chart.vue getHoveredData 加 violin case，此前 tooltip/准线/描边全链路失效）、renderYAxis/renderXAxis 补齐（此前无数值刻度与类目标签）、type-coverage 补 violin 冒烟、migration 半宽措辞统一、violin.md 退化 Demo 换 <3 样本数据、api.md 补 violinData/violin 行 |
 | 11 三维漏斗 | 完成 | DESIGN 三维篇章补细则；新文件 src/3d/renderer/charts/funnel3d.js（逐层圆盘叠放、半径 √(v/max) 等比、颜色一色到底逐层提亮、悬浮上浮、层名标盘沿外侧）；types/schema/renderer index 注册；SPEC_RULES_3D + SPEC_EXAMPLES_3D；3d/funnel3d.md + DemoBlock 进 THREED_NAV；五种→六种全改；基线 22→24；charts 27 文件 499 项绿 |
 | 12 看板配方 | 未开始 | |
-| 13 MCP 目录同步（库外） | 未开始 | |
-| 14 发版准备 1.0.0 | 未开始 | |
+| 13 MCP 目录同步（库外） | 待用户执行 | 库外重跑目录生成器（新增 9 页）、MCP 依赖升 1.0.0、冒烟验证 |
+| 14 发版准备 1.0.0 | 完成 | 版本号三处 1.0.0；CHANGELOG 归并；数量口径核对（32 二维 + 6 三维 + 8 色系）；ng/index.md 撤规划中；发布步骤见 scripts/RELEASE.md |
