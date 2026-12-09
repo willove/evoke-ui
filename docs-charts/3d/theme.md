@@ -37,7 +37,8 @@ document.dispatchEvent(new CustomEvent('ev-theme-change', { bubbles: true }))
 </DemoBlock>
 
 可用 id：`classic`（经典，即默认色板）· `aurora`（极光）· `sunset`（落日）·
-`morandi`（莫兰迪）· `forest`（林间）· `ink`（墨蓝）· `candy`（糖果）。
+`morandi`（莫兰迪）· `forest`（林间）· `ink`（墨蓝）· `candy`（糖果）·
+`ng`（NG，Evoke Business UI 1.0 默认外观配套）。
 每套都带明暗双份 8 槽色板，暗色自动换挡；生效后不再读取系列色令牌，宿主换主色不影响。
 
 ## 指定色值

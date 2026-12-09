@@ -15,6 +15,7 @@ import { computeLegendItems, computeLegendLayout, drawColorScale, drawLegend } f
 import { resolveDepth } from './shared.js'
 import { getTheme } from '../types.js'
 import { resolveChartPalette } from '../palette.js'
+import { isDarkMode } from '../core/color.js'
 import { buildBar3dScene } from './charts/bar3d.js'
 import { buildLine3dScene } from './charts/line3d.js'
 import { buildScatter3dScene } from './charts/scatter3d.js'
@@ -142,7 +143,7 @@ export function render3d(canvas, params) {
 
   const theme = params && params.theme
     ? params.theme
-    : getTheme(options, options.theme, resolveChartPalette(options.palette, false))
+    : getTheme(options, options.theme, resolveChartPalette(options.palette, isDarkMode()))
 
   clearCanvas(ctx, canvas.width, canvas.height, theme.backgroundColor)
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0)

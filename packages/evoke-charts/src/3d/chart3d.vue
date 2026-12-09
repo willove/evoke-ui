@@ -98,6 +98,7 @@ import { hitLegend } from './renderer/legend3d.js'
 import { resolveStagger } from './renderer/shared.js'
 import { getTheme, resolveEasing, resolveI18n } from './types.js'
 import { resolveChartPalette } from './palette.js'
+import { isDarkMode } from './core/color.js'
 import { formatNumber } from './core/scale3d.js'
 import { escapeHtml } from './renderer/shared.js'
 import { validateOptions3d } from './schema.js'
@@ -194,7 +195,7 @@ const emptyText = computed(() => resolveI18n(props.options).noData)
 
 // ── 主题 ──
 function currentTheme() {
-  return getTheme(props.options, props.options.theme, resolveChartPalette(props.options.palette, undefined))
+  return getTheme(props.options, props.options.theme, resolveChartPalette(props.options.palette, isDarkMode()))
 }
 
 function currentCamera() {

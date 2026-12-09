@@ -1,8 +1,9 @@
-import { describe, it, expect } from 'vitest'
+import { describe, it, expect, vi } from 'vitest'
 import { chart3dOptionsSchema, validateOptions3d } from '../src/3d/schema.js'
 import { CHART3D_PALETTES, CHART3D_RAMPS, resolveChartPalette, resolveChartRamp } from '../src/3d/palette.js'
 import { applySeriesPalette, clearSeriesPalette, SLOT_COUNT } from '../src/palette.js'
 import { getTheme, CHART3D_TYPES, easings, resolveEasing, resolveI18n } from '../src/3d/types.js'
+import { render3d } from '../src/3d/renderer/index.js'
 
 describe('schema 校验', () => {
   it('合法柱状图配置零告警', () => {
@@ -79,8 +80,8 @@ describe('schema 校验', () => {
 })
 
 describe('内置色系', () => {
-  it('7 套色系各 8 槽且明暗成对', () => {
-    expect(CHART3D_PALETTES).toHaveLength(7)
+  it('8 套色系各 8 槽且明暗成对', () => {
+    expect(CHART3D_PALETTES).toHaveLength(8)
     for (const p of CHART3D_PALETTES) {
       expect(p.light).toHaveLength(8)
       expect(p.dark).toHaveLength(8)
@@ -99,6 +100,40 @@ describe('内置色系', () => {
     expect(resolveChartRamp('heat', true).length).toBeGreaterThan(2)
     expect(resolveChartRamp('x', false)).toBe(null)
     expect(Object.keys(CHART3D_RAMPS).length).toBeGreaterThanOrEqual(5)
+  })
+
+  it('ng 色带明暗各 5 档；classic 缺省不变', () => {
+    expect(resolveChartRamp('ng', false)).toEqual(['#EEECFB', '#BCBDF4', '#7F80E6', '#5A5BDC', '#3A3BB8'])
+    expect(resolveChartRamp('ng', true)).toEqual(['#232358', '#4D4DBD', '#7C7CF2', '#A3A3F6', '#D0D0FB'])
+    expect(resolveChartRamp('classic', false)).toEqual(['#e8f0ff', '#8ab0ff', '#4d86ff', '#175DFF', '#00329b'])
+    expect(resolveChartRamp('classic', true)).toEqual(['#12244d', '#26417f', '#4d8bff', '#9ec2ff', '#e5eeff'])
+  })
+
+  it('render3d 未传 theme 时随 html.dark 取对色系明暗套', () => {
+    document.documentElement.classList.remove('dark')
+    const calls = new Map()
+    const target = {
+      measureText: () => ({ width: 24 }),
+      canvas: { width: 600, height: 400 },
+      createLinearGradient: () => ({ addColorStop() {} }),
+      createRadialGradient: () => ({ addColorStop() {} }),
+    }
+    const ctx = new Proxy(target, {
+      get(obj, prop) {
+        if (prop in obj) return obj[prop]
+        if (!calls.has(prop)) calls.set(prop, vi.fn())
+        return calls.get(prop)
+      },
+      set(obj, prop, value) { obj[prop] = value; return true },
+    })
+    const canvas = { width: 600, height: 400, getContext: () => ctx }
+    const opts = { type: 'bar3d', palette: 'aurora', labels: ['a', 'b'], series: [{ name: 'x', data: [1, 2] }] }
+    const light = render3d(canvas, { options: opts })
+    expect(light.theme.colors[0]).toBe('#3B82F6')
+    document.documentElement.classList.add('dark')
+    const dark = render3d(canvas, { options: opts })
+    expect(dark.theme.colors[0]).toBe('#60A5FA')
+    document.documentElement.classList.remove('dark')
   })
 })
 

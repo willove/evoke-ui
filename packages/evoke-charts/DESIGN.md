@@ -61,7 +61,7 @@
 | forest | 林间 | 健康 / 环保 / 农业供应链——自然绿主导，ESG 与可持续叙事 |
 | ink | 墨蓝 | 金融 / 政企 / 严肃年报——克制深稳，深蓝为骨、暖色点缀 |
 | candy | 糖果 | 营销活动 / 年轻品牌 / 大屏展示——高饱和明快，视觉抓人 |
-| ng | NG | Evoke Business UI 1.0 默认外观配套：紫与橙打头，挂件与看板里的图表用 🔜 |
+| ng | NG | Evoke Business UI 1.0 默认外观配套：紫与橙打头，挂件与看板里的图表用 |
 
 色值唯一事实源在 `src/palettes.js`（每系浅 / 暗各 8 槽，与 2.1 表同构），
 新增或调整色系先改实现表再回填本节 id 与场景边界。`ng` 的八槽与业务库的
@@ -545,7 +545,7 @@
 | 15 | 叙述注解 `annotations[]`（text / callout / point / delta / region）+ `emphasis` 焦点 | ✅ | 注解 demo 截图对照；旧 `annotation` 字段兼容；STUB 单测覆盖五类型 |
 | 16 | scenes 编排时间轴（reveal / step / loop，静态首帧） | ✅ | 分幕演示三幕推进 + 事件载荷单测；`getEffectiveSpec` 可核对生效 Spec |
 | 17 | NG 档标准（本章 NG.1–NG.7） | ✅ | 八槽色值与 `docs-charts/ng/design.md` 2.1 逐槽比对通过；绑定、预设、tooltip 规则成文 |
-| 18 | 色系与色带 `ng`、三维暗色取对色系 | 🔜 | `palette: 'ng'` 进二维/三维枚举；色带明暗各 5 档；三维暗色取暗色一套 |
+| 18 | 色系与色带 `ng`、三维暗色取对色系 | ✅ | `palette: 'ng'` 进二维/三维枚举；色带明暗各 5 档；三维暗色取暗色一套 |
 | 19 | tooltip 钩子类 `ec-tooltip` | 🔜 | 二维/三维 tooltip 根元素带钩子类；不写覆写的宿主观感与 0.7.0 逐项相同 |
 | 20 | 挂件预设 `ngWidgetOptions` | 🔜 | 预设产出过 schema 校验与 lint；320×120 挂件画布渲染验收 |
 | 21 | 排名变化图 bump | 🔜 | 并列名次 / 缺失断线 / maxRank 布局单测；文档页 + 明暗视觉基线 |

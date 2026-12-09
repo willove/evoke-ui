@@ -45,7 +45,7 @@ const options = computed(() => ({
 
 ## 色系总览
 
-七套色系按叙事场景选：科技产品选极光，消费营销选落日，人文报告选莫兰迪，健康环保选林间，金融年报选墨蓝，活动大屏选糖果。
+八套色系按叙事场景选：科技产品选极光，消费营销选落日，人文报告选莫兰迪，健康环保选林间，金融年报选墨蓝，活动大屏选糖果，Evoke Business UI 1.0 默认外观配套选 NG。
 
 <div style="display: flex; flex-direction: column; gap: 12px; margin: 14px 0;">
   <div v-for="p in CHART_PALETTES" :key="p.id" style="display: flex; align-items: center; gap: 12px; flex-wrap: wrap;">
@@ -67,7 +67,7 @@ const options = computed(() => ({
 ## API
 
 <ApiTable title="主题配色" :rows="[
-  { name: 'palette', desc: '内置色系 id，整图固定该色系的系列色（classic / aurora / sunset / morandi / forest / ink / candy）；生效后不再读取 --ev-color-* 令牌，与 theme.colors 同设时以 theme.colors 为准', type: 'string', default: '—' },
+  { name: 'palette', desc: '内置色系 id，整图固定该色系的系列色（classic / aurora / sunset / morandi / forest / ink / candy / ng）；生效后不再读取 --ev-color-* 令牌，与 theme.colors 同设时以 theme.colors 为准', type: 'string', default: '—' },
   { name: 'CHART_PALETTES', desc: '色系注册表：[{ id, name, scene, light[8], dark[8] }]，宿主可据此生成换色菜单', type: 'Palette[]', default: '—' },
   { name: 'resolveChartPalette', desc: '按 id 与明暗态取 8 槽色值：resolveChartPalette(id, isDark)，未知 id 返回 null', type: '(id, isDark) => string[] | null', default: '—' },
 ]" />

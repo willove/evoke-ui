@@ -2,6 +2,7 @@
 import { describe, it, expect } from 'vitest'
 import { CHART_PALETTES, resolveChartPalette } from '../src/palettes.js'
 import { validateOptions } from '../src/schema.js'
+import { validateOptions3d } from '../src/3d/schema.js'
 import { getTheme } from '../src/renderer/core.js'
 
 function hexToHsl(hex) {
@@ -32,9 +33,9 @@ const hueGap = (a, b) => {
 }
 
 describe('内置色系注册表', () => {
-  it('7 套色系，id 唯一，明暗各 8 槽，名称与场景齐备', () => {
+  it('8 套色系，id 唯一，明暗各 8 槽，名称与场景齐备', () => {
     expect(CHART_PALETTES.map((p) => p.id)).toEqual([
-      'classic', 'aurora', 'sunset', 'morandi', 'forest', 'ink', 'candy',
+      'classic', 'aurora', 'sunset', 'morandi', 'forest', 'ink', 'candy', 'ng',
     ])
     for (const p of CHART_PALETTES) {
       expect(p.light).toHaveLength(8)
@@ -103,5 +104,29 @@ describe('options.palette 固定语义', () => {
   it('默认路径不受影响：不传 palette 走令牌/静态兜底', () => {
     expect(getTheme(false, undefined).colors[0]).toBe('#175DFF')
     expect(getTheme(true, undefined).colors[0]).toBe('#4d8bff')
+  })
+
+  it('ng 色系：getTheme 明暗逐槽取到注册表色值', () => {
+    const ng = CHART_PALETTES.find((p) => p.id === 'ng')
+    expect(getTheme(false, undefined, 'ng').colors).toEqual(ng.light)
+    expect(getTheme(true, undefined, 'ng').colors).toEqual(ng.dark)
+  })
+
+  it('兼容：只在末尾追加，前 7 套 id、顺序与色值不变', () => {
+    expect(CHART_PALETTES[7].id).toBe('ng')
+    expect(CHART_PALETTES.slice(0, 7).map((p) => p.light.join() + '|' + p.dark.join())).toEqual([
+      '#175DFF,#5AD8A6,#F6BD16,#6DC8EC,#E8684A,#9270CA,#FF9D4D,#5D7092|#4d8bff,#5ad8a6,#f6bd16,#6dc8ec,#f08568,#a585e8,#ff9d4d,#8da3bf',
+      '#3B82F6,#10B981,#F59E0B,#8B5CF6,#EC4899,#06B6D4,#F97316,#64748B|#60A5FA,#34D399,#FBBF24,#A78BFA,#F472B6,#22D3EE,#FB923C,#94A3B8',
+      '#F97316,#E11D48,#EAB308,#14B8A6,#8B5CF6,#FB7185,#0EA5E9,#A8A29E|#FB923C,#FB7185,#FACC15,#2DD4BF,#A78BFA,#FDA4AF,#38BDF8,#BDB4AC',
+      '#A3AEBB,#C2A878,#B08890,#86A69D,#9A8FA8,#B7C4A0,#C98F6B,#8A8F98|#B4BEC9,#D4BC8E,#C29AA3,#97B5AC,#ACA2BC,#C5D0AF,#D8A685,#9CA1A9',
+      '#16A34A,#0EA5E9,#CA8A04,#7C3AED,#DC2626,#0D9488,#D97706,#64748B|#22C55E,#38BDF8,#EAB308,#8B5CF6,#EF4444,#14B8A6,#F59E0B,#94A3B8',
+      '#1E40AF,#0F766E,#B45309,#6D28D9,#BE123C,#0369A1,#4D7C0F,#6B7280|#6E9BF7,#2DD4BF,#D97706,#8B5CF6,#FB7185,#38BDF8,#84CC16,#9CA3AF',
+      '#EC4899,#8B5CF6,#F59E0B,#22C55E,#06B6D4,#EF4444,#6366F1,#9CA3AF|#F472B6,#A78BFA,#FBBF24,#4ADE80,#22D3EE,#F87171,#818CF8,#A1A1AA',
+    ])
+  })
+
+  it('ng 过二维与三维 schema 校验', () => {
+    expect(validateOptions({ type: 'bar', palette: 'ng' }).ok).toBe(true)
+    expect(validateOptions3d({ type: 'bar3d', palette: 'ng' }).ok).toBe(true)
   })
 })
