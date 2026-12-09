@@ -192,6 +192,8 @@ const isEmpty = computed(() => {
     case "bump":
     case "streamgraph":
       return !opt.labels || opt.labels.length === 0 || !opt.series || opt.series.length === 0;
+    case "violin":
+      return !opt.violinData || opt.violinData.length === 0;
     case "bullet":
       return !opt.bulletData || opt.bulletData.length === 0;
     case "treemap":
@@ -1950,6 +1952,17 @@ function statTooltipExtras(params) {
       return Number.isFinite(r) ? `第 ${r} 名` : "";
     });
   }
+  if (opt.type === "violin" && Array.isArray(opt.violinData)) {
+    const i = params[0]?.dataIndex ?? -1;
+    const d = opt.violinData[i];
+    if (!d || !Array.isArray(d.values) || !d.values.length) return params.map(() => "");
+    const sorted = [...d.values].sort((a, b) => a - b);
+    const mean = d.values.reduce((a, b) => a + b, 0) / d.values.length;
+    return params.map((_, ri) => {
+      if (ri > 0) return "";
+      return `n=${d.values.length}  中位数=${sorted[Math.floor(sorted.length / 2)]}  均值=${mean.toFixed(1)}  Q1=${sorted[Math.floor(sorted.length * 0.25)]}  Q3=${sorted[Math.min(Math.floor(sorted.length * 0.75), sorted.length - 1)]}`;
+    });
+  }
   if (opt.type === "streamgraph") {
     // 占比与行同源：直接对 picked 行的值求列合计（隐藏系列让位后口径一致）
     let total = 0;
@@ -2069,7 +2082,7 @@ function handleEscapeKey(e) {
 // 键盘巡历（DESIGN §13.7 期 1–2）：容器聚焦后，直角系类目图用方向键在类目间
 // 步进悬浮（横向图 ↑/↓，其余 ←/→），Home / End 跳首末；合成坐标直接走指针
 // 悬浮同一管线——准线、tooltip、aria-live 播报与 hover 事件全通道一致
-const KEYNAV_TYPES = /* @__PURE__ */ new Set(["line", "area", "bar", "stacked-bar", "waterfall", "mixed", "horizontal-bar", "bump", "streamgraph"]);
+const KEYNAV_TYPES = /* @__PURE__ */ new Set(["line", "area", "bar", "stacked-bar", "waterfall", "mixed", "horizontal-bar", "bump", "streamgraph", "violin"]);
 // 键盘巡历的合成坐标（供 Enter / Space 触发 click 时复用同一次命中）
 let keyboardClientX = -1;
 let keyboardClientY = -1;

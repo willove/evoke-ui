@@ -3,12 +3,12 @@ layout: home
 ---
 
 <div class="cd-hero">
-  <p class="cd-hero__badge">v0.7.0 · 零依赖 Canvas 图表库 · 键盘巡历 · 大数据抽稀 · 31 种图表</p>
+  <p class="cd-hero__badge">v0.7.0 · 零依赖 Canvas 图表库 · 键盘巡历 · 大数据抽稀 · 32 种图表</p>
   <h1 class="cd-hero__title">
     Evoke <span class="accent">Charts</span>
   </h1>
   <p class="cd-hero__desc">
-    Vue 3 图表库：折线、柱状、饼环、散点、热力、K 线等 31 种图表类型，ECharts 风格的 options
+    Vue 3 图表库：折线、柱状、饼环、散点、热力、K 线等 32 种图表类型，ECharts 风格的 options
     配置式声明，绘制层全部自研 Canvas 2D，不依赖任何第三方图表引擎，也不依赖 Evoke 其他组件库。
   </p>
   <div class="cd-hero__actions">

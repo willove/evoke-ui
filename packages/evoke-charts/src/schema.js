@@ -9,7 +9,7 @@ const CHART_TYPES = [
   "pie", "doughnut", "rose", "radar", "scatter", "scatter-matrix",
   "funnel", "gauge", "heatmap", "calendar-heatmap", "candle", "bin", "bullet",
   "treemap", "sparkline", "waterfall", "boxplot", "sunburst", "mixed",
-  "sankey", "venn", "chord", "arc", "gantt", "bump", "streamgraph"
+  "sankey", "venn", "chord", "arc", "gantt", "bump", "streamgraph", "violin"
 ];
 
 const seriesSchema = {
@@ -154,6 +154,14 @@ export const chartOptionsSchema = {
       }
     },
     yAxisRight: { $ref: "#/properties/yAxis" },
+    violinData: { type: 'array' },
+    violin: {
+      type: 'object',
+      properties: {
+        box: { type: 'boolean' },
+        bandwidth: { type: 'number' },
+      },
+    },
     bump: {
       type: "object",
       properties: {

@@ -314,7 +314,7 @@
             <div class="ng-bento__head">
               <div>
                 <h3>Canvas 图表</h3>
-                <p>内置 31 种图型，不依赖第三方图表库</p>
+                <p>内置 32 种图型，不依赖第三方图表库</p>
               </div>
               <a class="ng-bento__more" :href="pageHref('/chart/')" @click.prevent="go('/chart/')">
                 图表文档
@@ -589,6 +589,6 @@ const directoryItems = [
   { title: '通用与布局', count: `${countOf('general', 'layout')} 个`, desc: '按钮、卡片、应用框架、分隔面板', path: '/components/button' },
   { title: '数据录入', count: `${countOf('input')} 个`, desc: '表单、选择器、日期时间、上传', path: '/components/form' },
   { title: '数据展示', count: `${countOf('display')} 个`, desc: '表格、描述列表、树形、指标卡', path: '/components/table' },
-  { title: 'Canvas 图表', count: '31 种', desc: '折线、柱状、环形、热力、K 线', path: '/chart/' },
+  { title: 'Canvas 图表', count: '32 种', desc: '折线、柱状、环形、热力、K 线', path: '/chart/' },
 ]
 </script>

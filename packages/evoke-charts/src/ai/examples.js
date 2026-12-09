@@ -109,6 +109,17 @@ export const SPEC_EXAMPLES = [
     },
   },
   {
+    requirement: "看两个班次的响应时间分布差异",
+    spec: {
+      type: "violin",
+      title: "响应时间分布",
+      violinData: [
+        { label: "早班", values: [120, 130, 118, 125, 140, 122, 135, 128, 119, 132] },
+        { label: "晚班", values: [180, 195, 170, 205, 188, 175, 210, 192, 178, 200] },
+      ],
+    },
+  },
+  {
     requirement: "看各渠道半年的流量河流，看构成怎么此消彼长",
     spec: {
       type: "streamgraph",

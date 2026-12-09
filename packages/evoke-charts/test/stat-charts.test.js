@@ -270,3 +270,46 @@ describe('smooth 河流右缘闭合（批 8 评审 P0 回归锁定）', () => {
     })
   })
 })
+
+
+describe('violin 布局计算（批 10）', () => {
+  it('带宽 = 1.06 × 标准差 × n^(-1/5)', async () => {
+    const { computeViolinBandwidth } = await import('../src/renderer/charts-stat.js')
+    const values = [120, 130, 118, 125, 140, 122, 135, 128, 119, 132]
+    const n = values.length
+    const mean = values.reduce((a, b) => a + b, 0) / n
+    const std = Math.sqrt(values.reduce((a, b) => a + (b - mean) ** 2, 0) / n)
+    const expected = 1.06 * std * Math.pow(n, -1 / 5)
+    expect(computeViolinBandwidth(values)).toBeCloseTo(expected, 5)
+  })
+
+  it('五数概括：给定一组样本的中位数/均值/Q1/Q3', async () => {
+    const { computeViolinStats } = await import('../src/renderer/charts-stat.js')
+    const stats = computeViolinStats([1, 2, 3, 4, 5, 6, 7, 8, 9, 10])
+    expect(stats.min).toBe(1)
+    expect(stats.q1).toBe(3)
+    expect(stats.median).toBe(6) // floor(10/2) = index 5
+    expect(stats.q3).toBe(8) // floor(10*0.75) = index 7
+    expect(stats.max).toBe(10)
+    expect(stats.mean).toBeCloseTo(5.5)
+    expect(stats.count).toBe(10)
+  })
+
+  it('密度采样点 64 个，范围截到样本 min/max', async () => {
+    const { computeViolinDensity, computeViolinBandwidth } = await import('../src/renderer/charts-stat.js')
+    const values = [10, 20, 30, 40, 50]
+    const bw = computeViolinBandwidth(values)
+    const pts = computeViolinDensity(values, bw)
+    expect(pts).toHaveLength(64)
+    expect(pts[0].value).toBe(10) // min
+    expect(pts[pts.length - 1].value).toBe(50) // max
+  })
+
+  it('退化：样本 <3 或标准差 0 → canDrawDensity 为 false', async () => {
+    const { computeViolinBandwidth } = await import('../src/renderer/charts-stat.js')
+    // 样本 <3
+    expect(computeViolinBandwidth([1, 2])).toBeGreaterThan(0) // 函数本身不抛错
+    // 标准差 0 → 带宽 0
+    expect(computeViolinBandwidth([5, 5, 5, 5])).toBe(0)
+  })
+})

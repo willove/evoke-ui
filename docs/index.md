@@ -41,7 +41,7 @@ layout: home
   <div class="bd-feature">
     <div class="bd-feature__icon"><BdIcon name="zap" :size="20" /></div>
     <h3 class="bd-feature__title">Canvas 自绘图表</h3>
-    <p class="bd-feature__desc">折线、饼图、热力、K 线等 31 种图表类型，绘制层不依赖第三方图形库；tooltip / 图例 / 联动 / 导出内建。</p>
+    <p class="bd-feature__desc">折线、饼图、热力、K 线等 32 种图表类型，绘制层不依赖第三方图形库；tooltip / 图例 / 联动 / 导出内建。</p>
   </div>
   <div class="bd-feature">
     <div class="bd-feature__icon"><BdIcon name="moon" :size="20" /></div>

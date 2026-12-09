@@ -283,3 +283,150 @@ export function renderStreamChart(renderCtx) {
   });
   return allPoints;
 }
+
+
+// ─── 小提琴图 violin（DESIGN §3.15）───
+// 每个类目一组样本，高斯核密度估计 + 内嵌箱线；样本 <3 或标准差为 0 只画箱线。
+
+/** 高斯核函数 */
+function gaussianKernel(u) {
+  return Math.exp(-0.5 * u * u) / Math.sqrt(2 * Math.PI)
+}
+
+/** Silverman 经验法则带宽：1.06 × 标准差 × n^(−1/5) */
+export function computeViolinBandwidth(values) {
+  const n = values.length
+  const mean = values.reduce((a, b) => a + b, 0) / n
+  const variance = values.reduce((a, b) => a + (b - mean) ** 2, 0) / n
+  const std = Math.sqrt(variance)
+  return 1.06 * std * Math.pow(n, -1 / 5)
+}
+
+/** 高斯核密度估计：sampleCount 个采样点，范围截到 [min, max] */
+export function computeViolinDensity(values, bandwidth, sampleCount = 64) {
+  const min = Math.min(...values)
+  const max = Math.max(...values)
+  const range = max - min
+  if (range <= 0) return []
+  const n = values.length
+  const points = []
+  for (let i = 0; i < sampleCount; i++) {
+    const y = min + (i / (sampleCount - 1)) * range
+    let density = 0
+    for (const v of values) {
+      density += gaussianKernel((y - v) / bandwidth)
+    }
+    points.push({ value: y, density: density / (n * bandwidth) })
+  }
+  return points
+}
+
+/** 五数概括 + 均值 + 样本数 */
+export function computeViolinStats(values) {
+  const sorted = [...values].sort((a, b) => a - b)
+  const n = sorted.length
+  return {
+    min: sorted[0],
+    q1: sorted[Math.floor(n * 0.25)],
+    median: sorted[Math.floor(n * 0.5)],
+    q3: sorted[Math.min(Math.floor(n * 0.75), n - 1)],
+    max: sorted[n - 1],
+    mean: values.reduce((a, b) => a + b, 0) / n,
+    count: n,
+  }
+}
+
+export function renderViolinChart(renderCtx) {
+  const { ctx, theme, plotArea, options, hoverIndex, progress } = renderCtx
+  const data = Array.isArray(options.violinData) ? options.violinData : []
+  const cfg = options.violin && typeof options.violin === 'object' ? options.violin : {}
+  const showBox = cfg.box !== false
+  const labels = data.map((d) => d.label || '')
+  const slot = plotArea.width / (data.length || 1)
+  const halfSlot = slot * 0.2 // 密度最大处 = 槽宽的 40%（即半宽 = 槽宽 × 20%）
+
+  // 全局值域（y 轴）
+  const allValues = data.flatMap((d) => (Array.isArray(d.values) ? d.values : []).filter(Number.isFinite))
+  if (!allValues.length) return []
+  const vMin = Math.min(...allValues)
+  const vMax = Math.max(...allValues)
+  const vRange = vMax - vMin || 1
+  const yFor = (v) => plotArea.y + plotArea.height - ((v - vMin) / vRange) * plotArea.height
+
+  renderXAxis(renderCtx)
+
+  const points = []
+  data.forEach((d, di) => {
+    const values = (Array.isArray(d.values) ? d.values : []).filter(Number.isFinite)
+    if (!values.length) return
+    const stats = computeViolinStats(values)
+    const color = theme.colors[di % theme.colors.length]
+    const cx = plotArea.x + slot * (di + 0.5)
+    const canDrawDensity = values.length >= 3 && computeViolinBandwidth(values) > 0
+
+    ctx.save()
+    ctx.globalAlpha = progress
+
+    // 密度外形
+    if (canDrawDensity) {
+      const bandwidth = cfg.bandwidth || computeViolinBandwidth(values)
+      const density = computeViolinDensity(values, bandwidth)
+      const maxDensity = Math.max(...density.map((p) => p.density))
+      // 构建右半轮廓（从中线展开），再镜像到左侧
+      const rightHalf = density.map((p) => ({
+        x: cx + (p.density / maxDensity) * halfSlot,
+        y: yFor(p.value),
+      }))
+      // 闭合路径：右半从下到上 + 左半从上到下
+      ctx.beginPath()
+      ctx.fillStyle = color + '40'  // 25% 透明
+      ctx.strokeStyle = color
+      ctx.lineWidth = hoverIndex === di ? 2 : 1
+      ctx.moveTo(rightHalf[0].x, rightHalf[0].y)
+      for (const p of rightHalf) ctx.lineTo(p.x, p.y)
+      for (let i = rightHalf.length - 1; i >= 0; i--) {
+        ctx.lineTo(2 * cx - rightHalf[i].x, rightHalf[i].y)
+      }
+      ctx.closePath()
+      ctx.fill()
+      ctx.stroke()
+    }
+
+    // 内嵌箱线
+    if (showBox) {
+      const boxW = 12
+      const q1y = yFor(stats.q1)
+      const q3y = yFor(stats.q3)
+      const medY = yFor(stats.median)
+      const minY = yFor(stats.min)
+      const maxY = yFor(stats.max)
+      // 箱体
+      ctx.fillStyle = color
+      ctx.fillRect(cx - boxW / 2, Math.min(q1y, q3y), boxW, Math.abs(q3y - q1y))
+      // 中位数线 2px 主文字色
+      ctx.strokeStyle = theme.textColor
+      ctx.lineWidth = 2
+      ctx.beginPath()
+      ctx.moveTo(cx - boxW / 2, medY)
+      ctx.lineTo(cx + boxW / 2, medY)
+      ctx.stroke()
+      // 须 1px 到 min/max
+      ctx.strokeStyle = color
+      ctx.lineWidth = 1
+      ctx.beginPath()
+      ctx.moveTo(cx, minY)
+      ctx.lineTo(cx, Math.min(q1y, q3y))
+      ctx.moveTo(cx, Math.max(q1y, q3y))
+      ctx.lineTo(cx, maxY)
+      ctx.stroke()
+    }
+    ctx.restore()
+
+    // 管线点：类目中点 [x, yMid]
+    const yMid = yFor((vMin + vMax) / 2)
+    for (let i = 0; i < data.length; i++) {
+      points.push(i === di ? [cx, yMid] : [NaN, NaN])
+    }
+  })
+  return points
+}

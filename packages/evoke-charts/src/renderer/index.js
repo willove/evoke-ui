@@ -47,7 +47,7 @@ import { renderBinChart, renderBulletChart, renderTreemapChart, renderSparklineC
 import { renderWaterfallChart, renderBoxplotChart, renderSunburstChart, renderMixedChart, computeBoxplotGeometry, boxplotHitTest } from "./charts-extra";
 import { renderSankeyChart, renderVennChart, renderChordChart, renderArcChart, sankeyHitTest, vennHitTest, chordHitTest, arcHitTest, computeSankeyLayout, computeVennLayout, computeChordLayout, computeArcLayout } from "./charts-relation";
 import { renderGanttChart, computeGanttLayout, ganttHitTest } from "./charts-gantt";
-import { renderBumpChart, renderStreamChart, computeBumpRanks } from "./charts-stat";
+import { renderBumpChart, renderStreamChart, computeBumpRanks, renderViolinChart } from "./charts-stat";
 import { renderDataZoomSlider } from "./dataZoom";
 import { calculateRange } from "./core";
 import { easings, getTheme as getTheme2, createAnimation, updateAnimation, getPadding as getPadding2 } from "./core";
@@ -387,6 +387,9 @@ function renderChart(canvas, params) {
     case "streamgraph":
       points = renderStreamChart(renderCtx);
       break;
+    case "violin":
+      points = renderViolinChart(renderCtx);
+      break;
     default:
       break;
   }
@@ -398,7 +401,7 @@ function renderChart(canvas, params) {
     renderHoverHighlight(renderCtx, points);
   }
   if (points.length > 0) {
-    renderCrosshair(renderCtx, points);
+    renderCrosshair(renderCtx, points.flat ? (Array.isArray(points[0]) ? points : [points]) : points);
   }
   if (zoomRange) {
     renderDataZoomSlider(renderCtx, zoomRange);

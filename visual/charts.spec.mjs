@@ -22,9 +22,11 @@ const PAGES = [
   ['ng-index', '/ng/'],
   ['chart-bump', '/chart/bump'],
   ['chart-streamgraph', '/chart/streamgraph'],
+  ['chart-violin', '/chart/violin'],
 ]
 
 const DARK_PAGES = [
+  ['chart-violin', '/chart/violin'],
   ['chart-streamgraph', '/chart/streamgraph'],
   ['chart-bump', '/chart/bump'],
   ['ng-index', '/ng/'],

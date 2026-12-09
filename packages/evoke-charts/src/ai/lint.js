@@ -127,6 +127,14 @@ export function lintChartSpec(spec, opts = {}) {
     issues.push({ level: "info", message: "注解超过 3 处，已按焦点预算裁剪", rule: "annotation-budget" });
   }
 
+  // 2.3 小提琴图：样本少于 3 个只画箱线不画密度
+  if (fixed.type === "violin" && Array.isArray(fixed.violinData)) {
+    const thin = fixed.violinData.filter((d) => Array.isArray(d.values) && d.values.length < 3);
+    if (thin.length > 0) {
+      issues.push({ level: "warn", message: `小提琴图 ${thin.map((d) => d.label).join("、")} 样本少于 3 个，只画箱线不画密度`, rule: "violin-sample-count" });
+    }
+  }
+
   // 2.4 河流图：负值不符合数据契约（该层会断开），提前提示
   if (fixed.type === "streamgraph" && Array.isArray(fixed.series)) {
     const hasNeg = fixed.series.some((s) => Array.isArray(s.data) && s.data.some((v) => typeof v === "number" && Number.isFinite(v) && v < 0));

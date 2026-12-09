@@ -70,6 +70,7 @@ export const CHART_NAV = [
     name: '分布与关系',
     key: 'chart-distribution',
     components: [
+      { name: '小提琴图', zh: 'violin', path: '/chart/violin' },
       { name: '散点图', zh: 'scatter', path: '/chart/scatter' },
       { name: '直方图', zh: 'bin', path: '/chart/bin' },
       { name: '热力图', zh: 'heatmap', path: '/chart/heatmap' },

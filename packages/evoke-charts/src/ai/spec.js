@@ -136,6 +136,15 @@ function generateSpecCore(data, hint = {}) {
     report.push({ level: "warn", message: `数值列超过 8 个，仅取前 8 列（${seriesList.map((s) => s.name).join("、")}）` });
   }
 
+  const wantsViolin = /分布|小提琴|离群/.test([hint.title, hint.hint].filter(Boolean).join(" "));
+  if (wantsViolin && seriesList.length >= 1) {
+    // 小提琴图：把每个数值列当一组样本
+    const violinData = seriesList.map((s) => ({ label: s.name, values: s.data.filter(Number.isFinite) }));
+    spec.type = "violin";
+    spec.violinData = violinData;
+    report.push({ level: "info", message: "小提琴图：看各系列的样本分布形状" });
+    return { spec, report };
+  }
   const wantsStream = /河流|此消彼长/.test([hint.title, hint.hint].filter(Boolean).join(" "));
   if (wantsStream && labels.length >= 2 && seriesList.length >= 2) {
     spec.type = "streamgraph";
@@ -284,6 +293,7 @@ export const SPEC_RULES = [
   "折线增强：多系列面积构成用 stackAreas: true，阶梯走势用 step: true，null 断点需跨接用 connectNulls: true，逐点标值用 showValues，阈值参考线用 markLines，事件区间强调用 markAreas",
   "瀑布图合计列用 waterfall.totalIndices 标记；漏斗尾段压缩用 funnelMinRatio；饼图环形化用 type: 'doughnut' 配 innerRadius",
   "叙述注解 annotations 单图不超过 3 处，emphasis 焦点最多 1 个系列",
+  "小提琴图 violin：violinData 为 [{ label, values: [样本数组] }]，每个类目一组样本；自动计算密度与箱线，样本少于 3 个只画箱线；适合看分布形状与离群值",
   "河流图 streamgraph：labels 加 series 写法同面积图，值不小于 0；整列沿中线对齐看构成随时间的此消彼长，不画数值轴；tooltip 带各系列占比",
   "排名变化图 bump：labels 是时期、series 每项一条线，data 是各期指标值；bump.maxRank 缺省等于系列数；恰好两个时期时自动在两端标系列名，bump.endLabels 可强制开或关",
   "挂件小图（指标卡趋势、看板部件）用 ngWidgetOptions(options) 包装或按其预设手写：留白 8/16/24/28、yAxis 3 档刻度 + 虚线网格 + 不画 y 轴线、legend 关、animation 关、theme.backgroundColor 'transparent'；horizontal-bar 的数值轴在 x，轴设置落 xAxis；sparkline 不写 padding",
