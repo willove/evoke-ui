@@ -60,6 +60,64 @@ describe('computeBumpRanks 布局', () => {
     const three = computeBumpLayout(['w1', 'w2', 'w3'], SERIES_5x4.slice(0, 3))
     expect(three.endLabels).toBe(false)
     const forced = computeBumpLayout(['w1', 'w2', 'w3'], SERIES_5x4.slice(0, 3), { endLabels: true })
-    expect(forced.endLabels).toBe(false) // 强制只在两期时有意义，三期仍不画（设计 9.2 只在两端点旁标）
+    // endLabels: true 的语义 = 恒画（首末两点），三期也标
+    expect(forced.endLabels).toBe(true)
+    const off = computeBumpLayout(['w1', 'w2'], SERIES_5x4.slice(0, 3), { endLabels: false })
+    expect(off.endLabels).toBe(false)
+  })
+})
+
+describe('renderBumpChart 悬浮路径', () => {
+  it('含缺失值 + hoverIndex 渲染不抛错，返回每系列一个数组', async () => {
+    const { renderBumpChart } = await import('../src/renderer/charts-stat.js')
+    const { vi } = await import('vitest')
+    const calls = new Map()
+    const target = {
+      measureText: (t) => ({ width: String(t).length * 8 }),
+      canvas: { width: 600, height: 300 },
+      createLinearGradient: () => ({ addColorStop() {} }),
+      createRadialGradient: () => ({ addColorStop() {} }),
+    }
+    const ctx = new Proxy(target, {
+      get(obj, prop) {
+        if (prop in obj) return obj[prop]
+        if (!calls.has(prop)) calls.set(prop, vi.fn())
+        return calls.get(prop)
+      },
+      set(obj, prop, value) { obj[prop] = value; return true },
+    })
+    const renderCtx = {
+      ctx,
+      width: 600,
+      height: 300,
+      dpr: 1,
+      theme: {
+        colors: ['#111111', '#222222', '#333333'],
+        backgroundColor: '#ffffff',
+        textColor: '#111111',
+        textColorSecondary: '#666666',
+        gridColor: '#eeeeee',
+      },
+      options: {
+        type: 'bump',
+        labels: ['w1', 'w2', 'w3'],
+        series: [
+          { name: 'a', data: [5, null, 7] },
+          { name: 'b', data: [3, 6, NaN] },
+        ],
+        bump: { maxRank: 2 },
+      },
+      plotArea: { x: 40, y: 20, width: 520, height: 240 },
+      progress: 1,
+      hoverIndex: 1,
+      hiddenSeries: new Set(),
+    }
+    const out = renderBumpChart(renderCtx)
+    expect(Array.isArray(out)).toBe(true)
+    expect(out).toHaveLength(2)
+    expect(Number.isNaN(out[0][1][0])).toBe(true)
+    // 悬浮列（index 1）有圆环描边调用
+    const arcs = (calls.get('arc')?.mock.calls || [])
+    expect(arcs.some((c) => c[2] === 4.5)).toBe(true)
   })
 })

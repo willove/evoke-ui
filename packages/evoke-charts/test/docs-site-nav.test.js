@@ -1,10 +1,11 @@
 // 导航覆盖：docs-charts 下每个页面都能从导航到达，导航里每个路径都有对应页面
 // （防「新页面没进导航」——此前 MCP 目录生成器漏读过 THREED_NAV，三维页面一度检索不到）
 import { describe, it, expect } from 'vitest'
-import { readdirSync, statSync } from 'node:fs'
+import { readdirSync, readFileSync, statSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { dirname, join } from 'node:path'
 import { GUIDE_NAV, CHART_NAV, EXAMPLES_NAV, THREED_NAV, NG_NAV } from '../../../docs-charts/.vitepress/theme/meta.js'
+import { chartOptionsSchema } from '../src/schema.js'
 
 const here = dirname(fileURLToPath(import.meta.url))
 const siteRoot = join(here, '../../../docs-charts')
@@ -47,6 +48,13 @@ function pageRoutes() {
 }
 
 describe('docs-charts 导航覆盖', () => {
+  it('api.md 的 type 清单覆盖 schema 枚举', () => {
+    const api = readFileSync(join(siteRoot, 'chart/api.md'), 'utf8')
+    for (const t of chartOptionsSchema.properties.type.enum) {
+      expect(api).toContain(t)
+    }
+  })
+
   it('每个页面都在导航里，导航里每个路径都有页面', () => {
     const navs = navPaths()
     const pages = pageRoutes()
