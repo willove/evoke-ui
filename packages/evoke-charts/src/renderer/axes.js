@@ -231,7 +231,9 @@ function renderNumericXAxis(ctx, scale) {
   canvasCtx.font = "12px Inter, sans-serif";
   canvasCtx.textAlign = "center";
   canvasCtx.textBaseline = "top";
-  const { min, max, tickValues } = resolveTickExtendedRange(scale.xMin, scale.xMax, 5);
+  // ticks 为建议档数（nice 取档实际输出的刻度数可能略有出入）
+  const tickHint = Number.isFinite(Number(xAxisConfig.ticks)) && xAxisConfig.ticks > 0 ? Math.floor(Number(xAxisConfig.ticks)) : 5;
+  const { min, max, tickValues } = resolveTickExtendedRange(scale.xMin, scale.xMax, tickHint);
   tickValues.forEach((tick) => {
     const x = scale.toX(tick);
     drawAxisTick(canvasCtx, xAxisConfig, theme, x, plotArea.y + plotArea.height, 0, 1);

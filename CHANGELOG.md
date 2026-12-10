@@ -9,6 +9,11 @@
 - **新增**：`EbTracker` 状态历史条（状态页 uptime 形态）——`rows` 自旧到新每段一状态（up / degraded / down / maintenance / empty），语义令牌着色，悬浮 title 提示，aria 汇总播报，`statusLabels` 覆盖文案。
 - **新增**：`EbBarList` 排名条列表——排名序号 + 名称 + 占比条 + 数值，条长以最大值为基准，`format` 数值格式化，`showRank` 控制序号列，长名称省略截断。
 
+### @wil-works/evoke-charts — 排期项落地（数值 x 轴与三维无障碍）
+
+- **新增**：散点图数值 x 轴支持 `xAxis.min` / `max` / `ticks`——显式 min/max 钉住刻度域对应边界（不留留白）并与点共用同一标度，`ticks` 为建议档数（nice 取档实际输出可能略有出入）。
+- **变更**：三维图表无障碍对齐二维——`role` / `tabindex` / 焦点环 / 键盘事件移到画布，播报区移出画布（`role=img` 后代按规范属展示性内容，读屏此前收不到播报）；`ariaLabel` 不传时自动汇总图型中文名、标题与数据名。三维没有键盘巡历，`Enter` 点选作用于指针悬浮点（文档已同步说明）。
+
 ## [charts 1.2.0] — 2026-12-11
 
 ### @wil-works/evoke-charts — 门面修复与无障碍收尾

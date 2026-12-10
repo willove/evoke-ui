@@ -3,16 +3,16 @@
     ref="containerRef"
     class="ev-chart3d"
     :style="containerStyle"
-    role="img"
-    :tabindex="isEmpty || internalError ? -1 : 0"
-    :aria-label="props.options.ariaLabel || ariaLabelText"
-    @keydown="handleKeydown"
-    @focusout="handleFocusOut"
   >
     <canvas
       v-if="!isEmpty && !internalError"
       ref="canvasRef"
       class="ev-chart3d__canvas"
+      role="img"
+      :tabindex="isEmpty || internalError ? -1 : 0"
+      :aria-label="props.options.ariaLabel || ariaLabelText"
+      @keydown="handleKeydown"
+      @focusout="handleFocusOut"
       @pointerdown="handlePointerDown"
       @pointermove="handlePointerMove"
       @pointerup="handlePointerUp"
@@ -196,7 +196,23 @@ const isEmpty = computed(() => {
   return !series.some((s) => Array.isArray(s && s.data) && s.data.length > 0) && !labels.length
 })
 
-const ariaLabelText = computed(() => `3d-${props.options.type || 'chart'}-${props.options.title || ''}`)
+// 数据替代文本：图型中文名 + 《标题》 + 数据名（前 6 个，超出记「等」）；显式 ariaLabel 优先（模板里已判）
+const TYPE3D_LABELS = { bar3d: '柱林图', line3d: '空间折线图', scatter3d: '散点云', surface3d: '曲面图', pie3d: '三维饼环', funnel3d: '三维漏斗' }
+const ariaLabelText = computed(() => {
+  const o = props.options || {}
+  const typeLabel = TYPE3D_LABELS[o.type] || '三维图表'
+  const title = o.title ? `《${o.title}》` : ''
+  const names = new Set()
+  const rows = (key) => Array.isArray(o[key]) ? o[key] : []
+  rows('series').forEach((s) => s && s.name && names.add(String(s.name)))
+  rows('pieData').forEach((d) => d && d.name && names.add(String(d.name)))
+  rows('funnelData').forEach((d) => d && d.name && names.add(String(d.name)))
+  rows('scatterData').forEach((d) => d && d.label && names.add(String(d.label)))
+  rows('labels').forEach((l) => l != null && names.add(String(l)))
+  const list = [...names].slice(0, 6).join('、')
+  const namePart = list ? `，包含 ${list}${names.size > 6 ? ' 等' : ''}` : ''
+  return `${typeLabel}${title}${namePart}`
+})
 
 const emptyText = computed(() => resolveI18n(props.options).noData)
 
@@ -1007,6 +1023,12 @@ void DEFAULT_CAMERA
   height: 100%;
   touch-action: none;
   cursor: grab;
+}
+
+/* 画布可聚焦（tabindex=0，六图型都有相机键）：焦点环贴内缘不裁切 */
+.ev-chart3d__canvas:focus-visible {
+  outline: 2px solid var(--ev-color-primary, #175dff);
+  outline-offset: -2px;
 }
 
 .ev-chart3d__canvas:active {

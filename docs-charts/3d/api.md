@@ -42,7 +42,7 @@
   { name: 'box', desc: '三维坐标框：{ show, walls（back / side / all / none）, frame }', type: 'object', default: '{ walls: 「back」 }' },
   { name: 'theme', desc: '主题覆写（colors、gridColor、textColor 等），暗色模式自动切换', type: 'object', default: '—' },
   { name: 'palette', desc: '内置色系一键固定（classic / aurora / sunset / morandi / forest / ink / candy / ng），与 Evoke Charts 同 id 同色值；生效后不读系列色令牌。详见[主题接入](/3d/theme)', type: 'string', default: '—' },
-  { name: 'ariaLabel', desc: '无障碍标签（默认 3d-{type}-{title}）', type: 'string', default: '—' },
+  { name: 'ariaLabel', desc: '无障碍标签；不传时自动汇总图型中文名、标题与数据名（前 6 个）', type: 'string', default: '—' },
   { name: 'lang / i18n', desc: '界面语言 zh / en 与词条覆写', type: 'string / object', default: 'zh' },
 ]" />
 

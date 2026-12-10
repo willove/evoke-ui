@@ -182,7 +182,7 @@ function renderChart(canvas, params) {
           min: yValues.length ? minOf(yValues) : 0,
           max: yValues.length ? maxOf(yValues) : 1
         });
-        renderXAxis(renderCtx, false, { scatterScale: createScatterScale(scatterData, yRange, plotArea) });
+        renderXAxis(renderCtx, false, { scatterScale: createScatterScale(scatterData, yRange, plotArea, options.xAxis || {}) });
         points = renderScatterChart(renderCtx, yRange);
         renderScatterTrendline(renderCtx, yRange);
       }

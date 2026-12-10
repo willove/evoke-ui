@@ -703,19 +703,24 @@ function renderPieChart(ctx, isDoughnut, isRose = false) {
 function doughnutInnerRadius(maxRadius, options) {
   return Math.max(0, Math.min(maxRadius - 5, maxRadius * (options.innerRadius || 0.6)));
 }
-function createScatterScale(scatterData, yRange, plotArea) {
+function createScatterScale(scatterData, yRange, plotArea, axisOpts = {}) {
   // 非有限 x/y 不参与量程（NaN 会让轴刻度全 NaN、整图静默空白）
   const xValues = scatterData.map((d) => d.x).filter((v) => typeof v === "number" && Number.isFinite(v));
-  const xMin = xValues.length ? minOf(xValues) : 0;
-  const xMax = xValues.length ? maxOf(xValues) : 1;
-  const xRange = xMax - xMin || 1;
-  const xPadding = xRange * 0.05;
+  const dMin = xValues.length ? minOf(xValues) : 0;
+  const dMax = xValues.length ? maxOf(xValues) : 1;
+  const range0 = dMax - dMin || 1;
+  const pad = range0 * 0.05;
   const yPadding = (yRange.max - yRange.min) * 0.05;
+  // xAxis.min/max 显式钉住对应边（不留留白），未提供的边保持数据域 + 5% 留白；
+  // 刻度与点映射共用这一个标度（DESIGN §3.9 同源口径），min >= max 时兜底 +1 防除零
+  const xMin = axisOpts.min != null ? axisOpts.min : dMin - pad;
+  let xMax = axisOpts.max != null ? axisOpts.max : dMax + pad;
+  if (!(xMax > xMin)) xMax = xMin + 1;
   return {
     xMin,
     xMax,
     toX(x) {
-      return plotArea.x + (x - xMin + xPadding) / (xRange + xPadding * 2) * plotArea.width;
+      return plotArea.x + (x - xMin) / (xMax - xMin) * plotArea.width;
     },
     toY(y) {
       const normalizedY = (y - yRange.min + yPadding) / (yRange.max - yRange.min + yPadding * 2);
@@ -754,7 +759,7 @@ function scatterPointColor(point, index, groupColors, theme) {
  * 抖动在这一层叠加，保证看到的和命中的是同一批坐标。
  */
 function scatterPointPositions(scatterData, yRange, plotArea, options) {
-  const scale = createScatterScale(scatterData, yRange, plotArea);
+  const scale = createScatterScale(scatterData, yRange, plotArea, options.xAxis || {});
   const jitter = Math.max(0, Math.min(20, Number(options.jitter) || 0));
   return scatterData.map((d, i) => {
     const [dx, dy] = jitter > 0 ? jitterOffset(i, jitter) : [0, 0];
@@ -772,7 +777,7 @@ function renderScatterChart(ctx, yRange) {
   // 四象限参考线（DESIGN §3.9）：十字虚线 + 角标签，先于数据绘制
   const quadrant = options.quadrant;
   if (quadrant && quadrant.show !== false) {
-    const scale = createScatterScale(scatterData, yRange, plotArea);
+    const scale = createScatterScale(scatterData, yRange, plotArea, options.xAxis || {});
     const xs = scatterData.map((d) => d.x);
     const ys = scatterData.map((d) => d.y);
     const xMid = quadrant.xMid ?? xs.reduce((s, v) => s + v, 0) / xs.length;

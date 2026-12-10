@@ -154,16 +154,30 @@ describe('EvChart3d 挂载与四态', () => {
     wrapper.unmount()
   })
 
-  it('无障碍：role/aria-label/tabindex 与 aria-live 区域', async () => {
+  it('无障碍：role/aria-label/tabindex 在画布上，aria-live 区在 role=img 之外', async () => {
     const wrapper = await mountChart({
       ...baseOptions(),
       ariaLabel: '季度销量三维柱状图',
     })
-    const root = wrapper.find('.ev-chart3d')
-    expect(root.attributes('role')).toBe('img')
-    expect(root.attributes('aria-label')).toBe('季度销量三维柱状图')
-    expect(Number(root.attributes('tabindex'))).toBe(0)
-    expect(wrapper.find('.ev-chart3d__sr-only').exists()).toBe(true)
+    const canvas = wrapper.find('canvas')
+    expect(canvas.attributes('role')).toBe('img')
+    expect(canvas.attributes('aria-label')).toBe('季度销量三维柱状图')
+    expect(Number(canvas.attributes('tabindex'))).toBe(0)
+    const live = wrapper.find('[role="status"]')
+    expect(live.exists()).toBe(true)
+    expect(wrapper.find('[role="img"]').element.contains(live.element), '播报区必须在 role=img 画布之外').toBe(false)
+    wrapper.unmount()
+  })
+
+  it('无障碍：不传 ariaLabel 时自动汇总图型中文名/标题/系列名', async () => {
+    const wrapper = await mountChart({
+      ...baseOptions(),
+      title: '季度销量',
+    })
+    const label = wrapper.find('canvas').attributes('aria-label')
+    expect(label).toContain('柱林图')
+    expect(label).toContain('《季度销量》')
+    expect(label).toContain('华东')
     wrapper.unmount()
   })
 
@@ -409,7 +423,7 @@ describe('EvChart3d 动画（补间 / 惯性 / 减动效）', () => {
 describe('EvChart3d 键盘与实例方法', () => {
   it('方向键环绕、加减缩放、Home 复位', async () => {
     const wrapper = await mountChart({ ...baseOptions(), camera: { yaw: 0, pitch: 30 } })
-    const root = wrapper.find('.ev-chart3d').element
+    const root = wrapper.find('canvas').element
     const fire = (key) => root.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true }))
     fire('ArrowLeft')
     expect(wrapper.vm.getCamera().yaw).toBeCloseTo(-8, 6)

@@ -61,3 +61,112 @@ describe('散点数值 x 轴刻度（回归）', () => {
     wrapper.unmount()
   })
 })
+
+  it('xAxis.min/max 钉住刻度域：0 与 100 进刻度，点仍在同一标度', async () => {
+    const log = []
+    const fns = new Map()
+    const ctx = new Proxy({
+      measureText: () => ({ width: 10 }),
+      createLinearGradient: () => ({ addColorStop: () => {} }),
+      createRadialGradient: () => ({ addColorStop: () => {} }),
+    }, {
+      get(obj, prop) {
+        if (prop in obj) return obj[prop]
+        if (!fns.has(prop)) fns.set(prop, vi.fn((...a) => { log.push([prop, ...a]) }))
+        return fns.get(prop)
+      },
+    })
+    vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(ctx)
+    vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(800)
+    vi.spyOn(HTMLElement.prototype, 'offsetWidth', 'get').mockReturnValue(800)
+    vi.spyOn(HTMLElement.prototype, 'offsetHeight', 'get').mockReturnValue(400)
+    vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockReturnValue({ left: 0, top: 0, right: 800, bottom: 400, width: 800, height: 400, x: 0, y: 0, toJSON: () => {} })
+    const wrapper = mount(EvChart, {
+      props: {
+        options: {
+          type: 'scatter',
+          animation: { enabled: false },
+          xAxis: { min: 0, max: 100, ticks: 5 },
+          scatterData: [
+            { x: 20, y: 32 }, { x: 45, y: 58 }, { x: 80, y: 92 },
+          ],
+        },
+        height: 400,
+      },
+      attachTo: document.body,
+    })
+    await nextTick()
+    await flushRender()
+    const labels = log.filter(([op, t]) => op === 'fillText').map(([, t]) => String(t).trim())
+    expect(labels, '刻度应含域左端 0').toContain('0')
+    expect(labels, '刻度应含域右端 100').toContain('100')
+    // 点与刻度同一标度：只认 x 轴标签带（y > 376）的数字标签，0/100 应钉在绘图区两缘
+    const xBand = log.filter(([op, t, x, y]) => op === 'fillText' && y > 330 && /^-?\d+(\.\d+)?$/.test(String(t).trim()))
+    const zero = xBand.find(([, t]) => String(t).trim() === '0')
+    const hundred = xBand.find(([, t]) => String(t).trim() === '100')
+    expect(zero, 'x 轴应有 0 刻度标签').toBeTruthy()
+    expect(hundred, 'x 轴应有 100 刻度标签').toBeTruthy()
+    expect(zero[2], `0 应画在绘图区左缘，实际 ${zero[2]}`).toBeLessThan(60)
+    expect(hundred[2], `100 应画在绘图区右缘，实际 ${hundred[2]}`).toBeGreaterThan(740)
+    vi.restoreAllMocks()
+    wrapper.unmount()
+  })
+
+  it('xAxis.ticks 提高建议档数：刻度线多于默认 5 档', async () => {
+    const log = []
+    const fns = new Map()
+    const ctx = new Proxy({
+      measureText: () => ({ width: 10 }),
+      createLinearGradient: () => ({ addColorStop: () => {} }),
+      createRadialGradient: () => ({ addColorStop: () => {} }),
+    }, {
+      get(obj, prop) {
+        if (prop in obj) return obj[prop]
+        if (!fns.has(prop)) fns.set(prop, vi.fn((...a) => { log.push([prop, ...a]) }))
+        return fns.get(prop)
+      },
+    })
+    vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(ctx)
+    vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(800)
+    vi.spyOn(HTMLElement.prototype, 'offsetWidth', 'get').mockReturnValue(800)
+    vi.spyOn(HTMLElement.prototype, 'offsetHeight', 'get').mockReturnValue(400)
+    vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockReturnValue({ left: 0, top: 0, right: 800, bottom: 400, width: 800, height: 400, x: 0, y: 0, toJSON: () => {} })
+    const mountOpts = (ticks) => mount(EvChart, {
+      props: {
+        options: {
+          type: 'scatter',
+          animation: { enabled: false },
+          xAxis: ticks ? { ticks } : undefined,
+          scatterData: [
+            { x: 10, y: 32 }, { x: 30, y: 58 }, { x: 50, y: 92 },
+            { x: 70, y: 44 }, { x: 90, y: 76 },
+          ],
+        },
+        height: 400,
+      },
+      attachTo: document.body,
+    })
+    const countTicks = () => {
+      let n = 0
+      for (let k = 1; k < log.length; k++) {
+        const [op1, mx, my] = log[k - 1]
+        const [op2, lx, ly] = log[k]
+        if (op1 === 'moveTo' && op2 === 'lineTo' && lx === mx && ly - my === 5) n++
+      }
+      return n
+    }
+    const w1 = mountOpts(undefined)
+    await nextTick()
+    await flushRender()
+    const def = countTicks()
+    w1.unmount()
+    log.length = 0
+    const w2 = mountOpts(9)
+    await nextTick()
+    await flushRender()
+    const more = countTicks()
+    w2.unmount()
+    expect(def, '默认档应出刻度线').toBeGreaterThan(0)
+    expect(more, `ticks:9 应比默认(${def})出更多刻度线，实际 ${more}`).toBeGreaterThan(def)
+    vi.restoreAllMocks()
+  })
