@@ -9,6 +9,17 @@
 - **新增**：`EbTracker` 状态历史条（状态页 uptime 形态）——`rows` 自旧到新每段一状态（up / degraded / down / maintenance / empty），语义令牌着色，悬浮 title 提示，aria 汇总播报，`statusLabels` 覆盖文案。
 - **新增**：`EbBarList` 排名条列表——排名序号 + 名称 + 占比条 + 数值，条长以最大值为基准，`format` 数值格式化，`showRank` 控制序号列，长名称省略截断。
 
+### @wil-works/evoke-charts — 门面修复与无障碍收尾
+
+- **修复**：堆叠面积图开启平滑后相邻堆叠带之间出现白色楔形缝隙——带间基线回程与上缘走同一条平滑曲线（撤修复回归测试会红）。
+- **修复**：散点图数值 x 模式此前 x 轴按类目均分出刻度、点按数值落位，两者对不上——数值 x 轴现在与 y 轴同一套 nice 取档出刻度与数字标签；类目 labels 模式不变。
+- **修复**：gantt 悬浮命中路径 ReferenceError（chart.vue 漏 import `computeGanttLayout`），渲染正常但 tooltip 永不出现——sankey 同款问题的第二例，由新增的全图型悬浮契约测试抓获。
+- **变更**：画布 `aria-label` 不传 `ariaLabel` 时自动汇总图型名、标题与系列名（前 6 个，超出记「等」）；显式值仍优先。
+- **变更**：`aria-live` 播报区移出 `role="img"` 画布——此前播报区是画布后代，按 ARIA 规范属展示性内容，读屏收不到播报。
+- **变更**：只有键盘巡历图型（折线/面积/柱状/堆叠柱/瀑布/混合/横向条形/bump/河流图/小提琴）画布可聚焦；饼图等其余图型不再出现在 Tab 序列。
+- **弃用**：主入口四个 AI 导出（`generateChartSpec` / `parseDataTable` / `buildChartPrompt` / `lintChartSpec`）标记 @deprecated，2.0 移除，改从 `@wil-works/evoke-charts/ai` 引入。
+- **测试**：全 33 图型悬浮契约（出画、悬浮文本命中数据、换数据与暗色重绘）+ a11y 四则 + 散点 x 轴与堆叠平滑回程回归。
+
 
 ## [charts 1.1.0] — 2026-12-11
 

@@ -43,6 +43,7 @@ export {
   chartOptionsSchema,
   validateOptions,
   // AI 生成引擎（数据 → Spec 合成 / 提示词契约 / 渲染自检）
+  // deprecated（2.0 移除）：主入口不再转出 AI 函数，请改从 '@wil-works/evoke-charts/ai' 引入
   generateChartSpec,
   parseDataTable,
   buildChartPrompt,

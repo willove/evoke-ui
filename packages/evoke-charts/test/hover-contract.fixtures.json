@@ -1,0 +1,1036 @@
+{
+ "line": {
+  "options": {
+   "labels": [
+    "一",
+    "二",
+    "三",
+    "四"
+   ],
+   "series": [
+    {
+     "name": "甲",
+     "data": [
+      12,
+      30,
+      22,
+      41
+     ]
+    },
+    {
+     "name": "乙",
+     "data": [
+      8,
+      19,
+      27,
+      15
+     ]
+    }
+   ]
+  },
+  "texts": [
+   "甲",
+   "乙",
+   "30",
+   "19"
+  ]
+ },
+ "area": {
+  "options": {
+   "type": "area",
+   "labels": [
+    "一",
+    "二",
+    "三",
+    "四"
+   ],
+   "series": [
+    {
+     "name": "甲",
+     "data": [
+      12,
+      30,
+      22,
+      41
+     ]
+    },
+    {
+     "name": "乙",
+     "data": [
+      8,
+      19,
+      27,
+      15
+     ]
+    }
+   ]
+  },
+  "texts": [
+   "甲",
+   "乙",
+   "30",
+   "19"
+  ]
+ },
+ "bar": {
+  "options": {
+   "labels": [
+    "一",
+    "二",
+    "三",
+    "四"
+   ],
+   "series": [
+    {
+     "name": "甲",
+     "data": [
+      12,
+      30,
+      22,
+      41
+     ]
+    }
+   ]
+  },
+  "texts": [
+   "甲",
+   "30"
+  ]
+ },
+ "stacked-bar": {
+  "options": {
+   "type": "stacked-bar",
+   "labels": [
+    "一",
+    "二",
+    "三",
+    "四"
+   ],
+   "series": [
+    {
+     "name": "甲",
+     "data": [
+      12,
+      30,
+      22,
+      41
+     ]
+    },
+    {
+     "name": "乙",
+     "data": [
+      8,
+      19,
+      27,
+      15
+     ]
+    }
+   ]
+  },
+  "texts": [
+   "甲",
+   "乙",
+   "30",
+   "19"
+  ]
+ },
+ "horizontal-bar": {
+  "options": {
+   "type": "horizontal-bar",
+   "labels": [
+    "一",
+    "二",
+    "三",
+    "四"
+   ],
+   "series": [
+    {
+     "name": "甲",
+     "data": [
+      12,
+      30,
+      22,
+      41
+     ]
+    }
+   ]
+  },
+  "texts": [
+   "甲",
+   "30"
+  ]
+ },
+ "pie": {
+  "options": {
+   "pieData": [
+    {
+     "name": "甲",
+     "value": 50
+    },
+    {
+     "name": "乙",
+     "value": 30
+    },
+    {
+     "name": "丙",
+     "value": 20
+    }
+   ]
+  },
+  "texts": [
+   "甲",
+   "乙",
+   "丙",
+   "50",
+   "30",
+   "20"
+  ]
+ },
+ "doughnut": {
+  "options": {
+   "type": "doughnut",
+   "pieData": [
+    {
+     "name": "甲",
+     "value": 50
+    },
+    {
+     "name": "乙",
+     "value": 30
+    },
+    {
+     "name": "丙",
+     "value": 20
+    }
+   ],
+   "innerRadius": 0.55
+  },
+  "texts": [
+   "甲",
+   "乙",
+   "丙",
+   "50",
+   "30",
+   "20"
+  ]
+ },
+ "rose": {
+  "options": {
+   "type": "rose",
+   "pieData": [
+    {
+     "name": "甲",
+     "value": 50
+    },
+    {
+     "name": "乙",
+     "value": 30
+    },
+    {
+     "name": "丙",
+     "value": 20
+    }
+   ]
+  },
+  "texts": [
+   "甲",
+   "乙",
+   "丙",
+   "50",
+   "30",
+   "20"
+  ]
+ },
+ "radar": {
+  "options": {
+   "radarIndicators": [
+    {
+     "name": "速度",
+     "max": 100
+    },
+    {
+     "name": "力量",
+     "max": 100
+    },
+    {
+     "name": "耐力",
+     "max": 100
+    }
+   ],
+   "radarSeries": [
+    {
+     "name": "选手甲",
+     "data": [
+      80,
+      60,
+      70
+     ]
+    }
+   ]
+  },
+  "texts": [
+   "选手甲",
+   "80",
+   "速度",
+   "力量",
+   "耐力"
+  ]
+ },
+ "scatter": {
+  "options": {
+   "scatterData": [
+    {
+     "x": 12,
+     "y": 32,
+     "group": "甲"
+    },
+    {
+     "x": 30,
+     "y": 58,
+     "group": "甲"
+    },
+    {
+     "x": 55,
+     "y": 71,
+     "group": "乙"
+    },
+    {
+     "x": 78,
+     "y": 44,
+     "group": "乙"
+    }
+   ]
+  },
+  "texts": [
+   "甲",
+   "乙",
+   "58",
+   "71"
+  ]
+ },
+ "scatter-matrix": {
+  "options": {
+   "type": "scatter-matrix",
+   "matrixFields": [
+    "面积",
+    "总价"
+   ],
+   "matrixData": [
+    {
+     "面积": 58,
+     "总价": 305
+    },
+    {
+     "面积": 76,
+     "总价": 420
+    },
+    {
+     "面积": 92,
+     "总价": 540
+    }
+   ]
+  },
+  "texts": [
+   "305",
+   "420",
+   "540"
+  ]
+ },
+ "funnel": {
+  "options": {
+   "funnelData": [
+    {
+     "label": "访问",
+     "value": 1000
+    },
+    {
+     "label": "注册",
+     "value": 620
+    },
+    {
+     "label": "付费",
+     "value": 300
+    }
+   ]
+  },
+  "texts": [
+   "访问",
+   "注册",
+   "付费",
+   "1000",
+   "620",
+   "300"
+  ]
+ },
+ "gauge": {
+  "options": {
+   "gauge": {
+    "value": 68,
+    "min": 0,
+    "max": 100,
+    "unit": "%"
+   },
+   "legend": {
+    "show": false
+   }
+  },
+  "texts": [
+   "68",
+   "%"
+  ]
+ },
+ "heatmap": {
+  "options": {
+   "heatmapData": [
+    {
+     "x": "周一",
+     "y": "上午",
+     "value": 5
+    },
+    {
+     "x": "周二",
+     "y": "下午",
+     "value": 8
+    },
+    {
+     "x": "周三",
+     "y": "上午",
+     "value": 6
+    }
+   ]
+  },
+  "texts": [
+   "5",
+   "8",
+   "6",
+   "上午",
+   "下午"
+  ]
+ },
+ "calendar-heatmap": {
+  "options": {
+   "calendarData": [
+    {
+     "date": "2026-12-01",
+     "value": 3
+    },
+    {
+     "date": "2026-12-02",
+     "value": 7
+    },
+    {
+     "date": "2026-12-03",
+     "value": 5
+    }
+   ]
+  },
+  "texts": [
+   "3",
+   "7",
+   "5"
+  ]
+ },
+ "candle": {
+  "options": {
+   "candleData": [
+    {
+     "label": "一",
+     "open": 120,
+     "close": 132,
+     "high": 136,
+     "low": 118
+    },
+    {
+     "label": "二",
+     "open": 132,
+     "close": 128,
+     "high": 140,
+     "low": 124
+    },
+    {
+     "label": "三",
+     "open": 128,
+     "close": 145,
+     "high": 148,
+     "low": 126
+    }
+   ]
+  },
+  "texts": [
+   "一",
+   "二",
+   "三",
+   "132",
+   "128"
+  ]
+ },
+ "bin": {
+  "options": {
+   "series": [
+    {
+     "name": "样本",
+     "data": [
+      3,
+      8,
+      12,
+      5,
+      9,
+      14,
+      7,
+      2,
+      11,
+      6
+     ]
+    }
+   ],
+   "binConfig": {
+    "binCount": 4
+   }
+  },
+  "texts": [
+   "样本",
+   "8",
+   "12"
+  ]
+ },
+ "bullet": {
+  "options": {
+   "bulletData": [
+    {
+     "name": "营收",
+     "value": 270,
+     "target": 300,
+     "ranges": [
+      {
+       "from": 0,
+       "to": 200
+      },
+      {
+       "from": 200,
+       "to": 350
+      }
+     ]
+    }
+   ]
+  },
+  "texts": [
+   "营收",
+   "270",
+   "300"
+  ]
+ },
+ "treemap": {
+  "options": {
+   "treemapData": [
+    {
+     "name": "人力",
+     "children": [
+      {
+       "name": "研发",
+       "value": 420
+      },
+      {
+       "name": "运营",
+       "value": 180
+      }
+     ]
+    },
+    {
+     "name": "渠道",
+     "children": [
+      {
+       "name": "广告",
+       "value": 260
+      },
+      {
+       "name": "活动",
+       "value": 140
+      }
+     ]
+    }
+   ]
+  },
+  "texts": [
+   "研发",
+   "运营",
+   "广告",
+   "活动",
+   "420",
+   "180",
+   "260",
+   "140"
+  ]
+ },
+ "sparkline": {
+  "options": {
+   "type": "sparkline",
+   "labels": [
+    "一",
+    "二",
+    "三",
+    "四"
+   ],
+   "series": [
+    {
+     "name": "甲",
+     "data": [
+      12,
+      30,
+      22,
+      41
+     ]
+    }
+   ],
+   "legend": {
+    "show": false
+   }
+  },
+  "texts": [
+   "30",
+   "22"
+  ]
+ },
+ "waterfall": {
+  "options": {
+   "labels": [
+    "一",
+    "二",
+    "三",
+    "累计"
+   ],
+   "series": [
+    {
+     "name": "损益",
+     "data": [
+      100,
+      -30,
+      50,
+      120
+     ]
+    }
+   ],
+   "waterfall": {
+    "totalIndices": [
+     3
+    ]
+   }
+  },
+  "texts": [
+   "损益",
+   "100",
+   "-30",
+   "50"
+  ]
+ },
+ "boxplot": {
+  "options": {
+   "boxData": [
+    {
+     "label": "接口A",
+     "min": 20,
+     "q1": 45,
+     "median": 60,
+     "q3": 85,
+     "max": 140
+    },
+    {
+     "label": "接口B",
+     "min": 35,
+     "q1": 60,
+     "median": 78,
+     "q3": 110,
+     "max": 190
+    }
+   ]
+  },
+  "texts": [
+   "接口A",
+   "接口B",
+   "60",
+   "78"
+  ]
+ },
+ "sunburst": {
+  "options": {
+   "sunburstData": [
+    {
+     "name": "平台",
+     "children": [
+      {
+       "name": "基础",
+       "value": 180
+      },
+      {
+       "name": "数据",
+       "value": 210
+      }
+     ]
+    },
+    {
+     "name": "应用",
+     "value": 150
+    }
+   ]
+  },
+  "texts": [
+   "平台",
+   "基础",
+   "数据",
+   "应用",
+   "180",
+   "210"
+  ]
+ },
+ "mixed": {
+  "options": {
+   "type": "mixed",
+   "labels": [
+    "一",
+    "二",
+    "三"
+   ],
+   "series": [
+    {
+     "name": "营收",
+     "data": [
+      120,
+      150,
+      130
+     ],
+     "chartType": "bar"
+    },
+    {
+     "name": "增长率",
+     "data": [
+      12,
+      25,
+      -8
+     ],
+     "chartType": "line"
+    }
+   ],
+   "yAxisRight": {
+    "show": true
+   }
+  },
+  "texts": [
+   "营收",
+   "增长率",
+   "120",
+   "12"
+  ]
+ },
+ "sankey": {
+  "options": {
+   "sankeyData": {
+    "nodes": [
+     {
+      "name": "访问"
+     },
+     {
+      "name": "注册"
+     },
+     {
+      "name": "流失"
+     }
+    ],
+    "links": [
+     {
+      "source": "访问",
+      "target": "注册",
+      "value": 800
+     },
+     {
+      "source": "访问",
+      "target": "流失",
+      "value": 200
+     }
+    ]
+   }
+  },
+  "texts": [
+   "访问",
+   "注册",
+   "流失",
+   "800",
+   "200"
+  ]
+ },
+ "venn": {
+  "options": {
+   "vennData": [
+    {
+     "name": "会员",
+     "value": 86
+    },
+    {
+     "name": "社群",
+     "value": 62
+    },
+    {
+     "sets": [
+      "会员",
+      "社群"
+     ],
+     "value": 28
+    }
+   ]
+  },
+  "texts": [
+   "会员",
+   "社群",
+   "86",
+   "62",
+   "28"
+  ]
+ },
+ "chord": {
+  "options": {
+   "chordData": {
+    "nodes": [
+     {
+      "name": "研发"
+     },
+     {
+      "name": "设计"
+     },
+     {
+      "name": "产品"
+     }
+    ],
+    "links": [
+     {
+      "source": "研发",
+      "target": "设计",
+      "value": 40
+     },
+     {
+      "source": "设计",
+      "target": "产品",
+      "value": 25
+     }
+    ]
+   }
+  },
+  "texts": [
+   "研发",
+   "设计",
+   "产品",
+   "40",
+   "25"
+  ]
+ },
+ "arc": {
+  "options": {
+   "arcData": {
+    "nodes": [
+     {
+      "name": "网关"
+     },
+     {
+      "name": "订单"
+     },
+     {
+      "name": "支付"
+     }
+    ],
+    "links": [
+     {
+      "source": "网关",
+      "target": "订单",
+      "value": 40
+     },
+     {
+      "source": "订单",
+      "target": "支付",
+      "value": 25
+     }
+    ]
+   }
+  },
+  "texts": [
+   "网关",
+   "订单",
+   "支付",
+   "40",
+   "25"
+  ]
+ },
+ "arc-circular": {
+  "options": {
+   "arcCircular": true,
+   "arcData": {
+    "nodes": [
+     {
+      "name": "网关"
+     },
+     {
+      "name": "订单"
+     },
+     {
+      "name": "支付"
+     }
+    ],
+    "links": [
+     {
+      "source": "网关",
+      "target": "订单",
+      "value": 40
+     },
+     {
+      "source": "订单",
+      "target": "支付",
+      "value": 25
+     }
+    ]
+   }
+  },
+  "texts": [
+   "网关",
+   "订单",
+   "支付",
+   "40",
+   "25"
+  ]
+ },
+ "gantt": {
+  "options": {
+   "ganttData": [
+    {
+     "name": "需求",
+     "start": "2026-01-06",
+     "end": "2026-01-20",
+     "progress": 1
+    },
+    {
+     "name": "开发",
+     "start": "2026-01-15",
+     "end": "2026-02-14",
+     "progress": 0.6
+    }
+   ]
+  },
+  "texts": [
+   "需求",
+   "开发"
+  ]
+ },
+ "bump": {
+  "options": {
+   "type": "bump",
+   "labels": [
+    "一季度",
+    "二季度",
+    "三季度"
+   ],
+   "series": [
+    {
+     "name": "甲",
+     "data": [
+      3,
+      1,
+      2
+     ]
+    },
+    {
+     "name": "乙",
+     "data": [
+      1,
+      2,
+      3
+     ]
+    },
+    {
+     "name": "丙",
+     "data": [
+      2,
+      3,
+      1
+     ]
+    }
+   ]
+  },
+  "texts": [
+   "甲",
+   "乙",
+   "丙"
+  ]
+ },
+ "streamgraph": {
+  "options": {
+   "type": "streamgraph",
+   "labels": [
+    "一",
+    "二",
+    "三",
+    "四"
+   ],
+   "series": [
+    {
+     "name": "甲",
+     "data": [
+      3,
+      5,
+      4,
+      6
+     ]
+    },
+    {
+     "name": "乙",
+     "data": [
+      5,
+      4,
+      6,
+      3
+     ]
+    },
+    {
+     "name": "丙",
+     "data": [
+      2,
+      3,
+      2,
+      4
+     ]
+    }
+   ]
+  },
+  "texts": [
+   "甲",
+   "乙",
+   "丙"
+  ]
+ },
+ "violin": {
+  "options": {
+   "violinData": [
+    {
+     "label": "A",
+     "values": [
+      10,
+      20,
+      30,
+      40,
+      50
+     ]
+    },
+    {
+     "label": "B",
+     "values": [
+      15,
+      25,
+      35,
+      45,
+      55
+     ]
+    }
+   ]
+  },
+  "texts": [
+   "A",
+   "B",
+   "30",
+   "40"
+  ]
+ }
+}

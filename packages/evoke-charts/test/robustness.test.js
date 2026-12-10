@@ -405,6 +405,70 @@ describe('bin 直方图大样本不展开数组', () => {
   })
 })
 
+describe('平滑堆叠面积基线回程（回归——逐点直线留白）', () => {
+    const OPTS = () => ({
+      type: 'area',
+      animation: { enabled: false },
+      smooth: true,
+      labels: ['一', '二', '三', '四'],
+      series: [
+        { name: 'A', data: [4, 1, 5, 2] },
+        { name: 'B', data: [2, 3, 1, 4] },
+      ],
+      stackAreas: true,
+    })
+    it('叠在真基线上的带：回程复用平滑插值（lineTo 后接 bezier）', async () => {
+      const log = []
+      const fns = new Map()
+      const orderedCtx = new Proxy({
+        measureText: () => ({ width: 10 }),
+        createLinearGradient: () => ({ addColorStop: () => {} }),
+        createRadialGradient: () => ({ addColorStop: () => {} }),
+      }, {
+        get(obj, prop) {
+          if (prop in obj) return obj[prop]
+          if (!fns.has(prop)) {
+            fns.set(prop, vi.fn((...args) => { log.push([prop, args[0], args[1]]) }))
+          }
+          return fns.get(prop)
+        },
+      })
+      vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(orderedCtx)
+      const wrapper = mount(EvChart, { props: { options: OPTS() }, attachTo: document.body })
+      await nextTick()
+      await flushRender()
+      // 只认 moveTo→closePath 填充组。修复态：叠在真基线上的带回程 = lineTo 后接 bezier 链
+      // （基线与上缘同一条单调三次插值）。底层带基线是平地（单直线，合法）；
+      // 描边路径无 closePath，其贝塞尔链不参与分组。回归态（逐点 lineTo）全图无该相邻。
+      let cur = []
+      let smoothFills = 0
+      let returnSmoothed = false
+      const finish = () => {
+        if (cur.length <= 2) { cur = []; return }
+        const closeIdx = cur.findIndex(([op]) => op === 'closePath')
+        if (closeIdx === -1) { cur = []; return }
+        const firstBezier = cur.findIndex(([op]) => op === 'bezierCurveTo')
+        if (firstBezier !== -1) {
+          smoothFills++
+          for (let k = firstBezier + 1; k < closeIdx - 1; k++) {
+            if (cur[k][0] === 'lineTo' && cur[k + 1][0] === 'bezierCurveTo') { returnSmoothed = true; break }
+          }
+        }
+        cur = []
+      }
+      for (const [op, a, b] of log) {
+        if (op === 'moveTo') finish()
+        cur.push([op, a, b])
+        if (op === 'closePath') finish()
+      }
+      expect(smoothFills, '平滑堆叠面积应有带 bezier 的填充组').toBeGreaterThan(0)
+      expect(returnSmoothed, '叠在真基线上的带：回程应复用平滑插值（lineTo 后接 bezier），逐点 lineTo 即带间留白回归').toBe(true)
+      vi.restoreAllMocks()
+      wrapper.unmount()
+    })
+  })
+
+
 describe('堆叠面积 null 断段基线', () => {
   // B 系列前置 null：段首原始索引是 1（不是 0），基线应为 A[1]
   const OPTS = () => ({
@@ -578,7 +642,7 @@ describe('键盘巡历（DESIGN §13.7 期 1–2）', () => {
     series: [{ name: '销量', data: [10, 40, 25, 60] }],
   })
   const press = (wrapper, key) => {
-    wrapper.find('.ev-chart').element.dispatchEvent(
+    wrapper.find('canvas').element.dispatchEvent(
       new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true })
     )
   }
@@ -587,7 +651,7 @@ describe('键盘巡历（DESIGN §13.7 期 1–2）', () => {
     const wrapper = mount(EvChart, { props: { options: BAR_OPTIONS() }, attachTo: document.body })
     await nextTick()
     await flushRender()
-    expect(wrapper.find('.ev-chart').attributes('tabindex')).toBe('0')
+    expect(wrapper.find('canvas').attributes('tabindex')).toBe('0')
     press(wrapper, 'ArrowRight')
     await flushRender()
     const tip = wrapper.find('.ev-chart__tooltip')
@@ -646,7 +710,7 @@ describe('键盘巡历（DESIGN §13.7 期 1–2）', () => {
     press(wrapper, 'ArrowRight')
     await flushRender()
     expect(wrapper.find('.ev-chart__tooltip').exists()).toBe(true)
-    wrapper.find('.ev-chart').element.dispatchEvent(new Event('focusout', { bubbles: false }))
+    wrapper.find('canvas').element.dispatchEvent(new Event('focusout', { bubbles: false }))
     await flushRender()
     expect(wrapper.find('.ev-chart__tooltip').exists()).toBe(false)
     wrapper.unmount()

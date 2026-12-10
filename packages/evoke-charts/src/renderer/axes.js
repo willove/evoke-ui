@@ -142,11 +142,15 @@ function renderYAxis(ctx, side = "left", dataRange) {
   canvasCtx.restore();
   return { min: actualMin, max: actualMax, tickValues };
 }
-function renderXAxis(ctx, centerAlign = false) {
+function renderXAxis(ctx, centerAlign = false, axisOpts = {}) {
   const { ctx: canvasCtx, theme, plotArea, options } = ctx;
   const xAxisConfig = options.xAxis || {};
   const labels = options.labels || [];
   if (xAxisConfig.show === false) return;
+  if (axisOpts.scatterScale) {
+    renderNumericXAxis(ctx, axisOpts.scatterScale);
+    return;
+  }
   if (xAxisConfig.type === "time") {
     renderTimeXAxis(ctx);
     return;
@@ -200,6 +204,41 @@ function renderXAxis(ctx, centerAlign = false) {
       const drawX = Math.min(Math.max(x, minX), maxX);
       canvasCtx.fillText(displayLabel, drawX, plotArea.y + plotArea.height + 10);
     }
+  });
+  drawAxisLine(
+    canvasCtx,
+    xAxisConfig,
+    theme,
+    plotArea.x,
+    plotArea.y + plotArea.height,
+    plotArea.x + plotArea.width,
+    plotArea.y + plotArea.height
+  );
+  if (xAxisConfig.title) {
+    canvasCtx.font = "13px Inter, sans-serif";
+    canvasCtx.fillStyle = theme.textColor;
+    canvasCtx.fillText(xAxisConfig.title, plotArea.x + plotArea.width / 2, plotArea.y + plotArea.height + 35);
+  }
+  canvasCtx.restore();
+}
+function renderNumericXAxis(ctx, scale) {
+  // 数值 x 轴（scatterData 模式）：与 y 轴同一套 nice 取档/数字格式（DESIGN §3.9），
+  // 刻度一律经散点 x 标度映射，保证与点的落位同一口径
+  const { ctx: canvasCtx, theme, plotArea, options } = ctx;
+  const xAxisConfig = options.xAxis || {};
+  canvasCtx.save();
+  canvasCtx.fillStyle = theme.textColorSecondary;
+  canvasCtx.font = "12px Inter, sans-serif";
+  canvasCtx.textAlign = "center";
+  canvasCtx.textBaseline = "top";
+  const { min, max, tickValues } = resolveTickExtendedRange(scale.xMin, scale.xMax, 5);
+  tickValues.forEach((tick) => {
+    const x = scale.toX(tick);
+    drawAxisTick(canvasCtx, xAxisConfig, theme, x, plotArea.y + plotArea.height, 0, 1);
+    const label = xAxisConfig.formatter
+      ? xAxisConfig.formatter(tick)
+      : Number.isInteger(tick) ? tick.toString() : parseFloat(tick.toFixed(6)).toString();
+    canvasCtx.fillText(String(label), x, plotArea.y + plotArea.height + 10);
   });
   drawAxisLine(
     canvasCtx,

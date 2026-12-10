@@ -27,6 +27,9 @@ export default defineConfig({
         globals: {
           vue: 'Vue',
         },
+        // 共享块中性命名：共享块大头是渲染器（lint.js 引入整个 renderer 所致），
+        // 默认按首模块命名会出现 ai-*.js 字样，误导消费方以为背了 AI 引擎
+        chunkFileNames: 'shared-[hash].js',
         assetFileNames: (assetInfo) =>
           assetInfo.names?.[0]?.endsWith('.css') ? 'evoke-charts.css' : assetInfo.names[0],
       },

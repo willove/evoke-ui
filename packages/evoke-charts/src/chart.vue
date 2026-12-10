@@ -3,16 +3,16 @@
     ref="containerRef"
     class="ev-chart"
     :style="[containerStyle, { cursor: cursorStyle }]"
-    role="img"
-    :tabindex="isEmpty || internalError ? -1 : 0"
-    :aria-label="props.options.ariaLabel || ariaLabelText"
-    @keydown="handleChartKeydown"
-    @focusout="handleFocusOut"
   >
     <canvas
       v-if="!isEmpty && !internalError"
       ref="canvasRef"
       class="ev-chart__canvas"
+      role="img"
+      :tabindex="canvasFocusable ? 0 : -1"
+      :aria-label="props.options.ariaLabel || ariaLabelText"
+      @keydown="handleChartKeydown"
+      @focusout="handleFocusOut"
       :style="canvasStyle"
       @pointerdown="handlePointerDown"
       @pointermove="handlePointerMove"
@@ -116,6 +116,7 @@ import {
   chordHitTest,
   arcHitTest,
   ganttHitTest,
+  computeGanttLayout,
   boxplotHitTest,
   computeBoxplotGeometry,
   computeFacetGrids,
@@ -164,10 +165,34 @@ const i18n = computed(() => ({
   ...props.options?.i18n || {}
 }));
 const emptyTextI18n = computed(() => props.options?.emptyText || i18n.value.noData || "\u6682\u65E0\u6570\u636E");
+const TYPE_LABELS = { line: "折线图", area: "面积图", bar: "柱状图", "stacked-bar": "堆叠柱状图", "horizontal-bar": "条形图", pie: "饼图", doughnut: "环形图", rose: "玫瑰图", radar: "雷达图", scatter: "散点图", "scatter-matrix": "散点矩阵", funnel: "漏斗图", gauge: "仪表盘", heatmap: "热力图", "calendar-heatmap": "日历热力图", candle: "K 线图", bin: "直方图", bullet: "子弹图", treemap: "矩形树图", sparkline: "迷你趋势图", waterfall: "瀑布图", boxplot: "箱线图", sunburst: "旭日图", mixed: "混合双轴图", sankey: "桑基图", venn: "韦恩图", chord: "弦图", arc: "弧长连接图", gantt: "甘特图", bump: "排名变化图", streamgraph: "河流图", violin: "小提琴图" };
+const NAME_KEYS = ["series", "pieData", "funnelData", "vennData", "bulletData", "treemapData", "boxData", "sunburstData", "radarSeries", "ganttData", "scatterData", "heatmapData", "calendarData", "candleData", "matrixData", "chordData", "arcData", "violinData"];
+function collectAltNames(o, acc) {
+  NAME_KEYS.forEach((key) => {
+    const rows = o[key];
+    if (!Array.isArray(rows)) return;
+    rows.forEach((row) => {
+      const n = row && (row.name || row.label);
+      if (n) acc.add(String(n));
+      if (row && Array.isArray(row.sets)) row.sets.forEach((s) => acc.add(String(s)));
+    });
+  });
+  if (Array.isArray(o.radarIndicators)) o.radarIndicators.forEach((r) => r && r.name && acc.add(String(r.name)));
+  (o.labels || []).forEach((l) => l != null && acc.add(String(l)));
+}
 const ariaLabelText = computed(() => {
   if (props.options?.ariaLabel) return props.options.ariaLabel;
-  return `${props.options?.type || "chart"}-${props.options?.title || "chart"}`;
+  const o = props.options || {};
+  const typeLabel = TYPE_LABELS[o.type] || "图表";
+  const title = o.title ? `《${o.title}》` : "";
+  const names = new Set();
+  collectAltNames(o, names);
+  const nameList = [...names].slice(0, 6).join("、");
+  const namePart = nameList ? `，包含 ${nameList}${names.size > 6 ? " 等" : ""}` : "";
+  return `${typeLabel}${title}${namePart}`;
 });
+/** 只有具备键盘巡历的图型才可聚焦（tabindex=0）——聚焦后按键无反应比不可聚焦更伤 */
+const canvasFocusable = computed(() => !isEmpty.value && !internalError.value && KEYNAV_TYPES.has(props.options.type));
 const ariaLiveText = ref("");
 const isEmpty = computed(() => {
   if (props.options.loading) return false;
@@ -2676,8 +2701,9 @@ defineExpose({
   background: var(--ev-bg-color, #ffffff);
 }
 
-/* 键盘可达（DESIGN §13.7 期 1）：容器可聚焦，焦点环贴内缘不裁切 */
-.ev-chart:focus-visible {
+/* 键盘可达（DESIGN §13.7 期 1）：画布可聚焦，焦点环贴内缘不裁切。
+   aria-live 区在画布（role=img）之外，读屏软件才可能播报其内容 */
+.ev-chart__canvas:focus-visible {
   outline: 2px solid var(--ev-color-primary, #175dff);
   outline-offset: -2px;
 }

@@ -39,7 +39,7 @@ EvChart 全部能力的字段与方法速查。示例与场景见左侧其余章
   { name: 'scenes', desc: '编排时间轴：{ autoplay, loop, items }，每幕 { patch, duration, hold }——patch 为该幕 options 浅合并补丁（顶层键替换），duration 为该幕过渡时长 ms（覆盖全局动画），hold 为过渡后额外停留；autoplay 自动推进、loop 到尾幕回卷；初始停在第一幕（index 0）', type: 'object', default: '—' },
   { name: 'layers', desc: '图层逃逸口：[{ at, draw }]，at 为 back（数据层之下）/ after-series（系列之后、注解之前）/ front（注解之上、图例之前，默认）；draw(ctx, renderCtx) 拿到画布上下文与 { plotArea, theme, options, progress }，可画任意自定义内容', type: 'array', default: '—' },
   { name: 'connectGroup', desc: '联动分组名，同组图表图例与缩放联动', type: 'string', default: '—' },
-  { name: 'emptyText / ariaLabel', desc: '空数据文案 / 无障碍标签', type: 'string', default: '暂无数据' },
+  { name: 'emptyText / ariaLabel', desc: '空数据文案 / 无障碍标签；不传 ariaLabel 时自动汇总图型名、标题与系列名（截取前 6 个）', type: 'string', default: '暂无数据' },
 ]" />
 
 ## Options 按类型数据字段

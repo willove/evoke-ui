@@ -190,12 +190,14 @@ function renderLineChart(ctx, yRange, side = "left") {
         canvasCtx.lineTo(seg[0][0], seg[0][1]);
         tracePath(seg, (c, p) => c.lineTo(p[0], p[1]));
         if (isStackedArea && filteredIndex > 0) {
-          for (let i = seg.length - 1; i >= 0; i--) {
+          // 基线回程与上缘同规：构出基线点列后反向过同一条单调三次插值（DESIGN §2.3）——
+          // 逐点 lineTo 会在平滑时与上缘曲线错位，相邻带间留白
+          const basePts = seg.map((p, i) => {
             const di = idxs[i];
             const baseVal = stackedSeries.slice(0, filteredIndex).reduce((sum, s) => sum + (s.data[di] || 0), 0);
-            const by = plotArea.y + plotArea.height - (baseVal - yRange.min) * progress / (yRange.max - yRange.min) * plotArea.height;
-            canvasCtx.lineTo(seg[i][0], by);
-          }
+            return [p[0], plotArea.y + plotArea.height - (baseVal - yRange.min) * progress / (yRange.max - yRange.min) * plotArea.height];
+          });
+          tracePath(basePts.slice().reverse(), (c, p) => c.lineTo(p[0], p[1]));
         } else {
           canvasCtx.lineTo(seg[seg.length - 1][0], plotArea.y + plotArea.height);
         }
