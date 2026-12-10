@@ -65,7 +65,7 @@
               <span>基础与业务组件</span>
             </div>
             <div class="ng-metric">
-              <strong>29</strong>
+              <strong>32</strong>
               <span>Canvas 图表类型</span>
             </div>
             <div class="ng-metric">

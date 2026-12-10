@@ -2,7 +2,14 @@
 
 本库遵循 [Semantic Versioning](https://semver.org/)。
 
-## [charts 1.0.0] — 2026-12-10
+## [business-ui 1.1.0 / charts 1.0.0] — 2026-12-10
+
+### @wil-works/evoke-business-ui@1.1.0 — 图表 NG 档接线（令牌 / 悬浮面板 / 配方）
+
+- **新增**：数据图形令牌扩到 8 槽（明暗双色），`--ev-color-series-1..8` 经 `:where(html:not(.eb-old-theme))` 绑定 NG 色系对应槽位；默认外观下图表配色以色系为准，运行时换主色不再牵动图表（换配色走 `palette` / `setSeriesPalette`）。`chart-3` 槽位由蓝改青（`#11a4bc`）。
+- **新增**：图表悬浮面板按 NG 规格接管——`ec-tooltip` 钩子类（图表库 1.0.0 提供）在宿主侧覆盖透明描边、面板圆角与投影（`.ec-tooltip.ec-tooltip`）。
+- **新增**：机器契约 33→35 组件（`statistic` / `progress` 登记），`EbChart` tokens 对齐 8 槽；`ng/recipes/` 新增看板配方四则（`kpi-card` / `ranking` / `progress-ring` / `trend-widget`）。
+- **测试**：`ng-chart.test.js` 把守 8 槽与色系 registry 等值、`:where` 选择器精度、api.md tooltip 覆盖规则。
 
 ### @wil-works/evoke-charts — NG 档（批 1–11）
 - **新增**：内置色系 `ng`（明暗各 8 槽，Evoke Business UI 1.0 默认外观配套）与三维色带 `ng`；三维取色改为随暗色模式取对色系套（此前暗色下取到浅色套）。

@@ -48,7 +48,10 @@ describe('NG contract — 注册表与配方', () => {
   it('注册表与配方文档包含关键契约', () => {
     const contract = loadContract()
     const registryDoc = renderRegistryMarkdown(contract.registry)
-    const recipeDoc = renderRecipeMarkdown(contract.recipes[0], contract.registry)
+    // recipes 数组按目录名字母序读入，配方越加越多，[0] 不再是订单审批——按 id 取
+    const orderApproval = contract.recipes.find((r) => r.id === 'order-approval')
+    expect(orderApproval, 'ng/recipes/ 里应有 order-approval.json').toBeTruthy()
+    const recipeDoc = renderRecipeMarkdown(orderApproval, contract.registry)
     expect(registryDoc).toContain('EbDataWorkspace')
     expect(registryDoc).toContain('--eb-ng-inspector-w')
     expect(recipeDoc).toContain('订单审批工作台')

@@ -20,10 +20,23 @@ evoke-business-ui 的版本演进，最新在上。完整的变更明细（含�
 <script setup>
 const releases = [
   {
+    version: 'v1.1.0',
+    date: '2026-12-10',
+    title: '图表 NG 档接线：数据图形 8 槽令牌、悬浮面板接管与看板配方',
+    latest: true,
+    bullets: [
+      '数据图形令牌扩到 8 槽（明暗双色）：--ev-color-series-1..8 经 :where(html:not(.eb-old-theme)) 绑定 NG 色系对应槽位，默认外观下图表配色以色系为准，运行时换主色不再牵动图表',
+      'chart-3 槽位由蓝改青（#11a4bc），与图表库色系 registry 做等值测试把守',
+      '图表悬浮面板按 NG 规格接管：透明描边、面板圆角与投影（.ec-tooltip.ec-tooltip 覆盖）',
+      '机器契约 33→35 组件：statistic 与 progress 登记；EbChart tokens 对齐 8 槽',
+      '新增看板配方四则：kpi-card / ranking / progress-ring / trend-widget（ng/recipes/），图表案例站配套 widgets 演示页',
+    ],
+  },
+  {
     version: 'v1.0.0',
     date: '2026-12-09',
     title: 'v1.0 正式版：NG 外观成为默认主题，原版降级为 old',
-    latest: true,
+
     bullets: [
       'NG 设计体系转正为 1.0 默认外观：引入 @wil-works/evoke-business-ui/styles 即生效，石墨黑主按钮、靛蓝强调色、收紧的圆角与描边层级、明暗双色覆盖全部组件；如需保留 0.x 旧版外观，在 <html> 添加 eb-old-theme 类即可完整退回',
       '新增六个中后台组合骨架组件：EbAppShell、EbDataWorkspace、EbInspector、EbWidget、EbBoard、EbBoardCard，支持窄屏自动折行、停靠上下文面板、可选叠纸外观（setStacked）与机器可读组件契约',
