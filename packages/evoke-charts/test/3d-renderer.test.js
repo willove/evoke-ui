@@ -263,6 +263,29 @@ describe('render3d 管线', () => {
     expect(result.pickAt(10, 10)).toBe(null)
   })
 
+  it('漏斗图：层名标注的投影 y 明显分层（回归——曾漏 z 映射，整摞盘压在盒底）', () => {
+    const ctx = stubCtx()
+    const result = render3d(fakeCanvas(ctx), renderParams({
+      options: {
+        type: 'funnel3d',
+        funnelData: [
+          { name: '浏览', value: 5000 },
+          { name: '加购', value: 2400 },
+          { name: '下单', value: 1200 },
+          { name: '支付', value: 800 },
+        ],
+      },
+    }))
+    const names = ['浏览', '加购', '下单', '支付']
+    const labels = result.projected.items.filter((i) => i.kind === 'text' && names.includes(i.text))
+    expect(labels.length, '四层层名都应出画').toBe(4)
+    const ys = labels.map((i) => i.screen.y)
+    // 映射后层间距约为漏映射时的 2 倍（实测 40px vs ~19px）；漏映射时挤在盒底 40%
+    expect(Math.max(...ys) - Math.min(...ys), '层名 y 跨度应明显（> 32px）').toBeGreaterThan(32)
+    const byName = names.map((n) => labels.find((i) => i.text === n).screen.y)
+    expect([...byName].sort((a, b) => a - b), '层名应自上而下按层序排布').toEqual(byName)
+  })
+
   it('进度动画：progress=0 时柱体压扁为贴地薄片', () => {
     const ctx = stubCtx()
     const full = render3d(fakeCanvas(ctx), renderParams())

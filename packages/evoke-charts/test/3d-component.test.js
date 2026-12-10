@@ -120,6 +120,33 @@ describe('EvChart3d 挂载与四态', () => {
     wrapper.unmount()
   })
 
+  it('funnel3d：funnelData 有正值不算空（回归——曾漏分支误判暂无数据）', async () => {
+    const wrapper = await mountChart({
+      type: 'funnel3d',
+      funnelData: [
+        { name: '浏览', value: 5000 },
+        { name: '加购', value: 2400 },
+      ],
+      animation: { enabled: false },
+    })
+    expect(wrapper.find('.ev-chart3d__empty').exists()).toBe(false)
+    expect(wrapper.find('canvas').exists()).toBe(true)
+    wrapper.unmount()
+  })
+
+  it('funnel3d：funnelData 全零值判空', async () => {
+    const wrapper = await mountChart({
+      type: 'funnel3d',
+      funnelData: [
+        { name: '浏览', value: 0 },
+        { name: '加购', value: -5 },
+      ],
+      animation: { enabled: false },
+    })
+    expect(wrapper.find('.ev-chart3d__empty').exists()).toBe(true)
+    wrapper.unmount()
+  })
+
   it('加载态：显示骨架且不判空', async () => {
     const wrapper = await mountChart({ type: 'bar3d', labels: [], series: [], loading: true, animation: { enabled: false } })
     expect(wrapper.find('.ev-chart3d__loading').exists()).toBe(true)

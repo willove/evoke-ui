@@ -57,6 +57,10 @@ export function buildFunnel3dScene(rc) {
   )
   buildAxes3d(scene, frame, rc)
 
+  // 圆盘/侧壁/层名的 z 一律过标架（与 bar3d 同一规矩：先 map 再叠动画进度）。
+  // 曾漏映射：整摞盘压在世界盒下方 40%，层间距小于半径，视觉上塌成一团。
+  const zMap = (v) => frame.z.scale.map(v)
+
   // 颜色：一色到底，按层序向背景方向提亮
   const baseColor = funnelCfg.color || theme.colors[0]
   function layerColor(index) {
@@ -83,7 +87,7 @@ export function buildFunnel3dScene(rc) {
     const segments = 48
 
     // 上圆盘
-    addFace(scene, arcPoints(0, 0, r, segments, zTop * p + 0.001), {
+    addFace(scene, arcPoints(0, 0, r, segments, zMap(zTop) * p + 0.001), {
       color: layerColor(di),
       cull: true,
       flat: true,
@@ -102,7 +106,7 @@ export function buildFunnel3dScene(rc) {
       },
     })
     // 下圆盘
-    addFace(scene, arcPoints(0, 0, r, segments, zBot + 0.001).reverse(), {
+    addFace(scene, arcPoints(0, 0, r, segments, zMap(zBot) + 0.001).reverse(), {
       color: layerColor(di),
       cull: true,
       flat: true,
@@ -110,8 +114,8 @@ export function buildFunnel3dScene(rc) {
       pickable: false,
     })
     // 外侧弧面
-    const outer = arcPoints(0, 0, r, segments, zTop * p + 0.001)
-    const outerBot = arcPoints(0, 0, r, segments, zBot + 0.001)
+    const outer = arcPoints(0, 0, r, segments, zMap(zTop) * p + 0.001)
+    const outerBot = arcPoints(0, 0, r, segments, zMap(zBot) + 0.001)
     for (let k = 0; k < segments; k++) {
       addFace(scene, [
         outer[k], outer[k + 1],
@@ -138,7 +142,7 @@ export function buildFunnel3dScene(rc) {
 
     // 层名与百分比
     if (d.name) {
-      addText(scene, [r + 0.06, 0, zMid], d.name, {
+      addText(scene, [r + 0.06, 0, zMap(zMid)], d.name, {
         color: theme.textColor,
         font: '11px Inter, sans-serif',
         align: 'left',

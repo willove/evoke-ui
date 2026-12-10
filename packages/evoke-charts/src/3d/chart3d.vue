@@ -184,6 +184,13 @@ const isEmpty = computed(() => {
     const series = Array.isArray(o.series) ? o.series : []
     return !free && !series.some((s) => Array.isArray(s && s.data) && s.data.length > 0)
   }
+  if (type === 'funnel3d') {
+    const list = Array.isArray(o.funnelData) ? o.funnelData : []
+    return !list.some((d) => {
+      const v = Number(d && d.value)
+      return Number.isFinite(v) && v > 0
+    })
+  }
   const labels = Array.isArray(o.labels) ? o.labels : []
   const series = Array.isArray(o.series) ? o.series : []
   return !series.some((s) => Array.isArray(s && s.data) && s.data.length > 0) && !labels.length
