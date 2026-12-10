@@ -183,6 +183,6 @@ function applyPalette(key) {
 }
 </style>
 
-## NG 档
+## 业务库默认外观的取值
 
-Evoke Business UI 1.0 默认外观下，图表不写配置就是对的：八槽数据色与网格色随外观自动生效。独立使用时写 `palette: 'ng'` 取到同一套数据色。取值标准与分批落地见 [NG 档篇章](/ng/)。
+Evoke Business UI 1.0 默认外观下，图表不写配置就是对的：八槽数据色与网格色随外观自动生效。独立使用时写 `palette: 'ng'` 取到同一套数据色，用法见[主题](/guide/theme)与[主题配色](/guide/palette)。

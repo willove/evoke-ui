@@ -4,7 +4,7 @@ import { describe, it, expect } from 'vitest'
 import { readdirSync, readFileSync, statSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { dirname, join } from 'node:path'
-import { GUIDE_NAV, CHART_NAV, EXAMPLES_NAV, THREED_NAV, NG_NAV } from '../../../docs-charts/.vitepress/theme/meta.js'
+import { GUIDE_NAV, CHART_NAV, EXAMPLES_NAV, THREED_NAV } from '../../../docs-charts/.vitepress/theme/meta.js'
 import { chartOptionsSchema } from '../src/schema.js'
 import { readFileSync as _rf } from 'node:fs'
 
@@ -29,7 +29,7 @@ function normalize(p) {
 
 function navPaths() {
   const set = new Set()
-  for (const cat of [...GUIDE_NAV, ...CHART_NAV, ...EXAMPLES_NAV, ...THREED_NAV, ...NG_NAV]) {
+  for (const cat of [...GUIDE_NAV, ...CHART_NAV, ...EXAMPLES_NAV, ...THREED_NAV]) {
     for (const comp of cat.components) set.add(normalize(comp.path))
   }
   return set

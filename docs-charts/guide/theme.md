@@ -47,15 +47,31 @@
 
 不想跟随宿主主题时，`options.palette` 一键应用内置色系——应用后这张图的系列色不再读令牌，换肤、换主色都不影响。八套现代色系与一键试色见[主题配色](/guide/palette)。
 
+## 挂件预设
+
+看板挂件里的图有一套缺省观感（窄留白、少刻度、虚线网格、图例与进场动画关、底色透明），`ngWidgetOptions` 一次套上：
+
+```js
+import { ngWidgetOptions } from '@wil-works/evoke-charts'
+
+const options = ngWidgetOptions({
+  type: 'line',
+  labels: ['周一', '周二', '周三'],
+  series: [{ name: '成交额', data: [320, 356, 401] }],
+})
+```
+
+预设只给缺省，逐字段仍可覆写；与 `palette` 可同用（挂件图固定色系见[主题配色](/guide/palette)）。真实组合效果见[看板配方](/examples/widgets)。
+
 ## 相关
 
 - 令牌的完整清单与暗色示例值：evoke-ui 的 [主题与颜色](https://evoke-ui.wil-works.com/utils/theme-color)
 - 组件库内的跟随约定：[内嵌于组件库](/guide/integration)
 - 不想跟随主题：[主题配色](/guide/palette)
 
-## NG 外观的 tooltip
+## 图表悬浮面板的宿主覆写
 
-Evoke Business UI 1.0 默认外观下，tooltip 自动换成不描边、面板圆角与面板投影。只装图表库、要同样观感的宿主按钩子类覆写：
+Evoke Business UI 1.0 默认外观下，tooltip 自动换成不描边、面板圆角与面板投影。只装图表库、要同样观感的宿主按钩子类 `ec-tooltip` 覆写：
 
 ```css
 .ec-tooltip.ec-tooltip {

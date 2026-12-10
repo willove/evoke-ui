@@ -145,7 +145,7 @@
 import { computed, ref, onMounted, onBeforeUnmount } from 'vue'
 import { useRoute, useRouter, Content } from 'vitepress'
 import Icon from './Icon.vue'
-import { BRAND, GUIDE_NAV, CHART_NAV, THREED_NAV, EXAMPLES_NAV, NG_NAV, ALL_CHART_PAGES, ALL_GUIDE_PAGES, ALL_THREED_PAGES, ALL_NG_PAGES, ALL_EXAMPLES } from './meta.js'
+import { BRAND, GUIDE_NAV, CHART_NAV, THREED_NAV, EXAMPLES_NAV, ALL_CHART_PAGES, ALL_GUIDE_PAGES, ALL_THREED_PAGES, ALL_EXAMPLES } from './meta.js'
 
 const route = useRoute()
 const router = useRouter()
@@ -161,7 +161,6 @@ const isGuide = computed(() => route.path.startsWith('/guide'))
 const isChart = computed(() => route.path.startsWith('/chart') && !route.path.startsWith('/3d'))
 const isThreed = computed(() => route.path.startsWith('/3d'))
 const isExamples = computed(() => route.path.startsWith('/examples'))
-const isNg = computed(() => route.path.startsWith('/ng'))
 
 /** 侧栏分组：指南区显示指南导航，图表区显示图表章节，三维区显示三维篇章，案例区显示案例目录 */
 const sidebarGroups = computed(() => {
@@ -183,12 +182,6 @@ const sidebarGroups = computed(() => {
       components: cat.components.map((c) => ({ ...c, label: c.name, suffix: '' })),
     }))
   }
-  if (isNg.value) {
-    return NG_NAV.map((cat) => ({
-      ...cat,
-      components: cat.components.map((c) => ({ ...c, label: c.name, suffix: c.zh })),
-    }))
-  }
   return GUIDE_NAV.map((cat) => ({
     ...cat,
     components: cat.components.map((c) => ({ ...c, label: c.name, suffix: '' })),
@@ -200,7 +193,6 @@ const navItems = computed(() => [
   { key: 'guide', label: '指南', icon: 'book', path: '/guide/install', active: isGuide.value },
   { key: 'charts', label: '图表类型', icon: 'chart', path: '/chart', active: isChart.value },
   { key: '3d', label: '三维图表', icon: 'box', path: '/3d/', active: isThreed.value },
-  { key: 'ng', label: 'NG', icon: 'star', path: '/ng/', active: isNg.value },
   { key: 'examples', label: '案例', icon: 'play', path: '/examples/', active: isExamples.value },
   {
     key: 'family',
@@ -216,7 +208,7 @@ const navItems = computed(() => [
 const results = computed(() => {
   const q = keyword.value.trim().toLowerCase()
   if (!q) return []
-  const pool = [...ALL_CHART_PAGES, ...ALL_THREED_PAGES, ...ALL_GUIDE_PAGES, ...ALL_EXAMPLES, ...ALL_NG_PAGES]
+  const pool = [...ALL_CHART_PAGES, ...ALL_THREED_PAGES, ...ALL_GUIDE_PAGES, ...ALL_EXAMPLES]
   return pool.filter(
     (c) => c.name.toLowerCase().includes(q) || c.zh.includes(q) || c.category.toLowerCase().includes(q),
   ).slice(0, 8)
@@ -228,7 +220,6 @@ function isActive(path) {
     route.path === `${path}.html` ||
     (path === '/examples/' && route.path === '/examples/index.html') ||
     (path === '/3d/' && route.path === '/3d/index.html') ||
-    (path === '/ng/' && route.path === '/ng/index.html') ||
     (path === '/chart' && route.path === '/chart.html')
   )
 }
