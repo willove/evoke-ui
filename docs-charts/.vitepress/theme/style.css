@@ -21,9 +21,8 @@
   --cd-bg-secondary: #fafafa;
   --cd-bg-subtle: #f4f5f7;
   --cd-header-h: 56px;
-  /* 顶部警示横幅（fixed 定高）+ 顶栏的总偏移，替代直接消费 --cd-header-h 的定位场景 */
-  --cd-devwarn-h: 32px;
-  --cd-top: calc(var(--cd-devwarn-h) + var(--cd-header-h));
+  /* 顶栏固定高 + 各 fixed/sticky 定位的总偏移（顶栏即页面顶部唯一横条） */
+  --cd-top: var(--cd-header-h);
   --cd-sidebar-w: 248px;
   --cd-radius: 10px;
   --cd-font: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC',
@@ -60,34 +59,6 @@ html.dark {
   --cd-sib-biz: #9d90fa;
   --cd-sib-biz-bg: #1d1f33;
   --cd-sib-biz-border: #343766;
-}
-
-/* 顶部开发中警示横幅：fixed 定高叠在顶栏上方，永不滚走 */
-.cd-devwarn {
-  position: fixed;
-  top: 0;
-  left: 0;
-  right: 0;
-  z-index: 101;
-  height: var(--cd-devwarn-h);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 0 16px;
-  font-size: 12px;
-  line-height: 1.4;
-  text-align: center;
-  color: #6b5835;
-  background: #faf8f4;
-  border-bottom: 1px solid #ede8dd;
-}
-.cd-devwarn strong {
-  font-weight: 600;
-}
-html.dark .cd-devwarn {
-  color: #d4b987;
-  background: #171512;
-  border-bottom-color: #28241d;
 }
 
 /* ══════ 图表令牌契约（--ev-*，evoke-charts 运行时在 documentElement 上读取） ══════
@@ -161,7 +132,7 @@ a {
 /* ══════ 顶栏（毛玻璃极简，与业务文档站同语言） ══════ */
 .cd-header {
   position: fixed;
-  top: var(--cd-devwarn-h);
+  top: 0;
   left: 0;
   right: 0;
   z-index: 100;
@@ -1486,13 +1457,6 @@ a.cd-header__btn {
 
 /* 窄屏 640（置于文件尾，避免被基础规则级联覆盖） */
 @media (max-width: 640px) {
-  .cd-devwarn {
-    padding: 0 12px;
-    font-size: 11px;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
   .cd-header__inner {
     padding: 0 12px;
     gap: 8px;

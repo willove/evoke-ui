@@ -594,6 +594,8 @@
 | 23 | 三维堆叠柱林与散点尺寸通道 | ✅ | 堆叠层底 = 前层累计；size 4–12px 线性映射；tooltip 带累计与 size |
 | 24 | 小提琴图 violin | ✅ | 带宽 1.06σ·n^(−1/5) 单测；退化只画箱线；文档页 + 明暗视觉基线 |
 | 25 | 三维漏斗 funnel3d | ✅ | 半径按 √值等比；一色到底逐层提亮；文档页 + 明暗视觉基线 |
+| 26 | 数值 x 轴支持 `xAxis.min / max / ticks`（散点数值 x 模式；现为 nice 取档硬编码 5 档） | 🔜 | 显式 min/max/ticks 生效并有单测；api.md 限定句解除 |
+| 27 | EvChart3d 无障碍结构对齐 2D：role / tabindex / aria-label / keydown / focusout 挪到画布，播报区出 role=img 子树，补贴内缘焦点环，aria-label 改中文汇总（图型 + 标题 + 系列名）；tabindex 保持 0 不套 2D 门控——3D 六图型都有相机键 | 🔜 | 3d-component 测试改口径（canvas 携带属性、live 区在 role=img 外）并翻转验证；3d/api.md 与 3d/camera.md 措辞同步 |
 
 ## 15. 配色方案动态切换
 
