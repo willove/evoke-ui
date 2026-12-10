@@ -6,11 +6,28 @@ import { mkdtempSync, mkdirSync, writeFileSync, symlinkSync, rmSync } from 'node
 import { resolve, join, dirname } from 'node:path'
 import { tmpdir } from 'node:os'
 import { fileURLToPath } from 'node:url'
+import { createRequire } from 'node:module'
 
 const here = dirname(fileURLToPath(import.meta.url))
 const pkgDir = resolve(here, '..')
 const repoRoot = resolve(pkgRoot(pkgDir), '..')
-const tscBin = resolve(repoRoot, 'node_modules/.bin/tsc')
+// tsc 用 Node 直接跑 JS 入口，不经 node_modules/.bin 垫片——CI 的 pnpm 隔离布局
+// 不保证根 .bin 里有 tsc（typescript 是业务包的 devDep），按解析链回退查找
+function resolveTscJs() {
+  const bases = [
+    resolve(repoRoot, 'package.json'),
+    resolve(pkgDir, '../evoke-business-ui/package.json'),
+    resolve(pkgDir, 'package.json'),
+  ]
+  for (const base of bases) {
+    try {
+      return createRequire(base).resolve('typescript/bin/tsc')
+    } catch {
+      /* 下一档回退 */
+    }
+  }
+  throw new Error('typescript 不可解析（tsc 守卫无法运行）')
+}
 
 function pkgRoot(p) {
   return resolve(p, '..')
@@ -62,7 +79,7 @@ describe('类型声明（d.ts）守卫', () => {
   it('严格 tsc：按文档引入零报错', () => {
     execFileSync(process.execPath, [resolve(pkgDir, 'scripts/generate-types.mjs')])
     const dir = fixture()
-    const r = spawnSync(tscBin, ['--noEmit', '-p', dir], { encoding: 'utf8' })
+    const r = spawnSync(process.execPath, [resolveTscJs(), '--noEmit', '-p', dir], { encoding: 'utf8' })
     expect(r.status, `tsc 应零报错，实际:\n${r.stdout}${r.stderr}`).toBe(0)
     rmSync(dir, { recursive: true, force: true })
   })
@@ -70,7 +87,7 @@ describe('类型声明（d.ts）守卫', () => {
   it('options.type 字面量联合拒绝未知图型', () => {
     execFileSync(process.execPath, [resolve(pkgDir, 'scripts/generate-types.mjs')])
     const dir = fixture(BAD)
-    const r = spawnSync(tscBin, ['--noEmit', '-p', dir], { encoding: 'utf8' })
+    const r = spawnSync(process.execPath, [resolveTscJs(), '--noEmit', '-p', dir], { encoding: 'utf8' })
     expect(r.status, '坏用例应编译失败').not.toBe(0)
     expect(`${r.stdout}${r.stderr}`).toContain('nope')
     rmSync(dir, { recursive: true, force: true })
