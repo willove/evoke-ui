@@ -136,13 +136,14 @@
         <article v-if="!isHome" class="cd-doc">
           <Content />
         </article>
-        <Content v-else />
+        <CdHomePage v-else />
       </main>
     </div>
   </div>
 </template>
 
 <script setup>
+import CdHomePage from './CdHomePage.vue'
 import { computed, ref, onMounted, onBeforeUnmount } from 'vue'
 import { useRoute, useRouter, Content } from 'vitepress'
 import Icon from './Icon.vue'

@@ -25,15 +25,16 @@ function versionsIn(src) {
 }
 
 describe('图表文档站版本号与本包版本一致', () => {
+  // 首页正文由主题组件 CdHomePage 渲染（index.md 只剩 frontmatter）
   it('首页 hero 徽标写的是当前版本', () => {
-    const m = read('docs-charts/index.md').match(/cd-hero__badge">([^<]*)</)
-    expect(m, 'docs-charts/index.md 里应有 cd-hero__badge').toBeTruthy()
-    expect(m[1]).toContain(`v${pkg.version}`)
+    const m = read('docs-charts/.vitepress/theme/CdHomePage.vue').match(/cd-hero__pill"[\s\S]*?\bv(\d+\.\d+\.\d+)/)
+    expect(m, 'CdHomePage.vue 里应有 hero 版本胶囊').toBeTruthy()
+    expect(`v${m[1]}`).toBe(`v${pkg.version}`)
   })
 
   it('首页不再残留其它版本号', () => {
-    const stale = versionsIn(read('docs-charts/index.md')).filter((v) => v !== pkg.version)
-    expect(stale, `docs-charts/index.md 里出现了非当前版本号：${stale.join(', ')}`).toEqual([])
+    const stale = versionsIn(read('docs-charts/.vitepress/theme/CdHomePage.vue')).filter((v) => v !== pkg.version)
+    expect(stale, `CdHomePage.vue 里出现了非当前版本号：${stale.join(', ')}`).toEqual([])
   })
 
   it('主题元信息 version（页头徽标）与包版本一致', () => {

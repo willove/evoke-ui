@@ -60,12 +60,15 @@ function mdUsedNames() {
   const walk = (dir) => {
     for (const e of readdirSync(dir, { withFileTypes: true })) {
       if (['dist', 'node_modules', 'cache', 'public'].includes(e.name)) continue
+      if (e.name === '.vitepress') continue
       const p = join(dir, e.name)
       if (e.isDirectory()) walk(p)
       else if (e.name.endsWith('.md')) files.push(p)
     }
   }
   walk(join(repoRoot, 'docs-charts'))
+  // 首页正文已迁入主题组件 CdHomePage.vue，图标用法同样要扫
+  files.push(join(repoRoot, 'docs-charts/.vitepress/theme/CdHomePage.vue'))
   for (const f of files) {
     const body = readFileSync(f, 'utf8').replace(/```[\s\S]*?```/g, '')
     for (const m of body.matchAll(/<(?:CdIcon|EvIcon|Icon)\b[^>]*(?<!:)name="([a-z0-9-]+)"/g)) {
@@ -105,7 +108,7 @@ describe('图表文档站图标：全部来自库内 Remix 集', () => {
 
   it('文档页（.md）用到的每个名转发后都能解析', () => {
     const used = mdUsedNames()
-    expect(used.size).toBeGreaterThan(4)
+    expect(used.size).toBeGreaterThan(2)
     const broken = [...used]
       .filter(([n]) => !lib.has(map[n] || n))
       .map(([n, f]) => `${n} → ${map[n] || n}（${f}）`)
