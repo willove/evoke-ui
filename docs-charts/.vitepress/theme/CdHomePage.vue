@@ -11,7 +11,7 @@
               v1.0.0
               <span class="cd-hero__pill-arrow" aria-hidden="true">›</span>
             </a>
-            <h1 class="cd-hero__title">Evoke <span class="accent">Charts</span></h1>
+            <h1 class="cd-hero__title">Evoke Charts</h1>
             <p class="cd-hero__sub">
               ECharts 风格的 options 配置式声明，绘制层全部自研 Canvas 2D。
             </p>
@@ -59,15 +59,18 @@
     <!-- 分区速览：精密目录格（共享发丝线） -->
     <div class="cd-section">
       <div class="cd-home__container">
-        <h2 class="cd-section__title">分区速览</h2>
+        <div class="cd-section__head">
+          <h2 class="cd-section__title">分区速览</h2>
+          <a class="cd-section__link" href="/chart/">查看全部 <CdIcon name="arrow-right" :size="13" /></a>
+        </div>
         <div class="cd-dir-grid">
           <a class="cd-dir-cell" href="/chart/">
-            <span class="cd-dir-cell__top"><strong>图表类型</strong><span class="cd-dir-cell__count">32</span></span>
+            <span class="cd-dir-cell__top"><strong>图表类型</strong></span>
             <p class="cd-dir-cell__desc">折线、柱状、饼环、热力、K 线、排名变化、河流、小提琴…按数据形态选图。</p>
             <span class="cd-dir-cell__arrow"><CdIcon name="arrow-right" :size="14" /></span>
           </a>
           <a class="cd-dir-cell" href="/3d/">
-            <span class="cd-dir-cell__top"><strong>三维图表</strong><span class="cd-dir-cell__count">6</span></span>
+            <span class="cd-dir-cell__top"><strong>三维图表</strong></span>
             <p class="cd-dir-cell__desc">柱林、空间折线、散点、曲面、饼环、漏斗，拖拽环绕与滚轮缩放。</p>
             <span class="cd-dir-cell__arrow"><CdIcon name="arrow-right" :size="14" /></span>
           </a>
@@ -87,7 +90,7 @@
             <span class="cd-dir-cell__arrow"><CdIcon name="arrow-right" :size="14" /></span>
           </a>
           <a class="cd-dir-cell" href="/examples/">
-            <span class="cd-dir-cell__top"><strong>案例中心</strong><span class="cd-dir-cell__count">9</span></span>
+            <span class="cd-dir-cell__top"><strong>案例中心</strong></span>
             <p class="cd-dir-cell__desc">完整场景组合示例：工作台、监控、看板配方，可在线运行。</p>
             <span class="cd-dir-cell__arrow"><CdIcon name="arrow-right" :size="14" /></span>
           </a>
@@ -98,63 +101,42 @@
     <!-- 快速上手 -->
     <div class="cd-section">
       <div class="cd-home__container cd-quickstart">
-        <h2 class="cd-section__title">快速上手</h2>
-        <h3>1. 安装</h3>
-        <pre class="cd-home__code"><code v-pre>npm install @wil-works/evoke-charts
-# 或
-pnpm add @wil-works/evoke-charts</code></pre>
-        <h3>2. 引入</h3>
-        <pre class="cd-home__code"><code v-pre>import { createApp } from 'vue'
-import EvokeCharts from '@wil-works/evoke-charts'
-import '@wil-works/evoke-charts/styles'
-import App from './App.vue'
-
-const app = createApp(App)
-app.use(EvokeCharts) // 全局注册 &lt;EvChart /&gt;
-app.mount('#app')</code></pre>
-        <h3>3. 在页面中使用</h3>
-        <pre class="cd-home__code"><code v-pre>&lt;template&gt;
-  &lt;EvChart :options="options" :height="320" /&gt;
-&lt;/template&gt;
-
-&lt;script setup&gt;
-const options = {
-  type: 'line',
-  labels: ['一月', '二月', '三月', '四月'],
-  series: [{ name: '营收', data: [120, 200, 150, 80] }],
-}
-&lt;/script&gt;</code></pre>
+        <div class="cd-section__head">
+          <h2 class="cd-section__title">快速上手</h2>
+          <a class="cd-section__link" href="/guide/install">安装详解 <CdIcon name="arrow-right" :size="13" /></a>
+        </div>
+        <div class="cd-qs-tabs">
+          <button
+            v-for="(s, i) in quickSteps"
+            :key="s.label"
+            :class="['cd-qs-tab', { 'is-open': qsStep === i }]"
+            type="button"
+            @click="qsStep = i"
+          >{{ s.label }}</button>
+        </div>
+        <div class="cd-home__code cd-home__code--boxed">
+          <button class="cd-code__copy" type="button" @click="copyStep">{{ copied ? '已复制' : '复制' }}</button>
+          <pre><code>{{ quickSteps[qsStep].code }}</code></pre>
+        </div>
         <p class="cd-quickstart__more">更多引入方式见<a href="/guide/install">安装与引入</a>，按数据形态挑图见<a href="/chart">总览与选型</a>。</p>
       </div>
     </div>
 
-    <!-- 姊妹库 -->
-    <div class="cd-section">
-      <div class="cd-home__container">
-        <h2 class="cd-section__title">姊妹库</h2>
-        <div class="cd-sibling__grid">
-          <a class="cd-sibcard cd-sibcard--ui" href="https://evoke-ui.wil-works.com" target="_blank" rel="noopener">
-            <div class="cd-sibcard__top">
-              <span class="cd-sibcard__icon"><CdIcon name="globe" :size="15" /></span>
-              <span class="cd-sibcard__tag">官网级 UI 框架</span>
-            </div>
-            <strong class="cd-sibcard__name">Evoke UI</strong>
-            <p class="cd-sibcard__desc">做官网、落地页与营销页：Clean Navy 设计语言，60 个组件，明暗双主题与运行时换色开箱即用。</p>
-            <span class="cd-sibcard__link">访问 Evoke UI 文档 <CdIcon name="arrow-right" :size="13" /></span>
-          </a>
-          <a class="cd-sibcard cd-sibcard--biz" href="https://evoke-business-ui.wil-works.com" target="_blank" rel="noopener">
-            <div class="cd-sibcard__top">
-              <span class="cd-sibcard__icon"><CdIcon name="monitor" :size="15" /></span>
-            <span class="cd-sibcard__tag">中后台 UI 框架</span>
-            </div>
-            <strong class="cd-sibcard__name">Evoke Business UI</strong>
-            <p class="cd-sibcard__desc">搭中后台管理界面：120+ 通用与业务组件，内嵌同一图表引擎（&lt;eb-chart&gt;），主题与暗色自动跟随组件库。</p>
-            <span class="cd-sibcard__link">访问 Business UI 文档 <CdIcon name="arrow-right" :size="13" /></span>
-          </a>
+    <!-- 页脚 -->
+    <footer class="cd-footer">
+      <div class="cd-home__container cd-footer__inner">
+        <div class="cd-footer__brand">
+          <strong>Evoke Charts</strong>
+          <span>零依赖 Canvas 图表库</span>
         </div>
-        <p class="cd-sibling__more">Business UI 的图表接入细节见<a href="/guide/integration">内嵌于组件库</a>。</p>
+        <nav class="cd-footer__links">
+          <a href="/guide/install">安装与引入</a>
+          <a href="https://evoke-ui.wil-works.com" target="_blank" rel="noopener">Evoke UI</a>
+          <a href="https://evoke-business-ui.wil-works.com" target="_blank" rel="noopener">Evoke Business UI</a>
+          <a href="https://www.npmjs.com/package/@wil-works/evoke-charts" target="_blank" rel="noopener">npm</a>
+        </nav>
       </div>
-    </div>
+    </footer>
   </div>
 </template>
 
@@ -162,6 +144,30 @@ const options = {
 import { ref } from 'vue'
 
 const copied = ref(false)
+const qsStep = ref(0)
+
+const quickSteps = [
+  {
+    label: '1. 安装',
+    code: 'npm install @wil-works/evoke-charts\n# 或\npnpm add @wil-works/evoke-charts',
+  },
+  {
+    label: '2. 引入',
+    code: "import { createApp } from 'vue'\nimport EvokeCharts from '@wil-works/evoke-charts'\nimport '@wil-works/evoke-charts/styles'\nimport App from './App.vue'\n\nconst app = createApp(App)\napp.use(EvokeCharts) // 全局注册 <EvChart />\napp.mount('#app')",
+  },
+  {
+    label: '3. 在页面中使用',
+    code: '<template>\n  <EvChart :options="options" :height="320" />\n</template>\n\n<script setup>\nconst options = {\n  type: \'line\',\n  labels: [\'一月\', \'二月\', \'三月\', \'四月\'],\n  series: [{ name: \'营收\', data: [120, 200, 150, 80] }],\n}\n</' + 'script>',
+  },
+]
+
+function copyStep() {
+  try {
+    navigator.clipboard.writeText(quickSteps[qsStep.value].code)
+    copied.value = true
+    setTimeout(() => { copied.value = false }, 1600)
+  } catch {}
+}
 
 async function copyInstall() {
   try {

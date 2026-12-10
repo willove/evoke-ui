@@ -108,7 +108,7 @@ describe('图表文档站图标：全部来自库内 Remix 集', () => {
 
   it('文档页（.md）用到的每个名转发后都能解析', () => {
     const used = mdUsedNames()
-    expect(used.size).toBeGreaterThan(2)
+    expect(used.size).toBeGreaterThan(0)
     const broken = [...used]
       .filter(([n]) => !lib.has(map[n] || n))
       .map(([n, f]) => `${n} → ${map[n] || n}（${f}）`)

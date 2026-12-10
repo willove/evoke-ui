@@ -621,12 +621,29 @@ function renderMarkLines(ctx, yRange) {
       canvasCtx.stroke();
       if (line.label) {
         canvasCtx.setLineDash([]);
-        canvasCtx.fillStyle = line.color || theme.textColorSecondary;
         canvasCtx.font = "11px Inter, sans-serif";
         canvasCtx.textAlign = "right";
         canvasCtx.textBaseline = "bottom";
         const displayValue = isLog ? Math.pow(isLog, line.y) : line.y;
-        canvasCtx.fillText(`${line.label}: ${valueFormatter(displayValue)}`, plotArea.x + plotArea.width - 4, y - 2);
+        const text = `${line.label}: ${valueFormatter(displayValue)}`;
+        // 标注垫画布底色半透明衬底，横穿柱体时文字仍可读（DESIGN §4）
+        const textWidth = canvasCtx.measureText(text).width;
+        const padX = 4;
+        const boxW = textWidth + padX * 2;
+        const boxH = 16;
+        const boxX = plotArea.x + plotArea.width - 4 - boxW;
+        const boxY = y - 2 - boxH;
+        canvasCtx.fillStyle = theme.backgroundColor + "d9";
+        canvasCtx.beginPath();
+        const radius = 3;
+        canvasCtx.moveTo(boxX + radius, boxY);
+        canvasCtx.arcTo(boxX + boxW, boxY, boxX + boxW, boxY + boxH, radius);
+        canvasCtx.arcTo(boxX + boxW, boxY + boxH, boxX, boxY + boxH, radius);
+        canvasCtx.arcTo(boxX, boxY + boxH, boxX, boxY, radius);
+        canvasCtx.arcTo(boxX, boxY, boxX + boxW, boxY, radius);
+        canvasCtx.fill();
+        canvasCtx.fillStyle = line.color || theme.textColorSecondary;
+        canvasCtx.fillText(text, plotArea.x + plotArea.width - 4, y - 2);
       }
     } else if (line.x !== void 0) {
       const labels = options.labels || [];
