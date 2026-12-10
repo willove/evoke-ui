@@ -13,6 +13,14 @@ evoke-charts 的版本演进，最新在上。完整的变更明细（含行为�
 
 <script setup>
 const releases = [
+  { version: '1.2.0', date: '2026-12-11', tag: 'v1.3.0', notes: [
+    '修复堆叠面积图开启平滑后相邻带间的白色缝隙（含缺值数据，带间基线逐边贴合）',
+    '修复散点图数值 x 模式 x 轴刻度与点位对不上（与 y 轴同一套 nice 取档）',
+    '修复 gantt 悬浮命中报错（渲染正常但 tooltip 永不出现）',
+    '无障碍：键盘巡历图型的画布可聚焦并自动汇总中文替代文本；播报区移出画布；非巡历图型不再进 Tab 序列',
+    '主入口 AI 导出标记弃用（2.0 移除，改从 @wil-works/evoke-charts/ai 引入）',
+    'README 发布生产可用声明与体积同类对比',
+  ] },
   { version: '1.1.0', date: '2026-12-11', tag: 'v1.2.0', notes: [
     '包自带 TypeScript 类型声明（构建期从 schema 契约生成），options.type 字面量联合编译期纠错',
     '开发模式配置纠错：未知字段近似建议、ECharts 习惯键对应写法、emphasis.series 系列名校验',

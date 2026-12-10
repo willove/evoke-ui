@@ -9,6 +9,8 @@
 - **新增**：`EbTracker` 状态历史条（状态页 uptime 形态）——`rows` 自旧到新每段一状态（up / degraded / down / maintenance / empty），语义令牌着色，悬浮 title 提示，aria 汇总播报，`statusLabels` 覆盖文案。
 - **新增**：`EbBarList` 排名条列表——排名序号 + 名称 + 占比条 + 数值，条长以最大值为基准，`format` 数值格式化，`showRank` 控制序号列，长名称省略截断。
 
+## [charts 1.2.0] — 2026-12-11
+
 ### @wil-works/evoke-charts — 门面修复与无障碍收尾
 
 - **修复**：堆叠面积图开启平滑后相邻堆叠带之间的白色楔形缝隙——基线回程复用下层带上缘的实际几何反向描线，缺值位置不同的相邻带同样贴合（撤修复回归测试会红）。
