@@ -20,7 +20,7 @@ layout: home
     <a class="cd-hero__btn cd-hero__btn--ghost" href="https://www.npmjs.com/package/@wil-works/evoke-charts" target="_blank" rel="noopener">npm 主页</a>
   </div>
   <div class="cd-hero__stats">
-    <div class="cd-hero__stat"><strong>29</strong><span>图表类型</span></div>
+    <div class="cd-hero__stat"><strong>32</strong><span>图表类型</span></div>
     <div class="cd-hero__stat"><strong>0</strong><span>第三方运行时依赖（仅 Vue 3 peer）</span></div>
     <div class="cd-hero__stat"><strong>PNG + SVG</strong><span>位图与真矢量双导出</span></div>
     <div class="cd-hero__stat"><strong>--ev-*</strong><span>令牌取色，换主题即跟随</span></div>

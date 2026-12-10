@@ -183,6 +183,6 @@ export const ALL_EXAMPLES = EXAMPLES_NAV.flatMap((c) =>
 /** 主题色与品牌 */
 export const BRAND = {
   name: 'Evoke Charts',
-  primary: '#175DFF',
+  primary: '#5A5BDC',
   version: '1.0.0',
 }

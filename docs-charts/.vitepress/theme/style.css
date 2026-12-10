@@ -1,13 +1,14 @@
 /* ══════════════════════════════════════════════
    Evoke Charts 文档站
-   设计令牌：天亮蓝 #175DFF 主色 / 顶栏 60px / 侧栏 240px
+   设计令牌：靛蓝 #5A5BDC 主色（与 Evoke Business UI 1.0 默认外观同族）
+   / 顶栏 60px / 侧栏 240px
    ══════════════════════════════════════════════ */
 
 :root {
-  --cd-primary: #175dff;
-  --cd-primary-hover: #3d7aff;
-  --cd-primary-active: #0f47cc;
-  --cd-primary-bg: #eef3ff;
+  --cd-primary: #5a5bdc;
+  --cd-primary-hover: #7273e4;
+  --cd-primary-active: #4647c4;
+  --cd-primary-bg: #f0f0fb;
   --cd-text: #1f2329;
   --cd-text-secondary: #646a73;
   --cd-text-tertiary: #8f959e;
@@ -34,9 +35,9 @@
 }
 
 html.dark {
-  --cd-primary: #4d80ff;
-  --cd-primary-hover: #7399ff;
-  --cd-primary-bg: #1a2740;
+  --cd-primary: #7c7cf2;
+  --cd-primary-hover: #9394f6;
+  --cd-primary-bg: #23234d;
   --cd-text: #e8eaed;
   --cd-text-secondary: #a8b0bb;
   --cd-text-tertiary: #7d8590;
@@ -67,17 +68,17 @@ html.dark {
   font-size: 13px;
   line-height: 1.4;
   text-align: center;
-  color: #8a5a00;
-  background: #fff7e6;
-  border-bottom: 1px solid #f0e2bd;
+  color: #6b5835;
+  background: #faf8f4;
+  border-bottom: 1px solid #ede8dd;
 }
 .cd-devwarn strong {
   font-weight: 600;
 }
 html.dark .cd-devwarn {
-  color: #e5b969;
-  background: #2b2414;
-  border-bottom-color: #3f3418;
+  color: #d4b987;
+  background: #171512;
+  border-bottom-color: #28241d;
 }
 @media (max-width: 640px) {
   .cd-devwarn {
@@ -87,9 +88,19 @@ html.dark .cd-devwarn {
 }
 
 /* ══════ 图表令牌契约（--ev-*，evoke-charts 运行时在 documentElement 上读取） ══════
-   本站按 guide/theme 的契约表向图表供令牌，取值与上方 cd-* 站点色板一致；
-   主色与主色 RGB 由 evoke-ui variables.css 提供，此处不重复定义。 */
+   本站按 guide/theme 的契约表向图表供令牌；系列色与网格色绑定为
+   Evoke Business UI 1.0 默认外观的取值（与业务站内嵌图表同款配色，
+   即色系 id 'ng' 的八槽）——站上演示图不写配置即呈现该配色，
+   库自身的缺省色板仍是 classic（见 guide/palette）。 */
 :root {
+  --ev-color-series-1: #5a5bdc;
+  --ev-color-series-2: #f28a2e;
+  --ev-color-series-3: #11a4bc;
+  --ev-color-series-4: #c73ccb;
+  --ev-color-series-5: #3d8ee0;
+  --ev-color-series-6: #7fae2b;
+  --ev-color-series-7: #ec7fa3;
+  --ev-color-series-8: #8a909b;
   --ev-bg-color: #ffffff;
   --ev-bg-color-overlay: #ffffff;
   --ev-text-color-primary: #1f2329;
@@ -97,13 +108,21 @@ html.dark .cd-devwarn {
   --ev-text-color-tertiary: #8f959e;
   --ev-text-color-danger: #dc2626;
   --ev-border-color: #e5e7eb;
-  --ev-border-color-light: #eff0f1;
+  --ev-border-color-light: #e6e6ec;
   --ev-border-color-dark: #d8dbe0;
   --ev-fill-color-light: #f7f8fa;
   --ev-fill-color-dark: #eceef1;
 }
 
 html.dark {
+  --ev-color-series-1: #7c7cf2;
+  --ev-color-series-2: #f59a4a;
+  --ev-color-series-3: #2fb6cc;
+  --ev-color-series-4: #cf5fdf;
+  --ev-color-series-5: #6aa8ec;
+  --ev-color-series-6: #a9d25e;
+  --ev-color-series-7: #f8a6c0;
+  --ev-color-series-8: #9ba2ae;
   --ev-bg-color: #141619;
   --ev-bg-color-overlay: #1b1e23;
   --ev-text-color-primary: #e8eaed;
@@ -111,7 +130,7 @@ html.dark {
   --ev-text-color-tertiary: #7d8590;
   --ev-text-color-danger: #f87171;
   --ev-border-color: #33383f;
-  --ev-border-color-light: #2a2f36;
+  --ev-border-color-light: #2e2e33;
   --ev-border-color-dark: #3d434b;
   --ev-fill-color-light: #1b1e23;
   --ev-fill-color-dark: #141619;
@@ -1074,7 +1093,7 @@ html.dark .api-table__type {
   padding: 4px 14px;
   margin: 0 0 18px;
   font-size: 13px;
-  color: var(--cd-primary, #175DFF);
+  color: var(--cd-primary, #5a5bdc);
   background: rgba(23, 93, 255, 0.08);
   border: 1px solid rgba(23, 93, 255, 0.25);
   border-radius: 999px;
@@ -1109,7 +1128,7 @@ html.dark .api-table__type {
   margin: 40px auto 0;
   padding: 22px 28px;
   text-align: left;
-  background: linear-gradient(120deg, #175DFF 0%, #3F7BFF 55%, #6E9BFF 100%);
+  background: linear-gradient(120deg, #5a5bdc 0%, #7273e4 55%, #8e8feb 100%);
   border-radius: 14px;
 }
 .cd-banner__text h3 {
@@ -1128,7 +1147,7 @@ html.dark .api-table__type {
   padding: 9px 22px;
   font-size: 14px;
   font-weight: 600;
-  color: #175DFF;
+  color: #5a5bdc;
   background: #fff;
   border-radius: 999px;
   transition: transform 0.2s;
@@ -1286,8 +1305,11 @@ html.dark .api-table__type {
   transition: border-color 0.2s, transform 0.2s;
 }
 .cd-cat:hover {
-  border-color: #175DFF;
+  border-color: #c9cad6;
   transform: translateY(-2px);
+}
+html.dark .cd-cat:hover {
+  border-color: #4a4f57;
 }
 .cd-cat strong {
   font-size: 14.5px;
@@ -1311,7 +1333,7 @@ html.dark .api-table__type {
   color: var(--cd-text-2, #646e7d);
 }
 .cd-quickstart__more a {
-  color: var(--cd-primary, #175DFF);
+  color: var(--cd-primary, #5a5bdc);
 }
 
 /* 顶栏下载入口（锚点形态）：去除链接默认下划线，hover 与按钮一致 */
