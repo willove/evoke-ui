@@ -111,6 +111,7 @@ import {
   createSvgRecorder,
   isMissingValue,
   sankeyHitTest,
+  computeSankeyLayout,
   vennHitTest,
   chordHitTest,
   arcHitTest,
