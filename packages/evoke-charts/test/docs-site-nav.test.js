@@ -24,7 +24,12 @@ function walkMd(dir) {
 }
 
 function normalize(p) {
-  return p.replace(/\/+$/, '').replace(/\.html$/, '').replace(/\/+$/, '') || '/'
+  return p.split('#')[0].replace(/\/+$/, '').replace(/\.html$/, '').replace(/\/+$/, '') || '/'
+}
+
+/** VitePress 标题 slug 口径：空白与全角/半角常用标点折叠为 - */
+function headingSlug(text) {
+  return text.trim().replace(/^#+\s*/, '').replace(/[：:、，。；！？（）\[\]\s]+/g, '-').replace(/^-+|-+$/g, '')
 }
 
 function navPaths() {
@@ -55,6 +60,20 @@ describe('docs-charts 导航覆盖', () => {
     expect(row).toBeTruthy()
     const listed = row.split('图表类型：')[1].split("', type:")[0].split('/').map((s) => s.trim())
     expect(new Set(listed)).toEqual(new Set(chartOptionsSchema.properties.type.enum))
+  })
+
+  it('带锚点的导航项：锚点在目标页真实存在', () => {
+    const hashed = [...GUIDE_NAV, ...CHART_NAV, ...EXAMPLES_NAV, ...THREED_NAV]
+      .flatMap((cat) => cat.components)
+      .filter((comp) => comp.path.includes('#'))
+    expect(hashed.length).toBeGreaterThan(0)
+    for (const comp of hashed) {
+      const [route, anchor] = comp.path.split('#')
+      const mdPath = join(siteRoot, route.replace(/^\//, '') + '.md')
+      const md = readFileSync(mdPath, 'utf8')
+      const slugs = (md.match(/^#+ .+$/gm) || []).map(headingSlug)
+      expect(slugs, `${route} 应含锚点 ${anchor}`).toContain(anchor)
+    }
   })
 
   it('每个页面都在导航里，导航里每个路径都有页面', () => {

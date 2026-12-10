@@ -533,6 +533,10 @@
 
 ### 13.7 键盘与触屏路线图
 
+> 无障碍待办：根元素现为 `role="img"` + `tabindex=0` + 自带 keydown 巡历。竞品常用 `role="application"`
+> 让读屏软件把方向键交给图表——切换前必须真机验证（NVDA+Chrome / VoiceOver+Safari，Tab 聚焦后按
+> 方向键看是巡历播报还是被当文档导航），未验证前不盲改角色。
+
 | 期 | 项 | 状态 |
 | --- | --- | --- |
 | 0 | role="img" + aria-label；aria-live 播报悬浮值；Esc 清态 | ✅ |

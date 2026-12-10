@@ -5,12 +5,20 @@
   "type": "module",
   "main": "./dist/index.mjs",
   "module": "./dist/index.mjs",
+  "types": "./dist/index.d.ts",
   "exports": {
     ".": {
+      "types": "./dist/index.d.ts",
       "import": "./dist/index.mjs"
     },
-    "./3d": "./dist/3d.mjs",
-    "./ai": "./dist/ai.mjs",
+    "./3d": {
+      "types": "./dist/3d.d.ts",
+      "import": "./dist/3d.mjs"
+    },
+    "./ai": {
+      "types": "./dist/ai.d.ts",
+      "import": "./dist/ai.mjs"
+    },
     "./styles": "./dist/evoke-charts.css",
     "./package.json": "./package.json"
   },
@@ -19,7 +27,7 @@
   ],
   "scripts": {
     "dev": "vite build --watch",
-    "build": "node scripts/check-token-rule.mjs && vite build",
+    "build": "node scripts/check-token-rule.mjs && vite build && node scripts/generate-types.mjs",
     "lint:tokens": "node scripts/check-token-rule.mjs",
     "publish:pkg": "npm publish --access public"
   },

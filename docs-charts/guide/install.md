@@ -48,7 +48,21 @@ const { options, chartProps, chartRef, resize, exportPNG, setTheme } = useChart(
 
 组件库已依赖本包，无需安装：以 `<eb-chart>` 组件名提供同一引擎，样式与主题映射随组件库走，详见[内嵌于组件库](/guide/integration)。
 
+
+## 体积
+
+口径：esbuild 打包发行 ESM 入口、`vue` peer 除外、gzip -9（2026-12-11 实测，数字随发版更新）。
+
+| 引入 | gzip |
+| --- | --- |
+| 主入口（含全部 32 图型渲染器与 AI 生成引擎） | 约 65 KB |
+| 三维入口 `@wil-works/evoke-charts/3d` | 约 28 KB |
+| 样式 `@wil-works/evoke-charts/styles` | 约 3 KB |
+
+运行时依赖仅 `vue` peer 一项；全部图型渲染器与 AI 引擎在主入口内，按需裁剪形态后续版本再谈。
+
 ## 下一步
 
 - 一个最小组合跑起来：[总览与快速上手](/chart/)
 - 让图表跟随宿主主题与暗色：[主题接入](/guide/theme)
+

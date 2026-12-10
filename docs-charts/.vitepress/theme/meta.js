@@ -7,6 +7,7 @@ export const GUIDE_NAV = [
     key: 'guide',
     components: [
       { name: '安装与引入', zh: '', path: '/guide/install' },
+      { name: '从 ECharts 迁移', zh: '', path: '/guide/echarts-migration' },
       { name: '主题接入', zh: '', path: '/guide/theme' },
       { name: '主题配色', zh: '', path: '/guide/palette' },
       { name: 'AI 生成', zh: '', path: '/guide/ai' },
@@ -72,8 +73,10 @@ export const CHART_NAV = [
     components: [
       { name: '小提琴图', zh: 'violin', path: '/chart/violin' },
       { name: '散点图', zh: 'scatter', path: '/chart/scatter' },
+      { name: '散点矩阵', zh: 'scatter-matrix', path: '/chart/scatter#散点矩阵' },
       { name: '直方图', zh: 'bin', path: '/chart/bin' },
       { name: '热力图', zh: 'heatmap', path: '/chart/heatmap' },
+      { name: '日历热力图', zh: 'calendar-heatmap', path: '/chart/heatmap#日历热力-年月日周激活热度' },
       { name: '箱线图', zh: 'boxplot', path: '/chart/boxplot' },
       { name: 'K 线图', zh: 'candle', path: '/chart/candle' },
       { name: '韦恩图', zh: 'venn', path: '/chart/venn' },

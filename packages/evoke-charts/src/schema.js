@@ -461,11 +461,67 @@ function validateNode(node, value, path, warnings) {
   }
 }
 
+/** 编辑距离 ≤ 2 的近似匹配（长度差超 2 直接排除）——错键名开发期提示用 */
+function nearMatchKey(known, key) {
+  if (known === key) return true;
+  if (Math.abs(known.length - key.length) > 2) return false;
+  const MAX = 2;
+  let prev = Array.from({ length: key.length + 1 }, (_, i) => i);
+  for (let i = 1; i <= known.length; i++) {
+    const cur = [i];
+    let rowBest = i;
+    for (let j = 1; j <= key.length; j++) {
+      const cost = known[i - 1] === key[j - 1] ? 0 : 1;
+      cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + cost);
+      if (cur[j] < rowBest) rowBest = cur[j];
+    }
+    if (rowBest > MAX) return false;
+    prev = cur;
+  }
+  return prev[key.length] <= MAX;
+}
+
+/** ECharts 习惯键 → 本库写法（只收有确定对应的，避免误导） */
+const ALIAS_HINTS = {
+  grid: "ECharts 的顶层 grid 在本库由 padding 控制留白",
+  dataset: "数据用 labels + series 传入",
+};
+
+/** 顶层字段全集（schema 即全量 API 契约，未知键提示只做顶层，嵌套对象不检防误报） */
+const TOP_KEYS = Object.keys(chartOptionsSchema.properties);
+
 export function validateOptions(options) {
   const warnings = [];
   if (options === null || typeof options !== "object" || Array.isArray(options)) {
     return { ok: false, warnings: [{ path: "options", message: "应为对象" }] };
   }
   validateNode(chartOptionsSchema, options, "options", warnings);
+  // 未知顶层字段：ECharts 习惯键给对应写法；近似键给「是否想写」建议
+  Object.keys(options).forEach((key) => {
+    if (TOP_KEYS.includes(key)) return;
+    if (ALIAS_HINTS[key]) {
+      warnings.push({ path: `options.${key}`, message: `未知字段，${ALIAS_HINTS[key]}` });
+      return;
+    }
+    const near = TOP_KEYS.find((k) => k.length >= 3 && nearMatchKey(k, key));
+    if (near) {
+      warnings.push({ path: `options.${key}`, message: `是否想写「${near}」？` });
+    }
+  });
+  // emphasis.series 必须指向真实存在的系列（字符串名 / 合法索引）
+  const em = options.emphasis;
+  if (em && typeof em === "object") {
+    const names = Array.isArray(options.series)
+      ? options.series.map((s) => (s && s.name != null ? String(s.name) : null)).filter((n) => n !== null)
+      : [];
+    if (typeof em.series === "string" && !names.includes(em.series)) {
+      warnings.push({
+        path: "options.emphasis.series",
+        message: `指向的系列名不存在（现有：${names.join("、") || "无"}）`,
+      });
+    } else if (Number.isInteger(em.series) && (em.series < 0 || em.series >= names.length)) {
+      warnings.push({ path: "options.emphasis.series", message: `系列索引越界（共 ${names.length} 个系列）` });
+    }
+  }
   return { ok: warnings.length === 0, warnings };
 }
