@@ -2,6 +2,12 @@
 
 本库遵循 [Semantic Versioning](https://semver.org/)。
 
+## Unreleased
+
+### @wil-works/evoke-charts — markLine 标注衬底
+
+- **修复**：横向参考线（`markLines`）带 `label` 时，标注文本垫一层画布底色 85% 不透明的圆角衬底再绘制——此前文字横穿柱体时直接压在柱身上不可读。配置只写名称即可（库自动拼接该线的 y 值），带数值会被拼重。
+
 ## [business-ui 1.1.0 / charts 1.0.0] — 2026-12-10
 
 ### @wil-works/evoke-business-ui@1.1.0 — 图表 NG 档接线（令牌 / 悬浮面板 / 配方）
