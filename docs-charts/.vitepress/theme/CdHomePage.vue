@@ -43,8 +43,8 @@
             <span class="cd-stage__dots" aria-hidden="true"><span></span><span></span><span></span></span>
             <span class="cd-stage__addr">
               <span class="cd-stage__addr-tag">交互演示</span>
-              渠道转化 · 近一周
-              <span class="cd-stage__addr-hint">图例可点选，悬浮看数值</span>
+              经营月报 · 2026 年度
+              <span class="cd-stage__addr-hint">双轴对照 · 图例可点选 · 悬浮看数值</span>
             </span>
             <span class="cd-stage__controls">
               <a class="cd-stage__open" href="/examples/">打开示例中心 <CdIcon name="arrow-right" :size="12" /></a>
@@ -172,16 +172,19 @@ async function copyInstall() {
   } catch {}
 }
 
-// 陈列台活图：不写 palette——站点宿主已把系列色绑成 NG 八槽，此处即「不写配置即同族」的活示例
+// 陈列台活图：mixed 双轴（量画柱、率画线）+ 目标虚线——不写 palette，
+// 站点宿主已把系列色绑成 NG 八槽，此处即「不写配置即同族」的活示例
 const stageOptions = {
-  type: 'line',
-  title: '渠道转化',
-  smooth: true,
-  labels: ['周一', '周二', '周三', '周四', '周五', '周六', '周日'],
+  type: 'mixed',
+  labels: ['1月', '2月', '3月', '4月', '5月', '6月', '7月', '8月', '9月', '10月', '11月', '12月'],
   series: [
-    { name: '访问量', data: [312, 334, 301, 378, 390, 432, 418] },
-    { name: '转化数', data: [268, 251, 279, 264, 301, 312, 298] },
-    { name: '成交额（万元）', data: [96, 142, 120, 175, 163, 210, 236] },
+    { name: '线上销售（万元）', data: [186, 203, 221, 248, 232, 266, 289, 305, 278, 312, 334, 368], chartType: 'bar', yAxis: 'left' },
+    { name: '线下销售（万元）', data: [142, 158, 149, 173, 187, 176, 198, 214, 201, 223, 246, 262], chartType: 'bar', yAxis: 'left' },
+    { name: '毛利率（%）', data: [31.2, 32.5, 30.8, 33.6, 34.1, 33.2, 35.4, 36.0, 34.8, 35.6, 36.8, 38.2], chartType: 'line', yAxis: 'right' },
+  ],
+  yAxisRight: { show: true },
+  markLines: [
+    { y: 260, label: '月销目标 260 万', style: 'dashed' },
   ],
 }
 </script>
