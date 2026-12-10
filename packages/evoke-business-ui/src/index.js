@@ -141,6 +141,8 @@ import EbCommandPalette from './components/command-palette/index.vue'
 // 业务组件
 import EbStatusTag from './components/status-tag/index.vue'
 import EbCellStack from './components/cell-stack/index.vue'
+import EbTracker from './components/tracker/index.vue'
+import EbBarList from './components/bar-list/index.vue'
 import EbDetailDescriptions from './components/detail-descriptions/index.vue'
 import EbSearchFilter from './components/search-filter/index.vue'
 import EbDataTable from './components/data-table/index.vue'
@@ -386,6 +388,8 @@ const components = {
   EbCommandPalette,
   EbStatusTag,
   EbCellStack,
+  EbTracker,
+  EbBarList,
   EbDetailDescriptions,
   EbSearchFilter,
   EbDataTable,
@@ -588,6 +592,8 @@ export {
   // 业务组件
   EbStatusTag,
   EbCellStack,
+  EbTracker,
+  EbBarList,
   EbDetailDescriptions,
   EbSearchFilter,
   EbDataTable,

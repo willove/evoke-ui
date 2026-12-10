@@ -1,0 +1,39 @@
+/* EbTracker — 周期状态历史条（语义令牌着色，悬浮仅亮度，无位移缩放） */
+
+.eb-tracker {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 2px;
+  height: 28px;
+}
+
+.eb-tracker__bar {
+  width: 6px;
+  height: 100%;
+  border-radius: 2px;
+  transition: filter var(--eb-duration-fast, 0.15s) ease;
+}
+
+.eb-tracker__bar:hover {
+  filter: brightness(1.08);
+}
+
+.eb-tracker__bar--up {
+  background: var(--eb-color-success);
+}
+
+.eb-tracker__bar--degraded {
+  background: var(--eb-color-warning);
+}
+
+.eb-tracker__bar--down {
+  background: var(--eb-color-danger);
+}
+
+.eb-tracker__bar--maintenance {
+  background: var(--eb-color-info);
+}
+
+.eb-tracker__bar--empty {
+  background: var(--eb-fill-color-dark);
+}

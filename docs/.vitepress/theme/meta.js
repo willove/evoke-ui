@@ -180,6 +180,8 @@ export const CATEGORIES = [
       { name: 'CreditsProgress', zh: '用量进度', path: '/components/credits-progress' },
       { name: 'GanttProgress', zh: '阶段进度', path: '/components/gantt-progress' },
       { name: 'CellStack', zh: '双行单元格', path: '/components/cell-stack' },
+      { name: 'Tracker', zh: '状态历史条', path: '/components/tracker' },
+      { name: 'BarList', zh: '排名条列表', path: '/components/bar-list' },
       { name: 'DetailDescriptions', zh: '详情描述', path: '/components/detail-descriptions' },
       { name: 'ImportExportPanel', zh: '导入导出面板', path: '/components/import-export-panel' },
       { name: 'AuditTimeline', zh: '审计时间线', path: '/components/audit-timeline' },

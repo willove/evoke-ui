@@ -1,0 +1,66 @@
+/* EbBarList — 排名条列表（令牌着色，行悬浮仅底色加深一档，无位移） */
+
+.eb-bar-list {
+  display: flex;
+  flex-direction: column;
+}
+
+.eb-bar-list__row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 8px;
+  border-radius: var(--eb-border-radius-small, 4px);
+  min-width: 0;
+}
+
+.eb-bar-list__row:hover {
+  background: var(--eb-fill-color-extra-light);
+}
+
+.eb-bar-list__rank {
+  width: 18px;
+  flex-shrink: 0;
+  color: var(--eb-text-color-secondary);
+  font-size: var(--eb-font-size-sm);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+.eb-bar-list__label {
+  flex: 1;
+  min-width: 0;
+  color: var(--eb-text-color-primary);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.eb-bar-list__track {
+  width: 120px;
+  flex-shrink: 0;
+  height: 6px;
+  border-radius: 3px;
+  background: var(--eb-fill-color);
+}
+
+.eb-bar-list__fill {
+  display: block;
+  height: 100%;
+  border-radius: 3px;
+  background: var(--eb-color-primary);
+  transition: width var(--eb-duration-base, 0.2s) ease;
+}
+
+.eb-bar-list__value {
+  flex-shrink: 0;
+  color: var(--eb-text-color-primary);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+.eb-bar-list__extra {
+  flex-shrink: 0;
+  color: var(--eb-text-color-secondary);
+  font-size: var(--eb-font-size-sm);
+}
