@@ -13,8 +13,7 @@
             </a>
             <h1 class="cd-hero__title">Evoke <span class="accent">Charts</span></h1>
             <p class="cd-hero__sub">
-              Vue 3 图表库：32 种二维图型与 6 种三维图型，ECharts 风格的 options
-              配置式声明，绘制层全部自研 Canvas 2D，不依赖任何第三方图表引擎。
+              ECharts 风格的 options 配置式声明，绘制层全部自研 Canvas 2D。
             </p>
             <div class="cd-hero__actions">
               <a class="cd-btn cd-btn--primary" href="/chart/">
@@ -32,7 +31,7 @@
           <div class="cd-hero__metrics">
             <div class="cd-metric"><strong>32</strong><span>图表类型</span></div>
             <div class="cd-metric"><strong>6</strong><span>三维图型</span></div>
-            <div class="cd-metric"><strong>0</strong><span>第三方运行时依赖（仅 Vue 3 peer）</span></div>
+            <div class="cd-metric"><strong>0</strong><span>第三方运行时依赖</span></div>
             <div class="cd-metric"><strong>PNG + SVG</strong><span>位图与真矢量双导出</span></div>
           </div>
         </div>
@@ -184,7 +183,7 @@ const stageOptions = {
   ],
   yAxisRight: { show: true },
   markLines: [
-    { y: 260, label: '月销目标 260 万', style: 'dashed' },
+    { y: 260, label: '月销目标', style: 'dashed' },
   ],
 }
 </script>

@@ -89,12 +89,6 @@ html.dark .cd-devwarn {
   background: #171512;
   border-bottom-color: #28241d;
 }
-@media (max-width: 640px) {
-  .cd-devwarn {
-    padding: 0 12px;
-    font-size: 11.5px;
-  }
-}
 
 /* ══════ 图表令牌契约（--ev-*，evoke-charts 运行时在 documentElement 上读取） ══════
    本站按 guide/theme 的契约表向图表供令牌；系列色与网格色绑定为
@@ -1254,6 +1248,7 @@ html.dark .cd-stage {
 }
 .cd-stage__body {
   padding: 20px 18px 10px;
+  background: var(--ev-bg-color);
 }
 
 /* ── 精密分区目录格 ── */
@@ -1323,7 +1318,7 @@ html.dark .cd-stage {
 }
 
 .cd-quickstart {
-  padding: 0 0 8px;
+  padding-bottom: 8px;
 }
 .cd-quickstart h3 {
   margin: 22px 0 10px;
@@ -1386,6 +1381,25 @@ html.dark .cd-stage {
   .cd-nav {
     display: none;
   }
+  .cd-hero__top {
+    grid-template-columns: 1fr;
+    gap: 24px;
+  }
+  .cd-dir-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .cd-dir-cell:nth-child(3n) {
+    border-right: 1px solid var(--cd-border-light);
+  }
+  .cd-dir-cell:nth-child(2n) {
+    border-right: 0;
+  }
+  .cd-dir-cell:nth-last-child(-n + 3) {
+    border-bottom: 1px solid var(--cd-border-light);
+  }
+  .cd-dir-cell:nth-last-child(-n + 2) {
+    border-bottom: 0;
+  }
   .cd-hero__title {
     font-size: 36px;
   }
@@ -1407,22 +1421,27 @@ html.dark .cd-stage {
   transition: border-color 0.2s, transform 0.2s, box-shadow 0.2s;
 }
 .cd-sibcard:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 8px 24px rgba(31, 35, 41, 0.08);
+  box-shadow: 0 8px 24px rgba(26, 22, 44, 0.06);
 }
 .cd-sibcard--ui {
   background: var(--cd-sib-ui-bg);
   border-color: var(--cd-sib-ui-border);
 }
 .cd-sibcard--ui:hover {
-  border-color: var(--cd-sib-ui);
+  border-color: #a9d8c8;
 }
 .cd-sibcard--biz {
   background: var(--cd-sib-biz-bg);
   border-color: var(--cd-sib-biz-border);
 }
 .cd-sibcard--biz:hover {
-  border-color: var(--cd-sib-biz);
+  border-color: #b9b4f0;
+}
+html.dark .cd-sibcard--ui:hover {
+  border-color: #1f423c;
+}
+html.dark .cd-sibcard--biz:hover {
+  border-color: #343766;
 }
 .cd-sibcard__top {
   display: flex;
@@ -1460,6 +1479,7 @@ html.dark .cd-stage {
   margin-bottom: 8px;
   font-size: 18px;
   color: var(--cd-text);
+  font-weight: 600;
 }
 .cd-sibcard__desc {
   margin: 0 0 16px;
@@ -1499,9 +1519,7 @@ html.dark .cd-stage {
     grid-template-columns: 1fr;
   }
 }
-.cd-quickstart {
-  text-align: left;
-}
+
 .cd-quickstart h3 {
   margin: 22px 0 10px;
   font-size: 15px;
@@ -1510,7 +1528,7 @@ html.dark .cd-stage {
 .cd-quickstart__more {
   margin-top: 16px;
   font-size: 13.5px;
-  color: var(--cd-text-2, #646e7d);
+  color: var(--cd-text-secondary);
 }
 .cd-quickstart__more a {
   color: var(--cd-primary, #5a5bdc);
@@ -1565,4 +1583,48 @@ a.cd-header__btn {
   font-family: inherit;
   font-size: inherit;
   color: inherit;
+}
+
+/* 窄屏 640（置于文件尾，避免被基础规则级联覆盖） */
+@media (max-width: 640px) {
+  .cd-devwarn {
+    padding: 0 12px;
+    font-size: 11px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .cd-header__inner {
+    padding: 0 12px;
+    gap: 8px;
+  }
+  .cd-logo__name {
+    font-size: 13.5px;
+  }
+  .cd-logo__version,
+  .cd-search {
+    display: none;
+  }
+  .cd-home__container {
+    padding: 0 18px;
+  }
+  .cd-hero {
+    padding: 36px 0 48px;
+  }
+  .cd-hero__title {
+    font-size: 34px;
+  }
+  .cd-stage__controls {
+    display: none;
+  }
+  .cd-dir-grid {
+    grid-template-columns: 1fr;
+  }
+  .cd-dir-grid .cd-dir-cell {
+    border-right: 0;
+    border-bottom: 1px solid var(--cd-border-light);
+  }
+  .cd-dir-grid .cd-dir-cell:last-child {
+    border-bottom: 0;
+  }
 }
