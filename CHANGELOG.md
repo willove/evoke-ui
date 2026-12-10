@@ -4,6 +4,14 @@
 
 ## Unreleased
 
+### @wil-works/evoke-business-ui — 新组件 Tracker / BarList
+
+- **新增**：`EbTracker` 状态历史条（状态页 uptime 形态）——`rows` 自旧到新每段一状态（up / degraded / down / maintenance / empty），语义令牌着色，悬浮 title 提示，aria 汇总播报，`statusLabels` 覆盖文案。
+- **新增**：`EbBarList` 排名条列表——排名序号 + 名称 + 占比条 + 数值，条长以最大值为基准，`format` 数值格式化，`showRank` 控制序号列，长名称省略截断。
+
+
+## [charts 1.1.0] — 2026-12-11
+
 ### @wil-works/evoke-charts — 开发期纠错与类型声明
 
 - **新增**：包自带 TypeScript 类型声明（`EvChartOptions` 等，构建期从 schema 契约生成），严格 TS 项目按文档引入不再报 TS7016，`options.type` 为全部图型的字面量联合，写错图型名编译期报错。
@@ -15,10 +23,9 @@
 
 - **修复**：横向参考线（`markLines`）带 `label` 时，标注文本垫一层画布底色 85% 不透明的圆角衬底再绘制——此前文字横穿柱体时直接压在柱身上不可读。配置只写名称即可（库自动拼接该线的 y 值），带数值会被拼重。
 
-### @wil-works/evoke-business-ui — 新组件 Tracker / BarList
+### @wil-works/evoke-charts — sankey 悬浮修复
 
-- **新增**：`EbTracker` 状态历史条（状态页 uptime 形态）——`rows` 自旧到新每段一状态（up / degraded / down / maintenance / empty），语义令牌着色，悬浮 title 提示，aria 汇总播报，`statusLabels` 覆盖文案。
-- **新增**：`EbBarList` 排名条列表——排名序号 + 名称 + 占比条 + 数值，条长以最大值为基准，`format` 数值格式化，`showRank` 控制序号列，长名称省略截断。
+- **修复**：sankey 渲染正常但悬浮命中路径 ReferenceError（chart.vue 漏 import `computeSankeyLayout`），每次 pointermove 抛错、tooltip 永不出现；补回归测试（撤修复验证会红）。
 
 ## [business-ui 1.1.0 / charts 1.0.0] — 2026-12-10
 

@@ -13,7 +13,14 @@ evoke-charts 的版本演进，最新在上。完整的变更明细（含行为�
 
 <script setup>
 const releases = [
-  { version: '1.0.0', date: '', tag: '', notes: [
+  { version: '1.1.0', date: '2026-12-11', tag: 'v1.2.0', notes: [
+    '包自带 TypeScript 类型声明（构建期从 schema 契约生成），options.type 字面量联合编译期纠错',
+    '开发模式配置纠错：未知字段近似建议、ECharts 习惯键对应写法、emphasis.series 系列名校验',
+    '修复 sankey 悬浮命中 ReferenceError（渲染正常但 tooltip 永不出现）',
+    'markLine 标注文本垫底色衬底，横穿柱体时可读',
+    '「从 ECharts 迁移」指南、安装页体积口径、SSR/Nuxt 接入说明',
+  ] },
+  { version: '1.0.0', date: '2026-12-10', tag: 'v1.1.0', notes: [
     'NG 档：32 种二维 + 6 种三维图型，8 套色系',
     '新增排名变化图 bump、河流图 streamgraph、小提琴图 violin',
     '新增三维堆叠柱林 bar3d+stack、散点尺寸通道 scatter.sizeRange、三维漏斗 funnel3d',

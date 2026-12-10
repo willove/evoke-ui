@@ -8,7 +8,7 @@
           <div class="cd-hero__main">
             <a class="cd-hero__pill" href="/guide/changelog">
               <span class="cd-hero__pill-dot" aria-hidden="true"></span>
-              v1.0.0
+              v1.1.0
               <span class="cd-hero__pill-arrow" aria-hidden="true">›</span>
             </a>
             <h1 class="cd-hero__title">Evoke Charts</h1>
