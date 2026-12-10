@@ -2127,7 +2127,7 @@ function handleEscapeKey(e) {
     ariaLiveText.value = "";
   }
 }
-// 键盘巡历（DESIGN §13.7 期 1–2）：容器聚焦后，直角系类目图用方向键在类目间
+// 键盘巡历（DESIGN §13.7 期 1–2）：画布聚焦后，直角系类目图用方向键在类目间
 // 步进悬浮（横向图 ↑/↓，其余 ←/→），Home / End 跳首末；合成坐标直接走指针
 // 悬浮同一管线——准线、tooltip、aria-live 播报与 hover 事件全通道一致
 const KEYNAV_TYPES = /* @__PURE__ */ new Set(["line", "area", "bar", "stacked-bar", "waterfall", "mixed", "horizontal-bar", "bump", "streamgraph", "violin"]);

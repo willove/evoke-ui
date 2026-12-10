@@ -1,6 +1,6 @@
 # Evoke Charts
 
-> **✅ 1.x 起可用于生产。** 后台看板、大屏、桌面端等场景已稳定；语义化版本，破坏性变更只进大版本并附迁移指南。**当前已知边界**：无障碍键盘巡历覆盖约 1/3 图型（其余图型可聚焦但无巡行）、服务端渲染只出占位（画面客户端绘制）、不支持地图 / GIS 类图型。详见[在线文档](https://evoke-charts.wil-works.com)。
+> **✅ 1.x 起可用于生产。** 后台看板、大屏、桌面端等场景已稳定；语义化版本，破坏性变更只进大版本并附迁移指南。**当前已知边界**：无障碍键盘巡历覆盖约 1/3 图型（其余图型画布不进 Tab 序列）、服务端渲染只出占位（画面客户端绘制）、不支持地图 / GIS 类图型。详见[在线文档](https://evoke-charts.wil-works.com)。
 
 `@wil-works/evoke-charts` — 零依赖 Canvas 自绘图表库（Vue 3）：**32 种二维图型 + 三维篇章**。Evoke 生态的独立图表包，不依赖任何第三方图表引擎，也不依赖 Evoke 其他组件库。
 
@@ -17,7 +17,7 @@
 - **叙述与编排**：`annotations[]` 图内旁白（峰值标注 / 区间强调 / 涨跌结论）、`emphasis` 焦点弱化、`scenes` 分幕 reveal / 自动播报
 - **AI 生成**：`generateChartSpec` 数据直生（CSV / 表格 → Spec，列推断与选型全自动）、`buildChartPrompt` 提示词契约（喂给任意大模型）、`lintChartSpec` 渲染自检；Spec 即 `options`，`getSpec / setSpec` 往返
 - **导出**：`toDataURL`（PNG）、`exportSVG`（真矢量，渲染指令录制重放）
-- **无障碍**：`role="img"` + aria-label、hover 信息 aria-live 播报、容器可聚焦后方向键巡历类目（准线 / tooltip / 播报与指针同通道）
+- **无障碍**：`role="img"` + aria-label（自动汇总图型与系列名）、hover 信息 aria-live 播报、键盘巡历图型的画布可聚焦，方向键巡历类目（准线 / tooltip / 播报与指针同通道）
 
 ## 安装
 
@@ -85,7 +85,7 @@ const options = {
 | 同口径参考：Chart.js + vue-chartjs（注册常用件） | 60 KB |
 | 同口径参考：Apache ECharts + vue-echarts（按需注册） | 179 KB |
 
-十库横向对比的完整方法与数据出自 [vue-charts.com 的横评工程](https://github.com/unovue/vue-charts/tree/main/benchmark)（纳入该对比的 PR 讨论中）；本库数字随版本在该口径下复测，详细口径见[安装页](https://evoke-charts.wil-works.com/guide/install)。
+十库横向对比的完整方法与数据出自 [vue-charts.com 的横评工程](https://github.com/unovue/vue-charts/tree/main/benchmark)；本库数字随版本在该口径下复测，详细口径见[安装页](https://evoke-charts.wil-works.com/guide/install)。
 
 ## 组件 API（摘要）
 

@@ -87,6 +87,9 @@ function renderLineChart(ctx, yRange, side = "left") {
     if (options.type === "mixed" && (series.chartType || "line") !== "line") return false;
     return !hiddenSeries.has(series.name) && (series.yAxis === side || side === "left" && series.yAxis !== "right");
   }).sort((a, b) => isStackedArea ? 0 : (a.series.z ?? 0) - (b.series.z ?? 0));
+  // 堆叠带上缘的实际几何（x 升序，每条 { x0, rev }，rev 为反向命令列），
+  // 供下一条带的基线回程反向重放（DESIGN §2.3 同规）
+  let stackedEdges = null;
   entries.forEach((e, filteredIndex) => {
     const { series, gi } = e;
     const color = series.color || theme.colors[gi % theme.colors.length];
@@ -134,9 +137,17 @@ function renderLineChart(ctx, yRange, side = "left") {
     });
     if (currentPts.length > 0) segments.push({ pts: currentPts, idxs: currentIdxs });
     if (segments.length === 0) return;
+    // 本带基线的 y（下层可见带累计值，缺值按 0 计入的同一口径）
+    const stackedBaseY = isStackedArea && filteredIndex > 0 ? (di) => {
+      const baseVal = stackedSeries.slice(0, filteredIndex).reduce((sum, s) => sum + (s.data[di] || 0), 0);
+      return plotArea.y + plotArea.height - (baseVal - yRange.min) * progress / (yRange.max - yRange.min) * plotArea.height;
+    } : null;
+    const lowerEdges = isStackedArea && filteredIndex > 0 ? stackedEdges : null;
+    const myEdges = isStackedArea ? [] : null;
+    const onEdge = myEdges ? (i, rev, x0) => myEdges.push({ x0, rev }) : undefined;
     const step = series.step || options.step;
     const smooth = !!(series.smooth ?? options.smooth);
-    const tracePath = (pts, startMove) => {
+    const tracePath = (pts, startMove, onEdge) => {
       startMove(canvasCtx, pts[0]);
       if (smooth && pts.length > 2) {
         // 单调三次插值：过点、无过冲；控制点横向各取 1/3 段长
@@ -148,6 +159,7 @@ function renderLineChart(ctx, yRange, side = "left") {
           const y1 = pts[i + 1][1];
           const h = (x1 - x0) / 3;
           canvasCtx.bezierCurveTo(x0 + h, y0 + h * m[i], x1 - h, y1 - h * m[i + 1], x1, y1);
+          if (onEdge) onEdge(i, [["B", x1 - h, y1 - h * m[i + 1], x0 + h, y0 + h * m[i], x0, y0]], x0);
         }
         return;
       }
@@ -158,17 +170,21 @@ function renderLineChart(ctx, yRange, side = "left") {
           if (step === "start") {
             canvasCtx.lineTo(next[0], curr[1]);
             canvasCtx.lineTo(next[0], next[1]);
+            if (onEdge) onEdge(i, [["L", next[0], curr[1]], ["L", curr[0], curr[1]]], curr[0]);
           } else if (step === "end") {
             canvasCtx.lineTo(curr[0], next[1]);
             canvasCtx.lineTo(next[0], next[1]);
+            if (onEdge) onEdge(i, [["L", curr[0], next[1]], ["L", curr[0], curr[1]]], curr[0]);
           } else {
             const midX = (curr[0] + next[0]) / 2;
             canvasCtx.lineTo(midX, curr[1]);
             canvasCtx.lineTo(midX, next[1]);
             canvasCtx.lineTo(next[0], next[1]);
+            if (onEdge) onEdge(i, [["L", midX, next[1]], ["L", midX, curr[1]], ["L", curr[0], curr[1]]], curr[0]);
           }
         } else {
           canvasCtx.lineTo(next[0], next[1]);
+          if (onEdge) onEdge(i, [["L", curr[0], curr[1]]], curr[0]);
         }
       }
     };
@@ -184,20 +200,31 @@ function renderLineChart(ctx, yRange, side = "left") {
         canvasCtx.beginPath();
         // 断段基线取段首原始索引（与回程逐点同口径），不能恒用索引 0：
         // 前置 null 的段起点会锚到错误基线，多边形闭合边错位
-        const baseValue = isStackedArea && filteredIndex > 0 ? stackedSeries.slice(0, filteredIndex).reduce((sum, s) => sum + (s.data[idxs[0]] || 0), 0) : yRange.min;
-        const baseY = isStackedArea && filteredIndex > 0 ? plotArea.y + plotArea.height - (baseValue - yRange.min) * progress / (yRange.max - yRange.min) * plotArea.height : plotArea.y + plotArea.height;
+        const baseY = isStackedArea && filteredIndex > 0 ? stackedBaseY(idxs[0]) : plotArea.y + plotArea.height;
         canvasCtx.moveTo(seg[0][0], baseY);
         canvasCtx.lineTo(seg[0][0], seg[0][1]);
-        tracePath(seg, (c, p) => c.lineTo(p[0], p[1]));
+        tracePath(seg, (c, p) => c.lineTo(p[0], p[1]), onEdge);
         if (isStackedArea && filteredIndex > 0) {
-          // 基线回程与上缘同规：构出基线点列后反向过同一条单调三次插值（DESIGN §2.3）——
-          // 逐点 lineTo 会在平滑时与上缘曲线错位，相邻带间留白
-          const basePts = seg.map((p, i) => {
-            const di = idxs[i];
-            const baseVal = stackedSeries.slice(0, filteredIndex).reduce((sum, s) => sum + (s.data[di] || 0), 0);
-            return [p[0], plotArea.y + plotArea.height - (baseVal - yRange.min) * progress / (yRange.max - yRange.min) * plotArea.height];
-          });
-          tracePath(basePts.slice().reverse(), (c, p) => c.lineTo(p[0], p[1]));
+          // 基线回程复用下层带上缘的实际几何（DESIGN §2.3 同规）：反向逐边重放——
+          // 平滑边发同一段贝塞尔的反向（控制点对调），直线/阶梯边重放其折线；
+          // 下层带缺席的索引对（缺值断段、抽稀后未保留）两点直连。
+          // 自建样条会在两层缺值位置不同时切线不同，带间白缝/叠色由此而来。
+          let cursor = lowerEdges ? lowerEdges.length - 1 : -1;
+          canvasCtx.lineTo(seg[seg.length - 1][0], stackedBaseY(idxs[idxs.length - 1]));
+          for (let i = seg.length - 1; i >= 1; i--) {
+            const lo = seg[i - 1][0];
+            const hi = seg[i][0];
+            while (cursor >= 0 && lowerEdges[cursor].x0 >= hi - 1e-9) cursor--;
+            while (cursor >= 0 && lowerEdges[cursor].x0 >= lo - 1e-9) {
+              const r = lowerEdges[cursor].rev;
+              for (let k = 0; k < r.length; k++) {
+                if (r[k][0] === "B") canvasCtx.bezierCurveTo(r[k][1], r[k][2], r[k][3], r[k][4], r[k][5], r[k][6]);
+                else canvasCtx.lineTo(r[k][1], r[k][2]);
+              }
+              cursor--;
+            }
+            canvasCtx.lineTo(lo, stackedBaseY(idxs[i - 1]));
+          }
         } else {
           canvasCtx.lineTo(seg[seg.length - 1][0], plotArea.y + plotArea.height);
         }
@@ -213,6 +240,7 @@ function renderLineChart(ctx, yRange, side = "left") {
         }
         canvasCtx.fill();
       });
+      if (myEdges && myEdges.length) stackedEdges = myEdges;
       canvasCtx.restore();
     }
     if (!series.area && options.type !== "area") {

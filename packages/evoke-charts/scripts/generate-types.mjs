@@ -95,9 +95,13 @@ export declare function validateOptions(options: unknown): {
   ok: boolean
   warnings: Array<{ path: string; message: string }>
 }
+/** @deprecated 主入口不再转出 AI 函数，改从 '@wil-works/evoke-charts/ai' 引入；2.0 移除 */
 export declare const generateChartSpec: any
+/** @deprecated 主入口不再转出 AI 函数，改从 '@wil-works/evoke-charts/ai' 引入；2.0 移除 */
 export declare const parseDataTable: any
+/** @deprecated 主入口不再转出 AI 函数，改从 '@wil-works/evoke-charts/ai' 引入；2.0 移除 */
 export declare const buildChartPrompt: any
+/** @deprecated 主入口不再转出 AI 函数，改从 '@wil-works/evoke-charts/ai' 引入；2.0 移除 */
 export declare const lintChartSpec: any
 `
 

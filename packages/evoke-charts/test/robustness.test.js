@@ -647,7 +647,7 @@ describe('键盘巡历（DESIGN §13.7 期 1–2）', () => {
     )
   }
 
-  it('容器可聚焦（空态不可聚焦），方向键步进悬浮且 tooltip / 播报跟随', async () => {
+  it('画布可聚焦，方向键步进悬浮且 tooltip / 播报跟随', async () => {
     const wrapper = mount(EvChart, { props: { options: BAR_OPTIONS() }, attachTo: document.body })
     await nextTick()
     await flushRender()
@@ -1031,5 +1031,104 @@ describe('分面散点渲染/命中取色一致', () => {
     expect(dot.exists()).toBe(true)
     expect(dot.attributes('style')).toContain(`background: ${expected}`)
     wrapper.unmount()
+  })
+})
+
+// 堆叠缺值镜像回归（二审 P1 修复）：基线回程复用下层带上缘的实际几何——
+// 共享索引对上，上层带基线命令必须与下层带上缘命令互为镜像（控制点对调、端点互换）。
+// 缺值断段的索引对走 lineTo 直连（下层带缺席），不在比对范围。
+describe('堆叠缺值基线镜像', () => {
+  const render = async (A, B, labels) => {
+    const log = []
+    const fns = new Map()
+    const orderedCtx = new Proxy({
+      measureText: () => ({ width: 10 }),
+      createLinearGradient: () => ({ addColorStop: () => {} }),
+      createRadialGradient: () => ({ addColorStop: () => {} }),
+    }, {
+      get(obj, prop) {
+        if (prop in obj) return obj[prop]
+        if (!fns.has(prop)) fns.set(prop, vi.fn((...args) => { log.push([prop, ...args]) }))
+        return fns.get(prop)
+      },
+    })
+    vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(orderedCtx)
+    const series = B ? [{ name: 'A', data: A }, { name: 'B', data: B }] : [{ name: 'A', data: A }]
+    const wrapper = mount(EvChart, {
+      props: { options: { type: 'area', stackAreas: true, smooth: true, animation: { enabled: false }, labels, series } },
+      attachTo: document.body,
+    })
+    await nextTick()
+    await flushRender()
+    wrapper.unmount()
+    return log
+  }
+  const fillGroups = (log) => {
+    const groups = []
+    let cur = null
+    for (const op of log) {
+      if (op[0] === 'moveTo') { cur = [op]; continue }
+      if (!cur) continue
+      cur.push(op)
+      if (op[0] === 'closePath') { groups.push(cur); cur = null }
+    }
+    return groups.filter(g => g.some(op => op[0] === 'bezierCurveTo'))
+  }
+  const parseSeg = (group) => {
+    const fb = group.findIndex(op => op[0] === 'bezierCurveTo')
+    if (fb === -1) return null
+    let t = fb
+    const top = []
+    while (group[t] && group[t][0] === 'bezierCurveTo') { top.push(group[t]); t++ }
+    return { rise: group[fb - 1], top, drop: group[t], base: group.slice(t + 1, group.length - 1) }
+  }
+  const topEdges = (groups) => {
+    const list = []
+    for (const g of groups) {
+      const parsed = parseSeg(g)
+      if (!parsed) continue
+      let p0 = [parsed.rise[1], parsed.rise[2]]
+      for (const c of parsed.top) {
+        list.push({ x0: p0[0], y0: p0[1], cmd: [c[1], c[2], c[3], c[4], c[5], c[6]] })
+        p0 = [c[5], c[6]]
+      }
+    }
+    return list
+  }
+  const baseBeziers = (groups) => {
+    const list = []
+    for (const g of groups) {
+      const parsed = parseSeg(g)
+      if (!parsed) continue
+      for (const c of parsed.base) if (c[0] === 'bezierCurveTo') list.push(c)
+    }
+    return list
+  }
+  const check = async (A, B, labels) => {
+    const logA = await render(A, null, labels)
+    const kA = fillGroups(logA).length
+    const log = await render(A, B, labels)
+    const groups = fillGroups(log)
+    const TA = topEdges(groups.slice(0, kA))
+    const TB = baseBeziers(groups.slice(kA))
+    const byX0 = new Map(TA.map(e => [e.x0, e]))
+    let unmatched = 0
+    let mismatched = 0
+    for (const tb of TB) {
+      const e = byX0.get(tb[5])
+      if (!e) { unmatched++; continue }
+      const m = [e.cmd[2], e.cmd[3], e.cmd[0], e.cmd[1], e.x0, e.y0]
+      const args = tb.slice(1)
+      if (!args.every((v, i) => Math.abs(v - m[i]) < 1e-6)) mismatched++
+    }
+    expect(TB.length, '上层带基线应存在镜像贝塞尔').toBeGreaterThan(0)
+    expect(unmatched, '基线贝塞尔终点必须对应下层带上缘的某条边').toBe(0)
+    expect(mismatched, '基线命令与下层带上缘命令应互为镜像').toBe(0)
+  }
+  it('下层中段缺值：共享索引对逐边镜像', async () => {
+    await check([4, 1, null, 5, 2, 3], [2, 3, 1, 4, 2, 3], ['一', '二', '三', '四', '五', '六'])
+  })
+  it('上层中段缺值：有下层边的索引对逐边镜像（断段空档不画）', async () => {
+    await check([4, 1, 5, 2, 3, 4], [2, 3, null, 4, 2, 3], ['一', '二', '三', '四', '五', '六'])
   })
 })
