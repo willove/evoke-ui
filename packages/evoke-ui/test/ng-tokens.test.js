@@ -80,6 +80,20 @@ describe('NG 令牌守卫', () => {
     expect([...new Set(moodKeys)].sort(), 'CSS mood 键').toEqual(registered)
   })
 
+  it('NG 块令牌名必须存在于 variables.css（防发明令牌名）', () => {
+    const known = new Set()
+    for (const blk of Object.values(vb)) {
+      for (const name of Object.keys(blk)) known.add(name)
+    }
+    const invented = []
+    for (const [sel, blk] of Object.entries(nb)) {
+      for (const name of Object.keys(blk)) {
+        if (!known.has(name)) invented.push(`${sel} ${name}`)
+      }
+    }
+    expect(invented, `发明令牌名：\n${invented.join('\n')}`).toEqual([])
+  })
+
   it('mood 明块必须带 :not(.dark)（暗色下未接的变量要回落 variables.css html.dark 兜底）', () => {
     const bare = Object.keys(nb).filter((k) => k.includes('data-ev-mood') && !k.startsWith('html.dark') && !k.includes(':not(.dark)'))
     expect(bare, `明块缺 :not(.dark)：\n${bare.join('\n')}`).toEqual([])

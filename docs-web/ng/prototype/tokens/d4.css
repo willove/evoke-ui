@@ -37,6 +37,18 @@
 }
 html.dark {
   --ev-color-primary: #e09a54;
+  --ev-color-primary-light-3: #be8347;
+  --ev-color-primary-light-5: #926437;
+  --ev-color-primary-light-7: #634425;
+  --ev-color-primary-light-8: #4c341d;
+  --ev-color-primary-light-9: #312212;
+  --ev-color-primary-dark-2: #f8b259;
+  --ev-color-primary-rgb: 224, 154, 84;
+  --ev-radius-2xl: 30px;
+  --ev-radius-lg: 18px;
+  --ev-radius-md: 12px;
+  --ev-radius-sm: 8px;
+  --ev-radius-xl: 24px;
   --ev-color-ink: #f1e9df;
   --ev-text-primary: #f3ece2;
   --ev-text-regular: #b4a695;

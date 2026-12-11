@@ -31,6 +31,13 @@
 }
 html.dark {
   --ev-color-primary: #e08a5a;
+  --ev-color-primary-light-3: #be754c;
+  --ev-color-primary-light-5: #925a3a;
+  --ev-color-primary-light-7: #633d28;
+  --ev-color-primary-light-8: #4c2f1f;
+  --ev-color-primary-light-9: #311e14;
+  --ev-color-primary-dark-2: #f8a25f;
+  --ev-color-primary-rgb: 224, 138, 90;
   --ev-color-ink: #f2f2f0;
   --ev-text-primary: #f5f5f3;
   --ev-text-regular: #b0b0ad;
