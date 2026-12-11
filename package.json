@@ -21,6 +21,7 @@
     "docs:old:preview": "pnpm --filter @wil-works/evoke-business-ui-docs docs:old:preview",
     "docs-web:dev": "pnpm --filter @wil-works/evoke-ui-docs docs:dev",
     "docs-web:build": "pnpm --filter @wil-works/evoke-ui-docs docs:build",
+    "ui:old:build": "node scripts/ui-old-build.mjs",
     "docs-web:preview": "pnpm --filter @wil-works/evoke-ui-docs docs:preview",
     "docs-charts:dev": "pnpm --filter @wil-works/evoke-charts-docs docs:dev",
     "docs-charts:build": "pnpm --filter @wil-works/evoke-charts-docs docs:build",

@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # 部署文档站到服务器（宝塔面板 + nginx 静态托管）
-# 用法: ./scripts/deploy-docs.sh [all|business|business-old|ui|charts]
+# 用法: ./scripts/deploy-docs.sh [all|business|business-old|ui|ui-old|charts]
 set -euo pipefail
 
 cd "$(dirname "$0")/.."
@@ -43,6 +43,11 @@ case "$TARGET" in
     pnpm docs-web:build
     deploy "Evoke UI 文档站" "docs-web/.vitepress/dist" "$DEPLOY_UI_DIR"
     ;;
+  ui-old)
+    # /old/ 存档：首页冻结 0.13.1（批 7 前提交），其余页当前源 + ev-old-theme 类
+    pnpm ui:old:build
+    deploy "Evoke UI 文档站（旧版存档 /old/）" "docs-web/.vitepress/dist-old" "$DEPLOY_UI_DIR/old"
+    ;;
   charts)
     pnpm docs-charts:build
     deploy "Evoke Charts 文档站" "docs-charts/.vitepress/dist" "$DEPLOY_CHARTS_DIR"
@@ -56,7 +61,7 @@ case "$TARGET" in
     deploy "Evoke Charts 文档站" "docs-charts/.vitepress/dist" "$DEPLOY_CHARTS_DIR"
     ;;
   *)
-    echo "用法: $0 [all|business|business-old|ui|charts]"
+    echo "用法: $0 [all|business|business-old|ui|ui-old|charts]"
     exit 1
     ;;
 esac
