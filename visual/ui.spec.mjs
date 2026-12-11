@@ -7,11 +7,78 @@ import { expect, test } from '@playwright/test'
  */
 const PAGES = [
   ['home', '/'],
+  ['components-ai-prompt-box', '/components/ai-prompt-box'],
+  ['components-alert', '/components/alert'],
+  ['components-article', '/components/article'],
+  ['components-article-card', '/components/article-card'],
+  ['components-audio', '/components/audio'],
+  ['components-avatar', '/components/avatar'],
+  ['components-avatar-group', '/components/avatar-group'],
+  ['components-badge', '/components/badge'],
+  ['components-bento', '/components/bento'],
+  ['components-border-beam', '/components/border-beam'],
   ['components-button', '/components/button'],
   ['components-card', '/components/card'],
-  ['components-alert', '/components/alert'],
+  ['components-carousel', '/components/carousel'],
+  ['components-code-block', '/components/code-block'],
+  ['components-comparison-table', '/components/comparison-table'],
+  ['components-config-provider', '/components/config-provider'],
+  ['components-contact-form', '/components/contact-form'],
+  ['components-container', '/components/container'],
+  ['components-cta', '/components/cta'],
+  ['components-exec-card', '/components/exec-card'],
+  ['components-faq', '/components/faq'],
+  ['components-feature-grid', '/components/feature-grid'],
+  ['components-field', '/components/field'],
+  ['components-footer', '/components/footer'],
+  ['components-hero', '/components/hero'],
   ['components-icon', '/components/icon'],
+  ['components-icon-button', '/components/icon-button'],
+  ['components-icon-grid', '/components/icon-grid'],
+  ['components-icons', '/components/icons'],
+  ['components-image-preview', '/components/image-preview'],
+  ['components-image-wall', '/components/image-wall'],
+  ['components-input', '/components/input'],
+  ['components-keycap', '/components/keycap'],
+  ['components-logo-cloud', '/components/logo-cloud'],
+  ['components-markdown', '/components/markdown'],
+  ['components-markdown-editor', '/components/markdown-editor'],
+  ['components-marquee', '/components/marquee'],
+  ['components-modal', '/components/modal'],
+  ['components-navbar', '/components/navbar'],
+  ['components-newsletter', '/components/newsletter'],
+  ['components-otp-input', '/components/otp-input'],
+  ['components-overview', '/components/overview'],
+  ['components-pricing-card', '/components/pricing-card'],
+  ['components-profile-card', '/components/profile-card'],
+  ['components-quote', '/components/quote'],
+  ['components-scroll-scene', '/components/scroll-scene'],
+  ['components-search-box', '/components/search-box'],
+  ['components-section', '/components/section'],
+  ['components-select', '/components/select'],
+  ['components-slider', '/components/slider'],
+  ['components-statistic', '/components/statistic'],
+  ['components-switch', '/components/switch'],
+  ['components-tabs', '/components/tabs'],
+  ['components-tag', '/components/tag'],
+  ['components-textarea', '/components/textarea'],
+  ['components-theme-toggle', '/components/theme-toggle'],
+  ['components-timeline', '/components/timeline'],
+  ['components-video', '/components/video'],
+  ['components-waterfall', '/components/waterfall'],
+  ['mobile-case', '/mobile/case'],
+  ['mobile-case-auth', '/mobile/case-auth'],
+  ['mobile-case-profile', '/mobile/case-profile'],
+  ['mobile-case-shop', '/mobile/case-shop'],
+  ['mobile-content', '/mobile/content'],
+  ['mobile-forms', '/mobile/forms'],
+  ['mobile-index', '/mobile/'],
+  ['mobile-layout', '/mobile/layout'],
+  ['case-ai-landing', '/cases/ai-landing'],
+  ['case-blog', '/cases/blog'],
   ['case-corporate', '/cases/corporate'],
+  ['case-notes', '/cases/notes'],
+  ['case-index', '/cases/'],
 ]
 
 for (const [name, path] of PAGES) {
@@ -29,6 +96,35 @@ for (const [name, path] of PAGES) {
     })
     await page.waitForTimeout(250) // 字体替换 / 布局收敛余量
     await expect(page).toHaveScreenshot(`${name}.png`, { fullPage: true })
+  })
+}
+
+/**
+ * 暗色轮次（批 0.5 前基线起）：localStorage ev-theme + html.dark 双预置，
+ * 截图前核对类已挂（Layout onMounted 会按存储重写类，双预置防闪）。
+ */
+for (const [name, path] of PAGES) {
+  test(`ui 站 · 暗色 ${name}`, async ({ page }) => {
+    await page.addInitScript(() => {
+      try { localStorage.setItem('ev-theme', 'dark') } catch {}
+    })
+    await page.goto(path, { waitUntil: 'networkidle' })
+    await page.evaluate(() => document.fonts.ready)
+    await page.evaluate(async () => {
+      const imgs = [...document.images]
+      await Promise.all(
+        imgs.map((img) =>
+          img.complete ? Promise.resolve() : new Promise((r) => { img.onload = img.onerror = r }),
+        ),
+      )
+    })
+    const darkOn = await page.evaluate(() => {
+      document.documentElement.classList.add('dark')
+      return document.documentElement.classList.contains('dark')
+    })
+    expect(darkOn, '暗色类应已挂载').toBe(true)
+    await page.waitForTimeout(250)
+    await expect(page).toHaveScreenshot(`dark-${name}.png`, { fullPage: true })
   })
 }
 
