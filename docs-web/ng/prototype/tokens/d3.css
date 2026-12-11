@@ -1,0 +1,42 @@
+/* D3 编辑部级排版：黑白主体 + 单点强调（暖赭），纸感画布 */
+:root {
+  --ev-color-primary: #c2410c;
+  --ev-color-primary-light-3: #d36a3c;
+  --ev-color-primary-light-5: #e28e6e;
+  --ev-color-primary-light-7: #efb7a0;
+  --ev-color-primary-light-8: #f6d0c0;
+    --ev-color-primary-light-9: #fbe6dc;
+  --ev-color-primary-dark-2: #a63609;
+  --ev-color-primary-rgb: 194, 65, 12;
+  --ev-color-ink: #141414;
+  --ev-color-ink-secondary: #565656;
+  --ev-color-ink-muted: #8a8a8a;
+  --ev-text-primary: #141414;
+  --ev-text-regular: #4a4a4a;
+  --ev-text-secondary: #8a8a8a;
+  --ev-text-placeholder: #a3a3a3;
+  --ev-bg-page: #ffffff;
+  --ev-bg-soft: #f7f7f5;
+  --ev-bg-muted: #fafaf8;
+  --ev-bg-hover: #f3f3f1;
+  --ev-gradient-hero: linear-gradient(180deg, #f7f7f4 0%, #fafaf8 55%, #ffffff 100%);
+  --ev-pastel-cream: #f2f0eb;
+  --ev-pastel-blue: #eef0f2;
+  --ev-pastel-mint: #ecf0ec;
+  --ev-pastel-pink: #f2efec;
+  --ev-pastel-lime: #eff0e8;
+  --ev-border-color: #e8e8e4;
+  --ev-border-color-light: #f0f0ec;
+  --ev-border-color-dark: #d4d4cf;
+}
+html.dark {
+  --ev-color-primary: #e08a5a;
+  --ev-color-ink: #f2f2f0;
+  --ev-text-primary: #f5f5f3;
+  --ev-text-regular: #b0b0ad;
+  --ev-bg-page: #161615;
+  --ev-bg-soft: #1c1c1a;
+  --ev-bg-muted: #191918;
+  --ev-gradient-hero: linear-gradient(180deg, #1c1c1a 0%, #191917 55%, #161615 100%);
+  --ev-pastel-cream: #232320;
+}

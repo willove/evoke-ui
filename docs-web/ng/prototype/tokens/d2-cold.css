@@ -1,0 +1,44 @@
+/* D2 冷档「电光蓝」：CTA 与主色同高饱和单色，冷白画布 */
+:root {
+  --ev-color-primary: #2563eb;
+  --ev-color-primary-light-3: #5b83ef;
+  --ev-color-primary-light-5: #8aa9f3;
+  --ev-color-primary-light-7: #bccdf7;
+  --ev-color-primary-light-8: #d6e0fa;
+  --ev-color-primary-light-9: #e8effc;
+  --ev-color-primary-dark-2: #1e4fc0;
+  --ev-color-primary-rgb: 37, 99, 235;
+  --ev-color-ink: #10203a;
+  --ev-color-ink-secondary: #46536b;
+  --ev-color-ink-muted: #76829b;
+  --ev-text-primary: #10203a;
+  --ev-text-regular: #46536b;
+  --ev-text-secondary: #76829b;
+  --ev-text-placeholder: #93a0b8;
+  --ev-bg-page: #ffffff;
+  --ev-bg-soft: #f2f7fd;
+  --ev-bg-muted: #f7fafd;
+  --ev-bg-hover: #eef4fb;
+  --ev-gradient-hero: linear-gradient(180deg, #eef4fb 0%, #f3f8fd 55%, #ffffff 100%);
+  --ev-pastel-cream: #f4f7fb;
+  --ev-pastel-blue: #e3eefb;
+  --ev-pastel-mint: #e0f2ec;
+  --ev-pastel-pink: #f4e9f2;
+  --ev-pastel-lime: #ecf1e0;
+  --ev-border-color: #e6edf5;
+  --ev-border-color-light: #f0f4f9;
+  --ev-border-color-dark: #ccd6e3;
+}
+html.dark {
+  --ev-color-primary: #6d94f2;
+  --ev-color-ink: #e8eef6;
+  --ev-text-primary: #eaf0f8;
+  --ev-text-regular: #a0aec2;
+  --ev-bg-page: #0e1420;
+  --ev-bg-soft: #131b2a;
+  --ev-bg-muted: #111826;
+  --ev-gradient-hero: linear-gradient(180deg, #121b2b 0%, #101724 55%, #0e1420 100%);
+  --ev-pastel-blue: #1d2c44;
+  --ev-pastel-mint: #1d2f28;
+  --ev-pastel-cream: #20293a;
+}

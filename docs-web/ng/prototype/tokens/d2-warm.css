@@ -1,0 +1,43 @@
+/* D2 暖档「焦糖」：高饱和暖主色，奶油画布 */
+:root {
+  --ev-color-primary: #c2410c;
+  --ev-color-primary-light-3: #d36a3c;
+  --ev-color-primary-light-5: #e28e6e;
+  --ev-color-primary-light-7: #efb7a0;
+  --ev-color-primary-light-8: #f6d0c0;
+  --ev-color-primary-light-9: #fbe6dc;
+  --ev-color-primary-dark-2: #a63609;
+  --ev-color-primary-rgb: 194, 65, 12;
+  --ev-color-ink: #3a241a;
+  --ev-color-ink-secondary: #6e5a4e;
+  --ev-color-ink-muted: #9a8a80;
+  --ev-text-primary: #2f1e14;
+  --ev-text-regular: #6e5a4e;
+  --ev-text-secondary: #9a8a80;
+  --ev-text-placeholder: #ad9d92;
+  --ev-bg-page: #ffffff;
+  --ev-bg-soft: #faf4ec;
+  --ev-bg-muted: #fcf8f2;
+  --ev-bg-hover: #f7efe4;
+  --ev-gradient-hero: linear-gradient(180deg, #fbf3e8 0%, #fdf7ee 55%, #ffffff 100%);
+  --ev-pastel-cream: #fbf0da;
+  --ev-pastel-blue: #e9f0f6;
+  --ev-pastel-mint: #e6f2e6;
+  --ev-pastel-pink: #f9e9e0;
+  --ev-pastel-lime: #eef2dc;
+  --ev-border-color: #efe6da;
+  --ev-border-color-light: #f6efe5;
+  --ev-border-color-dark: #ddcdbb;
+}
+html.dark {
+  --ev-color-primary: #e08a5a;
+  --ev-color-ink: #f0e8e0;
+  --ev-text-primary: #f2ebe3;
+  --ev-text-regular: #b3a598;
+  --ev-bg-page: #171310;
+  --ev-bg-soft: #201a14;
+  --ev-bg-muted: #1b1612;
+  --ev-gradient-hero: linear-gradient(180deg, #1f1913 0%, #1c1712 55%, #171310 100%);
+  --ev-pastel-cream: #302619;
+  --ev-pastel-pink: #33231c;
+}

@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Evoke UI NG specimen</title>
+<link rel="stylesheet" href="../../../packages/evoke-ui/dist/evoke-ui.css">
+<script>
+  (function () {
+    var dir = new URLSearchParams(location.search).get('dir');
+    if (dir && dir !== 'current') {
+      document.write('<link rel="stylesheet" href="tokens/' + dir + '.css">');
+    }
+  })();
+</script>
+<style>
+/* specimen 页面骨架样式：只做布局，颜色/字体/圆角全走 --ev-* 令牌（方向 CSS 换值） */
+.sp-hero { padding: 88px 24px 72px; background: var(--ev-gradient-hero, var(--ev-bg-soft)); }
+.sp-hero__inner { max-width: 1120px; margin: 0 auto; display: grid; grid-template-columns: 1.25fr 1fr; gap: 48px; align-items: center; }
+.sp-hero__badge { margin-bottom: 20px; }
+.sp-hero__title { font-size: 56px; line-height: 1.15; letter-spacing: -0.02em; font-weight: var(--ev-display-weight, 400); color: var(--ev-text-primary); margin: 14px 0 18px; text-wrap: balance; }
+.sp-hero__sub { font-size: 15px; line-height: 1.7; color: var(--ev-text-regular); max-width: 460px; }
+.sp-hero__cta { display: flex; gap: 12px; margin: 28px 0 20px; }
+.sp-hero__points { display: flex; gap: 18px; font-size: 13px; color: var(--ev-text-secondary); }
+.sp-hero__side { position: relative; display: grid; gap: 18px; }
+.sp-hero__side .ev-card { min-height: 64px; display: flex; align-items: center; padding: 20px 22px; font-size: 14px; }
+.sp-block { max-width: 1120px; margin: 0 auto; padding: 56px 24px 8px; }
+.sp-block h2 { font-size: 22px; font-weight: 600; color: var(--ev-text-primary); margin-bottom: 20px; }
+.sp-row { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin-bottom: 16px; }
+.sp-form { align-items: flex-end; }
+.sp-form .ev-field { min-width: 240px; }
+.sp-form .ev-field__label { display: block; font-size: 13px; color: var(--ev-text-secondary); margin-bottom: 6px; }
+.sp-cards .ev-card { min-width: 220px; min-height: 96px; padding: 20px; font-size: 15px; }
+.sp-cards small { display: block; color: var(--ev-text-secondary); font-size: 12px; margin-top: 6px; }
+.sp-pricing .ev-pricing-card { min-width: 260px; }
+.sp-price { font-size: 32px; font-weight: 600; color: var(--ev-text-primary); margin-top: 14px; }
+</style>
+</head>
+<body>
+  <section class="sp-hero">
+    <div class="sp-hero__inner">
+      <div class="sp-hero__main">
+        <span class="ev-tag is-primary">Evoke UI NG</span>
+        <h1 class="sp-hero__title">官网的气质，从首屏开始。</h1>
+        <p class="sp-hero__sub">一套为官网与营销页而生的 Vue3 组件库：排版疏朗、动效轻盈、明暗双主题与运行时换色开箱即用。</p>
+        <div class="sp-hero__cta">
+          <button class="ev-button is-primary">快速开始</button>
+          <button class="ev-button is-outline">浏览组件</button>
+        </div>
+        <div class="sp-hero__points">
+          <span>杂志感的大标题</span>
+          <span>疏朗的留白节奏</span>
+          <span>灵动的微交互</span>
+        </div>
+      </div>
+      <div class="sp-hero__side">
+        <div class="ev-card is-cream">运行时换色 · 六主色</div>
+        <div class="ev-card is-blue">61 组件 · 960+ 图标</div>
+        <div class="ev-card is-mint">明暗双主题</div>
+      </div>
+    </div>
+  </section>
+  <!-- ═══ 按钮全变体 ═══ -->
+  <section class="sp-block">
+    <h2>按钮全变体</h2>
+    <div class="sp-row">
+      <button class="ev-button is-primary">主要按钮</button>
+      <button class="ev-button is-dark">石墨按钮</button>
+      <button class="ev-button">默认按钮</button>
+      <button class="ev-button is-outline">描边按钮</button>
+      <button class="ev-button is-soft">浅底按钮</button>
+      <button class="ev-button is-ghost">幽灵按钮</button>
+      <button class="ev-button is-pill">胶囊按钮</button>
+    </div>
+    <div class="sp-row">
+      <button class="ev-button is-primary is-large">主要大按钮</button>
+      <button class="ev-button is-primary is-small">主要小按钮</button>
+      <button class="ev-button is-primary is-pill">胶囊主按钮</button>
+    </div>
+    <div class="sp-row">
+      <span class="ev-tag is-primary">主要</span>
+      <span class="ev-tag is-neutral">中性</span>
+      <span class="ev-tag is-orange">橙色</span>
+      <span class="ev-tag is-lime">黄绿</span>
+      <span class="ev-tag is-danger">危险</span>
+    </div>
+  </section>
+
+  <!-- ═══ 表单件 ═══ -->
+  <section class="sp-block">
+    <h2>输入与选择</h2>
+    <div class="sp-row sp-form">
+      <div class="ev-field">
+        <label class="ev-field__label">项目名称</label>
+        <div class="ev-input">
+          <input class="ev-input__inner" placeholder="给项目起个名字…">
+        </div>
+      </div>
+      <div class="ev-field">
+        <label class="ev-field__label">所属分组</label>
+        <div class="ev-select"><button type="button" class="ev-select__trigger"><span>选择分组…</span></button></div>
+      </div>
+    
+    </div>
+  </section>
+
+  <!-- ═══ 卡片三态 + pricing 三连 ═══ -->
+  <section class="sp-block">
+    <h2>卡片与定价</h2>
+    <div class="sp-row sp-cards">
+      <div class="ev-card is-cream">奶油卡<br><small>厚白描边贴纸风</small></div>
+      <div class="ev-card is-blue">淡蓝卡<br><small>软阴影托起</small></div>
+      <div class="ev-card">白卡<br><small>默认表面</small></div>
+    </div>
+    <div class="sp-row sp-pricing">
+      <div class="ev-pricing-card">
+        <div class="ev-pricing-card__title">免费版</div>
+        <div class="ev-pricing-card__description">个人项目与体验</div>
+        <div class="sp-price">¥0</div>
+      </div>
+      <div class="ev-pricing-card is-featured">
+        <div class="ev-pricing-card__badge">推荐</div>
+        <div class="ev-pricing-card__title">专业版</div>
+        <div class="ev-pricing-card__description">团队协作与部署</div>
+        <div class="sp-price">¥99/月</div>
+      </div>
+   </section>
+    </div>
+  </section>
+
+  <script>
+    // 暗色预览：?theme=dark 给 html 加 dark 类
+    if (new URLSearchParams(location.search).get('theme') === 'dark') {
+      document.documentElement.classList.add('dark');
+    }
+  </script>
+</body>
+</html>

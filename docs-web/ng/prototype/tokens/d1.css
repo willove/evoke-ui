@@ -1,0 +1,47 @@
+/* D1 紫灰壳营销变体：家族基因（business NG 取值）落到官网画布 */
+:root {
+  --ev-color-primary: #5a5bdc;
+  --ev-color-primary-light-3: #7c7de6;
+  --ev-color-primary-light-5: #9d9eee;
+  --ev-color-primary-light-7: #bec0f4;
+  --ev-color-primary-light-8: #d8d9f8;
+  --ev-color-primary-light-9: #eeecfb;
+  --ev-color-primary-dark-2: #4a4bd0;
+  --ev-color-primary-rgb: 90, 91, 220;
+  --ev-color-ink: #1c1c1e;
+  --ev-color-ink-secondary: #6b6b71;
+  --ev-color-ink-muted: #95959b;
+  --ev-text-primary: #1a1a1c;
+  --ev-text-regular: #52525a;
+  --ev-text-secondary: #95959b;
+  --ev-text-placeholder: #a8a8b0;
+  --ev-bg-page: #ffffff;
+  --ev-bg-soft: #f2f1f7;
+  --ev-bg-muted: #f7f6fa;
+  --ev-bg-hover: #f0eff6;
+  --ev-gradient-hero: linear-gradient(180deg, #f1f0f8 0%, #f5f4fa 55%, #ffffff 100%);
+  --ev-pastel-cream: #f4f1fa;
+  --ev-pastel-blue: #e8e8fa;
+  --ev-pastel-mint: #e4f2ec;
+  --ev-pastel-pink: #f6ecf4;
+  --ev-pastel-lime: #eef0e2;
+  --ev-border-color: #ececf1;
+  --ev-border-color-light: #f2f2f6;
+  --ev-border-color-dark: #d2d5df;
+}
+html.dark {
+  --ev-color-primary: #8b8cf0;
+  --ev-color-primary-light-9: #1f1f2e;
+  --ev-color-ink: #eaeaf0;
+  --ev-text-primary: #f0f0f4;
+  --ev-text-regular: #a5a5b0;
+  --ev-bg-page: #131316;
+  --ev-bg-soft: #1a1a20;
+  --ev-bg-muted: #17171c;
+  --ev-gradient-hero: linear-gradient(180deg, #1b1a22 0%, #17161c 55%, #131316 100%);
+  --ev-pastel-cream: #262430;
+  --ev-pastel-blue: #23233a;
+  --ev-pastel-mint: #1e2c26;
+  --ev-pastel-pink: #2d2130;
+  --ev-pastel-lime: #262a1c;
+}

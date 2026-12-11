@@ -1,0 +1,48 @@
+/* D4 暖调亲和：奶油画布 + 暖琥珀主色 + 圆润厚描边，承接 Delightful 基因 */
+:root {
+  --ev-color-primary: #b45309;
+  --ev-color-primary-light-3: #c97a3e;
+  --ev-color-primary-light-5: #de9e6e;
+  --ev-color-primary-light-7: #eec2a0;
+  --ev-color-primary-light-8: #f6d8c2;
+  --ev-color-primary-light-9: #fbe8da;
+  --ev-color-primary-dark-2: #964608;
+  --ev-color-primary-rgb: 180, 83, 9;
+  --ev-color-ink: #33291f;
+  --ev-color-ink-secondary: #6b5d4e;
+  --ev-color-ink-muted: #988878;
+  --ev-text-primary: #2f251b;
+  --ev-text-regular: #6b5d4e;
+  --ev-text-secondary: #988878;
+  --ev-text-placeholder: #ad9d8c;
+  --ev-bg-page: #fffdf9;
+  --ev-bg-soft: #faf4e9;
+  --ev-bg-muted: #fcf8f0;
+  --ev-bg-hover: #f5eddf;
+  --ev-gradient-hero: linear-gradient(180deg, #fbf3e4 0%, #fdf7ec 55%, #fffdf9 100%);
+  --ev-pastel-cream: #fcf0d8;
+  --ev-pastel-blue: #e7eef5;
+  --ev-pastel-mint: #e8f2e4;
+  --ev-pastel-pink: #f9ebe2;
+  --ev-pastel-lime: #f0f2da;
+  --ev-border-color: #ede4d4;
+  --ev-border-color-light: #f5efe3;
+  --ev-border-color-dark: #dccdb6;
+  /* 圆润基因：整档上调圆角（设计层令牌跟随换值） */
+  --ev-radius-sm: 8px;
+  --ev-radius-md: 12px;
+  --ev-radius-lg: 18px;
+  --ev-radius-xl: 24px;
+  --ev-radius-2xl: 30px;
+}
+html.dark {
+  --ev-color-primary: #e09a54;
+  --ev-color-ink: #f1e9df;
+  --ev-text-primary: #f3ece2;
+  --ev-text-regular: #b4a695;
+  --ev-bg-page: #181410;
+  --ev-bg-soft: #211b13;
+  --ev-bg-muted: #1d1712;
+  --ev-gradient-hero: linear-gradient(180deg, #201a11 0%, #1d1710 55%, #181410 100%);
+  --ev-pastel-cream: #322616;
+}
