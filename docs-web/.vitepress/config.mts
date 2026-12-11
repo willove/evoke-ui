@@ -33,14 +33,29 @@ export default defineConfig({
 
   // 构建期整页 HTML 改写（VitePress 1.6 的 vite transformIndexHtml 只在 dev 生效，构建要用本钩子）：
   // 存档站全页带 ev-old-theme 类 + 注入横幅样式（冻结首页带横幅 HTML，该样式已从主站移除）
+  // + 存档提示条（注入在 #app 之外，水合不冲掉；链接切回主站同一页）
   // + 站内原生链接补 /old/ 前缀（evoke 组件渲染原生 <a href>，VitePress base 只管自身资产与 router-link；
   //   白名单只覆盖站内板块，外链/锚点/已带 /old/ 的资产不受影响）
   transformHtml: OLD_SITE
-    ? (html: string) =>
-        withOldHtmlClass(html)
-          .replace('</head>', '<style>' + OLD_ARCHIVE_CSS + '</style></head>')
-          .replace(/(href|src)="\/(guide|components|cases|mobile|media|images)\//g, '$1="/old/$2/')
-          .replace(/href="\/"/g, 'href="/old/"')
+    ? (html: string, htmlFileName: string) => {
+        // 存档页 -> 主站同一页：htmlFileName 实测为绝对路径，取 dist-old/ 之后的相对部分；
+        // index.html 映射目录、其余按相对路径加根斜杠
+        const rel = String(htmlFileName).split('dist-old/').pop() as string
+        let peer = '/' + rel.replace(/(^|\/)index\.html$/, '$1')
+        return (
+          withOldHtmlClass(html)
+            .replace('</head>', '<style>' + OLD_ARCHIVE_CSS + '</style></head>')
+            .replace(/(href|src)="\/(guide|components|cases|mobile|media|images)\//g, '$1="/old/$2/')
+            .replace(/href="\/"/g, 'href="/old/"')
+            // 提示条最后注入：链接指向主站同一页，不能再被上面的 /old/ 前缀改写碰到
+            .replace(
+              '<div id="app">',
+              '<div class="ev-archive-hint">当前为 v0.x 旧版观感存档 · <a href="' +
+                peer +
+                '" target="_self">切回 v1.0 正式版</a></div><div id="app">',
+            )
+        )
+      }
     : undefined,
 
   // 暗色切换由库的 EvThemeToggle / useTheme 负责（与首页一致），关闭默认开关
