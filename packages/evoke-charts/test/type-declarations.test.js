@@ -76,13 +76,14 @@ function fixture(extra) {
 }
 
 describe('类型声明（d.ts）守卫', () => {
+  // tsc 冷跑在 CI 慢机上会超默认 5s（v2 推送 CI 实锤），显式放宽
   it('严格 tsc：按文档引入零报错', () => {
     execFileSync(process.execPath, [resolve(pkgDir, 'scripts/generate-types.mjs')])
     const dir = fixture()
     const r = spawnSync(process.execPath, [resolveTscJs(), '--noEmit', '-p', dir], { encoding: 'utf8' })
     expect(r.status, `tsc 应零报错，实际:\n${r.stdout}${r.stderr}`).toBe(0)
     rmSync(dir, { recursive: true, force: true })
-  })
+  }, 120_000)
 
   it('options.type 字面量联合拒绝未知图型', () => {
     execFileSync(process.execPath, [resolve(pkgDir, 'scripts/generate-types.mjs')])
@@ -91,5 +92,5 @@ describe('类型声明（d.ts）守卫', () => {
     expect(r.status, '坏用例应编译失败').not.toBe(0)
     expect(`${r.stdout}${r.stderr}`).toContain('nope')
     rmSync(dir, { recursive: true, force: true })
-  })
+  }, 120_000)
 })
