@@ -96,3 +96,11 @@ html.dark .ev-icon-button.is-dark:hover {
 html.dark:where(html:not(.ev-old-theme)) .ev-icon-button.is-dark {
   color: var(--ev-bg-page);
 }
+
+/* NG：同 button——石墨 hover 去海军蓝残留（亮色 ink 调亮一档随 mood；暗色底白文字翻深）。 */
+:where(html:not(.ev-old-theme)) .ev-icon-button.is-dark:hover:not(.is-disabled) {
+  background-color: color-mix(in srgb, var(--ev-color-ink) 88%, #ffffff);
+}
+html.dark:where(html:not(.ev-old-theme)) .ev-icon-button.is-dark:hover:not(.is-disabled) {
+  color: var(--ev-bg-page);
+}

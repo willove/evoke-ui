@@ -23,3 +23,9 @@
   height: 8px;
   padding: 0;
 }
+
+/* NG：徽标底色从旧字面量 #f04438 切到语义 danger 令牌（随主题与 mood）；
+   旧观感保留原字面量不变。 */
+:where(html:not(.ev-old-theme)) .ev-badge {
+  background-color: var(--ev-color-danger);
+}

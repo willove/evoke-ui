@@ -159,3 +159,12 @@ html.dark .ev-button.is-dark:hover:not(.is-disabled) {
 html.dark:where(html:not(.ev-old-theme)) .ev-button.is-dark {
   color: var(--ev-bg-page);
 }
+
+/* NG：石墨 CTA hover 去海军蓝残留——亮色 hover 由 ink 调亮一档（随 mood 的 ink 取值）；
+   暗色 hover 底白不变，文字翻画布深色（浅底浅字不可读，同 b47903b 门控）。 */
+:where(html:not(.ev-old-theme)) .ev-button.is-dark:hover:not(.is-disabled) {
+  background-color: color-mix(in srgb, var(--ev-color-ink) 88%, #ffffff);
+}
+html.dark:where(html:not(.ev-old-theme)) .ev-button.is-dark:hover:not(.is-disabled) {
+  color: var(--ev-bg-page);
+}
