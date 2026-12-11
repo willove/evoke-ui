@@ -6,17 +6,16 @@
 import DefaultTheme from 'vitepress/theme'
 import PlatformCompat from './PlatformCompat.vue'
 
+// ?old=1 预览旧观感（NG 时代的过渡通道；1.0 后由 /old/ 存档站接管）
+if (typeof window !== 'undefined' && window.location.search.includes('old=1')) {
+  document.documentElement.classList.add('ev-old-theme')
+}
+
 const { Layout } = DefaultTheme
 </script>
 
 <template>
   <Layout>
-    <template #layout-top>
-      <div class="dev-warn-banner dev-warn-banner--fixed">
-        <span class="dev-warn-banner__full">项目正在快速迭代中，API 与视觉细节可能随版本调整，<strong>请勿用于生产环境</strong>。</span>
-        <span class="dev-warn-banner__short">开发迭代中，<strong>请勿用于生产环境</strong>。</span>
-      </div>
-    </template>
     <template #doc-before>
       <PlatformCompat />
     </template>

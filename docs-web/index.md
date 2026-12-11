@@ -2,20 +2,23 @@
 layout: false
 ---
 
-<div class="dev-warn-banner">
-  <span class="dev-warn-banner__full">项目正在快速迭代中，API 与视觉细节可能随版本调整，<strong>请勿用于生产环境</strong>。</span>
-  <span class="dev-warn-banner__short">开发迭代中，<strong>请勿用于生产环境</strong>。</span>
-</div>
 
 <script setup>
 import { ref } from 'vue'
 import { useThemeConfig } from '../packages/evoke-ui/src/composables/useThemeConfig'
 import { useTheme } from '../packages/evoke-ui/src/composables/useTheme'
-import { EV_COLOR_PRESETS, EV_PALETTE_PRESETS } from '../packages/evoke-ui/src/presets'
+import { EV_COLOR_PRESETS, EV_PALETTE_PRESETS, EV_MOOD_PRESETS } from '../packages/evoke-ui/src/presets'
 
-const { config, setPrimary, setSemantic, reset } = useThemeConfig()
+const { config, setPrimary, setSemantic, reset, setMood } = useThemeConfig()
 const { isDark, toggleTheme } = useTheme()
 const swatches = Object.values(EV_COLOR_PRESETS)
+const moods = [{ key: '', label: '默认' }, ...Object.entries(EV_MOOD_PRESETS).map(([key, m]) => ({ key, label: m.label }))]
+const families = [
+  { name: '控件与行动', count: 17, items: ['button', 'icon', 'icon-button', 'tag', 'badge', 'keycap', 'avatar', 'input', 'textarea', 'select', 'field', 'otp-input', 'switch-comp', 'slider', 'tabs', 'search-box', 'ai-prompt-box'] },
+  { name: '面与容器', count: 16, items: ['container', 'section', 'card', 'bento', 'comparison-table', 'pricing-card', 'article-card', 'profile-card', 'statistic', 'hero', 'feature-grid', 'faq', 'footer', 'nav-bar', 'navbar', 'logo-cloud'] },
+  { name: '转化', count: 11, items: ['cta', 'exec-card', 'contact-form', 'newsletter', 'modal', 'alert', 'audio', 'carousel', 'marquee', 'quote', 'border-beam'] },
+  { name: '内容媒体', count: 11, items: ['article', 'code-block', 'markdown', 'markdown-editor', 'image-preview', 'image-wall', 'video', 'waterfall', 'timeline', 'icon-grid', 'scroll-scene'] },
+]
 const query = ref('')
 const category = ref('')
 
@@ -28,7 +31,7 @@ function pickPrimary(color) {
 // 首页搜索的站内索引：关键词命中即回车直达对应页
 const searchIndex = [
   { cat: '文档', label: '快速开始', path: '/guide/getting-started', kw: '安装 install 引入 上手 npm pnpm 全量 按需' },
-  { cat: '文档', label: '设计语言', path: '/guide/design', kw: '设计 clean navy 令牌 原则 排版 留白 气质' },
+  { cat: '文档', label: '设计语言', path: '/guide/design', kw: '设计 语言 令牌 原则 排版 留白 气质' },
   { cat: '文档', label: '主题与暗色模式', path: '/guide/theming', kw: '主题 暗色 dark 令牌 变量 token' },
   { cat: '文档', label: '主题定制器', path: '/guide/customizer', kw: '定制器 换色 色系 主色 圆角 间距 莫兰迪 温柔安静 马卡龙 美拉德 马蒂斯 敦煌 多巴胺' },
   { cat: '文档', label: '动效', path: '/guide/motion', kw: '动效 动画 reveal 滚动 浮现 spring 弹性' },
@@ -206,7 +209,6 @@ function storyFade(p, a, b) {
     large
     placeholder="搜索组件、文档或案例，回车直达…"
     :categories="['全部', '组件', '文档', '案例']"
-    style="max-width:760px;"
     @keydown.enter="goSearch"
   >
     <template #suffix>
@@ -255,7 +257,17 @@ function storyFade(p, a, b) {
     text-size="40px"
   />
 
-  <EvSection eyebrow="playground" title="一键为品牌换装" description="点一个色板，整个页面——包括这套文档站——的主色会立刻跟着切换，这就是 EvConfigProvider 在做的事。" align="center">
+  <EvSection eyebrow="playground" title="一键为品牌换装" description="点一个色板换主色，切一个氛围换整套色系——画布、粉彩、边界一起转。这就是 EvConfigProvider 在做的事。" align="center">
+    <div class="home-mood-row">
+      <button
+        v-for="m in moods"
+        class="home-mood"
+        :class="{ 'is-active': (config.mood || '') === m.key }"
+        :key="m.key"
+        type="button"
+        @click="setMood(m.key)"
+      >{{ m.label }}</button>
+    </div>
     <div class="home-swatch-row">
       <button
         v-for="c in swatches"
@@ -278,27 +290,20 @@ function storyFade(p, a, b) {
     </div>
   </EvSection>
 
-  <EvSection eyebrow="components" title="官网需要的，这里都有" description="从首屏到页脚，企业官网与个人主页需要的版块，61 个组件基本都齐了。" align="center">
-    <EvFeatureGrid
-      variant="cards"
-      :columns="3"
-      :stagger="80"
-      :items="[
-        { icon: 'brush-line', title: '统一的设计语言', description: 'Clean Navy 设计基调：粉彩贴纸卡、藏青色软阴影与灵动的微交互，装进项目就能用。' },
-        { icon: 'search', title: '标志性的大搜索框', description: '分类、输入、按钮三段一体，大圆角配藏青软阴影，放在首屏就是全页焦点。' },
-        { icon: 'device-line', title: '响应式栅格', description: '特性卡、文章卡与图标网格全自适应，窄屏自动降列。' },
-        { icon: 'star-fill', title: '转化组件', description: '定价卡、对比表、FAQ 与订阅框，产品介绍页的下半部分一次配齐。' },
-        { icon: 'heart', title: '媒体与表单', description: '音视频、轮播与留言表单，个人站与企业站都用得上。' },
-        { icon: 'flashlight-line', title: '轻量动效', description: 'v-reveal 滚动浮现、数字滚动与跑马灯，并自动跟随系统的减弱动效设置。' },
-      ]"
-    />
+  <EvSection eyebrow="components" title="官网需要的，这里都有" description="61 个组件，从首屏到页脚。" align="center" width="narrow">
+    <div class="home-catalog">
+      <div v-for="f in families" :key="f.name" class="home-catalog__family">
+        <span class="home-catalog__name">{{ f.name }}<i>{{ f.count }}</i></span>
+        <span class="home-catalog__list">{{ f.items.join(' · ') }}</span>
+      </div>
+    </div>
     <div class="home-links">
-      <EvButton variant="outline" icon-right="arrow-right" href="/components/overview">浏览全部组件</EvButton>
+      <EvButton variant="outline" icon-right="arrow-right" href="/components/overview">浏览全部 61 组件</EvButton>
     </div>
   </EvSection>
 
-  <EvSection eyebrow="scroll story" title="一个官网的诞生" description="不用点任何按钮——向下滚动，浏览器窗口里首屏立住、品牌墙添信任、版块与数据依次就位，最后一键切到暗色收尾；向上滚动，全过程原样回溯。这就是 EvScrollScene：滚动条就是时间轴。" align="center">
-    <EvScrollScene :duration="300" :top="37">
+  <EvSection eyebrow="scroll story" title="一个官网的诞生" description="向下滚动，看一个官网从首屏立住到暗色收尾的全过程——滚动条就是时间轴。" align="center">
+    <EvScrollScene :duration="300" :top="0">
       <template #default="{ progress }">
         <div class="home-story">
           <div class="home-story__browser" :style="storyEntrance(progress)">
@@ -325,7 +330,7 @@ function storyFade(p, a, b) {
               <div class="home-story__stats" :style="storyFade(progress, 0.64, 0.82)">
                 <div><b>99.9%</b><span>构建可用性</span></div>
                 <div><b>12ms</b><span>平均响应</span></div>
-                <div><b>40+</b><span>开箱组件</span></div>
+                <div><b>61</b><span>开箱组件</span></div>
               </div>
               <div class="home-story__foot" :style="storyFade(progress, 0.7, 0.88)">
                 <span>© 2026 Aurora Inc.</span>
@@ -348,7 +353,7 @@ function storyFade(p, a, b) {
       </template>
     </EvScrollScene>
     <div class="home-links">
-      <EvButton variant="outline" icon-right="arrow-right" href="/guide/scroll">了解滚动效果的实现？点击这里</EvButton>
+      <EvButton variant="outline" icon-right="arrow-right" href="/guide/scroll">滚动效果指南</EvButton>
     </div>
   </EvSection>
 
@@ -380,16 +385,16 @@ function storyFade(p, a, b) {
 </div>
 
 <div class="home-sibling-band">
-  <EvSection eyebrow="sibling" title="做中后台管理系统？" description="看看同族的姊妹库 Evoke Business UI：120+ 中后台组件与 32 种 Canvas 自绘图表，与 Evoke UI 同一设计血统。" align="center">
+  <EvSection eyebrow="sibling" title="做中后台管理系统？" description="120+ 中后台组件与 32 种 Canvas 自绘图表，同一设计血统。" align="center">
     <EvButton variant="outline" icon-right="arrow-right" href="https://evoke-business-ui.wil-works.com" target="_blank" rel="noopener">访问 Evoke Business UI 文档</EvButton>
   </EvSection>
 </div>
 
 <div class="home-stats-band">
   <div class="ev-container home-stats">
-    <EvStatistic value="60" label="组件" align="center" animated />
+    <EvStatistic value="61" label="组件" align="center" animated />
     <EvStatistic value="960+" label="内置图标" align="center" animated />
-    <EvStatistic value="4" label="主题维度" align="center" animated />
+    <EvStatistic value="5" label="色系组预设" align="center" animated />
     <EvStatistic value="2" label="明暗主题" align="center" animated />
   </div>
 </div>
@@ -397,7 +402,7 @@ function storyFade(p, a, b) {
 <EvCta title="用 Evoke UI 搭你的下一个官网" description="免费开源，MIT 协议，npm install 即用。">
   <template #actions>
     <EvButton size="large" pill icon="download" href="/guide/getting-started">开始使用</EvButton>
-    <EvButton size="large" pill variant="dark" icon="github" href="https://github.com">GitHub</EvButton>
+    <EvButton size="large" pill variant="dark" icon="github" href="https://github.com/willove/evoke-ui">GitHub</EvButton>
   </template>
 </EvCta>
 
@@ -773,6 +778,61 @@ function storyFade(p, a, b) {
   box-shadow: 0 0 0 2px color-mix(in srgb, var(--swatch) 25%, transparent);
 }
 .home-swatch__dot { width: 14px; height: 14px; border-radius: 50%; background: var(--swatch); }
+.home-mood-row {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 18px;
+}
+.home-mood {
+  padding: 6px 14px;
+  font-size: 13px;
+  border: 1px solid var(--ev-border-color);
+  border-radius: var(--ev-radius-full);
+  background: var(--ev-bg-page);
+  color: var(--ev-text-regular);
+  cursor: pointer;
+  transition: border-color var(--ev-duration-fast) var(--ev-ease-smooth);
+}
+.home-mood:hover {
+  border-color: var(--ev-border-color-dark);
+}
+.home-mood.is-active {
+  border-color: var(--ev-color-primary);
+  color: var(--ev-color-primary);
+  background: rgba(var(--ev-color-primary-rgb), 0.06);
+}
+.home-catalog__family {
+  display: grid;
+  grid-template-columns: 150px 1fr;
+  gap: 18px;
+  align-items: baseline;
+  padding: 16px 0;
+  border-bottom: 1px solid var(--ev-border-color-light);
+}
+.home-catalog__family:last-of-type {
+  border-bottom: none;
+}
+.home-catalog__name {
+  font-size: 15px;
+  font-weight: var(--ev-font-weight-semibold);
+  color: var(--ev-text-primary);
+  white-space: nowrap;
+}
+.home-catalog__name i {
+  font-style: normal;
+  font-size: 12px;
+  font-weight: var(--ev-font-weight-regular);
+  color: var(--ev-text-secondary);
+  margin-left: 6px;
+}
+.home-catalog__list {
+  font-size: 13px;
+  line-height: 1.9;
+  color: var(--ev-text-secondary);
+  font-family: var(--ev-font-mono, ui-monospace, monospace);
+}
 .home-preview {
   display: flex;
   align-items: center;

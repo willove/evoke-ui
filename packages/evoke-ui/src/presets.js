@@ -5,7 +5,7 @@ import { generatePrimaryRamp } from './utils/color'
 
 /** 主色预设（name → hex） */
 export const EV_COLOR_PRESETS = {
-  blue:    { label: 'Launch Blue', primary: '#0D70FF' },
+  blue:    { label: 'Azure', primary: '#0D70FF' },
   violet:  { label: 'Violet',      primary: '#7C5CFC' },
   emerald: { label: 'Emerald',     primary: '#0FA968' },
   amber:   { label: 'Amber',       primary: '#E8930C' },
