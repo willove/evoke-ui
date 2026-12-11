@@ -538,9 +538,6 @@
     "color-dark": {
       "$value": "#d6d9e0",
       "$type": "color"
-    },
-    "radius-base": {
-      "$value": "var(--eb-radius-md)"
     }
   },
   "fill": {
@@ -596,7 +593,7 @@
   },
   "mask": {
     "color": {
-      "$value": "rgba(0, 0, 0, 0.5)",
+      "$value": "rgba(255, 255, 255, 0.7)",
       "$type": "color"
     }
   },
@@ -767,6 +764,24 @@
   "table": {
     "fixed-shadow": {
       "$value": "0 0 8px rgba(0, 0, 0, 0.04)"
+    }
+  },
+  "drawer": {
+    "modal-blur": {
+      "$value": "6px",
+      "$type": "dimension"
+    },
+    "modal-bg": {
+      "$value": "rgba(15, 23, 42, 0.16)",
+      "$type": "color"
+    },
+    "frame-border": {
+      "$value": "rgba(15, 23, 42, 0.08)",
+      "$type": "color"
+    },
+    "frame-ring": {
+      "$value": "rgba(255, 255, 255, 0.48)",
+      "$type": "color"
     }
   },
   "glass": {

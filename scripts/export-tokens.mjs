@@ -25,7 +25,11 @@ const SOURCES = [
     pkg: 'evoke-ui',
     label: '@wil-works/evoke-ui（--ev-*）',
     ns: 'ev',
-    files: ['packages/evoke-ui/src/styles/variables.css'],
+    files: [
+      'packages/evoke-ui/src/styles/variables.css',
+      // NG（1.0 默认外观）：后块覆盖前块，:root/html.dark 新缺省自然胜出
+      'packages/evoke-ui/src/styles/ng-tokens.css',
+    ],
   },
   {
     pkg: 'evoke-business-ui',

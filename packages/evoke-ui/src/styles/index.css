@@ -4,8 +4,12 @@
    import '@wil-works/evoke-ui/styles'
    ============================================ */
 
-/* 设计变量（Launch Blue #0D70FF，--ev-* 语义层 + --ev-* 设计层） */
+/* 设计变量（--ev-* 语义层 + --ev-* 设计层，0.x 旧观感基线） */
 @import './variables.css';
+
+/* NG（1.0 默认外观）令牌：写法二——:root/html.dark 新缺省 + ev-old-theme 恢复；
+   必须排在 variables.css 之后（加载序决定同特异性胜负） */
+@import './ng-tokens.css';
 
 /* 工具类（容器/焦点/滚动条/reveal 浮现） */
 @import './utilities.css';

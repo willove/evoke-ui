@@ -2,46 +2,46 @@
   "$description": "@wil-works/evoke-ui（--ev-*） 设计令牌 — light（:root）",
   "color": {
     "primary": {
-      "$value": "#0D70FF",
+      "$value": "#5a5bdc",
       "$type": "color"
     },
     "primary-light-3": {
-      "$value": "#4c91ff",
+      "$value": "#7c7de6",
       "$type": "color"
     },
     "primary-light-5": {
-      "$value": "#86b7ff",
+      "$value": "#9d9eee",
       "$type": "color"
     },
     "primary-light-7": {
-      "$value": "#bdd6ff",
+      "$value": "#bec0f4",
       "$type": "color"
     },
     "primary-light-8": {
-      "$value": "#d9e7ff",
+      "$value": "#d8d9f8",
       "$type": "color"
     },
     "primary-light-9": {
-      "$value": "#ebf3ff",
+      "$value": "#eeecfb",
       "$type": "color"
     },
     "primary-dark-2": {
-      "$value": "#0a5acc",
+      "$value": "#4a4bd0",
       "$type": "color"
     },
     "primary-rgb": {
-      "$value": "13, 112, 255"
+      "$value": "90, 91, 220"
     },
     "ink": {
-      "$value": "#1a2947",
+      "$value": "#1c1c1e",
       "$type": "color"
     },
     "ink-secondary": {
-      "$value": "#5d667a",
+      "$value": "#6b6b71",
       "$type": "color"
     },
     "ink-muted": {
-      "$value": "#8b93a7",
+      "$value": "#95959b",
       "$type": "color"
     },
     "accent-orange": {
@@ -201,20 +201,23 @@
   },
   "text": {
     "primary": {
-      "$value": "var(--ev-color-ink)"
+      "$value": "#1a1a1c",
+      "$type": "color"
     },
     "regular": {
-      "$value": "var(--ev-color-ink-secondary)"
+      "$value": "#52525a",
+      "$type": "color"
     },
     "secondary": {
-      "$value": "var(--ev-color-ink-muted)"
+      "$value": "#95959b",
+      "$type": "color"
     },
     "disabled": {
       "$value": "#c0c5d2",
       "$type": "color"
     },
     "placeholder": {
-      "$value": "#a6adc0",
+      "$value": "#a8a8b0",
       "$type": "color"
     },
     "on-dark": {
@@ -228,11 +231,11 @@
       "$type": "color"
     },
     "soft": {
-      "$value": "#f5f7fc",
+      "$value": "#f2f1f7",
       "$type": "color"
     },
     "muted": {
-      "$value": "#fafbfd",
+      "$value": "#f7f6fa",
       "$type": "color"
     },
     "container": {
@@ -240,48 +243,48 @@
       "$type": "color"
     },
     "hover": {
-      "$value": "#f5f7fc",
+      "$value": "#f0eff6",
       "$type": "color"
     }
   },
   "gradient": {
     "hero": {
-      "$value": "linear-gradient(180deg, #f2f5fb 0%, #f7f9fd 55%, #ffffff 100%)"
+      "$value": "linear-gradient(180deg, #f1f0f8 0%, #f5f4fa 55%, #ffffff 100%)"
     }
   },
   "pastel": {
     "cream": {
-      "$value": "#fff8eb",
+      "$value": "#f4f1fa",
       "$type": "color"
     },
     "blue": {
-      "$value": "#e3efff",
+      "$value": "#e8e8fa",
       "$type": "color"
     },
     "mint": {
-      "$value": "#e8f8ef",
+      "$value": "#e4f2ec",
       "$type": "color"
     },
     "pink": {
-      "$value": "#fdeef8",
+      "$value": "#f6ecf4",
       "$type": "color"
     },
     "lime": {
-      "$value": "#f4fbdf",
+      "$value": "#eef0e2",
       "$type": "color"
     }
   },
   "border": {
     "color": {
-      "$value": "#e8ebf2",
+      "$value": "#ececf1",
       "$type": "color"
     },
     "color-light": {
-      "$value": "#f0f2f8",
+      "$value": "#f2f2f6",
       "$type": "color"
     },
     "color-dark": {
-      "$value": "#d9dee8",
+      "$value": "#d2d5df",
       "$type": "color"
     },
     "sticker": {

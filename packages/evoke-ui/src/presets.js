@@ -105,6 +105,18 @@ export const EV_PALETTE_PRESETS = {
   },
 }
 
+/**
+ * NG 氛围预设（色系组）：D1 之外的四个方向转为可切换预设。
+ * key 与 ng-tokens.css 的 data-ev-mood 块一一对应；值源 docs-web/ng/prototype/tokens/。
+ * d4 是唯一带圆角组变化的预设（整档上调）。
+ */
+export const EV_MOOD_PRESETS = {
+  'd2-cold': { label: '电光蓝', description: '高饱和冷色 CTA + 冰蓝画布' },
+  'd2-warm': { label: '焦糖', description: '高饱和暖色 CTA + 奶油画布' },
+  d3: { label: '编辑部级', description: '黑白主体 + 暖赭单点强调 + 纸感画布' },
+  d4: { label: '暖调亲和', description: '暖琥珀 + 奶油画布 + 圆角整档上调' },
+}
+
 /** 圆角档预设（scale 基准乘数作用于 6/10/14/20/28） */
 export const EV_RADIUS_PRESETS = {
   sharp:   { label: '硬朗', scale: 0.55 },

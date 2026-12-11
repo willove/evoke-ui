@@ -17,6 +17,7 @@ import { resolveThemeVars, EV_STYLE_PRESETS } from '../presets'
 export type SemanticColorKey = 'success' | 'warning' | 'danger' | 'info'
 
 export interface ThemeConfigState {
+  mood: string
   primary: string
   semantic: Partial<Record<SemanticColorKey, string>> | null
   series: string[] | null
@@ -27,6 +28,7 @@ export interface ThemeConfigState {
 }
 
 const DEFAULT_CONFIG: ThemeConfigState = {
+  mood: '',
   primary: '',
   semantic: null,
   series: null,
@@ -151,6 +153,17 @@ export function useThemeConfig() {
     apply()
   }
 
+  /**
+   * NG 氛围预设（色系组）：html 挂 data-ev-mood 属性，ng-tokens.css 明暗成对生效。
+   * 传 '' 或 null 清除，回到 NG 默认（D1 紫灰壳）。不与 ev-old-theme 组合。
+   */
+  function setMood(mood?: string | null): void {
+    config.mood = mood || ''
+    if (typeof document === 'undefined') return
+    if (config.mood) document.documentElement.setAttribute('data-ev-mood', config.mood)
+    else document.documentElement.removeAttribute('data-ev-mood')
+  }
+
   function setGlass(on?: boolean | null): void {
     config.glass = !!on
     if (typeof document === 'undefined') return
@@ -161,6 +174,7 @@ export function useThemeConfig() {
   function reset(): void {
     Object.assign(config, DEFAULT_CONFIG)
     clearApplied()
+    setMood('')
     setGlass(false)
   }
 
@@ -181,6 +195,7 @@ export function useThemeConfig() {
     setPrimary,
     setSemantic,
     setSeries,
+    setMood,
     setGlass,
     setRadius,
     setSpace,
@@ -198,6 +213,7 @@ export function useThemeConfig() {
         ;(config as Record<string, unknown>)[key] = source![key]
       }
       clearApplied()
+      setMood(config.mood)
       apply()
     },
   }

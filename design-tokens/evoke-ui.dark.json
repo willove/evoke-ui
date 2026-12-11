@@ -2,7 +2,7 @@
   "$description": "@wil-works/evoke-ui（--ev-*） 设计令牌 — dark（html.dark 覆盖项，叠加在 light 之上使用）",
   "color": {
     "primary": {
-      "$value": "#4c91ff",
+      "$value": "#8b8cf0",
       "$type": "color"
     },
     "primary-light-3": {
@@ -22,7 +22,7 @@
       "$type": "color"
     },
     "primary-light-9": {
-      "$value": "#1d2a42",
+      "$value": "#1f1f2e",
       "$type": "color"
     },
     "primary-dark-2": {
@@ -39,15 +39,19 @@
     "accent-lime-ink": {
       "$value": "#1c2606",
       "$type": "color"
+    },
+    "ink": {
+      "$value": "#eaeaf0",
+      "$type": "color"
     }
   },
   "text": {
     "primary": {
-      "$value": "#f2f4f8",
+      "$value": "#f0f0f4",
       "$type": "color"
     },
     "regular": {
-      "$value": "#a5adc0",
+      "$value": "#a5a5b0",
       "$type": "color"
     },
     "secondary": {
@@ -69,15 +73,15 @@
   },
   "bg": {
     "page": {
-      "$value": "#17171a",
+      "$value": "#131316",
       "$type": "color"
     },
     "soft": {
-      "$value": "#1d1d21",
+      "$value": "#1a1a20",
       "$type": "color"
     },
     "muted": {
-      "$value": "#1a1a1e",
+      "$value": "#17171c",
       "$type": "color"
     },
     "container": {
@@ -91,28 +95,28 @@
   },
   "gradient": {
     "hero": {
-      "$value": "linear-gradient(180deg, #1c1c20 0%, #19191c 55%, #17171a 100%)"
+      "$value": "linear-gradient(180deg, #1b1a22 0%, #17161c 55%, #131316 100%)"
     }
   },
   "pastel": {
     "cream": {
-      "$value": "#2a2721",
+      "$value": "#262430",
       "$type": "color"
     },
     "blue": {
-      "$value": "#1e2a3d",
+      "$value": "#23233a",
       "$type": "color"
     },
     "mint": {
-      "$value": "#1d2f26",
+      "$value": "#1e2c26",
       "$type": "color"
     },
     "pink": {
-      "$value": "#32222e",
+      "$value": "#2d2130",
       "$type": "color"
     },
     "lime": {
-      "$value": "#272d1b",
+      "$value": "#262a1c",
       "$type": "color"
     }
   },

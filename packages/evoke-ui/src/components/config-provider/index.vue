@@ -43,6 +43,8 @@ const props = defineProps({
   global: { type: Boolean, default: true },
   /** 全局磨砂：开启后容器类组件（card/section/footer/navbar…）默认玻璃质感，组件级 glass prop 可单独覆盖 */
   glass: { type: Boolean, default: false },
+  /** NG 氛围预设（色系组 key：'d2-cold' | 'd2-warm' | 'd3' | 'd4'），空串回 NG 默认；仅 global 模式生效 */
+  mood: { type: String, default: '' },
 })
 
 const scopedStyle = computed(() => {
@@ -63,7 +65,7 @@ const scopedStyle = computed(() => {
 let writtenVars = new Map()
 
 watch(
-  () => [props.primary, props.series, props.radius, props.space, props.container, props.global],
+  () => [props.primary, props.series, props.radius, props.space, props.container, props.mood, props.global],
   () => {
     if (typeof document === 'undefined' || !props.global) return
     const style = document.documentElement.style
@@ -80,6 +82,17 @@ watch(
 // global:false 时写在包裹元素上（真局部作用域——玻璃配方的属性选择器两种宿主通配，
 // 但 Teleport 弹层脱离包裹树盖不到，局部场景请用组件级 glass prop）；
 // 全局路径卸载时还原，避免演示污染站点其余页面
+// NG 氛围预设：html 挂 data-ev-mood 属性（ng-tokens.css 明暗成对生效），与 glass 同款属性开关模式
+watch(
+  () => props.mood,
+  (mood) => {
+    if (typeof document === 'undefined' || !props.global) return
+    if (mood) document.documentElement.setAttribute('data-ev-mood', mood)
+    else document.documentElement.removeAttribute('data-ev-mood')
+  },
+  { immediate: true }
+)
+
 watch(
   () => props.glass,
   (on) => {

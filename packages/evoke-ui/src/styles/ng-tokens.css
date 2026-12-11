@@ -1,0 +1,434 @@
+/* ============================================
+   Evoke UI — NG（1.0 默认外观）令牌（写法二）
+   NG 缺省写本文件的 :root / html.dark（加载序在 variables.css 之后，同特异性后者胜）；
+   旧外观 html.ev-old-theme(.dark) 逐令牌恢复 variables.css 取值——恢复值由脚本从
+   variables.css 程序化生成，测试守卫做逐令牌相等校验。
+   消费方 :root 覆盖（theming.md 换肤法）不受影响：内联样式 > 本文件。
+   组件级覆盖与新令牌用 :where(html:not(.ev-old-theme))（特异性 0，不压消费方）。
+   氛围预设（四组色系组）见文件尾 data-ev-mood 块，值源 docs-web/ng/prototype/tokens/。
+   ============================================ */
+
+:root {
+  --ev-bg-hover: #f0eff6;
+  --ev-bg-muted: #f7f6fa;
+  --ev-bg-page: #ffffff;
+  --ev-bg-soft: #f2f1f7;
+  --ev-border-color: #ececf1;
+  --ev-border-color-dark: #d2d5df;
+  --ev-border-color-light: #f2f2f6;
+  --ev-color-ink: #1c1c1e;
+  --ev-color-ink-muted: #95959b;
+  --ev-color-ink-secondary: #6b6b71;
+  --ev-color-primary: #5a5bdc;
+  --ev-color-primary-dark-2: #4a4bd0;
+  --ev-color-primary-light-3: #7c7de6;
+  --ev-color-primary-light-5: #9d9eee;
+  --ev-color-primary-light-7: #bec0f4;
+  --ev-color-primary-light-8: #d8d9f8;
+  --ev-color-primary-light-9: #eeecfb;
+  --ev-color-primary-rgb: 90, 91, 220;
+  --ev-gradient-hero: linear-gradient(180deg, #f1f0f8 0%, #f5f4fa 55%, #ffffff 100%);
+  --ev-pastel-blue: #e8e8fa;
+  --ev-pastel-cream: #f4f1fa;
+  --ev-pastel-lime: #eef0e2;
+  --ev-pastel-mint: #e4f2ec;
+  --ev-pastel-pink: #f6ecf4;
+  --ev-text-placeholder: #a8a8b0;
+  --ev-text-primary: #1a1a1c;
+  --ev-text-regular: #52525a;
+  --ev-text-secondary: #95959b;
+}
+
+html.dark {
+  --ev-bg-muted: #17171c;
+  --ev-bg-page: #131316;
+  --ev-bg-soft: #1a1a20;
+  --ev-color-ink: #eaeaf0;
+  --ev-color-primary: #8b8cf0;
+  --ev-color-primary-light-9: #1f1f2e;
+  --ev-gradient-hero: linear-gradient(180deg, #1b1a22 0%, #17161c 55%, #131316 100%);
+  --ev-pastel-blue: #23233a;
+  --ev-pastel-cream: #262430;
+  --ev-pastel-lime: #262a1c;
+  --ev-pastel-mint: #1e2c26;
+  --ev-pastel-pink: #2d2130;
+  --ev-text-primary: #f0f0f4;
+  --ev-text-regular: #a5a5b0;
+}
+
+/* ── 旧观感恢复（0.x Clean Navy）── */
+
+html.ev-old-theme {
+  --ev-bg-container: #ffffff;
+  --ev-bg-hover: #f5f7fc;
+  --ev-bg-muted: #fafbfd;
+  --ev-bg-page: #ffffff;
+  --ev-bg-soft: #f5f7fc;
+  --ev-border-color: #e8ebf2;
+  --ev-border-color-dark: #d9dee8;
+  --ev-border-color-light: #f0f2f8;
+  --ev-border-sticker: #ffffff;
+  --ev-color-accent-lime: #c8f169;
+  --ev-color-accent-lime-ink: #3d5205;
+  --ev-color-accent-orange: #f97316;
+  --ev-color-danger: #e5484d;
+  --ev-color-danger-dark-2: #b73a3e;
+  --ev-color-danger-light-3: #ec767a;
+  --ev-color-danger-light-5: #f2a3a6;
+  --ev-color-danger-light-7: #f8ced0;
+  --ev-color-danger-light-8: #fbe0e1;
+  --ev-color-danger-light-9: #fef2f2;
+  --ev-color-danger-rgb: 229, 72, 77;
+  --ev-color-error: var(--ev-color-danger);
+  --ev-color-error-light-3: var(--ev-color-danger-light-3);
+  --ev-color-error-light-5: var(--ev-color-danger-light-5);
+  --ev-color-error-light-7: var(--ev-color-danger-light-7);
+  --ev-color-error-light-8: var(--ev-color-danger-light-8);
+  --ev-color-error-light-9: var(--ev-color-danger-light-9);
+  --ev-color-info: #5d667a;
+  --ev-color-info-dark-2: #4a5262;
+  --ev-color-info-light-3: #858da0;
+  --ev-color-info-light-5: #aeb4c2;
+  --ev-color-info-light-7: #d6d9e0;
+  --ev-color-info-light-8: #e6e8ed;
+  --ev-color-info-light-9: #f3f4f7;
+  --ev-color-info-rgb: 93, 102, 122;
+  --ev-color-ink: #1a2947;
+  --ev-color-ink-muted: #8b93a7;
+  --ev-color-ink-secondary: #5d667a;
+  --ev-color-primary: #0D70FF;
+  --ev-color-primary-dark-2: #0a5acc;
+  --ev-color-primary-light-3: #4c91ff;
+  --ev-color-primary-light-5: #86b7ff;
+  --ev-color-primary-light-7: #bdd6ff;
+  --ev-color-primary-light-8: #d9e7ff;
+  --ev-color-primary-light-9: #ebf3ff;
+  --ev-color-primary-rgb: 13, 112, 255;
+  --ev-color-success: #16a34a;
+  --ev-color-success-dark-2: #12823b;
+  --ev-color-success-light-3: #52ba78;
+  --ev-color-success-light-5: #8bd1a5;
+  --ev-color-success-light-7: #c0e7d1;
+  --ev-color-success-light-8: #d7f1e2;
+  --ev-color-success-light-9: #ebf8f1;
+  --ev-color-success-rgb: 22, 163, 74;
+  --ev-color-warning: #f97316;
+  --ev-color-warning-dark-2: #c75c12;
+  --ev-color-warning-light-3: #fb9550;
+  --ev-color-warning-light-5: #fdb68a;
+  --ev-color-warning-light-7: #fedac2;
+  --ev-color-warning-light-8: #fee7d5;
+  --ev-color-warning-light-9: #fff3ea;
+  --ev-color-warning-rgb: 249, 115, 22;
+  --ev-container-width: 1152px;
+  --ev-display-letter-spacing: -0.02em;
+  --ev-display-line-height: 1.15;
+  --ev-display-weight: 400;
+  --ev-display-weight-strong: 600;
+  --ev-duration-base: 0.2s;
+  --ev-duration-fast: 0.15s;
+  --ev-duration-slow: 0.3s;
+  --ev-duration-slower: 0.5s;
+  --ev-ease-in-out: cubic-bezier(0.4, 0, 0.2, 1);
+  --ev-ease-linear: linear;
+  --ev-ease-out: cubic-bezier(0.215, 0.61, 0.355, 1);
+  --ev-ease-smooth: cubic-bezier(0.34, 0.69, 0.1, 1);
+  --ev-ease-spring: cubic-bezier(0.3, 1.3, 0.3, 1);
+  --ev-fill-1: #f5f7fc;
+  --ev-fill-2: #f0f3f9;
+  --ev-fill-3: #e4e8f1;
+  --ev-focus-ring: 0 0 0 2px var(--ev-color-primary-light-7);
+  --ev-focus-ring-offset: 2px;
+  --ev-font-size-2xl: 28px;
+  --ev-font-size-3xl: 36px;
+  --ev-font-size-4xl: 48px;
+  --ev-font-size-5xl: 60px;
+  --ev-font-size-base: 15px;
+  --ev-font-size-lg: 18px;
+  --ev-font-size-md: 16px;
+  --ev-font-size-sm: 13px;
+  --ev-font-size-xl: 22px;
+  --ev-font-size-xs: 12px;
+  --ev-font-weight-bold: 700;
+  --ev-font-weight-medium: 500;
+  --ev-font-weight-regular: 400;
+  --ev-font-weight-semibold: 600;
+  --ev-glass-bg: color-mix(in srgb, var(--ev-bg-container) 72%, transparent);
+  --ev-glass-blur: 16px;
+  --ev-glass-border: color-mix(in srgb, var(--ev-border-color) 45%, transparent);
+  --ev-glass-edge: rgba(255, 255, 255, 0.42);
+  --ev-glass-saturate: 1.5;
+  --ev-gradient-hero: linear-gradient(180deg, #f2f5fb 0%, #f7f9fd 55%, #ffffff 100%);
+  --ev-line-height-base: 1.6;
+  --ev-line-height-loose: 1.8;
+  --ev-line-height-tight: 1.2;
+  --ev-navbar-height: 64px;
+  --ev-pastel-blue: #e3efff;
+  --ev-pastel-cream: #fff8eb;
+  --ev-pastel-lime: #f4fbdf;
+  --ev-pastel-mint: #e8f8ef;
+  --ev-pastel-pink: #fdeef8;
+  --ev-radius-2xl: 28px;
+  --ev-radius-circle: 50%;
+  --ev-radius-full: 999px;
+  --ev-radius-lg: 14px;
+  --ev-radius-md: 10px;
+  --ev-radius-sm: 6px;
+  --ev-radius-xl: 20px;
+  --ev-shadow-1: 0 1px 2px rgba(26, 41, 71, 0.04), 0 2px 8px rgba(26, 41, 71, 0.03);
+  --ev-shadow-2: 0 1px 3px rgba(26, 41, 71, 0.04), 0 8px 24px rgba(26, 41, 71, 0.06);
+  --ev-shadow-3: 0 4px 12px rgba(26, 41, 71, 0.06), 0 16px 40px rgba(26, 41, 71, 0.08);
+  --ev-shadow-4: 0 24px 64px rgba(26, 41, 71, 0.12);
+  --ev-shadow-primary: 0 4px 14px rgba(var(--ev-color-primary-rgb), 0.24);
+  --ev-space-1: 4px;
+  --ev-space-10: 40px;
+  --ev-space-12: 48px;
+  --ev-space-16: 64px;
+  --ev-space-2: 8px;
+  --ev-space-20: 80px;
+  --ev-space-3: 12px;
+  --ev-space-4: 16px;
+  --ev-space-5: 20px;
+  --ev-space-6: 24px;
+  --ev-space-8: 32px;
+  --ev-text-disabled: #c0c5d2;
+  --ev-text-on-dark: #f5f7fc;
+  --ev-text-placeholder: #a6adc0;
+  --ev-text-primary: var(--ev-color-ink);
+  --ev-text-regular: var(--ev-color-ink-secondary);
+  --ev-text-secondary: var(--ev-color-ink-muted);
+  --ev-z-index-normal: 1;
+  --ev-z-index-overlay: 2000;
+  --ev-z-index-sticky: 100;
+}
+
+html.ev-old-theme.dark {
+  --ev-bg-container: #232324;
+  --ev-bg-hover: #2a2a2b;
+  --ev-bg-muted: #1a1a1e;
+  --ev-bg-page: #17171a;
+  --ev-bg-soft: #1d1d21;
+  --ev-border-color: #333335;
+  --ev-border-color-dark: #3d3d40;
+  --ev-border-color-light: #2b2b2d;
+  --ev-border-sticker: #232324;
+  --ev-color-accent-lime: #a8d94e;
+  --ev-color-accent-lime-ink: #1c2606;
+  --ev-color-primary: #4c91ff;
+  --ev-color-primary-dark-2: #3d7ae0;
+  --ev-color-primary-light-3: #6ea6ff;
+  --ev-color-primary-light-5: #93bdff;
+  --ev-color-primary-light-7: #bdd6ff;
+  --ev-color-primary-light-8: #2c3b55;
+  --ev-color-primary-light-9: #1d2a42;
+  --ev-color-primary-rgb: 76, 145, 255;
+  --ev-fill-1: #232324;
+  --ev-fill-2: #2a2a2b;
+  --ev-fill-3: #373739;
+  --ev-focus-ring: 0 0 0 2px rgba(var(--ev-color-primary-rgb), 0.45);
+  --ev-glass-border: color-mix(in srgb, var(--ev-border-color) 60%, transparent);
+  --ev-glass-edge: rgba(255, 255, 255, 0.16);
+  --ev-gradient-hero: linear-gradient(180deg, #1c1c20 0%, #19191c 55%, #17171a 100%);
+  --ev-pastel-blue: #1e2a3d;
+  --ev-pastel-cream: #2a2721;
+  --ev-pastel-lime: #272d1b;
+  --ev-pastel-mint: #1d2f26;
+  --ev-pastel-pink: #32222e;
+  --ev-shadow-1: 0 1px 4px rgba(0, 0, 0, 0.3);
+  --ev-shadow-2: 0 1px 4px rgba(0, 0, 0, 0.35), 0 4px 12px rgba(0, 0, 0, 0.25);
+  --ev-shadow-3: 0 2px 8px rgba(0, 0, 0, 0.35), 0 8px 24px rgba(0, 0, 0, 0.3);
+  --ev-shadow-4: 0 12px 40px rgba(0, 0, 0, 0.5);
+  --ev-shadow-primary: 0 4px 14px rgba(0, 0, 0, 0.4);
+  --ev-text-disabled: #4d5261;
+  --ev-text-on-dark: #f5f7fc;
+  --ev-text-placeholder: #5b6172;
+  --ev-text-primary: #f2f4f8;
+  --ev-text-regular: #a5adc0;
+  --ev-text-secondary: #7a8194;
+}
+
+/* ── 氛围预设（色系组）：html 挂 data-ev-mood 属性切换，明暗成对；useThemeConfig.setMood 写属性 ── */
+
+/* 电光蓝（d2-cold）*/
+html[data-ev-mood='d2-cold'] {
+  --ev-bg-hover: #eef4fb;
+  --ev-bg-muted: #f7fafd;
+  --ev-bg-page: #ffffff;
+  --ev-bg-soft: #f2f7fd;
+  --ev-border-color: #e6edf5;
+  --ev-border-color-dark: #ccd6e3;
+  --ev-border-color-light: #f0f4f9;
+  --ev-color-ink: #10203a;
+  --ev-color-ink-muted: #76829b;
+  --ev-color-ink-secondary: #46536b;
+  --ev-color-primary: #2563eb;
+  --ev-color-primary-dark-2: #1e4fc0;
+  --ev-color-primary-light-3: #5b83ef;
+  --ev-color-primary-light-5: #8aa9f3;
+  --ev-color-primary-light-7: #bccdf7;
+  --ev-color-primary-light-8: #d6e0fa;
+  --ev-color-primary-light-9: #e8effc;
+  --ev-color-primary-rgb: 37, 99, 235;
+  --ev-gradient-hero: linear-gradient(180deg, #eef4fb 0%, #f3f8fd 55%, #ffffff 100%);
+  --ev-pastel-blue: #e3eefb;
+  --ev-pastel-cream: #f4f7fb;
+  --ev-pastel-lime: #ecf1e0;
+  --ev-pastel-mint: #e0f2ec;
+  --ev-pastel-pink: #f4e9f2;
+  --ev-text-placeholder: #93a0b8;
+  --ev-text-primary: #10203a;
+  --ev-text-regular: #46536b;
+  --ev-text-secondary: #76829b;
+}
+
+html.dark[data-ev-mood='d2-cold'] {
+  --ev-bg-muted: #111826;
+  --ev-bg-page: #0e1420;
+  --ev-bg-soft: #131b2a;
+  --ev-color-ink: #e8eef6;
+  --ev-color-primary: #6d94f2;
+  --ev-gradient-hero: linear-gradient(180deg, #121b2b 0%, #101724 55%, #0e1420 100%);
+  --ev-pastel-blue: #1d2c44;
+  --ev-pastel-cream: #20293a;
+  --ev-pastel-mint: #1d2f28;
+  --ev-text-primary: #eaf0f8;
+  --ev-text-regular: #a0aec2;
+}
+
+/* 焦糖（d2-warm）*/
+html[data-ev-mood='d2-warm'] {
+  --ev-bg-hover: #f7efe4;
+  --ev-bg-muted: #fcf8f2;
+  --ev-bg-page: #ffffff;
+  --ev-bg-soft: #faf4ec;
+  --ev-border-color: #efe6da;
+  --ev-border-color-dark: #ddcdbb;
+  --ev-border-color-light: #f6efe5;
+  --ev-color-ink: #3a241a;
+  --ev-color-ink-muted: #9a8a80;
+  --ev-color-ink-secondary: #6e5a4e;
+  --ev-color-primary: #c2410c;
+  --ev-color-primary-dark-2: #a63609;
+  --ev-color-primary-light-3: #d36a3c;
+  --ev-color-primary-light-5: #e28e6e;
+  --ev-color-primary-light-7: #efb7a0;
+  --ev-color-primary-light-8: #f6d0c0;
+  --ev-color-primary-light-9: #fbe6dc;
+  --ev-color-primary-rgb: 194, 65, 12;
+  --ev-gradient-hero: linear-gradient(180deg, #fbf3e8 0%, #fdf7ee 55%, #ffffff 100%);
+  --ev-pastel-blue: #e9f0f6;
+  --ev-pastel-cream: #fbf0da;
+  --ev-pastel-lime: #eef2dc;
+  --ev-pastel-mint: #e6f2e6;
+  --ev-pastel-pink: #f9e9e0;
+  --ev-text-placeholder: #ad9d92;
+  --ev-text-primary: #2f1e14;
+  --ev-text-regular: #6e5a4e;
+  --ev-text-secondary: #9a8a80;
+}
+
+html.dark[data-ev-mood='d2-warm'] {
+  --ev-bg-muted: #1b1612;
+  --ev-bg-page: #171310;
+  --ev-bg-soft: #201a14;
+  --ev-color-ink: #f0e8e0;
+  --ev-color-primary: #e08a5a;
+  --ev-gradient-hero: linear-gradient(180deg, #1f1913 0%, #1c1712 55%, #171310 100%);
+  --ev-pastel-cream: #302619;
+  --ev-pastel-pink: #33231c;
+  --ev-text-primary: #f2ebe3;
+  --ev-text-regular: #b3a598;
+}
+
+/* 编辑部级（d3）*/
+html[data-ev-mood='d3'] {
+  --ev-bg-hover: #f3f3f1;
+  --ev-bg-muted: #fafaf8;
+  --ev-bg-page: #ffffff;
+  --ev-bg-soft: #f7f7f5;
+  --ev-border-color: #e8e8e4;
+  --ev-border-color-dark: #d4d4cf;
+  --ev-border-color-light: #f0f0ec;
+  --ev-color-ink: #141414;
+  --ev-color-ink-muted: #8a8a8a;
+  --ev-color-ink-secondary: #565656;
+  --ev-color-primary: #c2410c;
+  --ev-color-primary-dark-2: #a63609;
+  --ev-color-primary-light-3: #d36a3c;
+  --ev-color-primary-light-5: #e28e6e;
+  --ev-color-primary-light-7: #efb7a0;
+  --ev-color-primary-light-8: #f6d0c0;
+  --ev-color-primary-light-9: #fbe6dc;
+  --ev-color-primary-rgb: 194, 65, 12;
+  --ev-gradient-hero: linear-gradient(180deg, #f7f7f4 0%, #fafaf8 55%, #ffffff 100%);
+  --ev-pastel-blue: #eef0f2;
+  --ev-pastel-cream: #f2f0eb;
+  --ev-pastel-lime: #eff0e8;
+  --ev-pastel-mint: #ecf0ec;
+  --ev-pastel-pink: #f2efec;
+  --ev-text-placeholder: #a3a3a3;
+  --ev-text-primary: #141414;
+  --ev-text-regular: #4a4a4a;
+  --ev-text-secondary: #8a8a8a;
+}
+
+html.dark[data-ev-mood='d3'] {
+  --ev-bg-muted: #191918;
+  --ev-bg-page: #161615;
+  --ev-bg-soft: #1c1c1a;
+  --ev-color-ink: #f2f2f0;
+  --ev-color-primary: #e08a5a;
+  --ev-gradient-hero: linear-gradient(180deg, #1c1c1a 0%, #191917 55%, #161615 100%);
+  --ev-pastel-cream: #232320;
+  --ev-text-primary: #f5f5f3;
+  --ev-text-regular: #b0b0ad;
+}
+
+/* 暖调亲和（d4）*/
+html[data-ev-mood='d4'] {
+  --ev-bg-hover: #f5eddf;
+  --ev-bg-muted: #fcf8f0;
+  --ev-bg-page: #fffdf9;
+  --ev-bg-soft: #faf4e9;
+  --ev-border-color: #ede4d4;
+  --ev-border-color-dark: #dccdb6;
+  --ev-border-color-light: #f5efe3;
+  --ev-color-ink: #33291f;
+  --ev-color-ink-muted: #988878;
+  --ev-color-ink-secondary: #6b5d4e;
+  --ev-color-primary: #b45309;
+  --ev-color-primary-dark-2: #964608;
+  --ev-color-primary-light-3: #c97a3e;
+  --ev-color-primary-light-5: #de9e6e;
+  --ev-color-primary-light-7: #eec2a0;
+  --ev-color-primary-light-8: #f6d8c2;
+  --ev-color-primary-light-9: #fbe8da;
+  --ev-color-primary-rgb: 180, 83, 9;
+  --ev-gradient-hero: linear-gradient(180deg, #fbf3e4 0%, #fdf7ec 55%, #fffdf9 100%);
+  --ev-pastel-blue: #e7eef5;
+  --ev-pastel-cream: #fcf0d8;
+  --ev-pastel-lime: #f0f2da;
+  --ev-pastel-mint: #e8f2e4;
+  --ev-pastel-pink: #f9ebe2;
+  --ev-radius-2xl: 30px;
+  --ev-radius-lg: 18px;
+  --ev-radius-md: 12px;
+  --ev-radius-sm: 8px;
+  --ev-radius-xl: 24px;
+  --ev-text-placeholder: #ad9d8c;
+  --ev-text-primary: #2f251b;
+  --ev-text-regular: #6b5d4e;
+  --ev-text-secondary: #988878;
+}
+
+html.dark[data-ev-mood='d4'] {
+  --ev-bg-muted: #1d1712;
+  --ev-bg-page: #181410;
+  --ev-bg-soft: #211b13;
+  --ev-color-ink: #f1e9df;
+  --ev-color-primary: #e09a54;
+  --ev-gradient-hero: linear-gradient(180deg, #201a11 0%, #1d1710 55%, #181410 100%);
+  --ev-pastel-cream: #322616;
+  --ev-text-primary: #f3ece2;
+  --ev-text-regular: #b4a695;
+}

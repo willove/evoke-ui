@@ -378,6 +378,12 @@
       "$value": "var(--eb-border-color-light)"
     }
   },
+  "mask": {
+    "color": {
+      "$value": "rgba(0, 0, 0, 0.5)",
+      "$type": "color"
+    }
+  },
   "box": {
     "shadow": {
       "$value": "0 1px 2px rgba(0,0,0,.2)"
@@ -447,6 +453,20 @@
   "table": {
     "fixed-shadow": {
       "$value": "-4px 0 8px rgba(0, 0, 0, 0.5)"
+    }
+  },
+  "drawer": {
+    "modal-bg": {
+      "$value": "rgba(0, 0, 0, 0.42)",
+      "$type": "color"
+    },
+    "frame-border": {
+      "$value": "rgba(255, 255, 255, 0.10)",
+      "$type": "color"
+    },
+    "frame-ring": {
+      "$value": "rgba(255, 255, 255, 0.06)",
+      "$type": "color"
     }
   }
 }
