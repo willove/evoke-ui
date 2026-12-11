@@ -8,10 +8,10 @@
 
 | 令牌 | 默认值 | 说明 |
 | --- | --- | --- |
-| `--ev-color-primary` | `#0D70FF` | Launch Blue 主色（light-3/5/7/8/9、dark-2、rgb 游标配套） |
-| `--ev-text-primary/regular/secondary` | `#1A2947` 系 | 藏青墨色文本层级 |
-| `--ev-bg-page/soft/muted/container` | `#FFFFFF` 系 | 页面 / hero 淡蓝灰 / 淡雾 / 卡面 |
-| `--ev-border-color(-light/-dark)` | `#E4E8F1` 系 | 边框 |
+| `--ev-color-primary` | `#5a5bdc` | 主色（light-3/5/7/8/9、dark-2、rgb 游标配套） |
+| `--ev-text-primary/regular/secondary` | `#1a1a1c` 系 | 近中性文本层级 |
+| `--ev-bg-page/soft/muted/container` | `#FFFFFF` 系 | 页面 / hero 淡紫灰 / 淡雾 / 卡面 |
+| `--ev-border-color(-light/-dark)` | `#ececf1` 系 | 边框 |
 | `--ev-fill-1/2/3` | `#F5F7FC` 系 | 填充与悬浮底 |
 | `--ev-pastel-cream/blue/mint/pink/lime` | — | 粉彩卡片底 |
 | `--ev-color-accent-lime/orange` | — | 促销点缀 |
@@ -25,7 +25,7 @@
 | `--ev-space-1…20` | 4px 网格间距 |
 | `--ev-font-size-xs…5xl` | 字号阶（base 15px） |
 | `--ev-radius-sm…2xl/full` | 6 / 10 / 14 / 20 / 28 / 999px |
-| `--ev-shadow-1…4` | 藏青染色软阴影四级 |
+| `--ev-shadow-1…4` | 软阴影四级 |
 | `--ev-display-letter-spacing` | 展示型标题字距 `-0.03em` |
 | `--ev-container-width` | 内容容器宽 1152px |
 

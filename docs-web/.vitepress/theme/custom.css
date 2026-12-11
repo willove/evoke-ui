@@ -9,7 +9,7 @@
   /* 内页开发中警示横幅定高：导航/侧栏/正文均挂在 VitePress 原生偏移上 */
   --vp-layout-top-height: 37px;
 
-  /* 品牌色 → Launch Blue（联动 EvConfigProvider / useThemeConfig） */
+  /* 品牌色 → 主色（联动 EvConfigProvider / useThemeConfig） */
   --vp-c-brand-1: var(--ev-color-primary);
   --vp-c-brand-2: var(--ev-color-primary-light-3);
   --vp-c-brand-3: var(--ev-color-primary-dark-2);

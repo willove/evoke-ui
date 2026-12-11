@@ -25,7 +25,7 @@ const posts = [
   { title: 'Vue3 指令的工程化实践：以 v-reveal 为例', excerpt: '一个滚动浮现指令，值得写一篇长文：观察器复用、减弱动效与 SSR 兜底。', date: '2026-08-12', tags: ['动效'], category: '前端', icon: 'flashlight-line' },
   { title: '给博客配明暗主题的正确姿势', excerpt: 'CSS 变量重映射 + html.dark 一键切换，一篇讲透双主题的落地方式。', date: '2026-07-30', tags: ['主题'], category: '前端', icon: 'device-line' },
   { title: '留白是内容的一部分', excerpt: '排版节奏、字重层级与 8px 网格，在长文页面里的具体用法。', date: '2026-07-28', tags: ['排版'], category: '设计', icon: 'brush-line' },
-  { title: '从 Clean Navy 谈起：一套克制的配色系统', excerpt: '藏青、粉彩与雾面质感如何共处，以及为什么语义色只需要五种。', date: '2026-07-02', tags: ['配色'], category: '设计', icon: 'compass-3-line' },
+  { title: '一套克制的配色系统是怎么做的', excerpt: '中性阶、粉彩与雾面质感如何共处，以及为什么语义色只需要五种。', date: '2026-07-02', tags: ['配色'], category: '设计', icon: 'compass-3-line' },
   { title: '山中来信：关于慢生活的一次实验', excerpt: '在山里住满三十天之后，我对「效率」这个词有了新的理解。', date: '2026-06-18', tags: ['生活'], category: '随想', icon: 'flower-line' },
   { title: '咖啡馆写作工具清单（2026 版）', excerpt: '从离线编辑器到噪音耳机，十件让我在咖啡馆写完这本书的东西。', date: '2026-05-11', tags: ['效率'], category: '随想', icon: 'cup-line' },
 ]
@@ -43,7 +43,7 @@ const hot = [
 const updates = [
   { date: '2026-08-30', title: '《把一个官网拆成 49 个组件的取舍》发布' },
   { date: '2026-08-12', title: '「动效」专栏开更，第一篇讲 v-reveal' },
-  { date: '2026-07-02', tag: '设计', tagTone: 'orange', title: 'Clean Navy 配色系统长文完稿' },
+  { date: '2026-07-02', tag: '设计', tagTone: 'orange', title: '配色系统长文完稿' },
 ]
 </script>
 

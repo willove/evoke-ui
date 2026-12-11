@@ -11,7 +11,7 @@
 <MobileStage title="文章详情">
   <div class="mb-page">
     <div class="mb-card mb-card--pad">
-      <div class="mb-card__title">Clean Navy 设计语言解读</div>
+      <div class="mb-card__title">一套克制配色系统的解读</div>
       <div class="mb-card__label" style="margin-top: 4px;">发布于 09-01 · 设计栏目</div>
     </div>
     <button

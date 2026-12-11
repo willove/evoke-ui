@@ -8,8 +8,8 @@ const shareOpen = ref(false)
 const refreshing = ref(false)
 const sent = ref(false)
 const works = ref([
-  { title: '云笔记工作台', meta: '工作台 · Clean Navy' },
-  { title: '品牌官网改版', meta: '官网 · Launch Blue' },
+  { title: '云笔记工作台', meta: '工作台 · 主题定制' },
+  { title: '品牌官网改版', meta: '官网 · 运行时换色' },
   { title: '数据大屏控制台', meta: '中后台 · 07-28' },
 ])
 function onRefresh() {
@@ -31,7 +31,7 @@ const tabPages = {
 </script>
 
 一个可以直接对照搭建的 **Web 级移动端官网**微缩案例：与桌面版同一套 Ew 组件和
-Clean Navy 令牌，按[适配总览](/mobile/)的范式重排为 375px 叙事流——紧凑首屏、
+设计令牌，按[适配总览](/mobile/)的范式重排为 375px 叙事流——紧凑首屏、
 单列作品流、吸底转化区、底部标签栏，外加下拉刷新与分享动作面板。真机上配一个
 `max-width: 420px` 的页面壳即为完整 H5 站点。
 
@@ -45,7 +45,7 @@ Clean Navy 令牌，按[适配总览](/mobile/)的范式重排为 375px 叙事�
       <div style="padding: 8px 4px 0;">
         <div style="font-size: 12px; letter-spacing: 0.14em; color: var(--ev-text-secondary); text-transform: uppercase;">AURORA STUDIO</div>
         <div style="margin-top: 8px; font-size: 28px; font-weight: var(--ev-display-weight); letter-spacing: var(--ev-display-letter-spacing); line-height: var(--ev-display-line-height); color: var(--ev-text-primary);">为品牌而生的<br/>设计工作室</div>
-        <div style="margin-top: 10px; font-size: 14px; line-height: 1.7; color: var(--ev-text-regular);">以 Clean Navy 设计语言，为认真做产品的团队打造官网与产品界面。</div>
+        <div style="margin-top: 10px; font-size: 14px; line-height: 1.7; color: var(--ev-text-regular);">以克制的设计语言，为认真做产品的团队打造官网与产品界面。</div>
         <div style="display: flex; gap: 10px; margin-top: 16px;">
           <ev-button type="primary" style="flex: 1;" @click="tab = 'contact'">开始合作</ev-button>
           <ev-button style="flex: 1;" @click="tab = 'work'">看作品</ev-button>

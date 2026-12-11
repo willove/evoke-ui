@@ -21,16 +21,16 @@ Evoke UI 的设计主线是「**安静优雅**」。官网是产品的第一印�
 
 1. **细字重展示体** —— 标题默认 weight 400 + `-0.02em` 字距，大而轻；需要冲击时再切 `--ev-display-weight-strong: 600`
 2. **呼吸感** —— 区块间距 96px 级、正文行高 1.7、标题 `text-wrap: balance`；结构靠留白而非线
-3. **安静组件** —— 边框用最轻一档（`#F0F2F8`），阴影是"托起"不是"投影"；主色 `#0D70FF` 只给交互焦点与关键 CTA
+3. **安静组件** —— 边框用最轻一档（`#f2f2f6`），阴影是"托起"不是"投影"；主色 `#5a5bdc` 只给交互焦点与关键 CTA
 4. **微交互有弹性** —— hover 徽标弹入、卡片轻抬 2~3px；其余一律 0.2s ease-in-out
-5. **明暗一体** —— 全部语义令牌在 `html.dark` 下重映射，暗色不是反色而是重新调音
+5. **明暗成对** —— 全部语义令牌在 `html.dark` 下重映射，暗色不是反色而是重新调音
 
 ## 令牌一览
 
 | 分组 | 令牌 |
 | --- | --- |
-| 主色 | `--ev-color-primary`（#0D70FF）及 light-3/5/7/8/9、dark-2、rgb 游标 |
-| 墨色 | `--ev-color-ink`（#1A2947）`--ev-color-ink-secondary` `--ev-color-ink-muted` |
+| 主色 | `--ev-color-primary`（#5a5bdc）及 light-3/5/7/8/9、dark-2、rgb 游标 |
+| 墨色 | `--ev-color-ink`（#1c1c1e）`--ev-color-ink-secondary` `--ev-color-ink-muted` |
 | 背景 | `--ev-bg-page/soft/muted/container` `--ev-gradient-hero` |
 | 边框/填充 | `--ev-border-color(-light/-dark)` `--ev-fill-1/2/3` |
 | 粉彩 | `--ev-pastel-cream/blue/mint/pink/lime` |

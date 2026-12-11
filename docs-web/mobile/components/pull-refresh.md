@@ -46,7 +46,7 @@ import { ref } from 'vue'
 const refreshing = ref(false)
 const r2 = ref(false)
 const articles = ref([
-  { title: 'Clean Navy 设计语言解读', meta: '设计 · 09-01' },
+  { title: '一套克制配色系统的解读', meta: '设计 · 09-01' },
   { title: '官网动效的克制与叙事', meta: '动效 · 08-24' },
   { title: '明暗双主题的令牌架构', meta: '工程 · 08-15' },
   { title: '网格系统的致密美学', meta: '组件 · 08-08' },

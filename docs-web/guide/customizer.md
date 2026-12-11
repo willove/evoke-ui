@@ -112,7 +112,7 @@ const containerItems = Object.entries(EV_CONTAINER_PRESETS).map(([value, v]) => 
 
 <div style="margin-top:16px; display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
   <EvButton size="small" variant="outline" @click="reset">恢复默认主题</EvButton>
-  <EvTag tone="primary" size="small" icon="check">当前主色 {{ config.primary || '默认 #0D70FF' }}</EvTag>
+  <EvTag tone="primary" size="small" icon="check">当前主色 {{ config.primary || '默认 #5a5bdc' }}</EvTag>
 </div>
 
 </DemoBlock>

@@ -18,7 +18,7 @@
   <EvExecCard
     name="苏晚晴"
     role="设计合伙人"
-    description="主导 Evoke UI 的 Clean Navy 视觉系统与插画语言。"
+    description="主导 Evoke UI 的视觉系统与插画语言。"
     :portrait-height="170"
   />
   <EvExecCard

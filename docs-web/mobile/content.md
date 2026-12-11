@@ -6,7 +6,7 @@ import { ref } from 'vue'
 const refreshing = ref(false)
 const loadStatus = ref('idle')
 const posts = ref([
-  { title: 'Clean Navy 设计语言解读', meta: '设计 · 09-01' },
+  { title: '一套克制配色系统的解读', meta: '设计 · 09-01' },
   { title: '官网动效的克制与叙事', meta: '动效 · 08-24' },
   { title: '网格系统的致密美学', meta: '组件 · 08-08' },
   { title: '明暗双主题的令牌架构', meta: '工程 · 08-15' },
@@ -95,16 +95,16 @@ async function onLoadMore() {
   <div class="mb-page">
     <ev-article-card
       title="云笔记工作台"
-      excerpt="以藏青墨色为基底的知识管理界面，留白切分层次。"
+      excerpt="以近中性墨色为基底的知识管理界面，留白切分层次。"
       date="2026-08-30"
-      :tags="['工作台', 'Clean Navy']"
+      :tags="['工作台', '主题定制']"
       :hoverable="true"
     />
     <ev-article-card
       title="品牌官网改版"
       excerpt="特大紧字距标题 + 暖色渐变 Hero 的冲击层语言。"
       date="2026-08-12"
-      :tags="['官网', 'Launch Blue']"
+      :tags="['官网', '运行时换色']"
     />
   </div>
 </MobileStage>

@@ -89,10 +89,10 @@ EvNavbar 在移动端只保留**一个高频动作位**（如「联系我们」�
   <div class="mb-page">
     <div class="mb-card mb-card--pad">
       <div class="mb-card__title">云笔记工作台 · 视觉稿</div>
-      <div class="mb-card__label" style="margin-top: 4px;">Clean Navy · 2026-08</div>
+      <div class="mb-card__label" style="margin-top: 4px;">主题定制 · 2026-08</div>
     </div>
     <div class="mb-card mb-card--pad">
-      <div class="mb-card__label">设计说明：以藏青墨色为基底，留白切分层次，卡片轻抬 2px。</div>
+      <div class="mb-card__label">设计说明：以近中性墨色为基底，留白切分层次，卡片轻抬 2px。</div>
     </div>
   </div>
   <template #action>
