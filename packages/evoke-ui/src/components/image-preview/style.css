@@ -112,3 +112,13 @@
     backdrop-filter: blur(calc(var(--ev-glass-blur) * 0.6)) saturate(1.4);
   }
 }
+
+/* NG：预览背板去旧海军蓝残留（rgba(10,14,24)）转石墨调；旧观感保留原值。
+   玻璃模式（is-glass / data-ev-glass）背板同步转石墨调。 */
+:where(html:not(.ev-old-theme)) .ev-image-preview {
+  background: rgba(28, 28, 30, 0.82);
+}
+:where(html:not(.ev-old-theme)) .ev-image-preview.is-glass,
+:where(html:not(.ev-old-theme)) [data-ev-glass='on'] .ev-image-preview:not(.no-glass) {
+  background: rgba(28, 28, 30, 0.55);
+}

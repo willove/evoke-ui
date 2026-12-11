@@ -58,3 +58,8 @@
   text-align: left;
   pointer-events: none;
 }
+
+/* NG：图注渐变去旧海军蓝残留（rgba(10,16,28)）转石墨调；旧观感保留原值。 */
+:where(html:not(.ev-old-theme)) .ev-waterfall__caption {
+  background: linear-gradient(180deg, transparent, rgba(28, 28, 30, 0.62));
+}
