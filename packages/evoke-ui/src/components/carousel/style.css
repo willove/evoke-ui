@@ -143,3 +143,8 @@
   line-height: 1.6;
   color: rgba(255, 255, 255, 0.88);
 }
+
+/* NG：图注渐变去旧海军蓝残留（rgba(10,14,24)）转石墨调；旧观感保留原值。 */
+:where(html:not(.ev-old-theme)) .ev-carousel__caption {
+  background: linear-gradient(180deg, rgba(28, 28, 30, 0) 0%, rgba(28, 28, 30, 0.78) 78%, rgba(28, 28, 30, 0.85) 100%);
+}

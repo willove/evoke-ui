@@ -116,3 +116,9 @@
     backdrop-filter: blur(var(--ev-glass-blur)) saturate(var(--ev-glass-saturate));
   }
 }
+
+/* NG：遮罩底色去旧海军蓝残留（rgba(10,14,24)）转石墨调，随 NG 画布家族；
+   旧观感保留原值。 */
+:where(html:not(.ev-old-theme)) .ev-modal {
+  background: rgba(28, 28, 30, 0.5);
+}
