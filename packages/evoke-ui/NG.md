@@ -41,3 +41,20 @@ D4 的圆角整档上调是唯一动设计层令牌的预设。四组预设的�
 - 组件级覆盖与新令牌用 `:where(html:not(.ev-old-theme))`（特异性 0，实测组件层可行）
 - 旧值逐令牌相等校验守卫；组件不直引 --ev-ng-* 守卫
 - 系列八槽：NG 下图表槽 1 保持回读主色（D1 与紫 primary 同源，全绑与否批 1 按此定）
+
+### NG.5 四族成员名单（批 3–6 精修范围）
+
+- **批 2 控件与行动件 17**：icon / icon-button / tag / badge / keycap / avatar(+group) / input /
+  textarea / select / field / otp-input / switch / slider / tabs / search-box / ai-prompt-box
+- **批 3 面与容器 16**：container / section / card / bento / comparison-table / pricing-card /
+  article-card / profile-card / statistic / hero / feature-grid / faq / footer / nav-bar / navbar /
+  logo-cloud
+- **批 4 转化件 11**：cta / exec-card / contact-form / newsletter / modal / alert / audio /
+  carousel / marquee / quote / border-beam
+- **批 5 内容媒体件 11**：article / code-block / markdown / markdown-editor / image-preview /
+  image-wall / video / waterfall / timeline / icon-grid / scroll-scene
+- **批 6 移动与主题件 6**：action-sheet / tabbar(+item) / pull-refresh / load-more / theme-toggle /
+  config-provider
+
+差额说明：注册表 63 导出名中 EvTabbarItem 与 EvAvatarGroup 与宿主组件同目录，不占批次数；
+61 目录 = 17+16+11+11+6。
