@@ -1,12 +1,12 @@
 # @wil-works/evoke-ui
 
-Evoke UI — 纯 JS Vue3 **官网/纯前端站点**组件库，Clean Navy 设计语言（细字重展示排版 · 呼吸感 · 精致微交互），明暗双主题与运行时主题定制开箱即用。
+Evoke UI — 纯 JS Vue3 **官网/纯前端站点**组件库：细字重展示排版 · 呼吸感 · 精致微交互，明暗双主题与运行时主题定制开箱即用。
 
 [![npm](https://img.shields.io/npm/v/@wil-works/evoke-ui.svg)](https://www.npmjs.com/package/@wil-works/evoke-ui) · **在线文档**：[evoke-ui.wil-works.com](https://evoke-ui.wil-works.com)
 
 ## 特性
 
-- **Clean Navy 设计语言**：藏青墨色 × 淡雾底 × Launch Blue，细字重展示标题与呼吸感排版，明暗双主题（`html.dark` 令牌重映射）
+- **官网设计语言**：近中性墨色 × 淡紫灰画布 × 紫主色，细字重展示标题与呼吸感排版，明暗双主题（`html.dark` 令牌重映射）
 - **运行时主题定制**：主色（淡色阶自动生成）/ 圆角 / 间距 / 容器宽四维配置，`EvConfigProvider` 或 `useThemeConfig` 即时生效
 - **签名组件**：`EvSearchBox` 大搜索栏 + `EvIconGrid` 可搜索图标网格（内置 960+ 图标，点击复制图标名）
 - **官网区块全家桶**：Hero / 导航页脚 / 定价对比 / FAQ / 文章与个人名片 / 音视频与留言表单，企业站与个人站要素齐备

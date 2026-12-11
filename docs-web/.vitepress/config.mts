@@ -15,7 +15,7 @@ const pkgRoot = resolve(__dirname, '../../packages/evoke-ui')
 export default defineConfig({
   lang: 'zh-CN',
   title: 'Evoke UI',
-  description: '面向官网与纯前端站点的 Vue3 组件库 —— Clean Navy 设计语言，明暗双主题与运行时主题定制',
+  description: '面向官网与纯前端站点的 Vue3 组件库，明暗双主题与运行时主题定制',
 
   // 暗色切换由库的 EvThemeToggle / useTheme 负责（与首页一致），关闭默认开关
   appearance: false,

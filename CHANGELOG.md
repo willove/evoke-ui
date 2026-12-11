@@ -4,6 +4,14 @@
 
 ## Unreleased
 
+### @wil-works/evoke-ui — NG 默认外观 · 1.0.0
+
+- **变更**：NG（紫灰壳）成为 1.0 缺省外观——primary 紫、石墨 CTA、近中性文字三级、淡紫灰画布与边界；旧观感一行恢复（`html.ev-old-theme`），消费方 `:root` 覆盖不受影响，API/签名面零改动。
+- **新增**：四组色系组预设（电光蓝/焦糖/编辑部级/暖调亲和）——`EvConfigProvider` 的 `mood` 属性或 `useThemeConfig().setMood()` 一键切换整套色系（primary ramp、画布、粉彩、边界随动）。
+- **变更**：暗色令牌补齐——primary 全 ramp（暗色反向）、边界三件、fill、文字三级与 ink 系；深色下石墨 CTA 反白、hover 文字翻画布深色。
+- **变更**：组件精修——徽标底色随语义 danger 令牌、遮罩/图注渐变转石墨调、暗色色板白内描、动作面板遮罩石墨调、icon-button 禁用态 hover 不再变色。
+- **变更**：色板预设标签 Launch Blue → Azure；文档站首页重设计（四族组件目录、四氛围预设联动演示）、撤开发横幅；`?old=1` 预览旧观感。
+
 ### @wil-works/evoke-business-ui — 新组件 Tracker / BarList
 
 - **新增**：`EbTracker` 状态历史条（状态页 uptime 形态）——`rows` 自旧到新每段一状态（up / degraded / down / maintenance / empty），语义令牌着色，悬浮 title 提示，aria 汇总播报，`statusLabels` 覆盖文案。

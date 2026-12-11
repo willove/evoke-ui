@@ -60,3 +60,16 @@ D4 的圆角整档上调是唯一动设计层令牌的预设。四组预设的�
 差额说明：注册表 63 导出名中 EvTabbarItem 与 EvAvatarGroup 与宿主组件同目录，不占批次数；
 名单按目录名书写（switch-comp 的导出名是 EvSwitch，同理 tabbar→EvTabbar）；
 61 目录 = 17+16+11+11+6。
+
+### NG.6 组件映射（批 2–7 精修总账）
+
+- **令牌层**：NG 缺省经 ng-tokens.css 流通全部 61 组件（写法二门控）；暗色块 33 项（primary 全 ramp
+  反向 / 边界四件 / fill / 文字三级 / ink 系），消费方 :root 覆盖不受影响
+- **门控精修清单**：button 与 icon-button 石墨 CTA hover（亮色 ink 调亮一档、暗色底白字翻深）、
+  badge 底色随语义 danger 令牌、comparison-table 暗色色板白内描、modal/carousel/image-preview/
+  waterfall/action-sheet 遮罩与图注渐变转石墨调、icon-button 禁用态 hover 与 button 对齐
+- **旧观感恢复**：html.ev-old-theme(.dark) 逐令牌恢复 variables.css 取值（守卫①逐令牌相等、
+  守卫⑥取值源同步），ink 系恢复经恢复亮块文件序达成；`?old=1` 预览钩子在文档站 Layout
+- **保留有据的字面量**：featured 石墨渐变（双观感通用）、mac 红黄绿圆点、mask 亮度遮罩、白字
+  固定配对；色板预设六色为切换选项（Azure/Violet/Emerald/Amber/Rose/Ink），值不变名换
+- **口径**：61 组件（17+16+11+11+6，见 NG.5）；色系组预设 5 档（默认+四 mood）

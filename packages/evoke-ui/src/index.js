@@ -1,7 +1,7 @@
 /**
  * @wil-works/evoke-ui
  * Evoke UI — 纯 JS Vue3 官网/纯前端站点组件库
- * 设计主线「安静优雅」：Clean Navy 设计语言，明暗双主题与运行时主题定制
+ * 设计主线「安静优雅」，明暗双主题与运行时主题定制
  *
  * Usage:
  *   import { createApp } from 'vue'

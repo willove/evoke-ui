@@ -6,7 +6,7 @@
 
 | 包 | 定位 | 文档站 | npm |
 |----|------|--------|-----|
-| [@wil-works/evoke-ui](packages/evoke-ui) | 官网 / 营销页 / 纯前端站点组件库，Clean Navy 设计语言 | [evoke-ui.wil-works.com](https://evoke-ui.wil-works.com) | [![npm](https://img.shields.io/npm/v/@wil-works/evoke-ui.svg)](https://www.npmjs.com/package/@wil-works/evoke-ui) |
+| [@wil-works/evoke-ui](packages/evoke-ui) | 官网 / 营销页 / 纯前端站点组件库，明暗双主题与运行时换色 | [evoke-ui.wil-works.com](https://evoke-ui.wil-works.com) | [![npm](https://img.shields.io/npm/v/@wil-works/evoke-ui.svg)](https://www.npmjs.com/package/@wil-works/evoke-ui) |
 | [@wil-works/evoke-business-ui](packages/evoke-business-ui) | 中后台管理组件库：120+ 通用、业务与组合组件 | [evoke-business-ui.wil-works.com](https://evoke-business-ui.wil-works.com) | [![npm](https://img.shields.io/npm/v/@wil-works/evoke-business-ui.svg)](https://www.npmjs.com/package/@wil-works/evoke-business-ui) |
 | [@wil-works/evoke-charts](packages/evoke-charts) | 零依赖 Canvas 自绘图表库：32 种二维图型 + 三维篇章（柱林 / 折线 / 散点 / 曲面 / 饼环） | [evoke-charts.wil-works.com](https://evoke-charts.wil-works.com) | [![npm](https://img.shields.io/npm/v/@wil-works/evoke-charts.svg)](https://www.npmjs.com/package/@wil-works/evoke-charts) |
 
@@ -14,7 +14,7 @@
 
 ## Evoke UI — 官网站点组件库
 
-面向官网、落地页与营销页的 Vue 3 组件库：**60 个组件**，排版疏朗、动效轻盈、明暗双主题与运行时换色开箱即用。
+面向官网、落地页与营销页的 Vue 3 组件库：**61 个组件**，排版疏朗、动效轻盈、明暗双主题与运行时换色开箱即用。
 
 - **站点区块**：Hero、导航栏、页脚、CTA、Marquee、Logo 墙、时间线、FAQ 等官网高频区块开箱即用
 - **主题化**：`EvConfigProvider` 一条语句运行时换主色；明暗模式自动跟随
