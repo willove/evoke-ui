@@ -1,5 +1,26 @@
 # 快速开始
 
+## 从 0.x 升级
+
+1.0 起默认外观切换为 NG（紫灰画布 + 石墨主按钮 + 紫强调色），组件 API、props、事件与类名零改动，升级只涉及视觉。两件事要做：
+
+1. **退回旧观感**：在 `<html>` 上加 `ev-old-theme` 类（暗色加 `ev-old-theme dark`）。类要写在 HTML 标签上而不是运行时挂载，避免首屏闪色：
+
+```html
+<html lang="zh-CN" class="ev-old-theme">
+```
+
+2. **`:root` 换肤**：如果用 `:root { --ev-color-primary: … }` 覆盖主题（旧版换肤法），要补上恢复块选择器才能在新旧两套观感下都生效：
+
+```css
+:root,
+html.ev-old-theme {
+  --ev-color-primary: #your-brand;
+}
+```
+
+或改走 `EvConfigProvider` / `useThemeConfig`（内联样式注入，不受门控影响）。
+
 ## 安装
 
 ```bash

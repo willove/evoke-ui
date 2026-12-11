@@ -143,7 +143,7 @@ function storyFade(p, a, b) {
   <template #logo>
     <a href="/" class="home-brand">
       <span class="home-brand__name">Evoke UI</span>
-      <EvTag size="small">v0.13.1</EvTag>
+      <EvTag size="small">v1.0.0</EvTag>
     </a>
   </template>
   <template #actions>
@@ -187,7 +187,7 @@ function storyFade(p, a, b) {
 >
   <template #badge>
     <EvAlert pill>
-      <span>v0.13.1 发布：交互状态契约成文，激活项不再响应 hover</span>
+      <span>v1.0.0 发布：NG 新外观上线，给 html 加 ev-old-theme 可退回旧观感</span>
       <template #action>
         <a href="/guide/changelog" style="display:inline-flex; align-items:center; gap:2px;">更新记录<EvIcon name="arrow-right" :size="14" /></a>
       </template>
@@ -242,7 +242,7 @@ function storyFade(p, a, b) {
         </label>
       </EvCard>
       <div class="home-collage__chip">
-        <EvTag tone="primary" size="small">v0.13.1</EvTag>
+        <EvTag tone="primary" size="small">v1.0.0</EvTag>
         <EvTag size="small">Vue 3</EvTag>
       </div>
     </div>
@@ -851,7 +851,8 @@ function storyFade(p, a, b) {
   padding: 40px 24px;
   border: 1px dashed var(--ev-border-color);
   border-radius: var(--ev-radius-lg);
-  max-width: 620px;
+  width: fit-content;
+  max-width: 100%;
   margin-inline: auto;
 }
 .home-links {

@@ -41,7 +41,8 @@ case "$TARGET" in
     ;;
   ui)
     pnpm docs-web:build
-    deploy "Evoke UI 文档站" "docs-web/.vitepress/dist" "$DEPLOY_UI_DIR"
+    # 根目录带 --delete 同步：旧观感存档（/old/）单独部署，不随根目录一起清掉
+    deploy "Evoke UI 文档站" "docs-web/.vitepress/dist" "$DEPLOY_UI_DIR" "--exclude=old/"
     ;;
   ui-old)
     # /old/ 存档：首页冻结 0.13.1（批 7 前提交），其余页当前源 + ev-old-theme 类
@@ -56,7 +57,7 @@ case "$TARGET" in
     pnpm docs:build
     deploy "Evoke Business UI 文档站" "docs/.vitepress/dist" "$DEPLOY_BUSINESS_DIR" "--exclude=old/"
     pnpm docs-web:build
-    deploy "Evoke UI 文档站" "docs-web/.vitepress/dist" "$DEPLOY_UI_DIR"
+    deploy "Evoke UI 文档站" "docs-web/.vitepress/dist" "$DEPLOY_UI_DIR" "--exclude=old/"
     pnpm docs-charts:build
     deploy "Evoke Charts 文档站" "docs-charts/.vitepress/dist" "$DEPLOY_CHARTS_DIR"
     ;;

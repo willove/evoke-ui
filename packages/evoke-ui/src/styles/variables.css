@@ -4,6 +4,7 @@
    设计语言源自对三个站点的实地调研与提炼：
    - remixicon.com   —— 藏青墨色 #1A2947 + 柔和蓝灰底 + 大搜索栏 + 致密图标网格 + 软阴影
    - remixdesign.app —— 淡雾底 #F9FAFD + 奶油/淡蓝粉彩卡片 + 厚白描边贴纸风 + 胶囊标签
+   （1.0 起本文件承载 0.x 旧观感取值，作为 ev-old-theme 恢复源；当前缺省见 ng-tokens.css）
    - launchosapp.com —— 特大号紧字距标题 + 暖色渐变 Hero + 黑色胶囊 CTA + 精选深色卡片
 
    Token 双层架构（隔离铁律：全库仅使用 --ev-* 单一命名空间，
@@ -13,7 +14,7 @@
    ============================================ */
 
 :root {
-  /* ══════ 主色：Launch Blue ══════ */
+  /* ══════ 主色 ══════ */
   --ev-color-primary:         #0D70FF;
   --ev-color-primary-light-3: #4c91ff;
   --ev-color-primary-light-5: #86b7ff;

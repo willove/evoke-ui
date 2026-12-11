@@ -5,7 +5,7 @@
 
 ## 四、NG 档（1.0 默认外观）· 语言章
 
-> 2026-12-12 定调：方向 D1「紫灰壳营销变体」经 specimen 出图后用户拍板定为 NG 默认；
+> 2026-12-11 定调：方向 D1「紫灰壳营销变体」经 specimen 出图后用户拍板定为 NG 默认；
 > 其余四个方向（d2-cold 电光蓝 / d2-warm 焦糖 / d3 编辑部级 / d4 暖调亲和）转为**色系组切换预设**，
 > 挂进现有运行时换色体系（EvConfigProvider / useThemeConfig）。specimen 与出图存
 > docs-web/ng/prototype/（tokens/*.css 为各方向决定性令牌）。

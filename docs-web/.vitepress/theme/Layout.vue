@@ -16,7 +16,7 @@ const { Layout } = DefaultTheme
       <PlatformCompat />
     </template>
     <template #nav-bar-title-after>
-      <EvTag size="small" style="margin-left: 10px;">v0.13.1</EvTag>
+      <EvTag size="small" style="margin-left: 10px;">v1.0.0</EvTag>
     </template>
     <template #nav-bar-content-after>
       <span class="home-nav-actions">

@@ -1,6 +1,6 @@
 # @wil-works/evoke-ui
 
-Evoke UI — 纯 JS Vue3 **官网/纯前端站点**组件库：细字重展示排版 · 呼吸感 · 精致微交互，明暗双主题与运行时主题定制开箱即用。
+Evoke UI — 纯 JS Vue3 **官网/纯前端站点**组件库：细字重展示排版 · 呼吸感 · 精致微交互，明暗双主题与运行时主题定制开箱即用。 1.0 默认 NG 外观，给 `<html>` 加 `ev-old-theme` 可退回 0.x 旧版观感。
 
 [![npm](https://img.shields.io/npm/v/@wil-works/evoke-ui.svg)](https://www.npmjs.com/package/@wil-works/evoke-ui) · **在线文档**：[evoke-ui.wil-works.com](https://evoke-ui.wil-works.com)
 

@@ -1,6 +1,6 @@
 {
   "name": "@wil-works/evoke-ui",
-  "version": "0.13.1",
+  "version": "1.0.0",
   "description": "Evoke UI — 纯 JS Vue3 官网/纯前端站点组件库，明暗双主题与运行时主题定制",
   "type": "module",
   "main": "./dist/index.mjs",

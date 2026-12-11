@@ -39,11 +39,15 @@ export default defineConfig({
     ? (html: string) =>
         withOldHtmlClass(html)
           .replace('</head>', '<style>' + OLD_ARCHIVE_CSS + '</style></head>')
-          .replace(/(href|src)="\/(guide|components|cases|mobile|media)\//g, '$1="/old/$2/')
+          .replace(/(href|src)="\/(guide|components|cases|mobile|media|images)\//g, '$1="/old/$2/')
+          .replace(/href="\/"/g, 'href="/old/"')
     : undefined,
 
   // 暗色切换由库的 EvThemeToggle / useTheme 负责（与首页一致），关闭默认开关
   appearance: false,
+
+  // 批 0 的 NG 定调提案页是内部调研产物，不进公开站点与 llms.txt
+  srcExclude: ['ng/**'],
 
   vite: {
     plugins: [llmstxt()],

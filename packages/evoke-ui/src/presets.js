@@ -21,7 +21,7 @@ export const EV_COLOR_PRESETS = {
 export const EV_PALETTE_PRESETS = {
   classic: {
     label: '经典',
-    description: 'Launch 系高辨识度主色，SaaS 与工具站的稳妥选择',
+    description: '六档高辨识度主色，SaaS 与工具站的稳妥选择',
     colors: Object.values(EV_COLOR_PRESETS).map((c) => ({ label: c.label, value: c.primary })),
     semantic: { success: '#16A34A', warning: '#F97316', danger: '#E5484D', info: '#5D667A' },
   },

@@ -15,10 +15,10 @@ evoke-ui 的版本演进，最新在上。完整的变更明细（含行为变�
 const releases = [
   {
     tag: 'v1.0.0',
-    date: '2026-12-12',
+    date: '2026-12-11',
     title: 'NG 默认外观 · 1.0',
     bullets: [
-      '视觉升级、API 零破坏：NG（紫灰壳）成为 1.0 缺省外观，旧观感一行恢复（html.ev-old-theme），消费方 :root 覆盖不受影响',
+      '视觉升级、API 零破坏：NG（紫灰壳）成为 1.0 缺省外观，给 html 加 ev-old-theme 即回 0.x 旧观感；:root 换肤需写成 :root, html.ev-old-theme 组合选择器或走 EvConfigProvider（见升级指南）',
       '新增四组色系组预设（电光蓝/焦糖/编辑部级/暖调亲和），EvConfigProvider mood 属性或 useThemeConfig.setMood 一键切换整套色系',
       '暗色令牌补齐：primary 全 ramp、边界三件、fill 与文字三级、ink 系，暗色下 ramp 反向（light-N 压暗、dark-2 提亮）',
       '组件精修：石墨 CTA hover、徽标底色随语义令牌、遮罩/图注渐变转石墨调、暗色色板白内描、动作面板遮罩石墨调',
