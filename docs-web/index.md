@@ -263,6 +263,7 @@ function storyFade(p, a, b) {
         v-for="m in moods"
         class="home-mood"
         :class="{ 'is-active': (config.mood || '') === m.key }"
+        :aria-pressed="(config.mood || '') === m.key"
         :key="m.key"
         type="button"
         @click="setMood(m.key)"
@@ -274,6 +275,7 @@ function storyFade(p, a, b) {
         :key="c.primary"
         class="home-swatch"
         :class="{ 'is-active': config.primary === c.primary }"
+        :aria-pressed="config.primary === c.primary"
         :style="{ '--swatch': c.primary }"
         @click="setPrimary(c.primary)"
       >
@@ -297,6 +299,7 @@ function storyFade(p, a, b) {
         <span class="home-catalog__list">{{ f.items.join(' · ') }}</span>
       </div>
     </div>
+    <p class="home-catalog__note">另有 6 件移动与主题件，见<a href="/mobile/">移动端</a>篇。</p>
     <div class="home-links">
       <EvButton variant="outline" icon-right="arrow-right" href="/components/overview">浏览全部 61 组件</EvButton>
     </div>
@@ -826,6 +829,12 @@ function storyFade(p, a, b) {
   font-weight: var(--ev-font-weight-regular);
   color: var(--ev-text-secondary);
   margin-left: 6px;
+}
+.home-catalog__note {
+  font-size: 13px;
+  color: var(--ev-text-secondary);
+  margin-top: 6px;
+  text-align: right;
 }
 .home-catalog__list {
   font-size: 13px;
