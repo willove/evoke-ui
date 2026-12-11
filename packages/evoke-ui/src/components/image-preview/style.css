@@ -118,7 +118,9 @@
 :where(html:not(.ev-old-theme)) .ev-image-preview {
   background: rgba(28, 28, 30, 0.82);
 }
-:where(html:not(.ev-old-theme)) .ev-image-preview.is-glass,
-:where(html:not(.ev-old-theme)) [data-ev-glass='on'] .ev-image-preview:not(.no-glass) {
-  background: rgba(28, 28, 30, 0.55);
+@supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  :where(html:not(.ev-old-theme)) .ev-image-preview.is-glass,
+  html:not(.ev-old-theme)[data-ev-glass='on'] .ev-image-preview:not(.no-glass) {
+    background: rgba(28, 28, 30, 0.55);
+  }
 }
