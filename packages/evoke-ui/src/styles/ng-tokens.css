@@ -250,7 +250,7 @@ html.ev-old-theme.dark {
 /* ── 氛围预设（色系组）：html 挂 data-ev-mood 属性切换，明暗成对；useThemeConfig.setMood 写属性 ── */
 
 /* 电光蓝（d2-cold）*/
-html[data-ev-mood='d2-cold'] {
+html[data-ev-mood='d2-cold']:not(.dark) {
   --ev-bg-hover: #eef4fb;
   --ev-bg-muted: #f7fafd;
   --ev-bg-page: #ffffff;
@@ -296,7 +296,7 @@ html.dark[data-ev-mood='d2-cold'] {
 }
 
 /* 焦糖（d2-warm）*/
-html[data-ev-mood='d2-warm'] {
+html[data-ev-mood='d2-warm']:not(.dark) {
   --ev-bg-hover: #f7efe4;
   --ev-bg-muted: #fcf8f2;
   --ev-bg-page: #ffffff;
@@ -341,7 +341,7 @@ html.dark[data-ev-mood='d2-warm'] {
 }
 
 /* 编辑部级（d3）*/
-html[data-ev-mood='d3'] {
+html[data-ev-mood='d3']:not(.dark) {
   --ev-bg-hover: #f3f3f1;
   --ev-bg-muted: #fafaf8;
   --ev-bg-page: #ffffff;
@@ -385,7 +385,7 @@ html.dark[data-ev-mood='d3'] {
 }
 
 /* 暖调亲和（d4）*/
-html[data-ev-mood='d4'] {
+html[data-ev-mood='d4']:not(.dark) {
   --ev-bg-hover: #f5eddf;
   --ev-bg-muted: #fcf8f0;
   --ev-bg-page: #fffdf9;

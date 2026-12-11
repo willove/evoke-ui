@@ -153,3 +153,9 @@ html.dark .ev-button.is-dark:hover:not(.is-disabled) {
 .ev-button__icon--right {
   margin-left: calc(var(--ev-space-1) * -1);
 }
+
+/* NG：暗色下石墨 CTA 反白——ink 在 NG 暗色是浅色，旧规则（浅底浅字）不可读；
+   门控限 NG 生效，ev-old-theme 下走旧规则不变。浅底配画布深字。 */
+html.dark:where(html:not(.ev-old-theme)) .ev-button.is-dark {
+  color: var(--ev-bg-page);
+}

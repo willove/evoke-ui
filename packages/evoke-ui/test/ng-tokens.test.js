@@ -73,10 +73,17 @@ describe('NG 令牌守卫', () => {
 
   it('EV_MOOD_PRESETS 与 ng-tokens.css 的 data-ev-mood 块一一对应', () => {
     const registered = Object.keys(EV_MOOD_PRESETS).sort()
-    const inCss = Object.keys(nb)
+    const moodKeys = Object.keys(nb)
       .filter((k) => k.includes('data-ev-mood'))
       .map((k) => (k.match(/data-ev-mood='([a-z0-9-]+)'/) || [])[1])
       .filter(Boolean)
-    expect([...new Set(inCss)].sort(), 'CSS mood 键').toEqual(registered)
+    expect([...new Set(moodKeys)].sort(), 'CSS mood 键').toEqual(registered)
+  })
+
+  it('mood 明块必须带 :not(.dark)（暗色下未接的变量要回落 variables.css html.dark 兜底）', () => {
+    const bare = Object.keys(nb).filter((k) => k.includes('data-ev-mood') && !k.startsWith('html.dark') && !k.includes(':not(.dark)'))
+    expect(bare, `明块缺 :not(.dark)：\n${bare.join('\n')}`).toEqual([])
+    const darkBlocks = Object.keys(nb).filter((k) => k.startsWith('html.dark[data-ev-mood'))
+    expect(darkBlocks.length, '每个 mood 都应有暗色块').toBe(Object.keys(EV_MOOD_PRESETS).length)
   })
 })
