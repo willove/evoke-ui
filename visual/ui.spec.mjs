@@ -81,8 +81,14 @@ const PAGES = [
   ['case-index', '/cases/'],
 ]
 
+// NG 过渡期开关（批 1–6）：NG_OLD=1 时两轮都挂 html.ev-old-theme——
+// 站点已切 NG 缺省，旧观感轮次对前基线保持绿；批 5 末移除本开关并重录新观感基线
+const OLD_MODE = process.env.NG_OLD === '1'
 for (const [name, path] of PAGES) {
   test(`ui 站 · ${name}`, async ({ page }) => {
+    if (OLD_MODE) {
+      await page.addInitScript(() => document.documentElement.classList.add('ev-old-theme'))
+    }
     await page.goto(path, { waitUntil: 'networkidle' })
     await page.evaluate(() => document.fonts.ready)
     // 懒加载图片不参与 networkidle，等全部落定（onerror 也放行，避免坏图挂死）
@@ -105,6 +111,9 @@ for (const [name, path] of PAGES) {
  */
 for (const [name, path] of PAGES) {
   test(`ui 站 · 暗色 ${name}`, async ({ page }) => {
+    if (OLD_MODE) {
+      await page.addInitScript(() => document.documentElement.classList.add('ev-old-theme'))
+    }
     await page.addInitScript(() => {
       try { localStorage.setItem('ev-theme', 'dark') } catch {}
     })

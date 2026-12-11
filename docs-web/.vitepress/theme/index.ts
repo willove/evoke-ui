@@ -70,6 +70,8 @@ import { revealDirective } from '../../../packages/evoke-ui/src/directives/revea
 import { loadShowcaseIcons } from '../../../packages/evoke-ui/src/components/icon/iconRegistry'
 
 import '../../../packages/evoke-ui/src/styles/variables.css'
+// NG（1.0 默认外观）令牌：排在 variables 之后（写法二，加载序决定同特异性胜负）
+import '../../../packages/evoke-ui/src/styles/ng-tokens.css'
 import '../../../packages/evoke-ui/src/styles/utilities.css'
 import './custom.css'
 
