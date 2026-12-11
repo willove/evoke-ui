@@ -32,7 +32,7 @@ const brandHint = ref('')
 const searchWrap = ref(null)
 const activeMood = ref('')
 
-// ── 数据：四族（画布内容 + 链接云，路径映射 switch-comp→switch，移动件去 /mobile/components）──
+// ── 数据：四族（画布内容 + 搜索索引，路径映射 switch-comp→switch，移动件去 /mobile/components）──
 const families = [
   {
     value: 0, label: '控件与行动 17',
@@ -78,14 +78,10 @@ const iconRow2 = Array.from({ length: 40 }, (_, i) => {
 const MINI_ICON_NAMES = ['search-line', 'compass-3-line', 'device-line', 'flashlight-line', 'brush-line', 'star-fill', 'heart', 'github']
 
 const CASES = [
-  { value: 0, label: '企业官网 · 14 个组件', key: 'corporate', url: 'www.cumubase.cn', live: '/cases/live/corporate',
-    uses: ['hero', 'logo-cloud', 'pricing-card', 'comparison-table', 'faq', 'cta', 'newsletter', 'statistic', 'timeline', 'footer', 'navbar', 'section', 'card', 'button'] },
-  { value: 1, label: '个人博客 · 10 个组件', key: 'blog', url: 'shanyue.blog', live: '/cases/live/blog',
-    uses: ['article-card', 'carousel', 'tag', 'newsletter', 'quote', 'search-box', 'section', 'card', 'footer', 'navbar'] },
-  { value: 2, label: '云笔记工作台 · 12 个组件', key: 'notes', url: 'notes.cumubase.cn', live: '/cases/live/notes',
-    uses: ['input', 'select', 'tabs', 'switch', 'modal', 'action-sheet', 'pull-refresh', 'load-more', 'card', 'button', 'navbar', 'section'] },
-  { value: 3, label: 'AI 产品首屏 · 3 个组件', key: 'ai', url: 'ai.cumubase.cn', live: '/cases/live/ai-landing',
-    uses: ['ai-prompt-box', 'exec-card', 'button'] },
+  { value: 0, label: '企业官网 · 14 个组件', key: 'corporate', url: 'www.cumubase.cn', live: '/cases/live/corporate' },
+  { value: 1, label: '个人博客 · 10 个组件', key: 'blog', url: 'shanyue.blog', live: '/cases/live/blog' },
+  { value: 2, label: '云笔记工作台 · 12 个组件', key: 'notes', url: 'notes.cumubase.cn', live: '/cases/live/notes' },
+  { value: 3, label: 'AI 产品首屏 · 3 个组件', key: 'ai', url: 'ai.cumubase.cn', live: '/cases/live/ai-landing' },
 ]
 
 // ── 搜索：全量索引（61 组件全覆盖 + 指南 + 案例），remote 形态走下拉与键盘 ──
@@ -407,11 +403,11 @@ function onDarkToggle() {
       </EvSearchBox>
     </div>
   </div>
-  <EvTabs
+  <div class="home-tabswrap"><EvTabs
     capsule
     :items="families"
     v-model="activeFamily"
-  />
+  /></div>
   <div class="home-canvas" data-specimen>
     <template v-if="activeFamily === 0">
       <div class="home-canvas__col is-wide">
@@ -484,12 +480,6 @@ function onDarkToggle() {
       </div>
     </template>
   </div>
-  <p class="home-linkcloud">
-    <template v-for="f in [families[activeFamily]]" :key="f.name">
-      <a v-for="n in f.links" :key="n" class="home-linkcloud__item" :href="linkPath(n)">{{ n }}</a>
-      <a class="home-linkcloud__item is-extra" href="/mobile/components">移动与主题件 6 个 →</a>
-    </template>
-  </p>
 </section>
 
 <section class="home-sec">
@@ -516,19 +506,15 @@ function onDarkToggle() {
       <a class="home-hrow__link" href="/cases/">全部案例 →</a>
     </div>
   </div>
-  <EvTabs
+  <div class="home-tabswrap"><EvTabs
     variant="underline"
     :items="CASES"
     v-model="activeCase"
-  />
+  /></div>
   <div class="home-case-stage" data-specimen>
     <component :is="CaseSites[CASES[activeCase].key]" />
   </div>
   <div class="home-case-stage__fade"></div>
-  <p class="home-linkcloud">
-    <span class="home-linkcloud__lead">用到：</span>
-    <a v-for="n in CASES[activeCase].uses" :key="n" class="home-linkcloud__item" :href="linkPath(n)">{{ n }}</a>
-  </p>
 </section>
 
 <EvCta title="用 Evoke UI 搭你的下一个官网" container="default">
@@ -766,6 +752,12 @@ a.home-board__label:hover { color: var(--ev-color-primary); }
 .home-sec {
   padding-top: calc(var(--ev-space-20) + var(--ev-space-8));
 }
+/* 区块内容统一走容器档位（标题与主体同边界）；图标跑马灯是唯一出血件，豁免 */
+.home-sec > :not(.home-icons-band) {
+  max-width: var(--ev-container-width);
+  margin-left: auto;
+  margin-right: auto;
+}
 .home-hrow {
   display: grid;
   grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
@@ -791,7 +783,9 @@ a.home-board__label:hover { color: var(--ev-color-primary); }
 .home-hrow__side {
   display: flex;
   justify-content: flex-end;
+  min-width: 0;
 }
+.home-hrow__side .ev-search-box { width: 100%; min-width: 0; }
 .home-hrow__link {
   font-size: var(--ev-font-size-base);
   color: var(--ev-color-primary);
@@ -832,21 +826,6 @@ a.home-board__label:hover { color: var(--ev-color-primary); }
   grid-template-columns: repeat(12, 1fr);
   gap: var(--ev-space-5);
 }
-/* ── 链接云 ── */
-.home-linkcloud {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px 16px;
-  margin: 14px 0 0;
-}
-.home-linkcloud__item {
-  font-family: var(--ev-font-mono, ui-monospace, monospace);
-  font-size: var(--ev-font-size-sm);
-  color: var(--ev-text-secondary);
-}
-.home-linkcloud__item:hover { color: var(--ev-color-primary); }
-.home-linkcloud__item.is-extra { color: var(--ev-color-primary); }
-.home-linkcloud__lead { font-size: var(--ev-font-size-sm); color: var(--ev-text-secondary); }
 /* ── 图标带（全页唯一出血件） ── */
 .home-icons-band {
   width: 100vw;
@@ -855,7 +834,6 @@ a.home-board__label:hover { color: var(--ev-color-primary); }
   border-top: 1px solid var(--ev-border-color-light);
   border-bottom: 1px solid var(--ev-border-color-light);
   padding: var(--ev-space-6) 0;
-  margin-bottom: calc(var(--ev-space-16) + var(--ev-space-8));
 }
 .home-icons-cell {
   width: 56px;
@@ -927,6 +905,7 @@ a.home-board__label:hover { color: var(--ev-color-primary); }
   flex: 1;
 }
 @media (max-width: 1199px) {
+  .home-sec > :not(.home-icons-band) { padding-left: var(--ev-space-6); padding-right: var(--ev-space-6); }
   .home-board__tile.is-stats { grid-column: span 12; }
   .home-board__tile.is-theme { grid-column: span 12; border-left: 0; border-top: 1px solid var(--ev-border-color-light); }
   .home-board__tile.is-stickers { grid-column: span 6; }
