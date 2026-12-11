@@ -30,13 +30,14 @@
   --ev-border-color-dark: #d2d5df;
 }
 html.dark {
-  --ev-color-primary: #8b8cf0;
+  --ev-bg-hover: #2a2a32;
   --ev-bg-muted: #17171c;
   --ev-bg-page: #131316;
   --ev-bg-soft: #1a1a20;
   --ev-border-color: #2e2e3a;
   --ev-border-color-dark: #3a3a48;
   --ev-border-color-light: #26262e;
+  --ev-border-sticker: #26262e;
   --ev-color-ink: #eaeaf0;
   --ev-color-ink-muted: #6e6e78;
   --ev-color-ink-secondary: #a5a5b0;
@@ -48,6 +49,9 @@ html.dark {
   --ev-color-primary-light-8: #2f3052;
   --ev-color-primary-light-9: #1f1f2e;
   --ev-color-primary-rgb: 139, 140, 240;
+  --ev-fill-1: #232329;
+  --ev-fill-2: #2a2a32;
+  --ev-fill-3: #373741;
   --ev-gradient-hero: linear-gradient(180deg, #1b1a22 0%, #17161c 55%, #131316 100%);
   --ev-pastel-blue: #23233a;
   --ev-pastel-cream: #262430;
@@ -59,17 +63,4 @@ html.dark {
   --ev-text-primary: #f0f0f4;
   --ev-text-regular: #a5a5b0;
   --ev-text-secondary: #6e6e78;
-  --ev-color-primary-light-9: #1f1f2e;
-  --ev-color-ink: #eaeaf0;
-  --ev-text-primary: #f0f0f4;
-  --ev-text-regular: #a5a5b0;
-  --ev-bg-page: #131316;
-  --ev-bg-soft: #1a1a20;
-  --ev-bg-muted: #17171c;
-  --ev-gradient-hero: linear-gradient(180deg, #1b1a22 0%, #17161c 55%, #131316 100%);
-  --ev-pastel-cream: #262430;
-  --ev-pastel-blue: #23233a;
-  --ev-pastel-mint: #1e2c26;
-  --ev-pastel-pink: #2d2130;
-  --ev-pastel-lime: #262a1c;
 }

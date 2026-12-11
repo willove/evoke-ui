@@ -477,10 +477,10 @@ html.dark[data-ev-mood='d4'] {
   --ev-gradient-hero: linear-gradient(180deg, #201a11 0%, #1d1710 55%, #181410 100%);
   --ev-pastel-cream: #322616;
   --ev-text-primary: #f3ece2;
-  --ev-text-regular: #b4a695;  --ev-radius-2xl: 30px;
+  --ev-text-regular: #b4a695;
+  --ev-radius-2xl: 30px;
   --ev-radius-lg: 18px;
   --ev-radius-md: 12px;
   --ev-radius-sm: 8px;
   --ev-radius-xl: 24px;
-
 }

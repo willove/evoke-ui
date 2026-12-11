@@ -75,12 +75,12 @@ html.dark .ev-icon-button.is-dark {
   color: var(--ev-color-ink);
 }
 
-.ev-icon-button.is-dark:hover {
+.ev-icon-button.is-dark:hover:not(.is-disabled) {
   color: #ffffff;
   background-color: #2a3a5c;
 }
 
-html.dark .ev-icon-button.is-dark:hover {
+html.dark .ev-icon-button.is-dark:hover:not(.is-disabled) {
   color: var(--ev-color-ink);
   background-color: #ffffff;
 }
