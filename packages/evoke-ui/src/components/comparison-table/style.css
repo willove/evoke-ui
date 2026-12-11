@@ -199,3 +199,9 @@
 .ev-comparison-table.is-bordered .ev-comparison-table__group {
   background-color: var(--ev-bg-container);
 }
+
+/* NG：暗色下色板内描转白 12%——黑内描在暗底深色板上近乎不可见；
+   亮色保持黑内描（浅板防隐形），旧观感两态保留原值。 */
+html.dark:where(html:not(.ev-old-theme)) .ev-comparison-table__col-colors i {
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 12%);
+}

@@ -44,8 +44,9 @@ D4 的圆角整档上调是唯一动设计层令牌的预设。四组预设的�
 
 ### NG.5 四族成员名单（批 3–6 精修范围）
 
-- **批 2 控件与行动件 17**：icon / icon-button / tag / badge / keycap / avatar(+group) / input /
-  textarea / select / field / otp-input / switch / slider / tabs / search-box / ai-prompt-box
+- **批 2 控件与行动件 17**：button / icon / icon-button / tag / badge / keycap / avatar(+group) /
+  input / textarea / select / field / otp-input / switch-comp / slider / tabs / search-box /
+  ai-prompt-box
 - **批 3 面与容器 16**：container / section / card / bento / comparison-table / pricing-card /
   article-card / profile-card / statistic / hero / feature-grid / faq / footer / nav-bar / navbar /
   logo-cloud
@@ -57,4 +58,5 @@ D4 的圆角整档上调是唯一动设计层令牌的预设。四组预设的�
   config-provider
 
 差额说明：注册表 63 导出名中 EvTabbarItem 与 EvAvatarGroup 与宿主组件同目录，不占批次数；
+名单按目录名书写（switch-comp 的导出名是 EvSwitch，同理 tabbar→EvTabbar）；
 61 目录 = 17+16+11+11+6。
