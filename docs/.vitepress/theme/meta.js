@@ -394,5 +394,5 @@ export const COMPONENT_COUNT = countComponents(CATEGORIES)
 export const BRAND = {
   name: 'Evoke Business UI',
   primary: '#5a5bdc',
-  version: '1.1.0',
+  version: '1.1.2',
 }

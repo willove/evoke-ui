@@ -1,7 +1,7 @@
 <template>
   <Teleport to="body">
     <Transition name="eb-cp" @after-leave="restoreFocus">
-      <div v-if="modelValue" class="eb-command-palette" @click.self="close">
+      <div v-if="modelValue" class="eb-command-palette" :style="{ zIndex }" @click.self="close">
         <div class="eb-command-palette__panel" role="dialog" aria-modal="true" aria-label="命令面板">
           <div class="eb-command-palette__search">
             <eb-icon name="search" :size="16" class="eb-command-palette__search-icon" />
@@ -69,6 +69,7 @@
 import { ref, computed, watch, nextTick, onMounted, onBeforeUnmount } from 'vue'
 import EbIcon from '../icon/index.vue'
 import { useLockScroll } from '../../composables/useLockScroll'
+import { useZIndex } from '../../composables/useZIndex'
 import { isImeComposing } from '../../utils/events'
 
 const props = defineProps({
@@ -87,6 +88,7 @@ const inputRef = ref(null)
 const listRef = ref(null)
 // 计数式滚动锁：与 dialog 等叠加时不提前解锁
 const { lock, unlock } = useLockScroll()
+const { zIndex, next: nextZIndex } = useZIndex()
 
 let previouslyFocused = null
 
@@ -150,6 +152,9 @@ watch(
   () => props.modelValue,
   async (open) => {
     if (open) {
+      // 走全局层级队列：面板此前写死 2400，把自己钉在整个动态区间（2000 起）之上——
+      // 于是面板打开期间的消息提示、以及从面板里打开的对话框都落在它下面，看不见
+      nextZIndex()
       previouslyFocused = document.activeElement
       query.value = ''
       activeIndex.value = 0

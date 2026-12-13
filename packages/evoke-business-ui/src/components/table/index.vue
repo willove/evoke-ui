@@ -325,6 +325,7 @@ import EbButton from '../button/index.vue'
 import EbSpin from '../spin/index.vue'
 import { useFloating } from '../../composables/useFloating'
 import { provideTableContext } from './table-context'
+import { useZIndex } from '../../composables/useZIndex'
 import { useLocale } from '../../composables/useLocale'
 import { useFormItem } from '../../composables/useFormItem'
 import { useClickOutside } from '../../composables/useClickOutside'
@@ -845,11 +846,14 @@ const { x: filterX, y: filterY, update: updateFilterPos } = useFloating({
   autoUpdate: false,
 })
 
+// 筛选浮层与其它浮层同一套层级：打开时取号（此前写死 2100，会钉在抽屉/对话框之上，
+// 打开后它们再弹出的对话框与提示都落在浮层下面）
+const { zIndex: filterPanelZIndex, next: nextFilterZIndex } = useZIndex()
 const filterPanelStyle = computed(() => ({
   position: 'fixed',
   left: `${filterX.value}px`,
   top: `${filterY.value}px`,
-  zIndex: 2100,
+  zIndex: filterPanelZIndex.value,
 }))
 
 /** 打开/关闭筛选面板（以触发元素为锚点） */
@@ -858,6 +862,7 @@ async function toggleFilter(col, e) {
     closeFilterPanel()
     return
   }
+  nextFilterZIndex()
   filterAnchorEl.value = e?.currentTarget || null
   openFilterKey.value = col.id
   await nextTick()

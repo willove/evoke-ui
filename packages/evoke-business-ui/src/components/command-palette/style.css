@@ -3,7 +3,9 @@
 .eb-command-palette {
   position: fixed;
   inset: 0;
-  z-index: 2400;
+  /* 层级由组件打开时从全局队列取号（内联样式），这里不留写死的 2400——
+     写死会把面板钉在动态区间之上，面板里的提示与对话框都会被压在下面 */
+  z-index: var(--eb-z-index-popper, 2000);
   background: rgba(0, 0, 0, 0.45);
   display: flex;
   justify-content: center;

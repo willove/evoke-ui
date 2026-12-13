@@ -127,7 +127,7 @@ const floatingRef = ref(null)
 const arrowRef = ref(null)
 const show = ref(false)
 
-const { zIndex } = useZIndex()
+const { zIndex, next: nextZIndex } = useZIndex()
 
 // virtual-triggering：参考元素来自外部（.value 解包，供事件绑定/定位消费）
 const effectiveReference = computed(() =>
@@ -174,7 +174,11 @@ async function open() {
 }
 
 async function doOpen() {
-  zIndex.value = 2000 + Math.floor(Math.random() * 100)
+  // 走全局队列取号，与抽屉/对话框/下拉/级联同一条带子：浮层打开时高于此前的一切，
+  // 之后在浮层里打开的控件（例如弹层内嵌 Select 的下拉）再取到更高的号，不会压在浮层下面。
+  // 此前这里是 2000 + random(0..99)，落在同一条带子里却和计数器没有先后关系，浮层里的
+  // 下拉有约八成概率被浮层本身盖住（收件箱「更多操作 → 选择成员」即此症状）。
+  nextZIndex()
   show.value = true
   emit('show')
   await nextTick()

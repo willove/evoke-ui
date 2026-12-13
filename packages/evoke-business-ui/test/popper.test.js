@@ -1,6 +1,7 @@
 import { describe, it, expect, afterEach, vi } from 'vitest'
 import { mount } from '@vue/test-utils'
 import EbPopper from '../src/components/popper/index.vue'
+import { nextZIndex } from '../src/utils/zIndex'
 
 /**
  * EbPopper 浮层基座直测 —— Tooltip/Popover/Dropdown/Select 共用同一套
@@ -95,6 +96,30 @@ describe('EbPopper 渲染骨架', () => {
     expect(el.classList.contains('my-popper')).toBe(true)
     expect(Number(el.style.zIndex)).toBeGreaterThanOrEqual(2000)
     expect(el.textContent).toContain('浮层内容')
+  })
+
+  it('每次打开从全局队列取新号：重开更高，后打开的浮层压住先打开的', async () => {
+    mountPopper()
+    await openByHover()
+    const first = Number(popperEl().style.zIndex)
+    await leaveAndSettle()
+    await openByHover()
+    const second = Number(popperEl().style.zIndex)
+    // 同一条带子里必须单调递增；随机取值会让浮层盖不住/被盖住，见「弹层内嵌套下拉」的用例
+    expect(second).toBeGreaterThan(first)
+    wrapper.unmount()
+    mountPopper()
+    await openByHover()
+    expect(Number(popperEl().style.zIndex)).toBeGreaterThan(second)
+  })
+
+  it('弹层内打开的下拉（计数器取号）高于承载它的浮层', async () => {
+    mountPopper()
+    await openByHover()
+    const overlayZ = Number(popperEl().style.zIndex)
+    // 模拟弹层里的 Select 打开下拉：它走 nextZIndex，必须拿到比浮层更高的号
+    const dropdownZ = nextZIndex()
+    expect(dropdownZ).toBeGreaterThan(overlayZ)
   })
 
   it('箭头默认不渲染，show-arrow 开启', async () => {

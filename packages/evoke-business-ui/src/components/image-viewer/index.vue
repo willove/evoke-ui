@@ -96,7 +96,7 @@ const props = defineProps({
 const emit = defineEmits(['update:modelValue', 'close', 'switch'])
 
 const visible = computed(() => props.modelValue)
-const { zIndex } = useZIndex()
+const { zIndex, next: nextZIndex } = useZIndex()
 
 const index = ref(props.initialIndex)
 const scale = ref(1)
@@ -214,6 +214,9 @@ watch(
   (val) => {
     if (typeof document === 'undefined') return
     if (val) {
+      // 每次打开从全局队列取号：查看器常挂在页面/抽屉里，挂载早、打开晚时不能落在
+      // 后来打开的抽屉或对话框下面
+      nextZIndex()
       lock()
       previouslyFocused = document.activeElement
       nextTick(() => wrapperRef.value?.focus?.({ preventScroll: true }))

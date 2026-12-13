@@ -222,7 +222,8 @@ body.eb-table-resizing * {
 /* 筛选浮层（Teleport body） */
 .eb-table__filter.eb-table__filter {
   position: fixed;
-  z-index: 2100;
+  /* 层级由组件打开时从全局队列取号（内联样式）；这里只留兜底 */
+  z-index: var(--eb-z-index-popper, 2000);
   background: var(--eb-bg-color-overlay);
   border: 1px solid var(--eb-border-color-light);
   border-radius: var(--eb-radius-md);

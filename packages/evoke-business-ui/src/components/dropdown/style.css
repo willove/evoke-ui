@@ -43,7 +43,8 @@
 /* 浮层 */
 .eb-dropdown__popper.eb-dropdown__popper {
   position: fixed;
-  z-index: 2100;
+  /* 层级由组件按打开顺序写在内联样式上；这里只留兜底，不再写死 2100 */
+  z-index: var(--eb-z-index-popper, 2000);
   background: var(--eb-bg-color-overlay);
   border: 1px solid var(--eb-border-color-light);
   border-radius: var(--eb-radius-md);

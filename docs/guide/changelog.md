@@ -20,10 +20,21 @@ evoke-business-ui 的版本演进，最新在上。完整的变更明细（含�
 <script setup>
 const releases = [
   {
+    version: 'v1.1.2',
+    date: '2026-12-14',
+    title: '浮层层级统一：一套队列，后打开的在上',
+    latest: true,
+    bullets: [
+      'EbPopper（Popover/Tooltip 基座）打开时改走全局层级队列取号，不再用随机号——浮层里打开的下拉约八成概率被浮层自身压住的问题修复',
+      'EbDrawer / EbDialog / EbActionSheet / EbImageViewer 改为每次打开取号，此前层级由挂载顺序决定，先开着的抽屉会压住随后打开的对话框',
+      'EbCommandPalette 不再写死 2400、EbTable 列筛选浮层不再写死 2100，均改为打开时取号',
+      '新增 zindex.test.js 锁定规则：对话框/抽屉/动作面板/图片查看器/命令面板每次打开层级递增，后打开的压住此前打开的',
+    ],
+  },
+  {
     version: 'v1.1.0',
     date: '2026-12-10',
     title: '图表 NG 档接线：数据图形 8 槽令牌、悬浮面板接管与看板配方',
-    latest: true,
     bullets: [
       '数据图形令牌扩到 8 槽（明暗双色）：--ev-color-series-1..8 经 :where(html:not(.eb-old-theme)) 绑定 NG 色系对应槽位，默认外观下图表配色以色系为准，运行时换主色不再牵动图表',
       'chart-3 槽位由蓝改青（#11a4bc），与图表库色系 registry 做等值测试把守',

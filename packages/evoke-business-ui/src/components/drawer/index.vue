@@ -117,7 +117,7 @@ const emit = defineEmits([
 
 const drawerRef = ref(null)
 const rendered = ref(false)
-const { zIndex } = useZIndex()
+const { zIndex, next: nextZIndex } = useZIndex()
 const { lock, unlock } = useLockScroll()
 
 const visible = computed(() => props.modelValue)
@@ -216,6 +216,9 @@ watch(
   () => props.modelValue,
   (val) => {
     if (val) {
+      // 每次打开从全局队列取号：后打开的浮层必须压住此前打开的一切（抽屉/对话框/动作面板
+      // 此前只在 setup 取一次号，挂载早、打开晚就会被后来的浮层盖住）
+      nextZIndex()
       emit('open')
       rendered.value = true
       // 每次打开回到 size 声明的尺寸，避免上次拖拽结果带到新会话
