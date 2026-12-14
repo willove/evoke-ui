@@ -239,6 +239,7 @@ export const GUIDE_NAV = [
       { name: '快速开始', zh: '', path: '/guide/getting-started' },
       { name: '主题定制器', zh: '', path: '/guide/customizer' },
       { name: '主题与暗色模式', zh: '', path: '/guide/theming' },
+      { name: '组件选型', zh: '', path: '/guide/selection' },
       { name: '设计规范', zh: '', path: '/guide/design' },
       { name: '企业级能力', zh: '', path: '/guide/enterprise' },
       { name: '无障碍与对比度', zh: '', path: '/guide/accessibility' },

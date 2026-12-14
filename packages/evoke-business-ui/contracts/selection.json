@@ -31,7 +31,7 @@
   "groups": [
     {
       "id": "pick-value",
-      "question": "从一组选项里选值（含层级、多选、数值）",
+      "question": "从一组选项里选值",
       "rule": "先定选项是否有层级：有 → 看是否要逐级看路径；没有 → 看取值是枚举、多选还是数值区间",
       "misuse": [
         "用 select 拼两级联动代替 cascader，联动状态要自己维护且无法回显完整路径",
@@ -94,7 +94,7 @@
     },
     {
       "id": "pick-time",
-      "question": "让用户选时间",
+      "question": "选择时间",
       "rule": "先定选的是日期、时刻还是二者：日期 → date-picker；时刻 → 看是离散点还是连续；需要看到事件分布 → calendar",
       "misuse": [
         "用两个独立 date-picker 拼区间，联动与校验都要自己写",
@@ -258,7 +258,7 @@
     },
     {
       "id": "pick-feedback",
-      "question": "把一件事的结果告诉用户",
+      "question": "告知操作结果",
       "rule": "先定反馈的强度与位置：一过性轻提示 → message；需要留在页面里 → alert；流程结束 → result；要用户确认 → msgbox 命令式或 popconfirm。通知类需要更强提醒且可带操作 → notify 命令式",
       "misuse": [
         "用 message 承载需要用户记住或处理的信息，它几秒后消失",
@@ -294,7 +294,7 @@
     },
     {
       "id": "pick-loading",
-      "question": "表达「正在加载」",
+      "question": "表达正在加载",
       "rule": "先定结构是否可知：可知 → skeleton 占位；不可知或局部刷新 → spin；有明确百分比 → progress",
       "misuse": [
         "整页套上遮罩导致所有交互失效",
@@ -370,7 +370,7 @@
     },
     {
       "id": "pick-detail",
-      "question": "展示一条记录的详情字段",
+      "question": "展示记录详情字段",
       "rule": "先定字段是否由数据驱动：是 → detail-descriptions；否 → descriptions 直接写字段；单元格式主副两行 → cell-stack",
       "misuse": [
         "用 descriptions 承载可编辑表单",

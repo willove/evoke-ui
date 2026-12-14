@@ -23,7 +23,13 @@ const expectedDocs = new Map([
     renderRecipeMarkdown(recipe, contract.registry),
   ]),
   ...(contract.selection
-    ? [[join(outputDir, 'selection.md'), renderSelectionMarkdown(contract.selection, contract.registry)]]
+    ? [
+        [join(outputDir, 'selection.md'), renderSelectionMarkdown(contract.selection, contract.registry)],
+        [
+          join(REPO_ROOT, 'docs/guide/selection.md'),
+          renderSelectionMarkdown(contract.selection, contract.registry),
+        ],
+      ]
     : []),
 ])
 
