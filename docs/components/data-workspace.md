@@ -151,6 +151,14 @@
 
 面板只有**插槽里有内容时才显示**——把详情数据置空即等于关闭面板，不需要额外维护一个开合布尔值。换模块、换视图时调用 `closeAllPoppers()`（或 `closeAllOverlays()`）也能一并收起它。
 
+需要把开合状态放到组件外面时，用 `v-model:inspector-open`：
+
+```vue
+<eb-data-workspace v-model:inspector-open="detailOpen" :inspector-title="detail?.name">…</eb-data-workspace>
+```
+
+不传这个 prop 就是非受控（默认），`openInspector()` / `closeInspector()` 照常可用。两者不会打架：**传了值就完全听外部的**，实例方法只负责发出 `update:inspector-open`。这个值表示「要不要打开」，不等于「此刻是否看得见」——面板没有内容时依旧不显示。
+
 <DemoBlock>
   <div style="position: relative; transform: translateZ(0); min-height: 360px; overflow: hidden; --eb-shell-gap: 0px; --eb-header-h: 0px; --eb-content-pad: 12px; --eb-content-pad-x: 12px; --eb-inspector-w: 280px">
     <eb-data-workspace
@@ -207,6 +215,7 @@
   { name: 'stacked', desc: '统一开启挂件区与看板卡片的叠纸边，单卡可通过自身 stacked 覆盖', type: 'boolean', default: 'false' },
   { name: 'inspector-title', desc: '内置上下文面板标题', type: 'string', default: '空字符串' },
   { name: 'inspector-subtitle', desc: '内置上下文面板副标题', type: 'string', default: '空字符串' },
+  { name: 'inspector-open', desc: '上下文面板开合，支持 v-model:inspector-open；不传为受控与否的分界——不传即非受控，由实例方法控制', type: 'boolean | undefined', default: 'undefined' },
   { name: 'selection-count', desc: '当前勾选数量，大于 0 时在主内容顶部展示批量选择条', type: 'number', default: '0' },
 ]" />
 
@@ -229,12 +238,13 @@
   { name: 'retry', desc: '点击默认加载失败占位中的「重新加载」触发', type: '() => void', default: '—' },
   { name: 'clear-selection', desc: '点击默认批量选择条中的「取消选择」触发', type: '() => void', default: '—' },
   { name: 'inspector-close', desc: '内置上下文面板关闭时触发', type: '() => void', default: '—' },
+  { name: 'update:inspector-open', desc: '面板开合变化，配合 inspector-open 做双向绑定', type: '(open: boolean) => void', default: '—' },
 ]" />
 
 <ApiTable title="DataWorkspace Expose" :rows="[
   { name: 'openInspector', desc: '打开内置上下文面板（仅 state 为 default 时生效）', type: '() => void', default: '—' },
   { name: 'closeInspector', desc: '关闭内置上下文面板', type: '() => void', default: '—' },
-  { name: 'inspectorOpen', desc: '面板当前是否展开的响应式布尔值', type: 'Ref<boolean>', default: '—' },
+  { name: 'inspectorOpen', desc: '面板当前开合（只读；受控时等于传入的 inspector-open，非受控时是内部状态）', type: 'Readonly<Ref<boolean>>', default: '—' },
 ]" />
 
 <script setup>

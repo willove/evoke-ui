@@ -41,7 +41,7 @@
       </div>
     </div>
 
-    <div class="eb-workspace__body" :class="{ 'is-inspected': inspectorOpen }">
+    <div class="eb-workspace__body" :class="{ 'is-inspected': isInspectorOpen }">
       <div class="eb-workspace__main" :class="{ 'is-framed': framed }">
         <div v-if="selectionCount > 0" class="eb-workspace__selection" role="status">
           <span>已选择 {{ selectionCount }} 项</span>
@@ -89,10 +89,11 @@
 
       <eb-inspector
         v-if="$slots.inspector"
-        v-model="inspectorOpen"
+        :model-value="isInspectorOpen"
         docked
         :title="inspectorTitle"
         :subtitle="inspectorSubtitle"
+        @update:model-value="setInspectorOpen"
         @close="emit('inspector-close')"
       >
         <template v-if="$slots['inspector-header']" #header>
@@ -109,9 +110,9 @@
 
 <script setup>
 /**
- * EbDataWorkspace — NG 数据任务工作区
+ * EbDataWorkspace — 数据任务工作区
  * 页头 → 挂件区 → 视图切换 → 主内容 → Inspector 的任务页骨架。
- * 只负责结构、披露与状态，不拥有业务数据；Inspector 桌面端停靠右侧，内容整体让位。
+ * 只负责结构、披露与状态，不拥有业务数据；Inspector 桌面端浮在右侧，不占内容宽度。
  */
 import { computed, ref, watch, useSlots } from 'vue'
 import { hasSlotContent } from '../../utils/slots'
@@ -136,10 +137,25 @@ const props = defineProps({
   stacked: { type: Boolean, default: false },
   inspectorTitle: { type: String, default: '' },
   inspectorSubtitle: { type: String, default: '' },
+  /**
+   * 上下文面板开合（支持 v-model:inspector-open）。
+   *
+   * 不传即非受控：内部持有状态，用 openInspector() / closeInspector() 或点击关闭来改。
+   * 传了就受控：面板开合完全听这个值，内部方法只发 update:inspector-open 事件。
+   *
+   * 注意它表示「要不要打开」，不等于「此刻是否看得见」——面板没有实际内容时不会显示
+   * （见 EbInspector），所以空数据不会留下一块空白壳。
+   */
+  inspectorOpen: { type: Boolean, default: undefined },
   selectionCount: { type: Number, default: 0 },
 })
 
-const emit = defineEmits(['retry', 'clear-selection', 'inspector-close'])
+const emit = defineEmits([
+  'retry',
+  'clear-selection',
+  'inspector-close',
+  'update:inspector-open',
+])
 
 const slots = useSlots()
 
@@ -157,15 +173,42 @@ const hasHeader = computed(
 
 /* 面板打开时主体带 is-inspected。它只是一个状态标记，不参与布局：
    面板是浮层，打开与关闭都不改变内容宽度，也不重排挂件与主内容 */
-const inspectorOpen = ref(false)
+const internalInspectorOpen = ref(false)
+
+/** 受控优先：传了 inspectorOpen 就完全听外部，否则用内部状态（默认，行为不变） */
+const isInspectorOpen = computed(() =>
+  props.inspectorOpen === undefined ? internalInspectorOpen.value : props.inspectorOpen,
+)
+
+/**
+ * 唯一的写入口：内部状态与事件一起更新。
+ * 受控模式下内部 ref 仍记一份，这样外部一旦不再传值（切回非受控），
+ * 面板停在最后一次操作的位置，而不是回到 false。
+ */
+function setInspectorOpen(open) {
+  if (internalInspectorOpen.value !== open) internalInspectorOpen.value = open
+  emit('update:inspector-open', open)
+}
+
+/* 受控初值也要记进内部，否则「受控 → 不再传值」会掉回 false，而不是停在原处 */
+watch(
+  () => props.inspectorOpen,
+  (open) => {
+    if (open !== undefined && internalInspectorOpen.value !== open) {
+      internalInspectorOpen.value = open
+    }
+  },
+  { immediate: true },
+)
 
 function openInspector() {
   if (props.state !== 'default') return
-  inspectorOpen.value = true
+  setInspectorOpen(true)
 }
 
 function closeInspector() {
-  inspectorOpen.value = false
+  if (!isInspectorOpen.value) return
+  setInspectorOpen(false)
 }
 
 watch(
@@ -175,7 +218,7 @@ watch(
   },
 )
 
-defineExpose({ openInspector, closeInspector, inspectorOpen })
+defineExpose({ openInspector, closeInspector, inspectorOpen: isInspectorOpen })
 </script>
 
 <style src="./style.css"></style>
