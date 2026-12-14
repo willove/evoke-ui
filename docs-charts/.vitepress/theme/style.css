@@ -1425,7 +1425,7 @@ a.cd-header__btn {
   }
 }
 
-/* 窄屏：裸 markdown 表格给滚动容器，不撑宽布局视口（NG 规划文档三页的手机回归） */
+/* 窄屏：裸 markdown 表格给滚动容器，不撑宽布局视口（默认外观规划文档三页的手机回归） */
 @media (max-width: 1024px) {
   .cd-doc table:not([class*='ev-']) {
     display: block;

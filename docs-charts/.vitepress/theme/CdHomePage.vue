@@ -36,7 +36,7 @@
           </div>
         </div>
 
-        <!-- 活图陈列台：窗口壳 + 真实 ev-chart（配色随站点 NG 绑定，不写配置即同族） -->
+        <!-- 活图陈列台：窗口壳 + 真实 ev-chart（配色随站点默认外观绑定，不写配置即同族） -->
         <div class="cd-stage">
           <div class="cd-stage__chrome">
             <span class="cd-stage__dots" aria-hidden="true"><span></span><span></span><span></span></span>
@@ -178,7 +178,7 @@ async function copyInstall() {
 }
 
 // 陈列台活图：mixed 双轴（量画柱、率画线）+ 目标虚线——不写 palette，
-// 站点宿主已把系列色绑成 NG 八槽，此处即「不写配置即同族」的活示例
+// 站点宿主已把系列色绑成默认外观八槽，此处即「不写配置即同族」的活示例
 const stageOptions = {
   type: 'mixed',
   labels: ['1月', '2月', '3月', '4月', '5月', '6月', '7月', '8月', '9月', '10月', '11月', '12月'],

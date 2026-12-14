@@ -27,8 +27,8 @@ const SOURCES = [
     ns: 'ev',
     files: [
       'packages/evoke-ui/src/styles/variables.css',
-      // NG（1.0 默认外观）：后块覆盖前块，:root/html.dark 新缺省自然胜出
-      'packages/evoke-ui/src/styles/ng-tokens.css',
+      // 默认外观：后块覆盖前块，:root/html.dark 新缺省自然胜出
+      'packages/evoke-ui/src/styles/tokens.css',
     ],
   },
   {

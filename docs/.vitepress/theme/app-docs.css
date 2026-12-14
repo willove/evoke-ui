@@ -524,7 +524,7 @@ html:root .ng-pager__title {
   }
 }
 
-/* ── DemoBlock NG 视觉提级 ── */
+/* ── DemoBlock 默认外观视觉提级 ── */
 html:root .demo-block {
   margin: 18px 0 26px;
   border: 1px solid var(--bd-border-light);
@@ -588,7 +588,7 @@ html:root .demo-block__pre {
   font-size: 12.5px;
 }
 
-/* ── ApiTable NG 视觉提级 ── */
+/* ── ApiTable 默认外观视觉提级 ── */
 html:root .api-table {
   margin: 16px 0 32px;
 }
@@ -648,7 +648,7 @@ html:root .api-table__default {
   font-size: 12px;
 }
 
-/* ── 组件总览与 CompArt NG 换色 ── */
+/* ── 组件总览与 CompArt 默认外观换色 ── */
 html:root .comp-art {
   --art-gray: #d4d4dc;
   --art-blue: #5a5bdc;
@@ -745,7 +745,7 @@ html:root .example-live__brand .bd-icon {
 }
 
 /* ═══════════════════════════════════════════════════════════════════════════
-   NG Next-Gen HomePage（HomePage.vue）
+   默认外观 HomePage（HomePage.vue）
    ═══════════════════════════════════════════════════════════════════════════ */
 .ng-home {
   color: var(--bd-text);
@@ -977,7 +977,7 @@ html:root .example-live__brand .bd-icon {
   color: var(--bd-text-tertiary);
 }
 
-/* ── 活体 NG 工作台陈列台 ── */
+/* ── 活体默认外观工作台陈列台 ── */
 .ng-stage {
   border: 1px solid var(--bd-border);
   border-radius: 12px;
@@ -1141,7 +1141,7 @@ html:root.dark .ng-stage__nav-item.is-active {
   color: var(--bd-text-secondary);
 }
 
-/* 陈列台文字头像：柔和浅彩底配深字，对齐真实 NG 工作台头像对比度 */
+/* 陈列台文字头像：柔和浅彩底配深字，对齐真实默认外观工作台头像对比度 */
 .ng-stage__avatar.eb-avatar {
   font-weight: 600;
   font-size: 11px;

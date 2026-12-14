@@ -47,7 +47,7 @@
 
 1. 类目按值从大到小排列
 2. 图表不写 color/gridColor
-3. use ngWidgetOptions 包装
+3. use widgetOptions 包装
 
 ## 校验
 

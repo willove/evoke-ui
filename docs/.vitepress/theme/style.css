@@ -1211,7 +1211,7 @@ html.dark .api-table__type {
   height: calc(100vh - var(--live-bar-h)) !important;
 }
 
-/* NG 应用壳（EbAppShell）在全屏示例舞台中：铺满全部空间并创建 fixed 包含块，避免 Inspector 盖住微型顶栏 */
+/* 默认外观应用壳（EbAppShell）在全屏示例舞台中：铺满全部空间并创建 fixed 包含块，避免 Inspector 盖住微型顶栏 */
 .example-live__stage:has(.eb-app-shell) {
   position: relative;
   display: flow-root;
@@ -1238,7 +1238,7 @@ html.dark .api-table__type {
   }
 }
 
-/* NG 应用壳在文档页内嵌预览块（<DocExample>）中：铺满预览区并屏蔽 .bd-doc 排版渗透 */
+/* 默认外观应用壳在文档页内嵌预览块（<DocExample>）中：铺满预览区并屏蔽 .bd-doc 排版渗透 */
 .demo-block__preview:has(.eb-app-shell) {
   position: relative;
   display: flow-root;
@@ -1289,7 +1289,7 @@ html.dark .api-table__type {
   line-height: inherit;
 }
 
-/* 流式页面示例：撑满舞台即可，滚动交给舞台（NG 应用壳自己控制浮层高度） */
+/* 流式页面示例：撑满舞台即可，滚动交给舞台（默认外观应用壳自己控制浮层高度） */
 .example-live__stage .example-live__app--flow:not(.eb-app-shell) {
   min-height: 100%;
 }

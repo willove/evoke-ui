@@ -29,11 +29,11 @@ const releases = [
     '「从 ECharts 迁移」指南、安装页体积口径、SSR/Nuxt 接入说明',
   ] },
   { version: '1.0.0', date: '2026-12-10', tag: 'v1.1.0', notes: [
-    'NG 档：32 种二维 + 6 种三维图型，8 套色系',
+    '默认外观档：32 种二维 + 6 种三维图型，8 套色系',
     '新增排名变化图 bump、河流图 streamgraph、小提琴图 violin',
     '新增三维堆叠柱林 bar3d+stack、散点尺寸通道 scatter.sizeRange、三维漏斗 funnel3d',
-    '挂件预设 ngWidgetOptions、AI 面同步、tooltip 钩子类 ec-tooltip',
-    '内置色系 ng、tooltip 占比与名次列、图表配色以色系为准',
+    '挂件预设 widgetOptions、AI 面同步、tooltip 钩子类 ec-tooltip',
+    '内置色系、tooltip 占比与名次列、图表配色以色系为准',
   ] },
 
   {

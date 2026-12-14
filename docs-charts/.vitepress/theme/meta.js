@@ -160,7 +160,6 @@ export const THREED_NAV = [
   },
 ]
 
-/** NG 档篇章导航 — 侧栏在 /ng 路由下展示 */
 /** 扁平指南清单（搜索用） */
 export const ALL_GUIDE_PAGES = GUIDE_NAV.flatMap((c) =>
   c.components.map((comp) => ({ ...comp, category: '指南' })),

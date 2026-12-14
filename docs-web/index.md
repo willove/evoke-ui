@@ -382,7 +382,7 @@ function onSearchEnter() {
         <div class="home-cell is-5">
           <EvCodeBlock prefix="$" code="pnpm add @wil-works/evoke-ui" />
           <EvTimeline :items="[
-            { date: '2026-12-11', title: 'NG 上线', description: '1.0 默认外观。' },
+            { date: '2026-12-11', title: '默认外观上线', description: '1.0 默认外观。' },
             { date: '2026-09-26', title: '区块定宽', description: 'EvSection 默认定宽居中。' },
           ]" />
           <CapLinks :names="['code-block', 'timeline']" />

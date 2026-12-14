@@ -1,10 +1,10 @@
 <script setup>
-import { ngWidgetOptions } from '@wil-works/evoke-charts'
+import { widgetOptions } from '@wil-works/evoke-charts'
 </script>
 
 # 看板配方
 
-看板挂件里图表的标准写法：不写图表颜色（走 NG 绑定或预设），配置通过 `ngWidgetOptions` 预设包装。以下四个配方覆盖看板首屏最常见的图表形态。
+看板挂件里图表的标准写法：不写图表颜色（走默认外观绑定或预设），配置通过 `widgetOptions` 预设包装。以下四个配方覆盖看板首屏最常见的图表形态。
 
 ## KPI 指标卡
 
@@ -31,7 +31,7 @@ import { ngWidgetOptions } from '@wil-works/evoke-charts'
 
 <DemoBlock>
   <ev-chart
-    :options="ngWidgetOptions({
+    :options="widgetOptions({
       type: 'horizontal-bar',
       labels: ['华东', '华南', '华北', '西南'],
       series: [{ name: '销售额（万）', data: [480, 360, 290, 180] }]
@@ -59,11 +59,11 @@ import { ngWidgetOptions } from '@wil-works/evoke-charts'
 
 ## 迷你趋势卡
 
-折线或柱状走势，通过 `ngWidgetOptions` 预设包装——图例关、进场动画关、底色透明、留白紧凑。
+折线或柱状走势，通过 `widgetOptions` 预设包装——图例关、进场动画关、底色透明、留白紧凑。
 
 <DemoBlock>
   <ev-chart
-    :options="ngWidgetOptions({
+    :options="widgetOptions({
       type: 'line',
       smooth: true,
       labels: ['周一', '周二', '周三', '周四', '周五', '周六', '周日'],

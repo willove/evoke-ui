@@ -2,6 +2,40 @@
 
 本库遵循 [Semantic Versioning](https://semver.org/)。
 
+## [未发布] — 2026-12-15 · 代号「NG」全面改名
+
+> **破坏性**：这套外观早期的内部代号「NG」（next-gen）从代码、契约与文档里一起退场，
+> 对外一律叫「默认外观」，机器可读的标识符统一为 `appearance`。改名动了公开 API，
+> 因此留到大版本发：`@wil-works/evoke-charts` 2.0.0、`@wil-works/evoke-business-ui` 2.0.0
+> （本条目未发版，包版本号仍是 1.x）；`@wil-works/evoke-ui` 只改仓内文件名，走 patch。
+
+### 破坏性变更（下游要跟着改）
+
+| 旧 | 新 |
+| --- | --- |
+| `ngWidgetOptions(options)` | `widgetOptions(options)` |
+| `generateChartSpec(data, { profile: 'ng-widget' })` · `lintChartSpec(spec, { profile: 'ng-widget' })` | `{ profile: 'widget' }` |
+| `palette: 'ng'` | `palette: 'appearance'` |
+| `CHART_PALETTES` 第 8 项 `{ id: 'ng', name: 'NG' }` | `{ id: 'appearance', name: '默认外观' }` |
+| 三维 `surface: { ramp: 'ng' }` · `scatter: { colorScale: 'ng' }` | `'appearance'` |
+| `styles/legacy-ng-aliases.css`（`--eb-ng-*` 别名表） | 已删除 |
+
+`--eb-ng-*` 别名表是 1.0 立的过渡层（当时写的是「一个 minor 后删除」），本轮随改名一并删掉；
+还在写旧令牌名的样式换成 `--eb-*` 现名即可。类名本来就没有别名，不受影响。
+
+### 非破坏性
+
+- 业务库 `styles/tokens.css` 与 `styles/appearance.css` 顶部换成现口径的命名说明
+- `@wil-works/evoke-ui` 的 `src/styles/ng-tokens.css` 改名 `tokens.css`（不在包导出里，只影响仓内引用）
+- 规格文档 `packages/evoke-ui/NG.md` 改名 `APPEARANCE.md`
+- 图表设计章程的附录编号 `NG.1–NG.7` 改为 `A.1–A.7`，正文交叉引用同步
+- 组件注释、契约标题、配方描述、测试用例名里的「NG」全部改为「默认外观」
+- 视觉回归删掉已失效的 `NG_OLD` 过渡开关（它挂的 `ev-old-theme` 在 1.1 就下线了）
+
+### 不改
+
+- `CHANGELOG.md` 的历史条目与 `docs/specs/` 的迁移记录保留当时的原话——那是记录，不是现用名
+
 ## [business-ui 1.4.0] — 2026-12-15
 
 > minor：浮层与对话框可以带遮罩（纯色或高斯模糊），全库遮罩统一为「半透明底 + 高斯模糊」，

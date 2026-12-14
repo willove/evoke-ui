@@ -41,7 +41,7 @@
 
 ## 运行时换肤
 
-宿主在运行时改令牌（暗色切换、换肤）后，图表在下一次绘制时取到新值。与 evoke-business-ui 同用时，其换肤流程会派发 `ev-theme-change` 事件，图表收到事件立即重绘；默认外观下系列色走 NG 绑定，改主色不改变系列色，换配色用 `palette`。
+宿主在运行时改令牌（暗色切换、换肤）后，图表在下一次绘制时取到新值。与 evoke-business-ui 同用时，其换肤流程会派发 `ev-theme-change` 事件，图表收到事件立即重绘；默认外观下系列色走默认外观绑定，改主色不改变系列色，换配色用 `palette`。
 
 ## 固定配色
 
@@ -49,12 +49,12 @@
 
 ## 挂件预设
 
-看板挂件里的图有一套缺省观感（窄留白、少刻度、虚线网格、图例与进场动画关、底色透明），`ngWidgetOptions` 一次套上：
+看板挂件里的图有一套缺省观感（窄留白、少刻度、虚线网格、图例与进场动画关、底色透明），`widgetOptions` 一次套上：
 
 ```js
-import { ngWidgetOptions } from '@wil-works/evoke-charts'
+import { widgetOptions } from '@wil-works/evoke-charts'
 
-const options = ngWidgetOptions({
+const options = widgetOptions({
   type: 'line',
   labels: ['周一', '周二', '周三'],
   series: [{ name: '成交额', data: [320, 356, 401] }],

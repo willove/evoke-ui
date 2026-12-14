@@ -754,7 +754,7 @@
 <script setup>
 import { computed, onBeforeUnmount, reactive, ref } from 'vue'
 import { EbMessage, closeAllPoppers, isStacked, setDensity, setStacked, useDarkMode } from '@wil-works/evoke-business-ui'
-import { ngWidgetOptions } from '@wil-works/evoke-charts'
+import { widgetOptions } from '@wil-works/evoke-charts'
 import {
   CAMPAIGN_STATUS,
   CAMPAIGN_TYPE,
@@ -1001,7 +1001,7 @@ const inspectorHeader = computed(() => {
 /* ── 图表配置 ── */
 const gmvChartOptions = computed(() => {
   void isDark.value
-  return ngWidgetOptions({
+  return widgetOptions({
     type: 'line',
     smooth: true,
     labels: gmvTrend.labels,

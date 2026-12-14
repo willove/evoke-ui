@@ -514,7 +514,7 @@
 <script setup>
 import { computed, nextTick, onBeforeUnmount, reactive, ref } from 'vue'
 import { EbMessage, isStacked, setDensity, setStacked, useDarkMode } from '@wil-works/evoke-business-ui'
-import { ngWidgetOptions } from '@wil-works/evoke-charts'
+import { widgetOptions } from '@wil-works/evoke-charts'
 import { CHANNELS, createOrder, orders, PRIORITIES, STAGES, STAGE_MAP } from './orders.js'
 
 const { isDark, toggleDark } = useDarkMode()
@@ -618,7 +618,7 @@ const sparkArea = `${sparkLine} L100 32 L0 32 Z`
 
 const trendOptions = computed(() => {
   void isDark.value
-  return ngWidgetOptions({
+  return widgetOptions({
     type: 'line',
     smooth: true,
     labels: ['12-01', '12-02', '12-03', '12-04', '12-05', '12-06', '12-07', '12-08', '12-09', '12-10', '12-11', '12-12', '12-13', '12-14'],

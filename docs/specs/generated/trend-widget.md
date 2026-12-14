@@ -20,7 +20,7 @@
 | 顺序 | 槽位 | 组件 | 必需 | 规则 |
 | --- | --- | --- | --- | --- |
 | 1 | `default` | `EbWidget` | 是 | 卡片壳 flush 贴底 |
-| 2 | `default` | `EbChart` | 是 | line 或 bar ngWidgetOptions 包装 |
+| 2 | `default` | `EbChart` | 是 | line 或 bar widgetOptions 包装 |
 
 ## 状态矩阵
 
@@ -45,7 +45,7 @@
 
 ## 验收
 
-1. 图表通过 ngWidgetOptions 包装
+1. 图表通过 widgetOptions 包装
 2. 图例不显示
 3. 进场动画关闭
 

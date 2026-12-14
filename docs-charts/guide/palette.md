@@ -1,6 +1,6 @@
 # 主题配色
 
-图表渲染时从 `--ev-*` 令牌取色，切暗色、换肤自动重绘；默认外观（Evoke Business UI 1.0）下系列色来自 NG 数据色板，改主色不改变系列色。要换整套配色用内置色系——`options.palette` 填一个色系 id，整图系列色立即固定：之后宿主改样式变量、换主色都不再影响这张图；明暗两套色值由色系自带，随暗色模式换挡。
+图表渲染时从 `--ev-*` 令牌取色，切暗色、换肤自动重绘；默认外观（Evoke Business UI 1.0）下系列色来自默认外观数据色板，改主色不改变系列色。要换整套配色用内置色系——`options.palette` 填一个色系 id，整图系列色立即固定：之后宿主改样式变量、换主色都不再影响这张图；明暗两套色值由色系自带，随暗色模式换挡。
 
 ## 一键试色
 
@@ -45,7 +45,7 @@ const options = computed(() => ({
 
 ## 色系总览
 
-八套色系按叙事场景选：科技产品选极光，消费营销选落日，人文报告选莫兰迪，健康环保选林间，金融年报选墨蓝，活动大屏选糖果，Evoke Business UI 1.0 默认外观配套选 NG。
+八套色系按叙事场景选：科技产品选极光，消费营销选落日，人文报告选莫兰迪，健康环保选林间，金融年报选墨蓝，活动大屏选糖果，Evoke Business UI 1.0 的默认外观配套选「默认外观」。
 
 <div style="display: flex; flex-direction: column; gap: 12px; margin: 14px 0;">
   <div v-for="p in CHART_PALETTES" :key="p.id" style="display: flex; align-items: center; gap: 12px; flex-wrap: wrap;">
@@ -67,7 +67,7 @@ const options = computed(() => ({
 ## API
 
 <ApiTable title="主题配色" :rows="[
-  { name: 'palette', desc: '内置色系 id，整图固定该色系的系列色（classic / aurora / sunset / morandi / forest / ink / candy / ng）；生效后不再读取 --ev-color-* 令牌，与 theme.colors 同设时以 theme.colors 为准', type: 'string', default: '—' },
+  { name: 'palette', desc: '内置色系 id，整图固定该色系的系列色（classic / aurora / sunset / morandi / forest / ink / candy / appearance）；生效后不再读取 --ev-color-* 令牌，与 theme.colors 同设时以 theme.colors 为准', type: 'string', default: '—' },
   { name: 'CHART_PALETTES', desc: '色系注册表：[{ id, name, scene, light[8], dark[8] }]，宿主可据此生成换色菜单', type: 'Palette[]', default: '—' },
   { name: 'resolveChartPalette', desc: '按 id 与明暗态取 8 槽色值：resolveChartPalette(id, isDark)，未知 id 返回 null', type: '(id, isDark) => string[] | null', default: '—' },
 ]" />

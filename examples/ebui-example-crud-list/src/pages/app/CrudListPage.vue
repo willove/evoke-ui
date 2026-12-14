@@ -520,7 +520,7 @@
 <script setup>
 import { computed, onMounted, reactive, ref, watch } from 'vue'
 import { EbMessage, closeAllPoppers, isStacked, setDensity, setStacked, useDarkMode } from '@wil-works/evoke-business-ui'
-import { ngWidgetOptions } from '@wil-works/evoke-charts'
+import { widgetOptions } from '@wil-works/evoke-charts'
 import {
   DEPTS,
   LEVEL_LABEL,
@@ -689,7 +689,7 @@ function membersOfLevel(level) {
 const deptChartOptions = computed(() => {
   void isDark.value
   const counts = DEPTS.map((d) => allMembers.value.filter((m) => m.dept === d).length)
-  return ngWidgetOptions({
+  return widgetOptions({
     type: 'bar',
     labels: DEPTS,
     series: [{ name: '会员数', data: counts }],

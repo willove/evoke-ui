@@ -134,9 +134,9 @@
 <script setup>
 import { ref } from 'vue'
 import { EbMessage } from '@wil-works/evoke-business-ui'
-import { ngWidgetOptions } from '@wil-works/evoke-charts'
+import { widgetOptions } from '@wil-works/evoke-charts'
 
-const trendOptions = ngWidgetOptions({
+const trendOptions = widgetOptions({
   type: 'line',
   smooth: true,
   labels: ['12-01', '12-03', '12-05', '12-07', '12-09', '12-11', '12-13'],

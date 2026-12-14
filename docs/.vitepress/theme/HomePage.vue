@@ -1,6 +1,6 @@
 <template>
   <div class="ng-home">
-    <!-- ═══ 首屏：极简主张 + 活体 NG 工作台陈列台 ═══ -->
+    <!-- ═══ 首屏：极简主张 + 活体默认外观工作台陈列台 ═══ -->
     <section class="ng-hero">
       <div class="ng-hero__grid-bg" aria-hidden="true" />
       <div class="ng-home__container">
@@ -79,7 +79,7 @@
           </div>
         </div>
 
-        <!-- 活体 NG 工作台陈列台：真实运行 evoke-business-ui NG 组件，可直接点击筛选、审批、切换密度 -->
+        <!-- 活体默认外观工作台陈列台：真实运行 evoke-business-ui 默认外观组件，可直接点击筛选、审批、切换密度 -->
         <div class="ng-stage" :data-eb-density="stageDensity">
           <div class="ng-stage__chrome">
             <div class="ng-stage__dots" aria-hidden="true">
@@ -346,7 +346,7 @@
                   <strong>{{ ex.title }}</strong>
                   <span>{{ ex.meta }}</span>
                 </div>
-                <!-- 三张卡都是当前外观的可交互示例，不再有「NG / 经典」之分：徽标只说明性质 -->
+                <!-- 三张卡都是当前外观的可交互示例，不再有新旧外观之分：徽标只说明性质 -->
                 <span class="ng-bento__ex-badge is-live">可交互</span>
               </a>
             </div>
@@ -482,7 +482,7 @@ async function copyInstall() {
   }
 }
 
-/* ── 活体 NG 工作台陈列台状态 ── */
+/* ── 活体默认外观工作台陈列台状态 ── */
 const stageDensity = ref('default')
 const stageFilter = ref('all')
 const stageKeyword = ref('')
@@ -539,7 +539,7 @@ const demoSwitch = ref(true)
 const demoCheck = ref(true)
 const demoSlider = ref(72)
 
-/* 不指定内置色系：系列色读取 --ev-color-* 令牌，与站点的 NG 外观保持同源。
+/* 不指定内置色系：系列色读取 --ev-color-* 令牌，与站点的默认外观保持同源。
    配置是一次性快照（静态展示数据），写成普通对象而非 computed：
    图表对 options 做永久缓存，响应式代理只会让依赖追踪空转 */
 const chartOptions = {

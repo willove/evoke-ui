@@ -16,7 +16,7 @@ const releases = [
   {
     tag: 'v1.0.0',
     date: '2026-12-11',
-    title: 'NG 默认外观 · 1.0',
+    title: '默认外观 · 1.0',
     bullets: [
       '视觉升级、API 零破坏：新外观成为 1.0 缺省（石墨主按钮 + 紫强调色）。当时可用 html 的 ev-old-theme 类回 0.x 旧观感——该开关已在 1.1 下线',
       '新增四组色系组预设（电光蓝/焦糖/编辑部级/暖调亲和），EvConfigProvider mood 属性或 useThemeConfig.setMood 一键切换整套色系',
