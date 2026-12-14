@@ -42,6 +42,7 @@
 import { computed, onBeforeUnmount, onMounted, ref, useAttrs, watch, nextTick, cloneVNode, defineComponent, Fragment } from 'vue'
 import { useFloating } from '../../composables/useFloating'
 import { useZIndex } from '../../composables/useZIndex'
+import { registerOpenPopper } from '../../composables/usePopperStack'
 import { on as onEvent } from '../../utils/events'
 import { contains, inBrowser } from '../../utils/dom'
 
@@ -151,6 +152,8 @@ const {
 
 let showTimer = null
 let hideTimer = null
+/** 登记到全局浮层栈的注销函数（打开时挂上，关闭/卸载时摘掉） */
+let unregisterPopper = null
 
 function clearTimers() {
   if (showTimer) {
@@ -181,6 +184,15 @@ async function doOpen() {
   nextZIndex()
   show.value = true
   emit('show')
+  // 登记到全局浮层栈：页面/视图切换时可由 closeAllPoppers() 一次收起，
+  // 不必依赖「父组件正好是 v-if 卸载」这一条路径
+  if (!unregisterPopper) {
+    unregisterPopper = registerOpenPopper(() => {
+      clearTimers()
+      doClose()
+      unregisterPopper = null
+    })
+  }
   await nextTick()
   // activateFloating 内部 update + 启动 autoUpdate（滚动跟随的关键）
   await activateFloating()
@@ -209,6 +221,10 @@ function doClose() {
   show.value = false
   deactivateFloating()
   emit('hide')
+  if (unregisterPopper) {
+    unregisterPopper()
+    unregisterPopper = null
+  }
 }
 
 function toggle() {
@@ -336,6 +352,16 @@ onBeforeUnmount(() => {
   clearTimers()
   floatingHoverCleanup.splice(0).forEach((off) => off())
   unbindAll()
+  // 组件已不存在，从全局栈摘掉，避免 closeAllPoppers() 命中失效实例
+  if (unregisterPopper) {
+    unregisterPopper()
+    unregisterPopper = null
+  }
+  // Transition 的 leave 与父组件卸载同帧时，leave 可能挂起，容器会以空壳留在
+  // body 上（切换页面后看到的那块白）。这里直接摘掉节点，Vue 随后的移除会因
+  // 父节点已空而跳过，不会重复删除。
+  const el = floatingRef.value
+  if (el && el.parentNode) el.parentNode.removeChild(el)
 })
 
 defineExpose({

@@ -753,7 +753,7 @@
 
 <script setup>
 import { computed, onBeforeUnmount, reactive, ref } from 'vue'
-import { EbMessage, isStacked, setDensity, setStacked, useDarkMode } from '@wil-works/evoke-business-ui'
+import { EbMessage, closeAllPoppers, isStacked, setDensity, setStacked, useDarkMode } from '@wil-works/evoke-business-ui'
 import { ngWidgetOptions } from '@wil-works/evoke-charts'
 import {
   CAMPAIGN_STATUS,
@@ -1031,6 +1031,8 @@ const channelChartOptions = computed(() => {
 
 /* ── 交互动作 ── */
 function switchModule(mod) {
+  // 换页面语义：先把打开着的浮层收掉，避免它跟着新模块继续挂在 body 上
+  closeAllPoppers()
   activeModule.value = mod
   if (mod === 'dashboard') subView.value = 'orders'
   orderPage.value = 1

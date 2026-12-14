@@ -36,7 +36,7 @@
 
 <script setup>
 import { computed, ref } from 'vue'
-import { useDarkMode } from '@wil-works/evoke-business-ui'
+import { closeAllPoppers, useDarkMode } from '@wil-works/evoke-business-ui'
 import MyExpenses from './modules/MyExpenses.vue'
 import ApproveCenter from './modules/ApproveCenter.vue'
 import { approveQueue } from './mock.js'
@@ -50,6 +50,8 @@ const MENU_TITLES = { mine: '我的申请', approve: '审批中心' }
 const activeTitle = computed(() => MENU_TITLES[activeMenu.value] ?? '我的申请')
 
 function switchView(index) {
+  // 换页面语义：先把打开着的浮层收掉，别让它跟着新页面挂在 body 上
+  closeAllPoppers()
   activeMenu.value = index
 }
 

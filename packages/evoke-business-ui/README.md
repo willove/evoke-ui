@@ -196,12 +196,30 @@ import recipe from '@wil-works/evoke-business-ui/contracts/recipes/order-approva
 ```js
 import { setStacked, isStacked } from '@wil-works/evoke-business-ui'
 
-setStacked(!isStacked()) // 全局：写入或移除 html[data-eb-ng-stack="on"]
+setStacked(!isStacked()) // 全局：写入或移除 html[data-eb-stack="on"]
 ```
 
 也可以只在一个范围内打开：给 `eb-data-workspace` 或 `eb-board` 传 `stacked`。单个 `eb-widget`、`eb-board-card` 的 `stacked` 是三态——传 `true` 强制开，传 `false` 强制关，不传时跟随外层。
 
 叠纸只是一种外观。要一摞能翻、能抽的卡片，用 `EbStack`：顶卡可以点击，也可以用 `Tab` 聚焦后按 `Enter` 换下一张，支持悬停揭开与逐张移除。
+
+## 浮层与页面切换
+
+下拉、选择器、Popover、Tooltip 等浮层统一 `Teleport` 到 `body`，因此不受页面容器的 `v-show` / `keep-alive` 约束。换页面、换模块、换视图这类「页面语义变化」发生时，调用 `closeAllPoppers()` 一次性收起所有打开中的浮层：
+
+```js
+import { closeAllPoppers } from '@wil-works/evoke-business-ui'
+
+router.afterEach(() => closeAllPoppers())          // 路由切换
+function switchModule(mod) {
+  closeAllPoppers()                                // 工作区换模块
+  activeModule.value = mod
+}
+```
+
+用 `watch` 监听切换源时保持默认 `flush: 'pre'`——它早于 `v-if` 的卸载执行，浮层不会与卸载同帧竞争，也就不会在 `body` 上留下白色空壳。`openPopperCount()` 返回当前打开中的浮层数量，供调试与断言。
+
+单个浮层无需手动登记：`EbPopper` 打开时自动入栈、关闭或卸载时自动出栈；卸载还会同步摘除自身节点，避免过渡动画被打断时残留空容器。
 
 ## 运行环境
 

@@ -519,7 +519,7 @@
 
 <script setup>
 import { computed, onMounted, reactive, ref, watch } from 'vue'
-import { EbMessage, isStacked, setDensity, setStacked, useDarkMode } from '@wil-works/evoke-business-ui'
+import { EbMessage, closeAllPoppers, isStacked, setDensity, setStacked, useDarkMode } from '@wil-works/evoke-business-ui'
 import { ngWidgetOptions } from '@wil-works/evoke-charts'
 import {
   DEPTS,
@@ -537,6 +537,10 @@ const { isDark, toggleDark } = useDarkMode()
 const collapsed = ref(false)
 const openGroups = reactive({ tier: true, status: true })
 const view = ref('table')
+
+// 切换视图＝换页面语义：先把打开着的浮层收掉。watch 默认 flush:'pre'，
+// 早于 v-if 的卸载执行，所以浮层不会与卸载同帧竞争，也就不会留下白色空壳。
+watch(view, () => closeAllPoppers())
 const activeNav = ref('all')
 const keyword = ref('')
 const levelFilter = ref('all')
