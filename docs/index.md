@@ -3,7 +3,7 @@ layout: home
 ---
 
 <div class="bd-hero">
-  <p class="bd-hero__badge">v1.4.0 · 遮罩、动效与线</p>
+  <p class="bd-hero__badge">v2.0.0 · 默认外观</p>
   <h1 class="bd-hero__title">
     Evoke <span class="accent">Business</span> UI
   </h1>

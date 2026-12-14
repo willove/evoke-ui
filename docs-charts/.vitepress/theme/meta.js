@@ -186,5 +186,5 @@ export const ALL_EXAMPLES = EXAMPLES_NAV.flatMap((c) =>
 export const BRAND = {
   name: 'Evoke Charts',
   primary: '#5A5BDC',
-  version: '1.2.0',
+  version: '2.0.0',
 }

@@ -2,12 +2,14 @@
 
 本库遵循 [Semantic Versioning](https://semver.org/)。
 
-## [未发布] — 2026-12-15 · 代号「NG」全面改名
+## [charts 2.0.0 / business-ui 2.0.0 / ui 1.1.1] — 2026-12-15
 
-> **破坏性**：这套外观早期的内部代号「NG」（next-gen）从代码、契约与文档里一起退场，
-> 对外一律叫「默认外观」，机器可读的标识符统一为 `appearance`。改名动了公开 API，
-> 因此留到大版本发：`@wil-works/evoke-charts` 2.0.0、`@wil-works/evoke-business-ui` 2.0.0
-> （本条目未发版，包版本号仍是 1.x）；`@wil-works/evoke-ui` 只改仓内文件名，走 patch。
+> **major（charts、business-ui）**：这套外观早期的内部代号「NG」（next-gen）从代码、契约与文档里
+> 一起退场，对外一律叫「默认外观」，机器可读的标识符统一为 `appearance`；`--eb-ng-*` 过期别名表删除。
+> `@wil-works/evoke-ui` 只改仓内文件名（`ng-tokens.css` → `tokens.css`、`NG.md` → `APPEARANCE.md`），走 patch。
+>
+> 色系 id 与函数名不同——它会写进用户的 `options`，甚至存进库。所以旧 id 这版仍能取色，
+> 只给迁移提示，一个 minor 后删除。详见下文「兼容期」。
 
 ### 破坏性变更（下游要跟着改）
 
@@ -44,6 +46,16 @@
 - 图表设计章程的附录编号 `NG.1–NG.7` 改为 `A.1–A.7`，正文交叉引用同步
 - 组件注释、契约标题、配方描述、测试用例名里的「NG」全部改为「默认外观」
 - 视觉回归删掉已失效的 `NG_OLD` 过渡开关（它挂的 `ev-old-theme` 在 1.1 就下线了）
+
+### 其它（业务库收尾 + 仓内工程）
+
+- `EbDescriptions` 去掉 `is-bordered` 上下文里重复的 label 底色规则：组件样式里同时存在
+  `background: transparent` 与 `background: var(--eb-fill-color-light)` 两条同权重规则，靠后渲染才盖住；
+  换掉加载顺序或只引组件样式，那一列就会回到「没有分行的灰带」。契约测试加一条守卫
+- 视觉回归：轮播页冻结时钟——`:autoplay="4000"` 的翻页是 JS 定时器，`animations:'disabled'` 管不到，
+  「页加载 → 截图」耗时随远程图变化能截到第 1 张或第 3 张，属于计时竞态。`freezeClock` 只对
+  `FROZEN_CLOCK` 里的页面生效，基线不重录
+- CI：`actions/upload-artifact` v4 → v7（v4 的 Node 20 运行时已弃用，每次运行挂一条告警）
 
 ### 不改
 

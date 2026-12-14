@@ -148,7 +148,7 @@ function onSearchEnter() {
   <template #logo>
     <a href="/" class="home-brand">
       <span class="home-brand__name">Evoke UI</span>
-      <EvTag size="small">v1.1.0</EvTag>
+      <EvTag size="small">v1.1.1</EvTag>
     </a>
   </template>
   <template #actions>
@@ -191,7 +191,7 @@ function onSearchEnter() {
   <div class="home-hero__guides" aria-hidden="true"><i v-for="n in 12" :key="n"></i></div>
   <EvHero reveal>
     <template #badge>
-      <EvTag tone="primary" size="small">v1.1.0</EvTag>
+      <EvTag tone="primary" size="small">v1.1.1</EvTag>
       <span class="home-hero__facts">61 个组件 · 960+ 图标 · MIT 开源</span>
     </template>
     <template #title>官网的<span class="home-hero__accent">气质</span>，从首屏开始</template>
