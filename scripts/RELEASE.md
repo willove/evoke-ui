@@ -72,6 +72,7 @@ gh release create v<next> --title "..." --notes "..."
 
 - 发布用的令牌必须是 **Automation（bypass 2FA）** 类型；Classic 的 Publish 令牌与 Granular 默认都会进暂存
 - **判断发布成功只看注册表**：`curl -s -o /dev/null -w "%{http_code}" https://registry.npmjs.org/@wil-works%2fevoke-business-ui/<version>` 必须 200，且 `dist-tags.latest` 是这个版本
+- **看到 404 先等 2–3 分钟重查**——注册表有传播延迟。2026-12-15 发 v1.8.0 时 CI 18:01:39 打 Published，18:02 直查三包全 404，误判成又一次 2FA 暂存；实际 registry 的 time 字段是 18:03:16–18:04:02（晚 1.5–2.5 分钟）。本地补发拿到 `403 cannot publish over previously published versions` 才反证已在册。别把传播延迟当成暂存，更别改版本号重发
 - 撞上 409 时不要改版本号重发（新版本同样会被暂存），先解决令牌，再 `npm stage list` / `npm stage reject <stage-id>` 清掉那条暂存
 
 ## 5. 验证 npm（别信本地 npm view 缓存）
