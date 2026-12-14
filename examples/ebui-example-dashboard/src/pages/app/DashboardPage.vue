@@ -135,12 +135,7 @@
       @inspector-close="closeInspector"
     >
       <template #aside>
-        <div class="ngd-aside">
-          <span class="eb-avatar-group" aria-label="当班运营成员">
-            <eb-avatar v-for="member in teamMembers" :key="member" class="ngd-aside__avatar" :size="28">{{ member }}</eb-avatar>
-          </span>
-          <span class="ngd-aside__stamp">更新于 {{ updatedAt }}</span>
-        </div>
+        <span class="ngd-aside__stamp">更新于 {{ updatedAt }}</span>
       </template>
 
       <!-- 经营挂件行：仅工作台主视角呈现，四块不等宽，152px 固定行高 -->
@@ -803,7 +798,6 @@ const doneTodoIds = ref([])
 const forcedState = typeof window !== 'undefined' ? new URLSearchParams(window.location.search).get('state') : null
 let timer = null
 
-const teamMembers = ['林', '顾', '周', '沈']
 const ORDER_STATUS_MAP = Object.fromEntries(ORDER_STATUS.map((s) => [s.value, s]))
 const CAMPAIGN_STATUS_MAP = Object.fromEntries(CAMPAIGN_STATUS.map((s) => [s.value, s]))
 const widgetMenu = [{ command: 'hide', label: '隐藏挂件', icon: 'hide' }]
@@ -1302,41 +1296,6 @@ onBeforeUnmount(() => clearTimeout(timer))
 </script>
 
 <style scoped>
-.ngd-aside {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--eb-space-2);
-}
-
-.ngd-aside .eb-avatar.eb-avatar.ngd-aside__avatar {
-  color: color-mix(in srgb, var(--eb-primary) 70%, var(--eb-text));
-  background: color-mix(in srgb, var(--eb-primary) 20%, var(--eb-surface));
-  font-weight: 600;
-}
-
-.ngd-aside .eb-avatar.eb-avatar.ngd-aside__avatar:nth-child(4n + 2) {
-  color: color-mix(in srgb, var(--eb-warning) 72%, var(--eb-text));
-  background: color-mix(in srgb, var(--eb-warning) 22%, var(--eb-surface));
-}
-
-.ngd-aside .eb-avatar.eb-avatar.ngd-aside__avatar:nth-child(4n + 3) {
-  color: color-mix(in srgb, var(--eb-success) 70%, var(--eb-text));
-  background: color-mix(in srgb, var(--eb-success) 20%, var(--eb-surface));
-}
-
-.ngd-aside .eb-avatar.eb-avatar.ngd-aside__avatar:nth-child(4n) {
-  color: var(--eb-text-secondary);
-  background: var(--eb-surface-active);
-}
-
-.ngd-aside
-  .eb-avatar-group.eb-avatar-group
-  .eb-avatar.eb-avatar.ngd-aside__avatar
-  + .eb-avatar.eb-avatar.ngd-aside__avatar {
-  margin-left: -4px;
-  box-shadow: 0 0 0 2px var(--eb-page);
-}
-
 .ngd-aside__stamp {
   color: var(--eb-text-muted);
   font-size: var(--eb-font-small);

@@ -147,14 +147,9 @@
       @inspector-close="selectedId = null"
     >
       <template #aside>
-        <div class="ng-members">
-          <span class="eb-avatar-group" aria-label="参与审批的成员">
-            <eb-avatar v-for="member in members" :key="member" class="ng-members__avatar" :size="28">{{ member }}</eb-avatar>
-          </span>
-          <button class="ng-members__add" type="button" aria-label="邀请成员" @click="inviteVisible = true">
-            <eb-icon name="plus" :size="14" />
-          </button>
-        </div>
+        <button class="ng-members__add" type="button" aria-label="邀请成员" @click="inviteVisible = true">
+          <eb-icon name="plus" :size="14" />
+        </button>
       </template>
 
       <template v-if="shownWidgets.length && workspaceState === 'default'" #widgets>
@@ -547,7 +542,6 @@ const loadError = ref(false)
 const forcedState = typeof window !== 'undefined' ? new URLSearchParams(window.location.search).get('state') : null
 const updatedAt = '11:20'
 const unread = 7
-const members = ['蒋', '周', '林', '陈']
 let refreshTimer = null
 
 const viewOptions = [{ label: '表格', value: 'table' }, { label: '看板', value: 'board' }]
@@ -854,50 +848,13 @@ onBeforeUnmount(() => clearTimeout(refreshTimer))
 </script>
 
 <style scoped>
-/* ── 页头右侧：成员 ── */
-.ng-members {
-  display: inline-flex;
-  align-items: center;
-}
-
-/* 成员头像：低饱和底色 + 同色系深字，白字压浅灰底读不出来 */
-.ng-members .eb-avatar.eb-avatar.ng-members__avatar {
-  color: color-mix(in srgb, var(--eb-primary) 70%, var(--eb-text));
-  background: color-mix(in srgb, var(--eb-primary) 20%, var(--eb-surface));
-  font-weight: 600;
-}
-
-.ng-members .eb-avatar.eb-avatar.ng-members__avatar:nth-child(4n + 2) {
-  color: color-mix(in srgb, var(--eb-warning) 72%, var(--eb-text));
-  background: color-mix(in srgb, var(--eb-warning) 22%, var(--eb-surface));
-}
-
-.ng-members .eb-avatar.eb-avatar.ng-members__avatar:nth-child(4n + 3) {
-  color: color-mix(in srgb, var(--eb-success) 70%, var(--eb-text));
-  background: color-mix(in srgb, var(--eb-success) 20%, var(--eb-surface));
-}
-
-.ng-members .eb-avatar.eb-avatar.ng-members__avatar:nth-child(4n) {
-  color: var(--eb-text-secondary);
-  background: var(--eb-surface-active);
-}
-
-/* 单字头像叠得太深会盖住字：只叠 4px，再用页面底色的描边把人分开 */
-.ng-members
-  .eb-avatar-group.eb-avatar-group
-  .eb-avatar.eb-avatar.ng-members__avatar
-  + .eb-avatar.eb-avatar.ng-members__avatar {
-  margin-left: -4px;
-  box-shadow: 0 0 0 2px var(--eb-page);
-}
-
 .eb-avatar.eb-avatar.ng-account-avatar {
   color: color-mix(in srgb, var(--eb-primary) 70%, var(--eb-text));
   background: color-mix(in srgb, var(--eb-primary) 20%, var(--eb-surface));
   font-weight: 600;
 }
 
-/* “邀请”是一个动作而不是一个人：不填充，只留一圈描边，和实底头像区分开 */
+/* “邀请”是一个动作而不是一个人：不填充，只留一圈描边 */
 .ng-members__add {
   width: 28px;
   height: 28px;

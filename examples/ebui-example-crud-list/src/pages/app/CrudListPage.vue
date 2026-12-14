@@ -138,14 +138,6 @@
       @clear-selection="clearSelection"
       @inspector-close="selectedId = null"
     >
-      <template #aside>
-        <div class="ngc-aside">
-          <span class="eb-avatar-group" aria-label="会员运营团队">
-            <eb-avatar v-for="owner in owners" :key="owner" class="ngc-aside__avatar" :size="28">{{ owner.slice(0, 1) }}</eb-avatar>
-          </span>
-        </div>
-      </template>
-
       <!-- 资产挂件行 -->
       <template v-if="shownWidgets.length && workspaceState === 'default'" #widgets>
         <eb-widget
@@ -569,7 +561,6 @@ const tableLoading = ref(false)
 const loadError = ref(false)
 const forcedState = typeof window !== 'undefined' ? new URLSearchParams(window.location.search).get('state') : null
 
-const owners = ['林晓', '沈从文', '高翔', '宋佳']
 const STATUS_MAP = Object.fromEntries(MEMBER_STATUS.map((s) => [s.value, s]))
 const LEVEL_TAG = { platinum: 'primary', gold: 'warning', basic: 'info' }
 const widgetMenu = [{ command: 'hide', label: '隐藏挂件', icon: 'hide' }]
@@ -883,40 +874,6 @@ const commands = computed(() => [
 </script>
 
 <style scoped>
-.ngc-aside {
-  display: inline-flex;
-  align-items: center;
-}
-
-.ngc-aside .eb-avatar.eb-avatar.ngc-aside__avatar {
-  color: color-mix(in srgb, var(--eb-primary) 70%, var(--eb-text));
-  background: color-mix(in srgb, var(--eb-primary) 20%, var(--eb-surface));
-  font-weight: 600;
-}
-
-.ngc-aside .eb-avatar.eb-avatar.ngc-aside__avatar:nth-child(4n + 2) {
-  color: color-mix(in srgb, var(--eb-warning) 72%, var(--eb-text));
-  background: color-mix(in srgb, var(--eb-warning) 22%, var(--eb-surface));
-}
-
-.ngc-aside .eb-avatar.eb-avatar.ngc-aside__avatar:nth-child(4n + 3) {
-  color: color-mix(in srgb, var(--eb-success) 70%, var(--eb-text));
-  background: color-mix(in srgb, var(--eb-success) 20%, var(--eb-surface));
-}
-
-.ngc-aside .eb-avatar.eb-avatar.ngc-aside__avatar:nth-child(4n) {
-  color: var(--eb-text-secondary);
-  background: var(--eb-surface-active);
-}
-
-.ngc-aside
-  .eb-avatar-group.eb-avatar-group
-  .eb-avatar.eb-avatar.ngc-aside__avatar
-  + .eb-avatar.eb-avatar.ngc-aside__avatar {
-  margin-left: -4px;
-  box-shadow: 0 0 0 2px var(--eb-page);
-}
-
 .eb-avatar.eb-avatar.ngc-account-avatar {
   color: color-mix(in srgb, var(--eb-primary) 70%, var(--eb-text));
   background: color-mix(in srgb, var(--eb-primary) 20%, var(--eb-surface));
