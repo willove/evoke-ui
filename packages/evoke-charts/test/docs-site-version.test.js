@@ -42,4 +42,29 @@ describe('图表文档站版本号与本包版本一致', () => {
     expect(m, 'meta.js 里应有 version 字段').toBeTruthy()
     expect(m[1]).toBe(pkg.version)
   })
+
+  /**
+   * 更新日志页的字段守卫：EvTimeline 读 title/date/tag/bullets，1.0.0–2.1.0 那批曾写成
+   * version/notes（模板取不到），线上五条更新日志的标题与内容区是空的，站上「最新在上」等于断更。
+   * 这里直接盯字段名与当前版本可读。
+   */
+  it('更新日志页每条都带 title 与 bullets（EvTimeline 认的字段）', () => {
+    const src = read('docs-charts/guide/changelog.md')
+    expect(src).toMatch(/<EvTimeline\s+:items="releases"/)
+    expect(src).toContain('v-for="b in item.bullets"')
+    expect(src).not.toMatch(/\bnotes:\s*\[/)
+    const items = src.match(/^\s{4}tag:\s*'v[^']+',/gm) ?? []
+    expect(items.length, '更新日志条目应有 10 条以上').toBeGreaterThanOrEqual(10)
+    const titles = src.match(/^\s{4}title:\s*'[^']+'/gm) ?? []
+    const bulletLists = src.match(/^\s{4}bullets:\s*\[/gm) ?? []
+    expect(titles.length, '每条都要有 title').toBe(items.length)
+    expect(bulletLists.length, '每条都要有 bullets').toBe(items.length)
+    // 最新一条必须真的有可读内容（title 非空 + bullets 至少 3 条）
+    const firstBlock = src.slice(src.indexOf('const releases = ['), src.indexOf("  {\n    tag:", src.indexOf('const releases = [') + 20))
+    expect(firstBlock, '最新条目应有非空 title').toMatch(/title:\s*'[^']{4,}'/)
+    const firstBullets = firstBlock.match(/bullets:\s*\[([\s\S]*?)\n    \]/)
+    expect(firstBullets, '最新条目应有 bullets 列表').toBeTruthy()
+    expect((firstBullets[1].match(/^\s+'/gm) ?? []).length, '最新条目至少 3 条要点').toBeGreaterThanOrEqual(3)
+    expect(firstBlock, '最新条目不应再出现旧字段名').not.toMatch(/\bnotes:/)
+  })
 })

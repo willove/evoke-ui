@@ -13,42 +13,67 @@ evoke-charts 的版本演进，最新在上。完整的变更明细（含行为�
 
 <script setup>
 const releases = [
-  { version: '2.1.0', date: '2026-12-15', tag: 'v1.9.0', notes: [
-    '破坏性（兼容期结束）：旧色系 id `ng` 移除——`palette: \'ng\'` / `surface.ramp: \'ng\'` / `scatter.colorScale: \'ng\'` 不再取色，校验判为未知；请改用 `appearance`',
-    '`validateOptions` / `validateOptions3d` 返回对象去掉 `deprecations` 字段，旧的改名提示随兼容层一起删除',
-    '修复饼族（pie / doughnut / rose）悬浮命中与扇区抽出错位：渲染与命中同源，抽出后的扇区按抽出位置判定并对原位保留并集防抖',
-    '修复隐藏图例项后整盘换色：色槽按 `sourceIndex` 固定，不再随可见下标前移',
-    '修复 `emphasis` 在饼族不生效且误告警：按 `pieData` 名称解析，其余扇区降到 22%',
-    '修复外置引线不随抽出扇区移动',
-    '修复 3D 饼图上浮后 hover 振荡（静态拾取几何 `pickPoints`）；3D 饼图图例保留隐藏项可点回；3D 漏斗补上悬浮上浮',
-  ] },
-  { version: '2.0.0', date: '2026-12-15', tag: 'v1.8.0', notes: [
-    '破坏性改名：`ngWidgetOptions` → `widgetOptions`，profile `ng-widget` → `widget`，色系 / 色带 id `ng` → `appearance`（`CHART_PALETTES` 第 8 项 name 改「默认外观」）',
-    '设计章程附录 `NG.1–NG.7` 重编号为 `A.1–A.7`，正文交叉引用同步',
-    '兼容期（本版）：旧 id `ng` 仍能取到 `appearance` 的色值，校验通过 `deprecations` 给迁移提示；2.1.0 移除',
-  ] },
-  { version: '1.2.0', date: '2026-12-11', tag: 'v1.3.0', notes: [
-    '修复堆叠面积图开启平滑后相邻带间的白色缝隙（含缺值数据，带间基线逐边贴合）',
-    '修复散点图数值 x 模式 x 轴刻度与点位对不上（与 y 轴同一套 nice 取档）',
-    '修复 gantt 悬浮命中报错（渲染正常但 tooltip 永不出现）',
-    '无障碍：键盘巡历图型的画布可聚焦并自动汇总中文替代文本；播报区移出画布；非巡历图型不再进 Tab 序列',
-    '主入口 AI 导出标记弃用（2.0 移除，改从 @wil-works/evoke-charts/ai 引入）',
-    'README 发布生产可用声明与体积同类对比',
-  ] },
-  { version: '1.1.0', date: '2026-12-11', tag: 'v1.2.0', notes: [
-    '包自带 TypeScript 类型声明（构建期从 schema 契约生成），options.type 字面量联合编译期纠错',
-    '开发模式配置纠错：未知字段近似建议、ECharts 习惯键对应写法、emphasis.series 系列名校验',
-    '修复 sankey 悬浮命中 ReferenceError（渲染正常但 tooltip 永不出现）',
-    'markLine 标注文本垫底色衬底，横穿柱体时可读',
-    '「从 ECharts 迁移」指南、安装页体积口径、SSR/Nuxt 接入说明',
-  ] },
-  { version: '1.0.0', date: '2026-12-10', tag: 'v1.1.0', notes: [
-    '默认外观档：32 种二维 + 6 种三维图型，8 套色系',
-    '新增排名变化图 bump、河流图 streamgraph、小提琴图 violin',
-    '新增三维堆叠柱林 bar3d+stack、散点尺寸通道 scatter.sizeRange、三维漏斗 funnel3d',
-    '挂件预设 widgetOptions、AI 面同步、tooltip 钩子类 ec-tooltip',
-    '内置色系、tooltip 占比与名次列、图表配色以色系为准',
-  ] },
+  {
+    tag: 'v1.9.0',
+    date: '2026-12-15',
+    title: '移除旧色系 id 兼容层 · 饼族与三维饼/漏斗交互修复',
+    bullets: [
+      '破坏性（兼容期结束）：旧色系 id `ng` 移除——`palette: \'ng\'` / `surface.ramp: \'ng\'` / `scatter.colorScale: \'ng\'` 不再取色，校验判为未知；请改用 `appearance`',
+      '`validateOptions` / `validateOptions3d` 返回对象去掉 `deprecations` 字段，旧的改名提示随兼容层一起删除',
+      '修复饼族（pie / doughnut / rose）悬浮命中与扇区抽出错位：渲染与命中同源，抽出后的扇区按抽出位置判定并对原位保留并集防抖',
+      '修复隐藏图例项后整盘换色：色槽按 `sourceIndex` 固定，不再随可见下标前移',
+      '修复 `emphasis` 在饼族不生效且误告警：按 `pieData` 名称解析，其余扇区降到 22%',
+      '修复外置引线不随抽出扇区移动',
+      '修复 3D 饼图上浮后 hover 振荡（静态拾取几何 `pickPoints`）；3D 饼图图例保留隐藏项可点回；3D 漏斗补上悬浮上浮',
+    ],
+  },
+  {
+    tag: 'v1.8.0',
+    date: '2026-12-15',
+    title: '代号「NG」全面改名：widgetOptions 与色系 appearance',
+    bullets: [
+      '破坏性改名：`ngWidgetOptions` → `widgetOptions`，profile `ng-widget` → `widget`，色系 / 色带 id `ng` → `appearance`（`CHART_PALETTES` 第 8 项 name 改「默认外观」）',
+      '设计章程附录 `NG.1–NG.7` 重编号为 `A.1–A.7`，正文交叉引用同步',
+      '兼容期（本版）：旧 id `ng` 仍能取到 `appearance` 的色值，校验通过 `deprecations` 给迁移提示；2.1.0 移除',
+    ],
+  },
+  {
+    tag: 'v1.3.0',
+    date: '2026-12-11',
+    title: '堆叠面积缝隙 · gantt / sankey 悬浮命中 · 无障碍收尾',
+    bullets: [
+      '修复堆叠面积图开启平滑后相邻带间的白色缝隙（含缺值数据，带间基线逐边贴合）',
+      '修复散点图数值 x 模式 x 轴刻度与点位对不上（与 y 轴同一套 nice 取档）',
+      '修复 gantt 悬浮命中报错（渲染正常但 tooltip 永不出现）',
+      '无障碍：键盘巡历图型的画布可聚焦并自动汇总中文替代文本；播报区移出画布；非巡历图型不再进 Tab 序列',
+      '主入口 AI 导出标记弃用（2.0 移除，改从 @wil-works/evoke-charts/ai 引入）',
+      'README 发布生产可用声明与体积同类对比',
+    ],
+  },
+  {
+    tag: 'v1.2.0',
+    date: '2026-12-11',
+    title: 'TypeScript 类型声明 · 开发期纠错 · sankey 悬浮修复',
+    bullets: [
+      '包自带 TypeScript 类型声明（构建期从 schema 契约生成），options.type 字面量联合编译期纠错',
+      '开发模式配置纠错：未知字段近似建议、ECharts 习惯键对应写法、emphasis.series 系列名校验',
+      '修复 sankey 悬浮命中 ReferenceError（渲染正常但 tooltip 永不出现）',
+      'markLine 标注文本垫底色衬底，横穿柱体时可读',
+      '「从 ECharts 迁移」指南、安装页体积口径、SSR/Nuxt 接入说明',
+    ],
+  },
+  {
+    tag: 'v1.1.0',
+    date: '2026-12-10',
+    title: '首发：32 种二维 + 6 种三维图型，8 套色系',
+    bullets: [
+      '默认外观档：32 种二维 + 6 种三维图型，8 套色系',
+      '新增排名变化图 bump、河流图 streamgraph、小提琴图 violin',
+      '新增三维堆叠柱林 bar3d+stack、散点尺寸通道 scatter.sizeRange、三维漏斗 funnel3d',
+      '挂件预设 widgetOptions、AI 面同步、tooltip 钩子类 ec-tooltip',
+      '内置色系、tooltip 占比与名次列、图表配色以色系为准',
+    ],
+  },
 
   {
     tag: 'v0.7.0',
