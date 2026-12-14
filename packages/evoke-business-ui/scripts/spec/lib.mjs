@@ -765,6 +765,101 @@ function getRecipes() {
   return recipesCache
 }
 
+/**
+ * 组件类名归属：base 类名 → 拥有它的组件。
+ *
+ * 页面自己写 eb-* 类名、模板里却没有对应组件，等于照着组件的样子重画了一遍
+ * （上一轮删掉的手写头像组就是这样）。难点是类名前缀与组件 id 并不总是同名：
+ * data-workspace 的类名是 .eb-workspace__*，靠 id 推导会漏检。
+ * 所以按「这个 base 在哪份组件源码里出现最多」统计归属，父组件引用子组件类名时，
+ * 子组件在自己的文件里出现次数更多，归属仍然正确。
+ */
+let classOwnerCache = null
+
+const EB_CLASS_RE = /eb-[a-z][a-z0-9]*(?:-[a-z0-9]+)*/g
+
+function collectEbClassCounts(text, counts) {
+  for (const match of text.matchAll(/\.(eb-[a-z0-9-]+)/g)) {
+    counts.set(match[1], (counts.get(match[1]) || 0) + 1)
+  }
+  for (const match of text.matchAll(/class="([^"]*)"/g)) {
+    for (const token of match[1].match(EB_CLASS_RE) || []) {
+      counts.set(token, (counts.get(token) || 0) + 1)
+    }
+  }
+}
+
+function baseOfClass(token) {
+  return token.split('__')[0].replace(/--.*$/, '')
+}
+
+function componentClassOwners() {
+  if (classOwnerCache) return classOwnerCache
+  const owners = new Map()
+  const indexFile = join(PKG_ROOT, 'src/index.js')
+  if (!existsSync(indexFile)) return (classOwnerCache = owners)
+  const indexSource = readFileSync(indexFile, 'utf8')
+
+  const entries = []
+  for (const match of indexSource.matchAll(/import\s+(?:(\w+)\s*,?\s*)?(?:\{([^}]*)\})?\s*from\s+'([^']+)'/g)) {
+    const [, defaultName, named, rel] = match
+    const names = []
+    if (defaultName) names.push(defaultName)
+    if (named) {
+      for (const part of named.split(',')) {
+        const name = part.trim().split(/\s+as\s+/).pop()
+        if (/^Eb[A-Z]/.test(name)) names.push(name)
+      }
+    }
+    if (!names.length) continue
+    let file = join(PKG_ROOT, 'src', rel.replace(/^\.\//, ''))
+    const isFile = (p) => existsSync(p) && statSync(p).isFile()
+    if (!isFile(file)) {
+      const found = ['.vue', '.ts', '/index.vue', '/index.ts'].find((suffix) => isFile(file + suffix))
+      file = found ? file + found : null
+    }
+    if (!file) continue
+    entries.push({ names, file })
+  }
+
+  const perComponent = new Map()
+  for (const { names, file } of entries) {
+    if (!file || !existsSync(file)) continue
+    const counts = new Map()
+    collectEbClassCounts(readFileSync(file, 'utf8'), counts)
+    const dir = dirname(file)
+    if (existsSync(dir)) {
+      for (const sibling of readdirSync(dir)) {
+        if (sibling.endsWith('.css')) {
+          collectEbClassCounts(readFileSync(join(dir, sibling), 'utf8'), counts)
+        }
+      }
+    }
+    for (const name of names) {
+      perComponent.set(name, counts)
+    }
+  }
+
+  const tally = new Map()
+  for (const [name, counts] of perComponent) {
+    for (const [token, count] of counts) {
+      const base = baseOfClass(token)
+      if (!tally.has(base)) tally.set(base, new Map())
+      const byName = tally.get(base)
+      byName.set(name, (byName.get(name) || 0) + count)
+    }
+  }
+  for (const [base, byName] of tally) {
+    let best = null
+    for (const [name, count] of byName) {
+      if (!best || count > best.count) best = { name, count }
+    }
+    if (best && best.count >= 2) owners.set(base, best.name)
+  }
+  classOwnerCache = owners
+  return owners
+}
+
 export function checkVueSource(file, source, registry) {
   const findings = []
   const tagMap = registryTagMap(registry)
@@ -775,8 +870,12 @@ export function checkVueSource(file, source, registry) {
 
   const tagRe = /<(eb-[a-z0-9-]+|Eb[A-Z][A-Za-z0-9]+)\b/g
   const seenUnknown = new Set()
+  const usedTags = new Set()
   for (const match of template.matchAll(tagRe)) {
     const tag = match[1]
+    usedTags.add(tag.toLowerCase())
+    const registeredName = tagMap.get(tag)
+    if (registeredName) usedTags.add(registeredName.toLowerCase())
     if (!tagMap.has(tag) && !seenUnknown.has(tag)) {
       seenUnknown.add(tag)
       pushFinding(
@@ -790,6 +889,38 @@ export function checkVueSource(file, source, registry) {
         '先在注册表登记组件用途、槽位与状态',
       )
     }
+  }
+
+  // 手写组件类名：模板或样式里写了 eb-* 内部类名，模板里却没有对应组件。
+  // 这不是「样式复用」，是照着组件重画了一遍——组件库有能力却被绕开。
+  const owners = componentClassOwners()
+  const reportedClasses = new Set()
+  const classUses = []
+  for (const match of template.matchAll(/class="([^"]*)"/g)) {
+    for (const token of match[1].match(EB_CLASS_RE) || []) {
+      classUses.push({ token, index: templateOffset + match.index })
+    }
+  }
+  for (const match of styleText.matchAll(/\.(eb-[a-z0-9-]+)/g)) {
+    classUses.push({ token: match[1], index: styleOffset + match.index })
+  }
+  for (const { token, index } of classUses) {
+    const base = baseOfClass(token)
+    if (reportedClasses.has(base)) continue
+    const ownerName = owners.get(base)
+    if (!ownerName) continue
+    if (usedTags.has(base) || usedTags.has(ownerName.toLowerCase())) continue
+    reportedClasses.add(base)
+    pushFinding(
+      findings,
+      'hand-rolled',
+      'warning',
+      file,
+      source,
+      index,
+      `手写组件类名 ${base}，但模板里没有用 ${ownerName}`,
+      `改用 <${ownerName.replace(/([a-z0-9])([A-Z])/g, '$1-$2').toLowerCase()}>；确实要自定义结构时就别复用组件的类名`,
+    )
   }
 
   for (const match of source.matchAll(/:deep\s*\(/g)) {

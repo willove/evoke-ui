@@ -83,7 +83,7 @@ node packages/evoke-business-ui/scripts/spec-check.mjs <file-or-dir> [...]
 
 ## 页面规则（spec:check）
 
-24 条，按「拦什么」分四组。
+25 条，按「拦什么」分四组。
 
 | 组 | 规则 | 级别 | 拦的是 |
 | --- | --- | --- | --- |
@@ -95,6 +95,7 @@ node packages/evoke-business-ui/scripts/spec-check.mjs <file-or-dir> [...]
 | 结构 | `raw-control` | error | 原生 `input` / `select` / `textarea` |
 | 结构 | `raw-table` | error | 工作区里直接写 `<table>` |
 | 结构 | `flush-table` | warning | 页面自写「内距归零」的容器里放表格，首列只剩 8px 会贴容器壁 |
+| 结构 | `hand-rolled` | warning | 页面写了 `eb-*` 内部类名，模板里却没有对应组件——照着组件重画了一遍 |
 | 结构 | `page-alert` | warning | 页面直接使用 `EbAlert`（摘要走页头、告警走筛选行尾） |
 | 样式 | `hardcoded-color` | error | 样式块里的字面色值 |
 | 样式 | `inline-color` | error | 模板内联样式里的颜色 |
