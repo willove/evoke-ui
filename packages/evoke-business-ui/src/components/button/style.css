@@ -26,7 +26,7 @@
     border-color var(--eb-duration-base) var(--eb-ease-out),
     color var(--eb-duration-base) var(--eb-ease-out),
     box-shadow var(--eb-duration-base) var(--eb-ease-out),
-    transform var(--eb-duration-slow) var(--eb-ease-out-back);
+    transform var(--eb-motion-duration-hover) var(--eb-motion-ease-standard);
   will-change: transform;
 }
 

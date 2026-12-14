@@ -20,7 +20,7 @@
   height: 100%;
   background: var(--eb-color-primary);
   border-radius: 1px;
-  transition: width 0.6s cubic-bezier(0.25, 0.1, 0.25, 1);
+  transition: width 0.6s var(--eb-motion-ease-standard);
 }
 
 .eb-gantt-progress__bars {
@@ -55,9 +55,9 @@
   border-radius: var(--eb-radius-sm) var(--eb-radius-sm) 2px 2px;
   position: relative;
   transition:
-    height 0.5s cubic-bezier(0.25, 0.1, 0.25, 1),
+    height 0.5s var(--eb-motion-ease-standard),
     background var(--eb-duration-base) var(--eb-ease-out);
-  animation: eb-bar-rise 0.5s cubic-bezier(0.25, 0.1, 0.25, 1) backwards;
+  animation: eb-bar-rise 0.5s var(--eb-motion-ease-standard) backwards;
 }
 .eb-gantt-progress__bar--completed {
   opacity: 0.85;

@@ -75,10 +75,10 @@
 
 .eb-segmented__thumb.is-animating {
   transition:
-    left var(--eb-duration-base) var(--eb-ease-in-out),
-    top var(--eb-duration-base) var(--eb-ease-in-out),
-    width var(--eb-duration-base) var(--eb-ease-in-out),
-    height var(--eb-duration-base) var(--eb-ease-in-out);
+    left var(--eb-duration-base) var(--eb-motion-ease-standard),
+    top var(--eb-duration-base) var(--eb-motion-ease-standard),
+    width var(--eb-duration-base) var(--eb-motion-ease-standard),
+    height var(--eb-duration-base) var(--eb-motion-ease-standard);
 }
 
 /* ─── 选项 ─── */

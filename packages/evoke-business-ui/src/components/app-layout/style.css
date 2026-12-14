@@ -21,7 +21,7 @@
   flex-direction: column;
   flex-shrink: 0;
   transition:
-    width var(--eb-duration-slower) cubic-bezier(0.4, 0, 0.2, 1),
+    width var(--eb-duration-slower) var(--eb-motion-ease-standard),
     background-color var(--eb-duration-base) var(--eb-ease-out),
     border-color var(--eb-duration-base) var(--eb-ease-out);
   overflow: hidden;
@@ -223,7 +223,7 @@
 /* ── 过渡 ── */
 .eb-layout__label-fade-enter-active,
 .eb-layout__label-fade-leave-active {
-  transition: opacity 0.15s var(--eb-ease-out);
+  transition: opacity var(--eb-motion-duration-hover) var(--eb-motion-ease-standard);
 }
 .eb-layout__label-fade-enter-from,
 .eb-layout__label-fade-leave-to {

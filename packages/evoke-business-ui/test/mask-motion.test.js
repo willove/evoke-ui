@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { readFileSync } from 'node:fs'
+import { readFileSync, readdirSync } from 'node:fs'
 import { dirname, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
@@ -115,6 +115,48 @@ describe('动效：浮层族共用一套时长与曲线', () => {
       const window = source.slice(Math.max(0, idx - 400), idx)
       expect(window, `${file} 的加载遮罩缺 Transition`).toMatch(/<Transition name="eb-fade">/)
     }
+  })
+
+  it('微动效也不写死曲线：全组件 CSS 的 transition 只许用令牌', () => {
+    const dir = resolve(here, '../src/components')
+    const walk = (folder) => {
+      const out = []
+      for (const entry of readdirSync(folder, { withFileTypes: true })) {
+        const full = resolve(folder, entry.name)
+        if (entry.isDirectory()) out.push(...walk(full))
+        else if (entry.name.endsWith('.css')) out.push(full)
+      }
+      return out
+    }
+    // gantt-progress 的条形增长是数据可视化时长（0.5s/0.6s），与交互反馈不是一类，明确放行
+    const DURATION_EXCEPTIONS = ['gantt-progress']
+    const offenders = []
+    for (const file of walk(dir)) {
+      const rel = file.split('/components/')[1]
+      if (DURATION_EXCEPTIONS.some((name) => rel.startsWith(name))) continue
+      const css = readFileSync(file, 'utf8')
+      for (const line of css.match(/transition[^;]*;/g) ?? []) {
+        const bare = line.replace(/var\([^)]*\)/g, '')
+        if (/cubic-bezier|(?<![-\w])\d*\.?\d+m?s\b/.test(bare)) {
+          offenders.push(`${rel}: ${line.trim()}`)
+        }
+      }
+    }
+    expect(offenders).toEqual([])
+  })
+
+  it('没有自引用自定义属性——循环依赖会让整条 transition 静默失效', () => {
+    const files = ['variables.css', 'tokens.css', 'dark.css', 'base.css', 'appearance.css', 'motion.css', 'mask.css']
+    const offenders = []
+    for (const file of files) {
+      const css = read(`src/styles/${file}`)
+      for (const decl of css.match(/--[\w-]+\s*:\s*var\(--[\w-]+\)\s*;/g) ?? []) {
+        const name = decl.match(/--([\w-]+)\s*:/)[1]
+        const ref = decl.match(/var\(--([\w-]+)\)/)[1]
+        if (name === ref) offenders.push(`${file}: ${decl}`)
+      }
+    }
+    expect(offenders).toEqual([])
   })
 
   it('动效预设存在，且带 reduced-motion 兜底（base.css 全局降级）', () => {

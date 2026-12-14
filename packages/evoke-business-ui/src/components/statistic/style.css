@@ -73,16 +73,16 @@
   pointer-events: none;
 }
 .eb-statistic__digit--in.is-up {
-  animation: eb-stat-fade-in-up 240ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: eb-stat-fade-in-up var(--eb-motion-duration) var(--eb-motion-ease-out) both;
 }
 .eb-statistic__digit--out.is-up {
-  animation: eb-stat-fade-out-up 200ms var(--eb-ease-out, ease-out) both;
+  animation: eb-stat-fade-out-up var(--eb-motion-duration-out) var(--eb-motion-ease-in) both;
 }
 .eb-statistic__digit--in.is-down {
-  animation: eb-stat-fade-in-down 240ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: eb-stat-fade-in-down var(--eb-motion-duration) var(--eb-motion-ease-out) both;
 }
 .eb-statistic__digit--out.is-down {
-  animation: eb-stat-fade-out-down 200ms var(--eb-ease-out, ease-out) both;
+  animation: eb-stat-fade-out-down var(--eb-motion-duration-out) var(--eb-motion-ease-in) both;
 }
 @keyframes eb-stat-fade-in-up {
   from {

@@ -248,6 +248,11 @@
   --eb-motion-ease-out:      cubic-bezier(0.22, 1, 0.36, 1);
   --eb-motion-ease-in:       cubic-bezier(0.4, 0, 1, 1);
 
+  /* 微动效（非浮层）：悬停、按压、展开这类局部反馈。
+     比浮层更快；曲线用标准减速，弹跳（out-back）只在确实需要「弹一下」时用 */
+  --eb-motion-duration-hover: 0.12s;
+  --eb-motion-ease-standard:  cubic-bezier(0.4, 0, 0.2, 1);
+
   /* ─── 过渡 ─── */
   --eb-transition-duration:     0.2s;
   --eb-transition-duration-fast: 0.12s;

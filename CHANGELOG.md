@@ -28,6 +28,16 @@
   外加 `.eb-fade` / `.eb-zoom` 预设（`styles/motion.css`）。对话框、消息框、抽屉、上下文面板、
   浮层、命令面板、操作表、消息、通知、加载层不再各自写 0.28/0.32/0.3 与自定义贝塞尔
 - 表格 / 数据表格的加载遮罩补上淡入淡出：此前 `v-if` 直接插拔，加载结束时整块白布瞬间消失
+- **修复「有些组件没有动效」的根因**：`tokens.css` 把 `--eb-duration-base` / `--eb-duration-slow`
+  写成了自引用（`--eb-duration-base: var(--eb-duration-base)`）。自定义属性自引用是循环依赖，
+  计算值为空，凡是 `transition: … var(--eb-duration-base)` 的组件都静默失去过渡。
+  改成由「运动」令牌块直接给值（160ms / 220ms）后，按钮、标签页、折叠、树、选段、进度等恢复过渡
+- 微动效统一：新增 `--eb-motion-duration-hover`（0.12s）与 `--eb-motion-ease-standard`；
+  按钮按压、开关滑块、标签页指示条、步骤进度、树节点旋转、菜单展开、折叠面板、选段、堆叠卡片
+  的曲线全部改用令牌，组件 CSS 里不再出现自定义 `cubic-bezier`
+- `EbDescriptions`：数字 `column` 现在表示「最多几列」，并按**容器宽度**自动降档
+  （<480px 单列、<760px 最多 2 列，用 ResizeObserver 量自己而不是视口）；新增 `responsive`
+  开关，对象形态不受影响。此前 `column=3` 放进 330px 容器的示例里，标签被挤成竖排
 
 ### 修复
 

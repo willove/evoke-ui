@@ -59,7 +59,7 @@
   overflow: hidden;
   background-color: var(--eb-fill-color-blank);
   box-sizing: border-box;
-  transition: height var(--eb-duration-base) var(--eb-ease-in-out);
+  transition: height var(--eb-duration-base) var(--eb-motion-ease-standard);
   will-change: height;
 }
 

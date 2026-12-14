@@ -142,3 +142,70 @@ describe('EbDescriptions label-style / content-style', () => {
     wrapper.unmount()
   })
 })
+
+/**
+ * 容器宽度驱动的列数降档：描述列表常被放进卡片/抽屉，视口宽度不代表可用宽度。
+ * jsdom 不做布局，这里直接给 clientWidth 一个值，模拟真实测量结果。
+ */
+describe('EbDescriptions 窄容器自动降档', () => {
+  const originalClientWidth = Object.getOwnPropertyDescriptor(Element.prototype, 'clientWidth')
+
+  const stubWidth = (width) => {
+    Object.defineProperty(Element.prototype, 'clientWidth', {
+      configurable: true,
+      get() {
+        return width
+      },
+    })
+  }
+
+  afterEach(() => {
+    if (originalClientWidth) Object.defineProperty(Element.prototype, 'clientWidth', originalClientWidth)
+    else delete Element.prototype.clientWidth
+  })
+
+  const rowCount = (wrapper) => wrapper.findAll('tbody > tr').length
+
+  it('宽容器按 column 排（3 列 × 2 行）', async () => {
+    stubWidth(900)
+    const wrapper = mountDesc({ column: 3 })
+    await nextTick()
+    expect(rowCount(wrapper)).toBe(2)
+    wrapper.unmount()
+  })
+
+  it('容器 420px：降到单列，4 条排 4 行', async () => {
+    stubWidth(420)
+    const wrapper = mountDesc({ column: 3 })
+    await nextTick()
+    expect(rowCount(wrapper)).toBe(4)
+    wrapper.unmount()
+  })
+
+  it('容器 600px：降到 2 列', async () => {
+    stubWidth(600)
+    const wrapper = mountDesc({ column: 3 })
+    await nextTick()
+    expect(rowCount(wrapper)).toBe(2)
+    const firstRow = wrapper.findAll('tbody > tr')[0]
+    expect(firstRow.findAll('th').length).toBe(2)
+    wrapper.unmount()
+  })
+
+  it('responsive=false 固定列数，不被容器宽度改写', async () => {
+    stubWidth(420)
+    const wrapper = mountDesc({ column: 3, responsive: false })
+    await nextTick()
+    expect(rowCount(wrapper)).toBe(2)
+    wrapper.unmount()
+  })
+
+  it('对象形态以声明为准，不受容器上限影响', async () => {
+    stubWidth(420)
+    // 对象形态走 min-width 断点（jsdom 的 matchMedia 恒为 false），取最小已声明档
+    const wrapper = mountDesc({ column: { xs: 2, lg: 4 } })
+    await nextTick()
+    expect(wrapper.findAll('tbody > tr')[0].findAll('th').length).toBe(2)
+    wrapper.unmount()
+  })
+})

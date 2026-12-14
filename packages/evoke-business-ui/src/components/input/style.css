@@ -203,5 +203,5 @@
 
 /* shake 动画 */
 .eb-input.eb-input.is-shake {
-  animation: eb-shake 0.4s var(--eb-ease-in-out);
+  animation: eb-shake var(--eb-motion-duration) var(--eb-motion-ease-out);
 }

@@ -43,7 +43,7 @@
   font-size: var(--eb-font-size-base);
   cursor: pointer;
   user-select: none;
-  transition: opacity var(--eb-duration-fast) var(--eb-ease-in-out);
+  transition: opacity var(--eb-motion-duration-hover) var(--eb-motion-ease-standard);
 }
 
 .eb-nav-bar__side:active {

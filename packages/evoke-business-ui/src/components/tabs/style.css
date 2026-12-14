@@ -81,7 +81,9 @@
   height: 2px;
   background-color: var(--eb-color-primary);
   z-index: 1;
-  transition: transform var(--eb-duration-slow) var(--eb-ease-out), width var(--eb-duration-slow) var(--eb-ease-out);
+  transition:
+    transform var(--eb-duration-slow) var(--eb-motion-ease-standard),
+    width var(--eb-duration-slow) var(--eb-motion-ease-standard);
 }
 .eb-tabs.eb-tabs .eb-tabs__active-bar.is-left,
 .eb-tabs.eb-tabs .eb-tabs__active-bar.is-right {

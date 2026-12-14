@@ -29,7 +29,7 @@
 /* 渐隐渐现过渡 */
 .eb-fade-in-linear-enter-active,
 .eb-fade-in-linear-leave-active {
-  transition: opacity var(--eb-duration-base) var(--eb-ease-linear);
+  transition: opacity var(--eb-motion-duration-hover) var(--eb-motion-ease-standard);
 }
 .eb-fade-in-linear-enter-from,
 .eb-fade-in-linear-leave-to {

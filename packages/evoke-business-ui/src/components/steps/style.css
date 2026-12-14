@@ -71,7 +71,9 @@
   height: 100%;
   width: 0;
   border: none;
-  transition: width var(--eb-duration-slow) var(--eb-ease-out), background-color var(--eb-duration-base) var(--eb-ease-out);
+  transition:
+    width var(--eb-duration-slow) var(--eb-motion-ease-standard),
+    background-color var(--eb-duration-base) var(--eb-ease-out);
 }
 
 /* ── 文案区 ── */

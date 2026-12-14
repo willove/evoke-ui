@@ -228,9 +228,10 @@ html:root {
   --eb-box-shadow-light: var(--eb-shadow-panel);
   --eb-box-shadow-dark: var(--eb-shadow-overlay);
 
-  /* 动效时长：悬停与状态变化 100ms，弹出与抽屉 160–220ms */
-  --eb-duration-base: var(--eb-duration-base);
-  --eb-duration-slow: var(--eb-duration-slow);
+  /* 动效时长：悬停与状态变化 100ms，弹出与抽屉 160–220ms。
+     注意别写 `--eb-duration-base: var(--eb-duration-base)` 这种自引用：
+     自定义属性的自引用是循环依赖，计算值直接失效，所有用到它的 transition 都会静默消失
+     （此前 base / slow 就是这样被写成空的，一批组件因此「没有动效」）。 */
   --eb-transition-duration: var(--eb-duration-base);
 
   /* 控件高度：默认 32，大号比默认高 4；紧凑与宽松两档见下方 */

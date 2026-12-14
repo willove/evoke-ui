@@ -16,9 +16,9 @@
 
   border-radius: var(--eb-radius-md);
   transition:
-    top var(--eb-stack-duration, 450ms) var(--eb-ease-in-out),
-    left var(--eb-stack-duration, 450ms) var(--eb-ease-in-out),
-    transform var(--eb-stack-duration, 450ms) var(--eb-ease-in-out);
+    top var(--eb-stack-duration, 450ms) var(--eb-motion-ease-standard),
+    left var(--eb-stack-duration, 450ms) var(--eb-motion-ease-standard),
+    transform var(--eb-stack-duration, 450ms) var(--eb-motion-ease-standard);
 }
 .eb-stack--circular .eb-stack__item {
   border-radius: var(--eb-radius-full);
@@ -57,7 +57,7 @@
   transform: translate(var(--eb-stack-fly-x, 0px), var(--eb-stack-fly-y, -24px)) rotate(var(--eb-stack-rotate, 0deg));
   /* 文字先于位移淡出，缩短与下一张卡文字叠影的时间 */
   transition:
-    transform var(--eb-stack-duration-leave, 270ms) var(--eb-ease-in-out),
+    transform var(--eb-stack-duration-leave, 270ms) var(--eb-motion-ease-standard),
     opacity calc(var(--eb-stack-duration-leave, 270ms) * 0.6) var(--eb-ease-in);
 }
 

@@ -40,7 +40,7 @@
   transition: color var(--eb-duration-fast) var(--eb-ease-out),
     background-color var(--eb-duration-fast) var(--eb-ease-out),
     border-color var(--eb-duration-fast) var(--eb-ease-out),
-    padding var(--eb-duration-slower) cubic-bezier(0.4, 0, 0.2, 1);
+    padding var(--eb-duration-slower) var(--eb-motion-ease-standard);
 }
 
 .eb-menu.eb-menu .eb-menu-item:hover:where(:not(.is-active)),
@@ -72,7 +72,7 @@
   display: inline-flex;
   align-items: center;
   color: var(--eb-text-color-secondary);
-  transition: transform var(--eb-duration-base) var(--eb-ease-out);
+  transition: transform var(--eb-duration-base) var(--eb-motion-ease-standard);
 }
 .eb-menu.eb-menu .eb-sub-menu.is-opened > .eb-sub-menu__title .eb-sub-menu__icon-arrow {
   transform: rotate(180deg);
@@ -81,7 +81,7 @@
 /* inline 子菜单 */
 .eb-menu.eb-menu .eb-menu--inline {
   overflow: hidden;
-  transition: height var(--eb-duration-base) var(--eb-ease-in-out);
+  transition: height var(--eb-duration-base) var(--eb-motion-ease-standard);
   will-change: height;
   background-color: var(--eb-menu-bg-color, var(--eb-bg-color));
 }
@@ -142,8 +142,8 @@
   overflow: hidden;
   text-overflow: ellipsis;
   transition:
-    opacity var(--eb-duration-slower) cubic-bezier(0.4, 0, 0.2, 1),
-    max-width var(--eb-duration-slower) cubic-bezier(0.4, 0, 0.2, 1);
+    opacity var(--eb-duration-slower) var(--eb-motion-ease-standard),
+    max-width var(--eb-duration-slower) var(--eb-motion-ease-standard);
 }
 .eb-menu.eb-menu.eb-menu--collapse > .eb-menu-item > span,
 .eb-menu.eb-menu.eb-menu--collapse > .eb-sub-menu > .eb-sub-menu__title > span,
@@ -193,5 +193,5 @@
 /* inline 展开过渡 */
 .eb-sub-menu-collapse-enter-active,
 .eb-sub-menu-collapse-leave-active {
-  transition: height var(--eb-duration-base) var(--eb-ease-in-out);
+  transition: height var(--eb-duration-base) var(--eb-motion-ease-standard);
 }

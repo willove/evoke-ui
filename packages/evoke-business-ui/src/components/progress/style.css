@@ -27,7 +27,7 @@
   display: flex;
   align-items: center;
   justify-content: flex-end;
-  transition: width 0.3s ease;
+  transition: width var(--eb-duration-slow) var(--eb-motion-ease-standard);
 }
 .eb-progress.eb-progress .eb-progress-bar__inner.is-success { background-color: var(--eb-color-success); }
 .eb-progress.eb-progress .eb-progress-bar__inner.is-exception { background-color: var(--eb-color-danger); }
@@ -66,7 +66,7 @@
 .eb-progress.eb-progress .eb-progress-circle__path {
   stroke: var(--eb-color-primary);
   stroke-linecap: round;
-  transition: stroke-dashoffset 0.3s ease;
+  transition: stroke-dashoffset var(--eb-duration-slow) var(--eb-motion-ease-standard);
 }
 .eb-progress.eb-progress .eb-progress-circle__path.is-success { stroke: var(--eb-color-success); }
 .eb-progress.eb-progress .eb-progress-circle__path.is-exception { stroke: var(--eb-color-danger); }

@@ -75,3 +75,10 @@
 .eb-descriptions.eb-descriptions.is-bordered.eb-descriptions--large .eb-descriptions__cell {
   padding: var(--eb-space-3) var(--eb-space-4);
 }
+
+/* 窄屏：单列后标签列还会被内容挤，允许标签换行（宽屏 nowrap 保证「标签：内容」一行读完） */
+@media (max-width: 640px) {
+  .eb-descriptions.eb-descriptions .eb-descriptions__label {
+    white-space: normal;
+  }
+}

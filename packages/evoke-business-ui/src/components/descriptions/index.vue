@@ -1,5 +1,6 @@
 <template>
   <div
+    ref="rootRef"
     class="eb-descriptions"
     :class="[`eb-descriptions--${size}`, { 'is-bordered': border }]"
   >
@@ -89,8 +90,13 @@ import { inBrowser } from '../../utils/dom'
 
 const props = defineProps({
   border: { type: Boolean, default: false },
-  /** 列数：数字固定档，或 { xs, sm, md, lg } 响应式对象（由小到大命中） */
+  /** 列数：数字为「最多几列」，或 { xs, sm, md, lg } 响应式对象（由小到大命中） */
   column: { type: [Number, Object], default: 3 },
+  /**
+   * 数字列数在窄屏自动降档（≤960px 最多 2 列，≤640px 单列）。
+   * 传对象形态时以对象为准，本开关不参与；确实要固定列数就传 false。
+   */
+  responsive: { type: Boolean, default: true },
   /** 标签后显示冒号（antd 默认 true，此处默认 false 保持既有视觉） */
   colon: { type: Boolean, default: false },
   /** 容器级标签单元格样式，item 同名 prop 可覆盖 */
@@ -198,6 +204,34 @@ function setupMedia() {
   mediaTick.value++ // 挂载后按真实视口重算
 }
 
+/**
+ * 数字列数的窄屏降档：column=3 在 400px 里每列只剩 ~110px，
+ * 标签 nowrap 被挤成竖排、内容折成三行——实测就是这么坏的。
+ *
+ * 判定用容器宽度（ResizeObserver）而不是视口：描述列表常被放进卡片、抽屉、侧栏，
+ * 视口很宽但容器只有 300px 时同样会挤。对象形态（{ xs, sm, md, lg }）表达的是明确意图，
+ * 不受这个上限影响；传 responsive=false 也可以完全关掉。
+ */
+const rootRef = ref(null)
+const boxWidth = ref(0)
+let resizeObserver = null
+
+function measure() {
+  const el = rootRef.value
+  if (!el) return
+  const width = el.clientWidth || el.getBoundingClientRect().width || 0
+  if (width) boxWidth.value = width
+}
+
+const viewportCap = computed(() => {
+  if (!props.responsive || isResponsiveColumn.value) return Infinity
+  const width = boxWidth.value
+  if (!width) return Infinity
+  if (width < 480) return 1
+  if (width < 760) return 2
+  return Infinity
+})
+
 watch(
   () => props.column,
   () => {
@@ -205,12 +239,27 @@ watch(
     else teardownMedia()
   },
 )
-onMounted(setupMedia)
-onBeforeUnmount(teardownMedia)
+
+onMounted(() => {
+  setupMedia()
+  measure()
+  if (inBrowser() && typeof ResizeObserver === 'function' && rootRef.value) {
+    resizeObserver = new ResizeObserver(measure)
+    resizeObserver.observe(rootRef.value)
+  }
+})
+
+onBeforeUnmount(() => {
+  teardownMedia()
+  resizeObserver?.disconnect()
+  resizeObserver = null
+})
 
 const colCount = computed(() => {
   const raw = isResponsiveColumn.value ? responsiveColumn.value : props.column
-  return Math.max(1, Math.floor(Number(raw ?? 1)))
+  const wanted = Math.max(1, Math.floor(Number(raw ?? 1)))
+  if (isResponsiveColumn.value) return wanted
+  return Math.max(1, Math.min(wanted, viewportCap.value))
 })
 
 function isStyleObject(v) {

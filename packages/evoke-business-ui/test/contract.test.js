@@ -339,8 +339,20 @@ describe('设计契约 — 对旧组件的 NG 映射', () => {
   })
 
   it('映射覆盖字号、圆角、阴影、时长、控件高度、焦点环与壳的令牌', () => {
-    const main = rules(read('styles/tokens.css')).find((rule) => rule.selectors.includes('html:root') && !rule.selectors.some((s) => s.includes('dark')))
-    const names = new Set([...main.body.matchAll(/(--eb-[\w-]+)\s*:/g)].map((m) => m[1]))
+    // 取值可能落在 variables.css 的 :root，也可能在 tokens.css 的映射块；
+    // 只认「声明存在」，不要求同一块里重复一遍——重复写成 `--x: var(--x)` 反而会把令牌算成空值。
+    const names = new Set()
+    for (const file of ['variables.css', 'tokens.css']) {
+      for (const rule of rules(read(`styles/${file}`))) {
+        if (rule.selectors.some((s) => s.includes('dark') || s.includes('density'))) continue
+        for (const m of rule.body.matchAll(/(--eb-[\w-]+)\s*:/g)) names.add(m[1])
+      }
+    }
+    // 映射块单独留一份：控件高度只有 default/large 两档映射，small 是 variables 里的尺寸档，不该出现在映射里
+    const mapping = rules(read('styles/tokens.css')).find(
+      (rule) => rule.selectors.includes('html:root') && !rule.selectors.some((s) => s.includes('dark')),
+    )
+    const mappingNames = new Set([...mapping.body.matchAll(/(--eb-[\w-]+)\s*:/g)].map((m) => m[1]))
     for (const name of [
       '--eb-font-size-xs', '--eb-font-size-sm', '--eb-font-size-base', '--eb-font-size-lg',
       '--eb-radius-sm', '--eb-radius-md', '--eb-radius-lg', '--eb-radius-xl',
@@ -354,7 +366,7 @@ describe('设计契约 — 对旧组件的 NG 映射', () => {
     ]) {
       expect(names.has(name), name).toBe(true)
     }
-    expect(names.has('--eb-component-size-small')).toBe(false)
+    expect(mappingNames.has('--eb-component-size-small')).toBe(false)
   })
 
   it('三种密度都有 NG 的控件高度档位', () => {

@@ -99,7 +99,22 @@
 
 ## 响应式列数
 
-`column` 除数字外支持 `{ xs, sm, md, lg }` 对象形态（min-width 断点 0 / 576 / 768 / 992，由小到大命中）：窄屏自动降为单列阅读，宽屏恢复多列，服务端渲染按最小档输出。
+数字 `column` 表示「最多几列」：**按容器宽度**（不是视口）自动降档——不足 480px 单列、不足 760px 最多 2 列。描述列表常被放进卡片、抽屉或侧栏，视口很宽但容器只有 300px 时同样会挤，所以量的是自己这一块。
+
+不想降档就传 `:responsive="false"` 固定列数。需要精确控制断点时，用 `{ xs, sm, md, lg }` 对象形态（min-width 断点 0 / 576 / 768 / 992，由小到大命中），此时以对象声明为准，`responsive` 不参与。服务端渲染按最小档输出。
+
+<DemoBlock>
+  <div style="max-width: 420px; border: 1px dashed var(--eb-border-color-light); border-radius: var(--eb-radius-md); padding: 12px">
+    <eb-descriptions title="窄容器（420px）" border :column="3">
+      <eb-descriptions-item label="合同编号">CT-2026-0892</eb-descriptions-item>
+      <eb-descriptions-item label="签约方">杭州星云供应链</eb-descriptions-item>
+      <eb-descriptions-item label="合同金额">¥ 480,000.00</eb-descriptions-item>
+      <eb-descriptions-item label="状态">审批中</eb-descriptions-item>
+    </eb-descriptions>
+  </div>
+</DemoBlock>
+
+`column=3` 在 420px 里每列只剩约 110px：标签被挤成竖排、内容折三行。降档后是单列，标签与内容各占一行读完。
 
 <DemoBlock>
   <eb-descriptions title="订单快照" border :column="{ xs: 1, md: 2 }">
@@ -115,7 +130,8 @@
 <ApiTable title="Descriptions Props" :rows="[
   { name: 'title', desc: '标题文本', type: 'string', default: '' },
   { name: 'extra', desc: '标题右侧附加文本', type: 'string', default: '' },
-  { name: 'column', desc: '每行列数（数字向下取整最小 1）；或响应式对象 { xs, sm, md, lg }，由小到大命中断点，全不命中回退最小已声明档', type: 'number | { xs, sm, md, lg }', default: '3' },
+  { name: 'column', desc: '最多每行几列（数字向下取整最小 1），或响应式对象 { xs, sm, md, lg }，由小到大命中断点，全不命中回退最小已声明档', type: 'number | { xs, sm, md, lg }', default: '3' },
+  { name: 'responsive', desc: '数字列数按容器宽度自动降档（<480px 单列，<760px 最多 2 列）；传 false 固定列数。对象形态不受影响', type: 'boolean', default: 'true' },
   { name: 'colon', desc: '标签后显示冒号（antd 默认 true，本组件默认 false 保持既有视觉）', type: 'boolean', default: 'false' },
   { name: 'labelStyle', desc: '容器级标签单元格样式，item 同名属性可覆盖', type: 'object', default: '—' },
   { name: 'contentStyle', desc: '容器级内容单元格样式，item 同名属性可覆盖', type: 'object', default: '—' },
