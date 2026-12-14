@@ -18,7 +18,9 @@
   </eb-descriptions>
 </DemoBlock>
 
-带边框时**只有 label 列的线换档**：它自带 `--eb-surface-subtle` 底色，白底行线那一档放上去比底色还浅，整列会变成一块没有分行的灰底。label 列取 `--eb-descriptions-label-line`（默认指向 `--eb-border-on-fill`），内容格与外框仍是 `--eb-border`。线令牌的完整分层见[描边与分隔线](/guide/border)。
+带边框时整张表用**同一档线**（`--eb-border`）：label 列不铺底色，靠更浅的字色与留白区分键与值。线令牌的完整分层见[描边与分隔线](/guide/border)。
+
+> 为什么不给 label 铺灰底：行线 `#f6f6f9` 比灰底 `#f4f5f7` 还浅，铺了底色就必须再给这一列单独一档线，否则整列是一块没有分行的灰带。要么「有底色 + 两档线」，要么「无底色 + 一档线」，只做一半就会出现看不清。
 
 ## 垂直排列
 

@@ -306,11 +306,6 @@
   /* Table 固定列阴影 — 暗色模式下需要更深的值才能在深色背景上可见 */
   --eb-table-fixed-shadow:    0 0 8px rgba(0, 0, 0, 0.04);
 
-  /* Descriptions 的 label 列专用线。label 列自带底色，白底行线那一档放上去比底色还浅，
-     格子会整格消失，所以它引用「有底色表面上的线」这一档（--eb-border-on-fill）。
-     只有 label 列换档，内容格与外框仍用最浅的行线档——label 是索引，需要看清它在哪一格 */
-  --eb-descriptions-label-line: var(--eb-border-on-fill);
-
   /* Drawer 浮层外框与虚化遮罩。强度跟随全局 --eb-mask-blur（2px）——
      抽屉自己也别糊成一块磨砂玻璃，整页失焦到 6px 时面板再好看也像隔着毛玻璃看 */
   --eb-drawer-modal-blur:     var(--eb-mask-blur);

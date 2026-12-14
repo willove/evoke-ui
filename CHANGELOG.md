@@ -44,9 +44,11 @@
   `/guide/border`「描边与分隔线」
 - 暗色下 `--eb-border-container` 与 `--eb-border-strong` 原本都是 `#2d2d32`，容器外框与控件描边
   分不出层级，前者改为 `#292930`
-- `EbDescriptions`：**只有 label 列换到 `--eb-border-on-fill`**（经 `--eb-descriptions-label-line`
-  可单独覆盖）。此前 label 列的线比它自己的底色还浅，整列是一块没有分行的灰底；
-  内容格与外框仍是 `--eb-border`，不改动整体观感
+- `EbDescriptions`：**label 列不再铺底色**，整张表一套 `--eb-border`，键与值靠字色与留白区分。
+  此前 label 列有 `--eb-surface-subtle` 灰底而行线比它更浅，整列是一块没有分行的灰带；
+  要么「有底色 + 两档线」，要么「无底色 + 一档线」，只做一半就必然看不清
+- 表格 `border` 态的表头竖线换到 `--eb-border-on-fill`：表头同样是有底色的表面，原来那条线
+  也落在比它更深的底上
 
 ### 修复
 

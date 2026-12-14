@@ -45,18 +45,16 @@
 | 表格外框 | `--eb-border-container` |
 | 表格 `border` 态的列间竖线 | `--eb-border` |
 | Descriptions 外框、内容格 | `--eb-border` |
-| Descriptions 的 label 列 | `--eb-descriptions-label-line` → `--eb-border-on-fill` |
+| Descriptions 的 label 列 | `--eb-border`（不铺底色，整张表同档） |
 | 输入框、按钮、可选控件 | `--eb-border-strong`，悬停 `--eb-border-hover` |
 | 时间轴轴线 | `--eb-border` |
 
-Descriptions 的 label 列是唯一单独拿出一档的地方：它自带 `--eb-surface-subtle` 底色，行线档放上去比底色还浅（1.01:1），整列会变成一块没有分行的灰底。那里只改 label 自己的线，内容格与外框保持行线档——`--eb-descriptions-label-line` 可以单独覆盖，不必动全站。
+这张表也是 `on-fill` 那档的判据来源：**底色和线不能只改一个**。
 
-```css
-/* 只想让 label 列更明显：覆盖这一个令牌，内容格的线不受影响 */
-html {
-  --eb-descriptions-label-line: var(--eb-border-hover);
-}
-```
+- 表格 `border` 态的表头就是有底色的表面，它的竖线用 `--eb-border-on-fill`，否则和「label 有灰底」时一样落在比线更深的底上看不见；
+- Descriptions 原先给 label 列铺了 `--eb-surface-subtle` 灰底，于是又得给这一列单独一档线。现在的取舍是**去掉底色**：整张表一套 `--eb-border`，键与值靠字色（`--eb-text-color-regular` 对 `--eb-text-color-primary`）和留白区分。
+
+要恢复灰底也可以，但必须同时给那一列换到 `--eb-border-on-fill`，两件事成对出现；只做一半就是一块没有分行的灰带。
 
 ## 守卫
 

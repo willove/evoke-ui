@@ -64,9 +64,9 @@
   border: 1px solid var(--eb-border-color-lighter);
   padding: var(--eb-space-2) var(--eb-space-3);
 }
-/* label 列自带底色，行线档放上去比底色还浅；只这一列换到「有底色表面上的线」 */
+/* label 不铺底色，与内容格共用同一档线；区分靠字色（--eb-text-color-regular 对 primary） */
 .eb-descriptions.eb-descriptions.is-bordered .eb-descriptions__label {
-  border-color: var(--eb-descriptions-label-line, var(--eb-border-color-lighter));
+  background-color: transparent;
 }
 .eb-descriptions.eb-descriptions.is-bordered .eb-descriptions__label {
   background-color: var(--eb-fill-color-light);

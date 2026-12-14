@@ -634,19 +634,21 @@ describe('设计契约 — 对旧组件的 NG 映射', () => {
     // 这样「表格是一块」靠外框、行与行靠留白，线不抢内容。
     expect(bodyOf('.eb-table.eb-table')).toMatch(/border:\s*1px solid var\(--eb-border-container\)/)
     expect(bodyOf('.eb-table.eb-table--border.eb-table .eb-table__body .eb-table__cell:not(:last-child)')).toMatch(/border-right-color:\s*var\(--eb-border\)/)
-    // 描述列表的外框与内容格仍是最浅的行线档，只有 label 列换档
+    // 描述列表整张表一套线：外框、内容格、label 列都是行线档
     expect(bodyOf('.eb-descriptions.eb-descriptions .eb-descriptions__body')).toMatch(/border:\s*1px solid var\(--eb-border\)/)
     expect(bodyOf('.eb-descriptions.eb-descriptions.is-bordered .eb-descriptions__cell')).toMatch(/border-right:\s*1px solid var\(--eb-border\)/)
-    expect(bodyOf('.eb-descriptions.eb-descriptions.is-bordered .eb-descriptions__label')).toMatch(
-      /border-right-color:\s*var\(--eb-descriptions-label-line\)/,
+    // label 列不铺底色（铺了就得给这一列单独一档线，两件事只能成对出现）
+    expect(bodyOf('.eb-descriptions.eb-descriptions.is-bordered .eb-descriptions__label')).toMatch(/background-color:\s*transparent/)
+    // 表格 border 态：表头有底色，竖线单独一档，否则落在比线更深的底上看不见
+    expect(bodyOf('.eb-table.eb-table--border.eb-table .eb-table__header .eb-table__cell:not(:last-child)')).toMatch(
+      /border-right-color:\s*var\(--eb-border-on-fill\)/,
     )
     expect(bodyOf('.eb-popper')).toMatch(/--eb-arrow-edge:\s*transparent/)
   })
 
-  it('只有 Descriptions 的 label 列换档，且线比 label 底色深（浅色暗色都成立）', () => {
-    // label 列自带 surface-subtle 底色。线若沿用最浅的 --eb-border(#f6f6f9)，比底色 #f4f5f7
-    // 还浅——线在它该出现的位置「消失」，只剩一块没有分行的灰底。
-    // 但只有这一列换档：内容格与外框仍是最浅档（上一轮把整张表都加深，浅色下太抢）。
+  it('有底色表面上的线（--eb-border-on-fill）要比那个底色深，浅色暗色都成立', () => {
+    // 有底色的表面（表头、选中行、条纹行）如果沿用最浅的 --eb-border(#f6f6f9)，
+    // 会比底色 #f4f5f7 还浅——线在该出现的位置「消失」。这一档就是为这种表面准备的。
     const hex = (value) => {
       const m = /^#([\da-f]{6})$/i.exec(value.trim())
       if (!m) return null
@@ -685,8 +687,8 @@ describe('设计契约 — 对旧组件的 NG 映射', () => {
       // 区间而不是下限：要比底色深（1.05 起才看得出分格），但不能重（1.15 往上就从
       // 分隔线变成重线，抢内容）。行线在白底上的步子约 1.08，这是同一档的强度
       const ratio = contrast(line, fill)
-      expect(ratio, `${item.theme}label 列线与底色的对比度 ${ratio.toFixed(3)}`).toBeGreaterThan(1.05)
-      expect(ratio, `${item.theme}label 列线与底色的对比度 ${ratio.toFixed(3)}`).toBeLessThan(1.15)
+      expect(ratio, `${item.theme}有底色表面上的线与底色的对比度 ${ratio.toFixed(3)}`).toBeGreaterThan(1.05)
+      expect(ratio, `${item.theme}有底色表面上的线与底色的对比度 ${ratio.toFixed(3)}`).toBeLessThan(1.15)
     }
   })
 
