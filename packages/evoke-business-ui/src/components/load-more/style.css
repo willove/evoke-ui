@@ -37,7 +37,7 @@
 .eb-load-more__spinner {
   width: 16px;
   height: 16px;
-  border: 2px solid var(--eb-border-color, #dcdfe6);
+  border: 2px solid var(--eb-border-color, #e4e4e9);
   border-top-color: var(--eb-color-primary);
   border-radius: 50%;
   animation: eb-load-more-spin 0.8s linear infinite;

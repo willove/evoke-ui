@@ -5,7 +5,7 @@
   background: var(--eb-bg-color);
 }
 .eb-tabbar.is-border {
-  border-top: 1px solid var(--eb-border-color-lighter, #ebeef5);
+  border-top: 1px solid var(--eb-border-color-lighter, #f6f6f9);
 }
 .eb-tabbar.is-fixed {
   position: fixed;
