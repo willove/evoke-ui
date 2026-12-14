@@ -23,6 +23,19 @@
 `--eb-ng-*` 别名表是 1.0 立的过渡层（当时写的是「一个 minor 后删除」），本轮随改名一并删掉；
 还在写旧令牌名的样式换成 `--eb-*` 现名即可。类名本来就没有别名，不受影响。
 
+### 兼容期（一个 minor 后删）
+
+色系 id 和函数名不一样——它会写进用户的 `options`，甚至存进库。改名当天就把旧 id 判成「未知」，
+存量配置的图会悄悄换回内置缺省色板，不报错、不提示。所以 `palette: 'ng'` 这类旧 id 这版仍能用：
+
+- `resolveChartPalette('ng')`、`resolveChartRamp('ng')` 照旧返回 `appearance` 的色值
+  （二维色板、三维曲面与色标散点的色带都走同一张别名表 `LEGACY_PALETTE_IDS`）
+- `validateOptions` / `validateOptions3d` 把旧 id 记进新增的 `deprecations` 字段，**不进 `warnings`**，
+  所以 `ok` 仍是 `true`——旧配置不算「非法」，只是该改名
+- `lintChartSpec` 把它报成 `warn` 而不是 `error`；dev 模式下 `EvChart` 单独打一条改名提示
+
+函数名不留别名：`ngWidgetOptions` 写错会直接报 undefined，发现成本足够低，留别名只会让旧写法活得更久。
+
 ### 非破坏性
 
 - 业务库 `styles/tokens.css` 与 `styles/appearance.css` 顶部换成现口径的命名说明

@@ -125,8 +125,33 @@ describe('options.palette 固定语义', () => {
     ])
   })
 
-  it('ng 过二维与三维 schema 校验', () => {
+  it('appearance 过二维与三维 schema 校验', () => {
     expect(validateOptions({ type: 'bar', palette: 'appearance' }).ok).toBe(true)
     expect(validateOptions3d({ type: 'bar3d', palette: 'appearance' }).ok).toBe(true)
+  })
+
+  /**
+   * 兼容期守卫：色系 id 会写进用户配置甚至存库，改名当天判成「未知」会让存量图悄悄
+   * 换回内置缺省色板。旧名必须仍能取到色，校验只给迁移提示（deprecations），不进 warnings。
+   */
+  it('旧 id「ng」仍按 appearance 取色，校验不判错、只提示改名', () => {
+    const appearance = CHART_PALETTES.find((p) => p.id === 'appearance')
+    expect(resolveChartPalette('ng', false)).toEqual(appearance.light)
+    expect(resolveChartPalette('ng', true)).toEqual(appearance.dark)
+    expect(getTheme(false, undefined, 'ng').colors).toEqual(appearance.light)
+
+    const twoD = validateOptions({ type: 'bar', palette: 'ng' })
+    expect(twoD.ok).toBe(true)
+    expect(twoD.warnings).toEqual([])
+    expect(twoD.deprecations).toHaveLength(1)
+    expect(twoD.deprecations[0].message).toContain('appearance')
+
+    const threeD = validateOptions3d({ type: 'bar3d', palette: 'ng' })
+    expect(threeD.ok).toBe(true)
+    expect(threeD.deprecations).toHaveLength(1)
+  })
+
+  it('现名不产生兼容提示', () => {
+    expect(validateOptions({ type: 'bar', palette: 'appearance' }).deprecations).toEqual([])
   })
 })

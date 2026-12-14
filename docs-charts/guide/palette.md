@@ -47,6 +47,8 @@ const options = computed(() => ({
 
 八套色系按叙事场景选：科技产品选极光，消费营销选落日，人文报告选莫兰迪，健康环保选林间，金融年报选墨蓝，活动大屏选糖果，Evoke Business UI 1.0 的默认外观配套选「默认外观」。
 
+> 旧 id `ng` 仍可用，取到的就是「默认外观」那套色，控制台会提示改名；一个 minor 后移除。
+
 <div style="display: flex; flex-direction: column; gap: 12px; margin: 14px 0;">
   <div v-for="p in CHART_PALETTES" :key="p.id" style="display: flex; align-items: center; gap: 12px; flex-wrap: wrap;">
     <code style="min-width: 132px;">{{ p.name }} · {{ p.id }}</code>

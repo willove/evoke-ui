@@ -219,6 +219,13 @@ describe('AI 生成引擎：提示词契约与渲染自检', () => {
     expect(issues.some((i) => i.rule === 'annotation-budget')).toBe(true)
   })
 
+  // 兼容期：旧色系 id 取色已归一，lint 报 warn 而不是 error，免得存量配置被当成坏 spec
+  it('lintChartSpec：旧色系 id 给 warn，不判 error', () => {
+    const { issues } = lintChartSpec({ type: 'line', labels: ['一月', '二月'], series: [{ name: 'a', data: [1, 2] }], palette: 'ng' })
+    expect(issues.some((i) => i.level === 'error' && i.path === 'options.palette')).toBe(false)
+    expect(issues.some((i) => i.level === 'warn' && i.message.includes('appearance'))).toBe(true)
+  })
+
   it('lintChartSpec：类目拥挤的单系列柱状自动转横向', () => {
     const labels = ['线下体验旗舰店门店', '线上官方旗舰直营店', '社群团购自提服务站', '仓储式会员制卖场', '社区便利连锁超市', '跨境电商保税直购', '直播电商带货渠道']
     const { spec, issues } = lintChartSpec({

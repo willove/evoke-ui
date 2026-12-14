@@ -6,6 +6,7 @@
  */
 import { CHART3D_TYPES } from './types.js'
 import { CHART3D_PALETTE_IDS } from './palette.js'
+import { LEGACY_PALETTE_IDS } from '../palettes.js'
 
 const seriesSchema = {
   type: 'object',
@@ -284,13 +285,24 @@ function validateNode(node, value, path, warnings) {
 
 /**
  * 校验 options
- * @returns {{ok: boolean, warnings: Array<{path:string, message:string}>}}
+ * @returns {{ok: boolean, warnings: Array<{path:string, message:string}>, deprecations: Array<{path:string, message:string}>}}
  */
 export function validateOptions3d(options) {
   const warnings = []
   if (options === null || typeof options !== 'object' || Array.isArray(options)) {
-    return { ok: false, warnings: [{ path: 'options', message: '应为对象' }] }
+    return { ok: false, warnings: [{ path: 'options', message: '应为对象' }], deprecations: [] }
   }
   validateNode(chart3dOptionsSchema, options, 'options', warnings)
-  return { ok: warnings.length === 0, warnings }
+  // 旧色系 id 取色已归一，判「非法」会误伤存量配置：摘掉那条 enum 告警，换成迁移提示
+  const deprecations = []
+  const id = options.palette
+  if (typeof id === 'string' && Object.hasOwn(LEGACY_PALETTE_IDS, id)) {
+    const at = warnings.findIndex((w) => w.path === 'options.palette')
+    if (at >= 0) warnings.splice(at, 1)
+    deprecations.push({
+      path: 'options.palette',
+      message: `「${id}」是旧名，现名是「${LEGACY_PALETTE_IDS[id]}」；本版仍按它取色，请择机改名`,
+    })
+  }
+  return { ok: warnings.length === 0, warnings, deprecations }
 }

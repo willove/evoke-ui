@@ -102,11 +102,16 @@ describe('内置色系', () => {
     expect(Object.keys(CHART3D_RAMPS).length).toBeGreaterThanOrEqual(5)
   })
 
-  it('ng 色带明暗各 5 档；classic 缺省不变', () => {
+  it('appearance 色带明暗各 5 档；classic 缺省不变', () => {
     expect(resolveChartRamp('appearance', false)).toEqual(['#EEECFB', '#BCBDF4', '#7F80E6', '#5A5BDC', '#3A3BB8'])
     expect(resolveChartRamp('appearance', true)).toEqual(['#232358', '#4D4DBD', '#7C7CF2', '#A3A3F6', '#D0D0FB'])
     expect(resolveChartRamp('classic', false)).toEqual(['#e8f0ff', '#8ab0ff', '#4d86ff', '#175DFF', '#00329b'])
     expect(resolveChartRamp('classic', true)).toEqual(['#12244d', '#26417f', '#4d8bff', '#9ec2ff', '#e5eeff'])
+  })
+
+  it('兼容期：旧色系 id 的色带与色板都走同一张别名表', () => {
+    expect(resolveChartRamp('ng', false)).toEqual(resolveChartRamp('appearance', false))
+    expect(resolveChartPalette('ng', false)).toEqual(resolveChartPalette('appearance', false))
   })
 
   it('render3d 未传 theme 时随 html.dark 取对色系明暗套', () => {

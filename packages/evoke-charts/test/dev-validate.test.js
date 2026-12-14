@@ -31,4 +31,12 @@ describe('validateOptions 开发期纠错', () => {
     expect(validateOptions({ ...LINE, emphasis: { series: '销售额' } }).ok).toBe(true)
     expect(validateOptions({ ...LINE, emphasis: { series: 0 } }).ok).toBe(true)
   })
+  // 兼容期：旧色系 id 取色已归一，不该判成非法配置——只在 deprecations 里留一条改名提示
+  it('旧色系 id 「ng」不算非法，只给迁移提示', () => {
+    const r = validateOptions({ ...LINE, palette: 'ng' })
+    expect(r.ok).toBe(true)
+    expect(r.warnings).toEqual([])
+    expect(r.deprecations).toHaveLength(1)
+    expect(r.deprecations[0].message).toContain('appearance')
+  })
 })
