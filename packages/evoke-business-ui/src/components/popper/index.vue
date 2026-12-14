@@ -15,6 +15,15 @@
     </TriggerAria>
   </div>
   <Teleport to="body">
+    <Transition name="eb-popper-mask">
+      <div
+        v-if="show && modalActive"
+        class="eb-popper-mask"
+        :class="{ 'is-modal-blur': modalBlurEnabled }"
+        :style="maskStyle"
+        aria-hidden="true"
+      />
+    </Transition>
     <Transition :name="transitionName" @after-leave="onAfterLeave">
       <div
         v-if="show"
@@ -42,6 +51,7 @@
 import { computed, onBeforeUnmount, onMounted, ref, useAttrs, watch, nextTick, cloneVNode, defineComponent, Fragment } from 'vue'
 import { useFloating } from '../../composables/useFloating'
 import { useZIndex } from '../../composables/useZIndex'
+import { useLockScroll } from '../../composables/useLockScroll'
 import { registerOpenPopper } from '../../composables/usePopperStack'
 import { on as onEvent } from '../../utils/events'
 import { contains, inBrowser } from '../../utils/dom'
@@ -65,6 +75,18 @@ const props = defineProps({
   /** 延迟隐藏期间 hover 浮层本体可取消关闭 */
   hideOnBlur: { type: Boolean, default: true },
   showArrow: { type: Boolean, default: false },
+  /**
+   * 遮罩：开启后浮层外的页面被隔断（滚动锁定、点遮罩关闭），与 Drawer / Dialog 的 modal 同一语义。
+   * hover 型浮层（Tooltip）不生效——鼠标移开就关，遮罩只会让画面闪。
+   */
+  modal: { type: Boolean, default: false },
+  /**
+   * 遮罩形态，与 Drawer 的 modal-blur 一致：
+   *   false       只要半透明底色
+   *   true        默认强度的高斯模糊（--eb-mask-blur，4px「较少」档）
+   *   8 / '8px'   指定强度
+   */
+  modalBlur: { type: [Boolean, Number, String], default: true },
   popperClass: { type: [String, Array, Object], default: '' },
   transitionName: { type: String, default: 'eb-popper-fade' },
   /** 虚拟触发：外部传入元素 ref */
@@ -129,6 +151,48 @@ const arrowRef = ref(null)
 const show = ref(false)
 
 const { zIndex, next: nextZIndex } = useZIndex()
+const { lock, unlock } = useLockScroll()
+
+/**
+ * 遮罩只在非 hover 触发的浮层上生效。
+ * hover 型（Tooltip）鼠标移开就关，遮罩会让画面频繁闪，判为不适用而不是报错。
+ */
+const modalActive = computed(() => props.modal && props.trigger !== 'hover')
+
+const modalBlurEnabled = computed(
+  () =>
+    modalActive.value &&
+    props.modalBlur !== false &&
+    props.modalBlur !== 0 &&
+    props.modalBlur !== '0' &&
+    props.modalBlur !== '0px',
+)
+
+/** 遮罩紧跟浮层：zIndex - 1；强度可被实例覆盖，未传时落到令牌 --eb-mask-blur */
+const maskStyle = computed(() => {
+  const style = { zIndex: zIndex.value - 1 }
+  const value = props.modalBlur
+  if (typeof value === 'number' && value > 0) {
+    style['--eb-popper-modal-blur'] = `${value}px`
+  } else if (typeof value === 'string' && value.trim() && !/^0(px)?$/.test(value.trim())) {
+    style['--eb-popper-modal-blur'] = /^\d+(\.\d+)?$/.test(value.trim())
+      ? `${value.trim()}px`
+      : value.trim()
+  }
+  return style
+})
+
+/** 滚动锁是计数式的，自己记住是否已锁，避免重复 lock 让计数悬空 */
+let maskLocked = false
+
+function syncMaskScroll() {
+  const need = show.value && modalActive.value
+  if (need === maskLocked) return
+  maskLocked = need
+  need ? lock() : unlock()
+}
+
+watch(modalActive, syncMaskScroll)
 
 // virtual-triggering：参考元素来自外部（.value 解包，供事件绑定/定位消费）
 const effectiveReference = computed(() =>
@@ -183,6 +247,7 @@ async function doOpen() {
   // 下拉有约八成概率被浮层本身盖住（收件箱「更多操作 → 选择成员」即此症状）。
   nextZIndex()
   show.value = true
+  syncMaskScroll()
   emit('show')
   // 登记到全局浮层栈：页面/视图切换时可由 closeAllPoppers() 一次收起，
   // 不必依赖「父组件正好是 v-if 卸载」这一条路径
@@ -219,6 +284,7 @@ function close() {
 function doClose() {
   if (!show.value) return
   show.value = false
+  syncMaskScroll()
   deactivateFloating()
   emit('hide')
   if (unregisterPopper) {
@@ -352,6 +418,10 @@ onBeforeUnmount(() => {
   clearTimers()
   floatingHoverCleanup.splice(0).forEach((off) => off())
   unbindAll()
+  if (maskLocked) {
+    maskLocked = false
+    unlock()
+  }
   // 组件已不存在，从全局栈摘掉，避免 closeAllPoppers() 命中失效实例
   if (unregisterPopper) {
     unregisterPopper()

@@ -10,6 +10,17 @@
   overflow: auto;
 }
 
+/* 遮罩模糊（默认开启，强度由 --eb-mask-blur 给「较少」的 4px）：
+   底色换浅一档，隔断交给模糊。不支持 backdrop-filter 时整条不生效，
+   自动退回上面那层半透明底，观感与旧版一致。 */
+@supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .eb-overlay.eb-overlay.is-modal-blur {
+    background-color: var(--eb-mask-bg, rgba(15, 23, 42, 0.18));
+    -webkit-backdrop-filter: blur(var(--eb-dialog-modal-blur, var(--eb-mask-blur, 4px)));
+    backdrop-filter: blur(var(--eb-dialog-modal-blur, var(--eb-mask-blur, 4px)));
+  }
+}
+
 .eb-overlay-dialog {
   position: relative;
   /* 确定高度：子项（.eb-dialog）的百分比 max-height 需要它作基准；

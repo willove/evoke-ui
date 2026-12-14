@@ -3,7 +3,7 @@
     <Transition name="eb-msgbox-fade" @after-leave="handleAfterLeave">
       <div
         v-if="visible"
-        class="eb-overlay is-message-box"
+        class="eb-overlay is-message-box is-modal-blur"
         :style="{ zIndex }"
         @click.self="handleOverlayClick"
       >

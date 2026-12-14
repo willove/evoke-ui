@@ -87,6 +87,36 @@
   border-right-color: var(--eb-arrow-edge);
 }
 
+/* 遮罩 — 浮层打开时把页面压下去。点它由全局 pointerdown 判「外部」触发关闭，
+   这里不额外绑事件，避免与那条路径重复触发 */
+.eb-popper-mask {
+  position: fixed;
+  inset: 0;
+  /* 运行时由 :style 覆盖为浮层 zIndex - 1；这行只是没有实例样式时的兜底 */
+  z-index: 1999;
+  background-color: var(--eb-overlay-color-lighter, rgba(0, 0, 0, 0.3));
+}
+
+/* 模糊态：底色换成更浅的一层，隔断交给模糊。不支持 backdrop-filter 时整条不生效，
+   自动退回上面那层半透明底 */
+@supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .eb-popper-mask.is-modal-blur {
+    background-color: var(--eb-mask-bg, rgba(15, 23, 42, 0.18));
+    -webkit-backdrop-filter: blur(var(--eb-popper-modal-blur, var(--eb-mask-blur, 4px)));
+    backdrop-filter: blur(var(--eb-popper-modal-blur, var(--eb-mask-blur, 4px)));
+  }
+}
+
+.eb-popper-mask-enter-active,
+.eb-popper-mask-leave-active {
+  transition: opacity var(--eb-duration-fast) var(--eb-ease-out);
+}
+
+.eb-popper-mask-enter-from,
+.eb-popper-mask-leave-to {
+  opacity: 0;
+}
+
 /* 过渡 */
 .eb-popper-fade-enter-active,
 .eb-popper-fade-leave-active {

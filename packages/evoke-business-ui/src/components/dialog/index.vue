@@ -8,7 +8,8 @@
       <div
         v-if="visible"
         class="eb-overlay"
-        :style="{ zIndex }"
+        :class="{ 'is-modal-blur': modalBlurEnabled }"
+        :style="overlayStyle"
         @click.self="handleOverlayClick"
       >
         <div
@@ -70,7 +71,8 @@
     <div
       v-if="visible"
       class="eb-overlay"
-      :style="{ zIndex }"
+      :class="{ 'is-modal-blur': modalBlurEnabled }"
+      :style="overlayStyle"
       @click.self="handleOverlayClick"
     >
       <div ref="dialogRef" class="eb-overlay-dialog" @click.self="handleOverlayClick">
@@ -139,6 +141,13 @@ const props = defineProps({
   fullscreen: { type: Boolean, default: false },
   top: { type: String, default: '15vh' },
   modal: { type: Boolean, default: true },
+  /**
+   * 遮罩高斯模糊，与 Drawer 的 modal-blur 同一套语义：
+   *   false       只要半透明底色（旧观感）
+   *   true        默认较少强度（令牌 --eb-mask-blur，4px）
+   *   8 / '8px'   指定强度
+   */
+  modalBlur: { type: [Boolean, Number, String], default: true },
   closeOnClickModal: { type: Boolean, default: true },
   closeOnPressEscape: { type: Boolean, default: true },
   showClose: { type: Boolean, default: true },
@@ -174,6 +183,29 @@ const { lock, unlock } = useLockScroll()
 const visible = computed(() => props.modelValue)
 
 const glassVars = useGlassVars(props)
+
+/** 遮罩是否走模糊形态；底色与强度最终由 CSS 与令牌决定，这里只给实例级覆盖 */
+const modalBlurEnabled = computed(
+  () =>
+    props.modal &&
+    props.modalBlur !== false &&
+    props.modalBlur !== 0 &&
+    props.modalBlur !== '0' &&
+    props.modalBlur !== '0px',
+)
+
+const overlayStyle = computed(() => {
+  const style = { zIndex: zIndex.value }
+  const value = props.modalBlur
+  if (typeof value === 'number' && value > 0) {
+    style['--eb-dialog-modal-blur'] = `${value}px`
+  } else if (typeof value === 'string' && value.trim() && !/^0(px)?$/.test(value.trim())) {
+    style['--eb-dialog-modal-blur'] = /^\d+(\.\d+)?$/.test(value.trim())
+      ? `${value.trim()}px`
+      : value.trim()
+  }
+  return style
+})
 
 const sizeClass = computed(() => (props.center ? 'is-center' : ''))
 

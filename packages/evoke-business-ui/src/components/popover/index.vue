@@ -12,6 +12,8 @@
     :virtual-triggering="virtualTriggering"
     :virtual-ref="virtualRef"
     :offset="12"
+    :modal="modal"
+    :modal-blur="modalBlur"
   >
     <template #trigger>
       <slot />
@@ -66,6 +68,10 @@ const props = defineProps({
     validator: (v) => ['hover', 'click', 'focus', 'contextmenu'].includes(v),
   },
   disabled: { type: Boolean, default: false },
+  /** 遮罩：打开时锁定页面滚动、置一层遮罩，点遮罩即关闭（与 Drawer / Dialog 的 modal 同义） */
+  modal: { type: Boolean, default: false },
+  /** 遮罩形态：false 只要半透明底色；true 用默认较少模糊（4px）；数字/字符串指定强度 */
+  modalBlur: { type: [Boolean, Number, String], default: true },
   showAfter: { type: Number, default: 0 },
   hideAfter: { type: Number, default: 200 },
   virtualTriggering: { type: Boolean, default: false },
