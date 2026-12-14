@@ -63,6 +63,17 @@ gh release create v<next> --title "..." --notes "..."
 - Release 一经 `published` 会自动触发 `publish.yml` 发布**全部**包；版本没变的包会被
   "already published" 守卫自动跳过，无需手动选包。
 
+## 4.5 令牌要带 2FA 旁路，否则「发布成功」是假象
+
+2026-12-15 发 1.4.0 时踩到：CI 日志明确打 `✅ Published package @wil-works/evoke-business-ui@1.4.0`，
+`Publish to npm` 工作流也是 success，但注册表里查不到这个版本——npm 对未完成 2FA 的发布会先**暂存**，
+日志照样说成功。补发时本地返回 `409 Cannot publish over previously staged version`，
+`npm stage list` 在无旁路的令牌下还看不到那条暂存记录。
+
+- 发布用的令牌必须是 **Automation（bypass 2FA）** 类型；Classic 的 Publish 令牌与 Granular 默认都会进暂存
+- **判断发布成功只看注册表**：`curl -s -o /dev/null -w "%{http_code}" https://registry.npmjs.org/@wil-works%2fevoke-business-ui/<version>` 必须 200，且 `dist-tags.latest` 是这个版本
+- 撞上 409 时不要改版本号重发（新版本同样会被暂存），先解决令牌，再 `npm stage list` / `npm stage reject <stage-id>` 清掉那条暂存
+
 ## 5. 验证 npm（别信本地 npm view 缓存）
 
 ```bash

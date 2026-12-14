@@ -64,12 +64,11 @@
   border: 1px solid var(--eb-border-color-lighter);
   padding: var(--eb-space-2) var(--eb-space-3);
 }
-/* label 不铺底色，与内容格共用同一档线；区分靠字色（--eb-text-color-regular 对 primary） */
+/* label 不铺底色，与内容格共用同一档线；区分靠字色（--eb-text-color-regular 对 primary）。
+   别在这里加回 background：行线比 --eb-fill-color-light 还浅，一铺底色那一列就成了
+   没有分行的灰带，要么同时换成 --eb-border-on-fill，要么就保持无底色 */
 .eb-descriptions.eb-descriptions.is-bordered .eb-descriptions__label {
   background-color: transparent;
-}
-.eb-descriptions.eb-descriptions.is-bordered .eb-descriptions__label {
-  background-color: var(--eb-fill-color-light);
   color: var(--eb-text-color-secondary);
   font-weight: var(--eb-font-weight-regular);
 }

@@ -639,6 +639,8 @@ describe('设计契约 — 对旧组件的 NG 映射', () => {
     expect(bodyOf('.eb-descriptions.eb-descriptions.is-bordered .eb-descriptions__cell')).toMatch(/border-right:\s*1px solid var\(--eb-border\)/)
     // label 列不铺底色（铺了就得给这一列单独一档线，两件事只能成对出现）
     expect(bodyOf('.eb-descriptions.eb-descriptions.is-bordered .eb-descriptions__label')).toMatch(/background-color:\s*transparent/)
+    // 组件自带样式里也不许再写回 --eb-fill-color-light（曾与上一条并存，靠后渲染才盖住）
+    expect(read('components/descriptions/style.css')).not.toMatch(/is-bordered[\s\S]{0,200}background-color:\s*var\(--eb-fill-color-light\)/)
     // 表格 border 态：表头有底色，竖线单独一档，否则落在比线更深的底上看不见
     expect(bodyOf('.eb-table.eb-table--border.eb-table .eb-table__header .eb-table__cell:not(:last-child)')).toMatch(
       /border-right-color:\s*var\(--eb-border-on-fill\)/,
