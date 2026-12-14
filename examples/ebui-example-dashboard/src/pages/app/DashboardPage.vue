@@ -246,10 +246,9 @@
         <eb-segmented v-model="subView" :options="currentViewOptions" aria-label="切换视角" />
       </template>
 
-      <!-- 右侧按需披露工具 -->
-      <template v-if="workspaceState === 'default'" #views-actions>
+      <!-- 右侧按需披露工具：只留工作台专属的挂件开关（筛选已并入快筛条右侧） -->
+      <template v-if="workspaceState === 'default' && activeModule === 'dashboard'" #views-actions>
         <eb-popover
-          v-if="activeModule === 'dashboard'"
           trigger="click"
           placement="bottom-end"
           :width="216"
@@ -265,7 +264,22 @@
             </eb-checkbox-group>
           </template>
         </eb-popover>
+      </template>
 
+      <!-- 状态快筛条（订单表与商品表显示） -->
+      <template v-if="workspaceState === 'default' && (showOrderFilters || activeModule === 'goods')" #filters>
+        <template v-if="showOrderFilters">
+          <eb-segmented v-model="orderStatusFilter" :options="orderStatusOptions" size="small" aria-label="按订单状态筛选" />
+          <span class="ngd-result-count">共 {{ filteredOrders.length }} 笔</span>
+        </template>
+        <template v-else>
+          <eb-segmented v-model="goodsScopeFilter" :options="goodsScopeOptions" size="small" aria-label="按库存与状态筛选" />
+          <span class="ngd-result-count">共 {{ filteredGoods.length }} 款</span>
+        </template>
+      </template>
+
+      <!-- 筛选开关：与快筛条同行右侧，不再独占一行 -->
+      <template v-if="workspaceState === 'default' && (showOrderFilters || activeModule === 'goods')" #filters-actions>
         <eb-popover trigger="click" placement="bottom-end" :width="264" title="筛选条件">
           <button class="eb-app-shell__action" type="button">
             <eb-icon name="filter" :size="16" /><span>筛选</span>
@@ -282,17 +296,6 @@
             </div>
           </template>
         </eb-popover>
-      </template>
-
-      <!-- 状态快筛条（订单表与商品表显示） -->
-      <template v-if="workspaceState === 'default' && showOrderFilters" #filters>
-        <eb-segmented v-model="orderStatusFilter" :options="orderStatusOptions" size="small" aria-label="按订单状态筛选" />
-        <span class="ngd-result-count">共 {{ filteredOrders.length }} 笔</span>
-      </template>
-
-      <template v-else-if="workspaceState === 'default' && activeModule === 'goods'" #filters>
-        <eb-segmented v-model="goodsScopeFilter" :options="goodsScopeOptions" size="small" aria-label="按库存与状态筛选" />
-        <span class="ngd-result-count">共 {{ filteredGoods.length }} 款</span>
       </template>
 
       <!-- 勾选后浮现的批量操作 -->

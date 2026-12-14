@@ -111,6 +111,14 @@
   margin-bottom: var(--eb-space-3);
 }
 
+/* 筛选条右侧动作（筛选开关、列设置等）：与筛选条件同行，不另起一行 */
+.eb-workspace__filters-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--eb-space-2);
+  margin-left: auto;
+}
+
 /* ── 主内容 ── */
 .eb-workspace__body {
   position: relative;

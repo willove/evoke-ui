@@ -216,6 +216,7 @@
   { name: 'views', desc: '工具条左侧的视图切换控件（如 Segmented）', type: '—', default: '—' },
   { name: 'views-actions', desc: '工具条右侧的辅助图标按钮', type: '—', default: '—' },
   { name: 'filters', desc: '视图工具条下方的筛选控件行，自动折行', type: '—', default: '—' },
+  { name: 'filters-actions', desc: '筛选行右侧的动作（筛选开关、列设置），与筛选控件同行，不另起一行', type: '—', default: '—' },
   { name: 'selection-actions', desc: '批量选择条右侧按钮，不传时默认显示「取消选择」', type: '—', default: '—' },
   { name: 'loading / empty / error', desc: '分别覆盖加载中、空数据与加载失败的默认占位', type: '—', default: '—' },
   { name: 'empty-actions', desc: '默认空数据占位下方的操作按钮区', type: '—', default: '—' },
