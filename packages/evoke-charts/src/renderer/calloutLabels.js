@@ -7,7 +7,8 @@ const CALLOUT_MIN_GAP = 16;
 const CALLOUT_MAX_SHIFT = 10;
 
 /**
- * items: [{ angle, r, text }]（angle 扇区中角，r 引线锚点半径）
+ * items: [{ angle, r, text, cx?, cy? }]（angle 扇区中角，r 引线锚点半径；
+ * cx/cy 为该扇区的圆心，缺省用全局 centerX/centerY——饼族扇区抽出时引线要跟着走）
  * cfg: { canvasCtx, centerX, centerY, plotArea, theme } + 可选覆写
  */
 function drawCalloutLabels(items, cfg) {
@@ -32,7 +33,11 @@ function drawCalloutLabels(items, cfg) {
   const layoutSide = (side, sign) => {
     // 折线终点落在锚点的径向外侧，纵向下移量按最小间距逐条让位
     const sorted = side
-      .map((it) => ({ ...it, y: centerY + Math.sin(it.angle) * (it.r + radialLen), visible: true }))
+      .map((it) => {
+        const icx = Number.isFinite(it.cx) ? it.cx : centerX;
+        const icy = Number.isFinite(it.cy) ? it.cy : centerY;
+        return { ...it, icx, icy, y: icy + Math.sin(it.angle) * (it.r + radialLen), visible: true };
+      })
       .sort((a, b) => a.y - b.y);
     let lastY = -Infinity;
     sorted.forEach((it) => {
@@ -57,14 +62,14 @@ function drawCalloutLabels(items, cfg) {
       if (!it.visible) return;
       const dirX = Math.cos(it.angle);
       const dirY = Math.sin(it.angle);
-      const p1x = centerX + dirX * (it.r + radialLen);
-      const p1y = centerY + dirY * (it.r + radialLen);
+      const p1x = it.icx + dirX * (it.r + radialLen);
+      const p1y = it.icy + dirY * (it.r + radialLen);
       const p2x = p1x + sign * stubLen;
       canvasCtx.save();
       canvasCtx.strokeStyle = lineColor;
       canvasCtx.lineWidth = 1;
       canvasCtx.beginPath();
-      canvasCtx.moveTo(centerX + dirX * it.r, centerY + dirY * it.r);
+      canvasCtx.moveTo(it.icx + dirX * it.r, it.icy + dirY * it.r);
       canvasCtx.lineTo(p1x, p1y);
       canvasCtx.lineTo(p2x, it.y);
       canvasCtx.stroke();

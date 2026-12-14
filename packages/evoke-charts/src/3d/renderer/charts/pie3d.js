@@ -103,15 +103,23 @@ export function buildPie3dScene(rc) {
       },
     }
 
-    addFace(scene, top, faceOpts)
-    addFace(scene, bottom, faceOpts)
+    // 拾取几何固定在「未上浮」位置：上浮只是视觉强调，拾取不跟着动。
+    // 否则扇区一上浮，指针原地可能落到被让出来的邻扇区上，邻扇区上浮、自己落回——
+    // 两个扇区来回跳（实测网格扫描能扫出 pie:0↔pie:2 的循环）。
+    const liftDz = isHover ? lift : 0
+    const addSliceFace = (pts, opts) => addFace(scene, pts, liftDz > 0
+      ? { ...opts, pickPoints: pts.map(([x, y, z]) => [x, y, z - liftDz]) }
+      : opts)
+
+    addSliceFace(top, faceOpts)
+    addSliceFace(bottom, faceOpts)
 
     // 外侧弧面 / 内侧弧面：细分曲面，保留面内渐变但不描细分缝
     const curvedOpts = { ...faceOpts, curved: true }
     const outerA = arcPoints(0, 0, radius, s0, s1, segments, zBase)
     const outerB = arcPoints(0, 0, radius, s0, s1, segments, zTop)
     for (let k = 0; k < segments; k++) {
-      addFace(scene, [outerA[k], outerA[k + 1], outerB[k + 1], outerB[k]], curvedOpts)
+      addSliceFace([outerA[k], outerA[k + 1], outerB[k + 1], outerB[k]], curvedOpts)
     }
 
     // 内侧弧面（环形）
@@ -119,7 +127,7 @@ export function buildPie3dScene(rc) {
       const innerA = arcPoints(0, 0, innerRadius, s0, s1, segments, zBase)
       const innerB = arcPoints(0, 0, innerRadius, s0, s1, segments, zTop)
       for (let k = 0; k < segments; k++) {
-        addFace(scene, [innerB[k], innerB[k + 1], innerA[k + 1], innerA[k]], curvedOpts)
+        addSliceFace([innerB[k], innerB[k + 1], innerA[k + 1], innerA[k]], curvedOpts)
       }
     }
 
@@ -136,8 +144,8 @@ export function buildPie3dScene(rc) {
       [Math.cos(s1) * radius, Math.sin(s1) * radius, zBase],
       [Math.cos(s1) * innerRadius, Math.sin(s1) * innerRadius, zBase],
     ]
-    addFace(scene, capStart, faceOpts)
-    addFace(scene, capEnd, faceOpts)
+    addSliceFace(capStart, faceOpts)
+    addSliceFace(capEnd, faceOpts)
 
     // 外部标签（默认关）
     if (showLabel) {

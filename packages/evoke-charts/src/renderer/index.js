@@ -76,7 +76,7 @@ import {
 } from "./core";
 import { getLegendBounds, computeLegendLayout, getToolboxBounds } from "./legend";
 import { xToCategoryIndex, categoryToX, isCategoryCentered, timeToX, xToTimeIndex } from "./axes";
-import { buildPieSlices, renderScatterTrendline as renderScatterTrendline2, computePieMaxRadius } from "./charts-basic";
+import { buildPieSlices, renderScatterTrendline as renderScatterTrendline2, computePieMaxRadius, pieHitTest, pieGeometry, pieSliceColor } from "./charts-basic";
 import { getHeatmapCategories } from "./charts-advanced";
 import { computeBins, squarifyTreemap } from "./charts-special";
 import { layoutSunburst, computeSunburstDepth, computeSunburstGeometry, sunburstValue } from "./charts-extra";
@@ -435,6 +435,9 @@ export {
   computeBumpRanks,
   boxplotHitTest,
   buildPieSlices,
+  pieGeometry,
+  pieHitTest,
+  pieSliceColor,
   calendarHitTest,
   calculateRange2 as calculateRange,
   calculateTicks,

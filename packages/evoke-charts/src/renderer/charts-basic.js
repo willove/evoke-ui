@@ -616,32 +616,72 @@ function buildPieSlices(options, hiddenSeries) {
   }
   return visible.map((d) => ({ label: d.label, value: d.value, color: d.color, sourceIndex: d.sourceIndex }));
 }
-function renderPieChart(ctx, isDoughnut, isRose = false) {
-  const { ctx: canvasCtx, theme, plotArea, options, progress, hoverIndex, hoverAnimProgress, hiddenSeries } = ctx;
+/**
+ * 饼族色槽：隐藏某项后其余扇区保持自己的颜色，不因下标前移而整盘换色。
+ * 有 sourceIndex 用 sourceIndex（原始数据下标，图例按它取色）；「其他」聚合项
+ * 自带 color 或按可见序取槽。图例（collectLegendItems）用同一口径，两边不会各算各的。
+ */
+function pieSliceColor(slice, index, theme) {
+  const slot = Number.isInteger(slice.sourceIndex) ? slice.sourceIndex : index;
+  return slice.color || theme.colors[slot % theme.colors.length];
+}
+/**
+ * 饼族几何：渲染与命中测试共用同一份口径（中心、半径、起止角、扇区中角）。
+ * - 圆心固定在 plotArea 中心；
+ * - 环/玫瑰扇区的角度恒为完整终态（只有 progress<1 的进场动画才随 progress 扫开），
+ *   命中测试的 progress 恒为 1，因此点到的位置就是画出来的位置；
+ * - hover 抽出：每个扇区的偏移量由 isHover 决定，命中侧必须用同一份计算公式，
+ *   否则扇区抽出 12px 后指针落在哪儿都可能判成别的扇区。
+ */
+function pieGeometry(options, hiddenSeries, theme, plotArea, progress = 1, hoverIndex = -1, hoverAnimProgress = 1) {
   const pieData = buildPieSlices(options, hiddenSeries);
-  if (pieData.length === 0) return;
-  const percentMode = options.piePercentMode === true;
+  if (pieData.length === 0) return null;
   const total = pieData.reduce((sum, d) => sum + d.value, 0);
-  if (total === 0) return;
+  if (!(total > 0)) return null;
+  const isDoughnut = options.type === "doughnut";
+  const isRose = options.type === "rose";
   const centerX = plotArea.x + plotArea.width / 2;
   const centerY = plotArea.y + plotArea.height / 2;
   const maxRadius = computePieMaxRadius(pieData, options, plotArea);
   const innerRadius = isDoughnut ? doughnutInnerRadius(maxRadius, options) : 0;
+  const maxVal = maxOf(pieData.map((d) => d.value));
   let startAngle = -Math.PI / 2;
-  const labelItems = [];
+  const slices = [];
   pieData.forEach((data, index) => {
-    const color = data.color || theme.colors[index % theme.colors.length];
+    const color = pieSliceColor(data, index, theme);
     const sliceAngle = data.value / total * Math.PI * 2 * progress;
     const endAngle = startAngle + sliceAngle;
     const isHover = index === hoverIndex;
-    const roseRadius = isRose ? maxRadius * Math.sqrt(data.value / maxOf(pieData.map((d) => d.value))) : maxRadius;
+    const roseRadius = isRose ? maxRadius * Math.sqrt(data.value / maxVal) : maxRadius;
     const hoverDistance = isRose ? Math.max(10, roseRadius * 0.15) : 12;
     const offset = isHover ? hoverDistance * hoverAnimProgress : 0;
     const radius = isRose ? roseRadius * progress : maxRadius;
     const midAngle = startAngle + sliceAngle / 2;
-    const offsetX = Math.cos(midAngle) * offset;
-    const offsetY = Math.sin(midAngle) * offset;
+    slices.push({
+      index, data, color, startAngle, endAngle, midAngle, radius, roseRadius,
+      innerRadius, offset,
+      offsetX: Math.cos(midAngle) * offset,
+      offsetY: Math.sin(midAngle) * offset,
+      isHover
+    });
+    startAngle = endAngle;
+  });
+  return { centerX, centerY, maxRadius, innerRadius, total, slices, isDoughnut, isRose };
+}
+function renderPieChart(ctx, isDoughnut, isRose = false) {
+  const { ctx: canvasCtx, theme, plotArea, options, progress, hoverIndex, hoverAnimProgress, hiddenSeries } = ctx;
+  const geo = pieGeometry(options, hiddenSeries, theme, plotArea, progress, hoverIndex, hoverAnimProgress ?? 1);
+  if (!geo) return;
+  const { centerX, centerY, slices, maxRadius, innerRadius } = geo;
+  const percentMode = options.piePercentMode === true;
+  const total = geo.total;
+  const labelItems = [];
+  slices.forEach((s) => {
+    const { data, color, startAngle, endAngle, midAngle, radius, roseRadius, offsetX, offsetY, isHover } = s;
+    // 焦点淡化（图例悬浮 / emphasis）：焦点扇区保持原样，其余降到 22%，与其它图型同一通道
+    const alpha = focusAlpha(ctx, data.label || "");
     canvasCtx.save();
+    canvasCtx.globalAlpha = alpha;
     canvasCtx.beginPath();
     if (isDoughnut) {
       const outerStartX = centerX + offsetX + Math.cos(startAngle) * radius;
@@ -660,12 +700,11 @@ function renderPieChart(ctx, isDoughnut, isRose = false) {
     canvasCtx.strokeStyle = theme.backgroundColor;
     canvasCtx.lineWidth = 2;
     canvasCtx.stroke();
-    if (isHover && hoverAnimProgress > 0.01) {
+    if (isHover && (hoverAnimProgress ?? 1) > 0.01) {
       canvasCtx.strokeStyle = color;
-      canvasCtx.lineWidth = 2 + 2 * hoverAnimProgress;
-      canvasCtx.globalAlpha = 0.5 * hoverAnimProgress;
+      canvasCtx.lineWidth = 2 + 2 * (hoverAnimProgress ?? 1);
+      canvasCtx.globalAlpha = alpha * 0.5 * (hoverAnimProgress ?? 1);
       canvasCtx.stroke();
-      canvasCtx.globalAlpha = 1;
     }
     canvasCtx.restore();
     if (progress > 0.9) {
@@ -673,11 +712,12 @@ function renderPieChart(ctx, isDoughnut, isRose = false) {
       const text = percentMode ? `${percentage}%` : `${data.label || ""} (${percentage}%)`;
       labelItems.push({
         angle: midAngle,
-        r: isRose ? roseRadius : maxRadius,
+        r: geo.isRose ? roseRadius : maxRadius,
         text,
+        cx: centerX + offsetX,
+        cy: centerY + offsetY,
       });
     }
-    startAngle = endAngle;
   });
   if (labelItems.length > 0 && progress > 0.9) {
     drawCalloutLabels(labelItems, { canvasCtx, centerX, centerY, plotArea, theme });
@@ -700,6 +740,38 @@ function renderPieChart(ctx, isDoughnut, isRose = false) {
 // 环形内半径口径（渲染与命中测试共用）：innerRadius 占比，缺省 0.6，顶到外缘留 5px
 function doughnutInnerRadius(maxRadius, options) {
   return Math.max(0, Math.min(maxRadius - 5, maxRadius * (options.innerRadius || 0.6)));
+}
+/**
+ * 饼族命中：几何与渲染共用 pieGeometry 一份口径（圆心、半径、起止角、抽出偏移）。
+ * - 未悬浮的扇区按未抽出的几何判——画在哪就在哪命中；
+ * - 当前已悬浮的扇区额外认它的「抽出后」几何（与未抽出几何取并集）：
+ *   指针从扇区内缘被抽走后留下的空隙滑过不掉悬浮，顺着原外缘继续外移也仍命中它，
+ *   不会在相邻扇区之间来回跳。旧实现只认未抽出几何，指针移到被抽出的扇区上反而
+ *   落到别的扇区或落空，就是这个原因。
+ */
+function pieHitTest(plotArea, options, theme, hiddenSeries, x, y, hoverIndex = -1, hoverAnimProgress = 1) {
+  const geo = pieGeometry(options, hiddenSeries, theme, plotArea, 1, hoverIndex, hoverAnimProgress);
+  if (!geo) return null;
+  const at = (slice, ox, oy) => {
+    const dx = x - (geo.centerX + ox);
+    const dy = y - (geo.centerY + oy);
+    const dist = Math.sqrt(dx * dx + dy * dy);
+    if (dist < slice.innerRadius || dist > slice.radius) return false;
+    let a = Math.atan2(dy, dx) + Math.PI / 2;
+    if (a < 0) a += Math.PI * 2;
+    return a >= slice.startAngle + Math.PI / 2 && a <= slice.endAngle + Math.PI / 2;
+  };
+  if (hoverIndex >= 0 && hoverIndex < geo.slices.length) {
+    const s = geo.slices[hoverIndex];
+    if (at(s, s.offsetX, s.offsetY) || at(s, 0, 0)) return { index: hoverIndex, slice: s };
+  }
+  // 从后往前找：与绘制顺序（后画的压在上）反序，重叠时命中最上层
+  for (let i = geo.slices.length - 1; i >= 0; i--) {
+    if (i === hoverIndex) continue;
+    const s = geo.slices[i];
+    if (at(s, 0, 0)) return { index: i, slice: s };
+  }
+  return null;
 }
 function createScatterScale(scatterData, yRange, plotArea, axisOpts = {}) {
   // 非有限 x/y 不参与量程（NaN 会让轴刻度全 NaN、整图静默空白）
@@ -1456,6 +1528,9 @@ function renderRadarChart(ctx) {
 }
 export {
   buildPieSlices,
+  pieGeometry,
+  pieHitTest,
+  pieSliceColor,
   monotoneTangents,
   computeFacetGrids,
   computeMatrixCells,

@@ -527,12 +527,19 @@ export function validateOptions(options) {
       warnings.push({ path: `options.${key}`, message: `是否想写「${near}」？` });
     }
   });
-  // emphasis.series 必须指向真实存在的系列（字符串名 / 合法索引）
+  // emphasis.series 必须指向真实存在的系列（字符串名 / 合法索引）。
+  // 饼族（pie / doughnut / rose）的数据在 pieData 不在 series——文档的环形图示例就是
+  // `emphasis: { series: '连续包年' }`，此前这里只认 series，把合法示例判成了非法。
   const em = options.emphasis;
   if (em && typeof em === "object") {
-    const names = Array.isArray(options.series)
-      ? options.series.map((s) => (s && s.name != null ? String(s.name) : null)).filter((n) => n !== null)
-      : [];
+    const isPieFamily = options.type === "pie" || options.type === "doughnut" || options.type === "rose";
+    const names = isPieFamily
+      ? (Array.isArray(options.pieData) ? options.pieData : [])
+          .map((d) => (d && (d.name ?? d.label) != null ? String(d.name ?? d.label) : null))
+          .filter((n) => n !== null)
+      : Array.isArray(options.series)
+        ? options.series.map((s) => (s && s.name != null ? String(s.name) : null)).filter((n) => n !== null)
+        : [];
     if (typeof em.series === "string" && !names.includes(em.series)) {
       warnings.push({
         path: "options.emphasis.series",

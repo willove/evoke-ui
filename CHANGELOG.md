@@ -2,6 +2,34 @@
 
 本库遵循 [Semantic Versioning](https://semver.org/)。
 
+## [未发布] — 2026-12-15 · charts 饼族与 3D 饼/漏斗交互修复
+
+> patch：环形图 / 饼图 / 玫瑰图与三维饼、三维漏斗的悬浮命中、颜色与强调错位修复。
+> 无 API 变更；仅修行为。
+
+### 修复
+
+- **饼族命中区不随扇区抽出移动**：悬浮扇区抽出 12px 后，指针移到被抽出的扇区上反而落空、
+  留在原位却仍命中。现在命中几何与渲染共用一份 `pieGeometry`，抽出后的扇区按抽出后的位置判，
+  并对当前悬浮项保留原位置（并集防抖），去掉旧实现向外多算的 12px 容差
+- **隐藏图例项后整盘换色**：`pieSliceColor` 按 `sourceIndex` 取色槽，隐藏某项后其余扇区
+  与图例色块保持原色，不再按下标前移重排
+- **`emphasis` 在饼族不生效**：校验器此前只认 `series`，把文档环形图示例的
+  `emphasis: { series: '连续包年' }` 判成「系列名不存在」；现按 `pieData` 名称解析，
+  渲染走同一 `focusAlpha` 通道（焦点原样、其余 22%）
+- **外置引线脱离抽出扇区**：`drawCalloutLabels` 支持每项 `cx/cy`，引线起点随扇区圆心平移
+- **3D 饼图上浮后 hover 振荡**：扇区上浮 0.055 后，指针原地在相邻扇区之间来回跳。
+  3D 面新增静态拾取几何 `pickPoints`（`projectScene` 投影成 `pickScreen`，`pickScene` 优先用它），
+  上浮只做视觉、拾取锁定原位置
+- **3D 饼图图例隐藏项消失**：`computeLegendItems` 对 `pie3d` 保留全量项（hidden 标记半透明可点回）
+- **3D 漏斗悬浮上浮是死代码**：`lift` 变量定义了但未用。现在悬浮该层沿 z 上浮 0.04，
+  同样用 `pickPoints` 锁定命中区
+
+### 测试
+
+- 新增 `test/pie-interaction.test.js`（16 项）：抽出后命中、原位防抖、隐藏换色、emphasis 校验与渲染、
+  引线随动、3D 静态拾取、3D 网格扫描无振荡、漏斗上浮、3D 图例保留隐藏项
+
 ## [charts 2.0.0 / business-ui 2.0.0 / ui 1.1.1] — 2026-12-15
 
 > **major（charts、business-ui）**：这套外观早期的内部代号「NG」（next-gen）从代码、契约与文档里

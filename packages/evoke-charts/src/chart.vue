@@ -92,7 +92,6 @@ import {
   getLegendBounds,
   getPadding,
   resolveTickExtendedRange,
-  buildPieSlices,
   computeBins,
   squarifyTreemap,
   getHeatmapCategories,
@@ -105,8 +104,7 @@ import {
   computeSunburstGeometry,
   sunburstValue,
   funnelStepColor,
-  computePieMaxRadius,
-  doughnutInnerRadius,
+  pieHitTest,
   getToolboxBounds,
   createSvgRecorder,
   isMissingValue,
@@ -283,7 +281,12 @@ const focusSeries = ref(null);
 const emphasisSeriesName = computed(() => {
   const em = props.options.emphasis;
   if (!em || em.series === undefined || em.dimOthers === false) return null;
+  const isPieFamily = ["pie", "doughnut", "rose"].includes(props.options.type);
   if (typeof em.series === "number") {
+    if (isPieFamily) {
+      const d = (props.options.pieData || [])[em.series];
+      return d ? (d.name ?? d.label ?? null) : null;
+    }
     return props.options.series?.[em.series]?.name ?? null;
   }
   return em.series || null;
@@ -1016,42 +1019,20 @@ function getHoveredData(x, y) {
   const isDark = document.documentElement.classList.contains("dark");
   const theme = getTheme(isDark, options.theme, options.palette);
   if (isPieLike) {
-    const slices = buildPieSlices(options, hiddenSeries.value);
-    if (slices.length === 0) return null;
-    const centerX = plotArea.x + plotArea.width / 2;
-    const centerY = plotArea.y + plotArea.height / 2;
-    const baseRadius = computePieMaxRadius(slices, options, plotArea);
-    const dx = canvasX - centerX;
-    const dy = canvasY - centerY;
-    const distance = Math.sqrt(dx * dx + dy * dy);
-    const innerRadius = options.type === "doughnut" ? doughnutInnerRadius(baseRadius, options) : 0;
-    let angle = Math.atan2(dy, dx) + Math.PI / 2;
-    if (angle < 0) angle += Math.PI * 2;
-    const total = slices.reduce((sum, d) => sum + d.value, 0);
-    let currentAngle = 0;
-    const maxVal = maxOf(slices.map((d) => d.value));
-    for (let i = 0; i < slices.length; i++) {
-      const sliceAngle = slices[i].value / total * Math.PI * 2;
-      if (angle >= currentAngle && angle < currentAngle + sliceAngle) {
-        const sectorRadius = options.type === "rose" ? baseRadius * Math.sqrt(slices[i].value / maxVal) + 12 : baseRadius + 12;
-        if (distance > sectorRadius || distance < innerRadius) return null;
-        const slice = slices[i];
-        const color = slice.color || theme.colors[i % theme.colors.length];
-        return {
-          index: i,
-          params: {
-            seriesName: slice.label,
-            name: slice.label,
-            value: slice.value,
-            color,
-            dataIndex: slice.sourceIndex,
-            seriesIndex: 0
-          }
-        };
+    const hit = pieHitTest(plotArea, options, theme, hiddenSeries.value, canvasX, canvasY, hoverIndex, hoverAnimProgress);
+    if (!hit) return null;
+    const slice = hit.slice.data;
+    return {
+      index: hit.index,
+      params: {
+        seriesName: slice.label,
+        name: slice.label,
+        value: slice.value,
+        color: hit.slice.color,
+        dataIndex: slice.sourceIndex,
+        seriesIndex: 0
       }
-      currentAngle += sliceAngle;
-    }
-    return null;
+    };
   }
   if (options.type === "funnel") {
     const allFunnel = (options.funnelData || []).filter((d) => !hiddenSeries.value.has(d.label || ""));

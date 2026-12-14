@@ -6,7 +6,7 @@
  * 因此 computeLegendLayout 在建景之前调用，绘制在 drawScene 之后。
  */
 import { estimateTextWidth } from './draw.js'
-import { normalizePie, normalizeSeries } from './shared.js'
+import { normalizeSeries } from './shared.js'
 import { gradientAt } from '../core/color.js'
 
 export const LEGEND_ROW_HEIGHT = 22
@@ -19,8 +19,23 @@ export function computeLegendItems(options, theme, hiddenSeries) {
   const type = options && options.type
   if (type === 'surface3d') return []
   if (type === 'pie3d') {
-    const { items } = normalizePie(options, theme, hiddenSeries)
-    return items.map((d) => ({ name: d.name, color: d.color, hidden: false }))
+    // 图例保留全量项：隐藏的扇区显示为半透明项，用户能点回来（与二维饼族、其他 3D 图型一致）。
+    // 此前直接取 normalizePie 的过滤结果，隐藏一项就把它从图例里抹掉了，没法恢复。
+    const raw = Array.isArray(options && options.pieData) ? options.pieData : []
+    const colors = Array.isArray(theme.colors) && theme.colors.length ? theme.colors : ['#888888']
+    const out = []
+    for (let i = 0; i < raw.length; i++) {
+      const d = raw[i] && typeof raw[i] === 'object' ? raw[i] : { value: raw[i] }
+      const value = Number(d.value)
+      if (!Number.isFinite(value)) continue
+      const name = d.name !== undefined && d.name !== null && String(d.name).length ? String(d.name) : `分项 ${i + 1}`
+      out.push({
+        name,
+        color: typeof d.color === 'string' && d.color ? d.color : colors[i % colors.length],
+        hidden: !!(hiddenSeries && hiddenSeries.has(name)),
+      })
+    }
+    return out
   }
   const series = normalizeSeries(options, theme, hiddenSeries)
   // 隐藏系列已被过滤，这里补回完整清单用于渲染「隐藏态」的半透明项

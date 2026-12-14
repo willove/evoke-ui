@@ -60,6 +60,12 @@ export function addFace(scene, points, options = {}) {
     kind: 'face',
     layer: options.layer || LAYER_DATA,
     points,
+    /**
+     * 拾取几何（可选）：面在图元上移动（如饼图上浮）时，拾取仍按这份静态顶点判定，
+     * 指针的位置与形状就对得上「鼠标下看到的那块」而不是「移动之后的那块」。
+     * 缺省等于 points。必须是世界坐标、顶点数 ≥3 的闭合多边形。
+     */
+    pickPoints: Array.isArray(options.pickPoints) && options.pickPoints.length >= 3 ? options.pickPoints : null,
     color: options.color || '#888888',
     alpha: options.alpha,
     stroke: options.stroke,
@@ -262,6 +268,16 @@ export function projectScene(scene, camera, viewport, options = {}) {
     }
     const depth = sumDepth / screen.length
     const out = { ...item, screen, depth }
+    if (item.pickPoints) {
+      const pickScreen = []
+      let pickOk = true
+      for (const p of item.pickPoints) {
+        const proj = projectPoint(mvp, viewport, p)
+        if (!proj.visible) { pickOk = false; break }
+        pickScreen.push([proj.x, proj.y])
+      }
+      out.pickScreen = pickOk && pickScreen.length >= 3 ? pickScreen : null
+    }
 
     if (item.kind === 'face') {
       const normal = polygonNormal(item.points)
@@ -408,7 +424,10 @@ export function pickScene(projected, x, y, options = {}) {
     let distance = Infinity
 
     if (item.kind === 'face') {
-      if (!item.screen || !pointInPolygon(item.screen, x, y)) continue
+      // 有静态拾取几何（pickScreen）的图元用它判定——图元本身被移走（悬浮上浮）时，
+      // 指针仍按它原来的位置命中，不会在「上浮后的自己」与「原位被邻扇区占掉」之间来回跳
+      const poly = item.pickScreen || item.screen
+      if (!poly || !pointInPolygon(poly, x, y)) continue
       distance = 0
     } else if (item.kind === 'line') {
       if (!item.screen || item.screen.length < 2) continue

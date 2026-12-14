@@ -81,32 +81,40 @@ export function buildFunnel3dScene(rc) {
     const ratio = maxValue > 0 ? Math.sqrt(v / maxValue) : 0.3
     const r = maxRadius * ratio
     const isHover = hoverKey === `funnel:${di}`
+    // 悬浮上浮（文档承诺「悬浮该层上浮，离开后回到原位」）：整层沿 z 抬 lift，
+    // 用拾取几何 pickPoints 锁定「未上浮」的位置——上浮只做视觉强调，不改变命中区，
+    // 否则上浮后指针原地可能被相邻层接管，层与层之间来回跳（同 3D 饼图）。
+    const liftDz = isHover ? lift : 0
     const zTop = totalHeight - di * (thickness + 0.004)
     const zBot = zTop - thickness * p
     const zMid = (zTop + zBot) / 2
     const segments = 48
+    const addLayerFace = (pts, opts) => addFace(scene, pts.map(([x, y, z]) => [x, y, z + liftDz]), liftDz > 0
+      ? { ...opts, pickPoints: pts }
+      : opts)
+    const layerMeta = {
+      key: `funnel:${di}`,
+      type: 'funnel3d',
+      seriesName: d.name || `层 ${di + 1}`,
+      seriesIndex: di,
+      dataIndex: di,
+      name: d.name || String(di + 1),
+      value: v,
+      percent: maxValue > 0 ? ((v / maxValue) * 100).toFixed(1) + '%' : '',
+      color: layerColor(di),
+    }
 
     // 上圆盘
-    addFace(scene, arcPoints(0, 0, r, segments, zMap(zTop) * p + 0.001), {
+    addLayerFace(arcPoints(0, 0, r, segments, zMap(zTop) * p + 0.001), {
       color: layerColor(di),
       cull: true,
       flat: true,
       alpha: p,
       pickable: true,
-      meta: {
-        key: `funnel:${di}`,
-        type: 'funnel3d',
-        seriesName: d.name || `层 ${di + 1}`,
-        seriesIndex: di,
-        dataIndex: di,
-        name: d.name || String(di + 1),
-        value: v,
-        percent: maxValue > 0 ? ((v / maxValue) * 100).toFixed(1) + '%' : '',
-        color: layerColor(di),
-      },
+      meta: layerMeta,
     })
-    // 下圆盘
-    addFace(scene, arcPoints(0, 0, r, segments, zMap(zBot) + 0.001).reverse(), {
+    // 下圆盘（不拾取——命中只认上圆盘与外侧壁，底面从任何视角都看不到）
+    addLayerFace(arcPoints(0, 0, r, segments, zMap(zBot) + 0.001).reverse(), {
       color: layerColor(di),
       cull: true,
       flat: true,
@@ -117,7 +125,7 @@ export function buildFunnel3dScene(rc) {
     const outer = arcPoints(0, 0, r, segments, zMap(zTop) * p + 0.001)
     const outerBot = arcPoints(0, 0, r, segments, zMap(zBot) + 0.001)
     for (let k = 0; k < segments; k++) {
-      addFace(scene, [
+      addLayerFace([
         outer[k], outer[k + 1],
         [outerBot[k + 1][0], outerBot[k + 1][1], outerBot[k + 1][2]],
         [outerBot[k][0], outerBot[k][1], outerBot[k][2]],
@@ -126,23 +134,13 @@ export function buildFunnel3dScene(rc) {
         cull: true,
         alpha: p * 0.8,
         pickable: true,
-        meta: {
-          key: `funnel:${di}`,
-          type: 'funnel3d',
-          seriesName: d.name || `层 ${di + 1}`,
-          seriesIndex: di,
-          dataIndex: di,
-          name: d.name || String(di + 1),
-          value: v,
-          percent: maxValue > 0 ? ((v / maxValue) * 100).toFixed(1) + '%' : '',
-          color: layerColor(di),
-        },
+        meta: layerMeta,
       })
     }
 
     // 层名与百分比
     if (d.name) {
-      addText(scene, [r + 0.06, 0, zMap(zMid)], d.name, {
+      addText(scene, [r + 0.06, 0, zMap(zMid) + liftDz], d.name, {
         color: theme.textColor,
         font: '11px Inter, sans-serif',
         align: 'left',
