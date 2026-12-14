@@ -147,7 +147,9 @@
 
 ## 批量选择条与上下文面板
 
-传入 `selection-count > 0` 会在主内容顶部展示批量选择条，默认提供「取消选择」按钮（触发 `clear-selection`），也可通过 `#selection-actions` 放入批量操作。提供 `#inspector` 插槽后，通过组件实例的 `openInspector()` / `closeInspector()` 控制右侧详情面板：桌面宽屏（≥ 1221px）面板停靠在右侧，工作区内容自动向左让出空间；窄屏（≤ 1220px）面板自动转为模态抽屉。
+传入 `selection-count > 0` 会在主内容顶部展示批量选择条，默认提供「取消选择」按钮（触发 `clear-selection`），也可通过 `#selection-actions` 放入批量操作。提供 `#inspector` 插槽后，通过组件实例的 `openInspector()` / `closeInspector()` 控制右侧详情面板：桌面宽屏（≥ 1221px）面板**浮在内容之上、不占内容宽度**，打开与关闭都不会让表格重排；窄屏（≤ 1220px）面板自动转为带遮罩的模态抽屉。
+
+面板只有**插槽里有内容时才显示**——把详情数据置空即等于关闭面板，不需要额外维护一个开合布尔值。换模块、换视图时调用 `closeAllPoppers()`（或 `closeAllOverlays()`）也能一并收起它。
 
 <DemoBlock>
   <div style="position: relative; transform: translateZ(0); min-height: 360px; overflow: hidden; --eb-shell-gap: 0px; --eb-header-h: 0px; --eb-content-pad: 12px; --eb-content-pad-x: 12px; --eb-inspector-w: 280px">

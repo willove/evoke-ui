@@ -113,7 +113,8 @@
  * 页头 → 挂件区 → 视图切换 → 主内容 → Inspector 的任务页骨架。
  * 只负责结构、披露与状态，不拥有业务数据；Inspector 桌面端停靠右侧，内容整体让位。
  */
-import { Comment, Fragment, Text, computed, ref, watch, useSlots } from 'vue'
+import { computed, ref, watch, useSlots } from 'vue'
+import { hasSlotContent } from '../../utils/slots'
 import EbButton from '../button/index.vue'
 import EbEmptyState from '../empty-state/index.vue'
 import EbInspector from '../inspector/index.vue'
@@ -142,37 +143,13 @@ const emit = defineEmits(['retry', 'clear-selection', 'inspector-close'])
 
 const slots = useSlots()
 
-/**
- * 插槽里是否真的有内容。
- *
- * `$slots.x` 只说明「插槽被声明过」。业务侧常写成
- *   <template v-if="cond" #widgets>…</template>
- * 条件为假时插槽仍然存在、内容为空，容器却照常渲染并吃下自己的 margin-bottom，
- * 于是页面多出一整块空白——商品与库存模块没有挂件，却留出了挂件区的间距。
- * 这里按实际 VNode 判断：注释节点、空白文本、空 Fragment 都不算内容。
- */
-function slotHasContent(slot) {
-  if (!slot) return false
-  const has = (nodes) =>
-    Array.isArray(nodes) &&
-    nodes.some((node) => {
-      if (node == null) return false
-      if (typeof node === 'string') return node.trim() !== ''
-      if (node.type === Comment) return false
-      if (node.type === Text) return String(node.children ?? '').trim() !== ''
-      if (node.type === Fragment) return has(node.children)
-      return true
-    })
-  return has(slot())
-}
-
-const hasAside = () => slotHasContent(slots.aside)
-const hasActions = () => slotHasContent(slots.actions)
-const hasWidgets = () => slotHasContent(slots.widgets)
-const hasViews = () => slotHasContent(slots.views)
-const hasViewsActions = () => slotHasContent(slots['views-actions'])
-const hasFilters = () => slotHasContent(slots.filters)
-const hasFiltersActions = () => slotHasContent(slots['filters-actions'])
+const hasAside = () => hasSlotContent(slots.aside)
+const hasActions = () => hasSlotContent(slots.actions)
+const hasWidgets = () => hasSlotContent(slots.widgets)
+const hasViews = () => hasSlotContent(slots.views)
+const hasViewsActions = () => hasSlotContent(slots['views-actions'])
+const hasFilters = () => hasSlotContent(slots.filters)
+const hasFiltersActions = () => hasSlotContent(slots['filters-actions'])
 
 const hasHeader = computed(
   () => Boolean(props.title || props.description || hasAside() || hasActions()),

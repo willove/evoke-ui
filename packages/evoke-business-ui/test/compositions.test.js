@@ -292,6 +292,8 @@ describe('EbInspector — 上下文面板', () => {
   it('Esc 只关闭最上层：存在对话框/命令面板时不关闭 Inspector', async () => {
     const wrapper = mount(EbInspector, {
       props: { modelValue: true, title: 'EB-2026-1206' },
+      // 面板要求有内容才显示（无内容的空白壳不该出现在页面上），所以这里按真实用法给内容
+      slots: { default: () => h('div', '订单详情') },
       attachTo: document.body,
     })
     await flushPromises()

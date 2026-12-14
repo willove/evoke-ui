@@ -209,7 +209,7 @@ import { REMIX_ICON_META, REMIX_ICON_VERSION } from './components/icon/remix-met
 // ─── Composables ───
 import { useDarkMode, initDarkMode } from './composables/useDarkMode'
 import { useFloating } from './composables/useFloating'
-import { closeAllPoppers, openPopperCount } from './composables/usePopperStack'
+import { closeAllOverlays, closeAllPoppers, openOverlayCount, openPopperCount } from './composables/usePopperStack'
 import { useClickOutside } from './composables/useClickOutside'
 import { useFocusTrap } from './composables/useFocusTrap'
 import { useLockScroll } from './composables/useLockScroll'
@@ -655,8 +655,11 @@ export {
   useDarkMode,
   initDarkMode,
   useFloating,
-  /* 浮层：页面/视图切换时一次性收起所有打开中的浮层；openPopperCount 供调试与测试 */
+  /* 浮起层：页面/视图切换时一次性收起所有打开中的 popper 与 inspector；
+     closeAllPoppers 与 openPopperCount 是旧名，保留为别名 */
+  closeAllOverlays,
   closeAllPoppers,
+  openOverlayCount,
   openPopperCount,
   useClickOutside,
   useFocusTrap,

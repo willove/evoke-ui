@@ -1,6 +1,6 @@
 <template>
   <button
-    v-show="modelValue"
+    v-show="isVisible()"
     class="eb-inspector__backdrop"
     type="button"
     aria-label="关闭详情"
@@ -8,7 +8,7 @@
   />
   <Transition name="eb-inspector">
     <aside
-      v-show="modelValue"
+      v-show="isVisible()"
       ref="rootRef"
       class="eb-inspector"
       :class="{ 'is-docked': docked }"
@@ -46,13 +46,15 @@
 
 <script setup>
 /**
- * EbInspector — NG 上下文面板
- * 桌面端可停靠在 NG 应用壳右侧（docked，不挤动主内容）或随文档流同屏；
+ * EbInspector — 上下文面板（EbDataWorkspace 的 #inspector 插槽）
+ * 桌面端可固定在应用壳右缘（docked，浮起、不挤动主内容）或随文档流同屏；
  * 窄屏一律转为模态抽屉。移动端圈禁焦点，Esc 统一关闭。
  */
-import { nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { nextTick, onBeforeUnmount, onMounted, ref, useSlots, watch } from 'vue'
 import EbIcon from '../icon/index.vue'
 import { useFocusTrap } from '../../composables/useFocusTrap'
+import { registerOpenPopper } from '../../composables/usePopperStack'
+import { hasSlotContent } from '../../utils/slots'
 
 const props = defineProps({
   modelValue: { type: Boolean, default: false },
@@ -67,6 +69,23 @@ const props = defineProps({
 })
 
 const emit = defineEmits(['update:modelValue', 'close'])
+
+const slots = useSlots()
+
+/**
+ * 面板是否真的该显示。
+ *
+ * 两个条件缺一不可：
+ *  - modelValue：业务明确要求打开
+ *  - 插槽有实际内容
+ *
+ * 面板是一块固定的白色卡片（桌面 fixed 浮在内容上），没有内容时它只剩一个
+ * 360px 宽的空白壳。切页时业务若只清了数据（inspected = null）、没关开合状态，
+ * 页面上就会留下一块白——这正是「切换新页面后浮层变白」的形态。
+ */
+function isVisible() {
+  return props.modelValue && hasSlotContent(slots.default)
+}
 
 const rootRef = ref(null)
 const closeRef = ref(null)
@@ -98,9 +117,20 @@ function close() {
   emit('close')
 }
 
+/** 登记到统一浮起层栈的注销函数（显示时挂上，隐藏/卸载时摘掉） */
+let unregisterFromStack = null
+
 watch(
-  () => props.modelValue,
+  isVisible,
   async (open) => {
+    // 与 popper 同一条栈：页面/视图切换时 closeAllPoppers() 一次收起，
+    // 不必依赖业务方同时记得清理「数据」和「开合」两个状态
+    if (open) {
+      if (!unregisterFromStack) unregisterFromStack = registerOpenPopper(close)
+    } else if (unregisterFromStack) {
+      unregisterFromStack()
+      unregisterFromStack = null
+    }
     if (typeof document === 'undefined') return
     if (open) {
       previouslyFocused = document.activeElement
@@ -139,6 +169,10 @@ onBeforeUnmount(() => {
   if (typeof document !== 'undefined') document.removeEventListener('keydown', onKeydown)
   mediaQuery?.removeEventListener?.('change', syncMobile)
   if (usingTrap.value) deactivate()
+  if (unregisterFromStack) {
+    unregisterFromStack()
+    unregisterFromStack = null
+  }
 })
 </script>
 

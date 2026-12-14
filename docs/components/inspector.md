@@ -2,11 +2,11 @@
 
 用于在列表、看板或工作台一侧就地展示当前选中项的详情与处理动作，不打断左侧上下文。
 
-与全局模态的 [Drawer](/components/drawer) 不同，`Inspector` 在宽屏下支持两种非阻塞形态：默认作为右侧流内吸顶面板并排展示，开启 `docked` 后作为右侧停靠面板贴边浮出；视口宽度 ≤ 1220px 时两种形态都会自动转为带遮罩的模态抽屉，并自动接管焦点圈禁与 `Esc` 关闭。
+与全局模态的 [Drawer](/components/drawer) 不同，`Inspector` 在宽屏下支持两种非阻塞形态：默认固定在应用壳右缘、浮在内容之上（`docked`），传 `:docked="false"` 则作为右侧流内吸顶面板并排展示；视口宽度 ≤ 1220px 时两种形态都会自动转为带遮罩的模态抽屉，并自动接管焦点圈禁与 `Esc` 关闭。
 
 ## 流内并排面板
 
-默认（不设 `docked`）以 `position: sticky` 参与文档流布局，放进两栏网格或 Flex 容器的右侧即可。点击左侧任意条目切换内容，按 `Esc` 或点击关闭按钮收起，关闭后焦点自动回到触发按钮。
+`:docked="false"` 时以 `position: sticky` 参与文档流布局，放进两栏网格或 Flex 容器的右侧即可。点击左侧任意条目切换内容，按 `Esc` 或点击关闭按钮收起，关闭后焦点自动回到触发按钮。
 
 <DemoBlock>
   <div style="display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 16px; align-items: start">
@@ -24,6 +24,7 @@
     </div>
     <eb-inspector
       v-model="inlineOpen"
+      :docked="false"
       :title="inlineActive?.customer || ''"
       :subtitle="inlineActive?.id || ''"
       style="width: 300px"
@@ -44,7 +45,7 @@
 
 ## 右侧停靠与自定义头部
 
-开启 `docked` 后，在宽屏（≥ 1221px）下以 `position: fixed` 停靠在应用壳右侧，高度跟随顶栏与内容区内边距自动对齐（宽度默认 360px，由 `--eb-inspector-w` 控制）。搭配 [DataWorkspace](/components/data-workspace) 使用时，主内容会自动向左让位；独立使用时也可像下方示例一样放在含定位上下文的舞台中。需要带状态标签或图标的标题行，可用 `#header` 插槽整体替换。
+`docked`（默认）在宽屏（≥ 1221px）下以 `position: fixed` 固定在应用壳右缘，高度跟随顶栏与内容区内边距自动对齐（宽度默认 360px，由 `--eb-inspector-w` 控制），**浮在内容之上、不占内容宽度**，开关都不会让主内容重排。需要带状态标签或图标的标题行，可用 `#header` 插槽整体替换。
 
 <DemoBlock>
   <div style="position: relative; transform: translateZ(0); min-height: 320px; padding: 16px; overflow: hidden; background: var(--eb-surface-subtle); border-radius: 8px; --eb-shell-gap: 0px; --eb-header-h: 0px; --eb-content-pad: 12px; --eb-content-pad-x: 12px; --eb-inspector-w: 300px">
@@ -78,6 +79,22 @@
   </div>
 </DemoBlock>
 
+## 显示条件与页面切换
+
+面板要求**两个条件同时成立**才显示：`model-value` 为真，且默认插槽里有实际内容（注释、空白文本、空 `v-if` 分支都不算）。
+
+这条是为了消灭「切换页面后留下一块白」：面板是一张固定的白色卡片，业务切页时很容易只清了数据（`detail = null`）而忘了把 `model-value` 置回 `false`，结果页面上多出一个 360px 宽的空壳。现在数据没了就等于面板不在了，两个状态不必手工保持同步。
+
+```js
+// 换模块 / 换视图时，一次收起所有浮起层（含本面板）
+import { closeAllPoppers } from '@wil-works/evoke-business-ui'
+function switchModule(mod) {
+  closeAllPoppers()
+  activeModule.value = mod
+  detail.value = null
+}
+```
+
 ## 键盘与无障碍说明
 
 - **Esc 防误关**：按下 `Esc` 时，如果页面上已经打开了更上层的对话框或命令面板（`.eb-overlay` / `.eb-command-palette`），`Inspector` 不会抢先关闭，把 `Esc` 留给上层浮层处理。
@@ -89,7 +106,7 @@
   { name: 'model-value', desc: '是否展开面板（支持 v-model）', type: 'boolean', default: 'false' },
   { name: 'title', desc: '头部主标题（传入 #header 插槽时被替换）', type: 'string', default: '空字符串' },
   { name: 'subtitle', desc: '头部主标题下方的副标题', type: 'string', default: '空字符串' },
-  { name: 'docked', desc: '宽屏（≥ 1221px）下停靠在右侧作为浮层，不占用文档流宽度', type: 'boolean', default: 'false' },
+  { name: 'docked', desc: '宽屏（≥ 1221px）下固定在应用壳右缘、浮在内容之上，不占用文档流宽度；传 false 得到一个随文档流的 sticky 列（会占位）', type: 'boolean', default: 'true' },
 ]" />
 
 <ApiTable title="Inspector Slots" :rows="[

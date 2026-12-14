@@ -203,12 +203,12 @@ setStacked(!isStacked()) // 全局：写入或移除 html[data-eb-stack="on"]
 
 叠纸只是一种外观。要一摞能翻、能抽的卡片，用 `EbStack`：顶卡可以点击，也可以用 `Tab` 聚焦后按 `Enter` 换下一张，支持悬停揭开与逐张移除。
 
-## 浮层与页面切换
+## 浮起层与页面切换
 
-下拉、选择器、Popover、Tooltip 等浮层统一 `Teleport` 到 `body`，因此不受页面容器的 `v-show` / `keep-alive` 约束。换页面、换模块、换视图这类「页面语义变化」发生时，调用 `closeAllPoppers()` 一次性收起所有打开中的浮层：
+下拉、选择器、Popover、Tooltip 等浮层统一 `Teleport` 到 `body`，`EbInspector` 则是固定在应用壳右缘的详情面板。两者都不受页面容器的 `v-show` / `keep-alive` 约束，所以换页面、换模块、换视图这类「页面语义变化」发生时，调用 `closeAllPoppers()` 一次性收起所有打开中的浮起层：
 
 ```js
-import { closeAllPoppers } from '@wil-works/evoke-business-ui'
+import { closeAllPoppers, closeAllOverlays } from '@wil-works/evoke-business-ui'
 
 router.afterEach(() => closeAllPoppers())          // 路由切换
 function switchModule(mod) {
@@ -217,9 +217,11 @@ function switchModule(mod) {
 }
 ```
 
-用 `watch` 监听切换源时保持默认 `flush: 'pre'`——它早于 `v-if` 的卸载执行，浮层不会与卸载同帧竞争，也就不会在 `body` 上留下白色空壳。`openPopperCount()` 返回当前打开中的浮层数量，供调试与断言。
+`closeAllOverlays` 是同一个函数的正式名（收的不只是 popper），`closeAllPoppers` 保留为别名。用 `watch` 监听切换源时保持默认 `flush: 'pre'`——它早于 `v-if` 的卸载执行，浮层不会与卸载同帧竞争，也就不会在 `body` 上留下白色空壳。`openPopperCount()` 返回当前打开中的层数，供调试与断言。
 
-单个浮层无需手动登记：`EbPopper` 打开时自动入栈、关闭或卸载时自动出栈；卸载还会同步摘除自身节点，避免过渡动画被打断时残留空容器。
+单个浮起层无需手动登记：`EbPopper` 与 `EbInspector` 显示时自动入栈、隐藏或卸载时自动出栈；`EbPopper` 卸载还会同步摘除自身节点，避免过渡动画被打断时残留空容器。
+
+`EbInspector` 另有一条独立保护：**插槽没有实际内容时不显示**。详情面板是一块固定的白卡片，业务切页时若只清了数据（`inspected = null`）而没关开合状态，它会留下一块 360px 宽的空白壳——这条让「数据没了」直接等价于「面板不在了」，两个状态不必手工保持同步。
 
 ## 运行环境
 
