@@ -2,6 +2,22 @@
 
 本库遵循 [Semantic Versioning](https://semver.org/)。
 
+## [business-ui 1.3.1] — 2026-12-14
+
+> patch：修 1.3.0 的打包遗漏。`selection.json` 进了包，但 `exports` 没登记，按包路径导入时
+> `MODULE_NOT_FOUND`——文件躺在 `node_modules` 里却读不到。
+
+### 修复
+
+- `exports` 补 `./contracts/selection.json` 与 `./contracts/skeletons/*`。`./*` 兜底指向 `./dist/*`，
+  未显式登记的契约文件会被解析成不存在的 `dist/contracts/xxx.mjs`
+- 新增 `test/contracts-exports.test.js` 15 项：`files` 决定进不进包、`exports` 决定进包后能不能解析，
+  **两件事都要成立**。用 Node 包自引用逐个解析 `contracts/*.json` 与 `contracts/recipes/*.json`，
+  并反向断言 exports 里登记的路径真实存在。已验证「移除登记即报错」，不是只写不跑
+
+这是同类问题第二次：1.2.0 是 `files` 写错（还写着已删除的 `ng`，契约一个都没进包），1.3.0 是
+`exports` 漏登记。「文件在包里」不等于「消费方读得到」，现在有了守卫。
+
 ## [business-ui 1.3.0] — 2026-12-14
 
 > minor：新增契约、选型表与三项 API，另有几处默认值调整（操作列宽度、空槽占位），**无破坏性变更**——
