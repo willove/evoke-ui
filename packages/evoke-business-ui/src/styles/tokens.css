@@ -27,15 +27,17 @@
      五级（按「线画在什么底上」选档，不是按十六进制深浅排）：
      border      行线：白底上的表格行、列表行、卡片内分隔（只做提示，白底约 1.08:1）
      container   容器外框：让「这是一块」成立（白底约 1.15:1）
-     on-fill     有底色表面上的线：表头、Descriptions 的 label 列、选中行（对 surface-subtle 约 1.19:1）
-                 ——这一档的存在原因：底本身是 #f4f5f7，行线 #f6f6f9 比它还浅，线等于没画
+     on-fill     有底色表面上的线：表头、Descriptions 的 label 列、选中行（对 surface-subtle 约 1.10:1）
+                 ——这一档的存在原因：底本身是 #f4f5f7，行线 #f6f6f9 比它还浅，线等于没画。
+                 强度只取「看得出这里分了一格」：与行线在白底上的步子（1.08）大致同档，
+                 再深就从分隔线变成重线，反而抢内容
      strong      控件描边：输入框、按钮、可选控件（白底约 1.21:1）
      hover       控件悬停描边（白底约 1.44:1）
      内容靠表面色差、留白和字重分层；表格的行线压到几乎不可见，靠行高与对齐分行，
      外框才承担「这是一块」的提示。 */
   --eb-border: #f6f6f9;
   --eb-border-container: #eeeef3;
-  --eb-border-on-fill: #dfe2ea;
+  --eb-border-on-fill: #e8ebf1;
   --eb-border-strong: #e4e4e9;
   --eb-border-hover: #d2d5df;
 
@@ -309,7 +311,7 @@ html.dark {
 
   --eb-border: #262629;
   --eb-border-container: #2d2d32;
-  --eb-border-on-fill: #36363d;
+  --eb-border-on-fill: #303036;
   --eb-border-strong: #33333a;
   --eb-border-hover: #38383f;
 

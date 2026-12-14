@@ -682,7 +682,11 @@ describe('设计契约 — 对旧组件的 NG 映射', () => {
       const fill = hex(item.fill)
       expect(line, `${item.theme}的线不是十六进制色值：${item.line}`).not.toBeNull()
       expect(fill, `${item.theme}的底色不是十六进制色值：${item.fill}`).not.toBeNull()
-      expect(contrast(line, fill), `${item.theme}格子线与 label 底色的对比度`).toBeGreaterThan(1.15)
+      // 区间而不是下限：要比底色深（1.05 起才看得出分格），但不能重（1.15 往上就从
+      // 分隔线变成重线，抢内容）。行线在白底上的步子约 1.08，这是同一档的强度
+      const ratio = contrast(line, fill)
+      expect(ratio, `${item.theme}label 列线与底色的对比度 ${ratio.toFixed(3)}`).toBeGreaterThan(1.05)
+      expect(ratio, `${item.theme}label 列线与底色的对比度 ${ratio.toFixed(3)}`).toBeLessThan(1.15)
     }
   })
 
@@ -848,12 +852,12 @@ describe('设计契约 — 对旧组件的 NG 映射', () => {
     const dark = tokens.find((rule) => rule.selectors.includes('html.dark') && /--eb-border/.test(rule.body))?.body ?? ''
     expect(light).toMatch(/--eb-border:\s*#f6f6f9/)
     expect(light).toMatch(/--eb-border-container:\s*#eeeef3/)
-    expect(light).toMatch(/--eb-border-on-fill:\s*#dfe2ea/)
+    expect(light).toMatch(/--eb-border-on-fill:\s*#e8ebf1/)
     expect(light).toMatch(/--eb-border-strong:\s*#e4e4e9/)
     expect(light).toMatch(/--eb-border-hover:\s*#d2d5df/)
     expect(dark).toMatch(/--eb-border:\s*#262629/)
     expect(dark).toMatch(/--eb-border-container:\s*#2d2d32/)
-    expect(dark).toMatch(/--eb-border-on-fill:\s*#36363d/)
+    expect(dark).toMatch(/--eb-border-on-fill:\s*#303036/)
     expect(dark).toMatch(/--eb-border-strong:\s*#33333a/)
     expect(dark).toMatch(/--eb-border-hover:\s*#38383f/)
     // 相邻两档要拉得开，否则「外框比行线沉一点」看不出来，悬停也没有反馈。
@@ -864,9 +868,9 @@ describe('设计契约 — 对旧组件的 NG 映射', () => {
     expect(luma('#e4e4e9')).toBeGreaterThan(luma('#d2d5df'))
     // 暗色是反过来的：数值越大越显眼
     expect(luma('#262629')).toBeLessThan(luma('#2d2d32'))
-    expect(luma('#2d2d32')).toBeLessThan(luma('#33333a'))
-    expect(luma('#33333a')).toBeLessThan(luma('#36363d'))
-    expect(luma('#36363d')).toBeLessThan(luma('#38383f'))
+    expect(luma('#2d2d32')).toBeLessThan(luma('#303036'))
+    expect(luma('#303036')).toBeLessThan(luma('#33333a'))
+    expect(luma('#33333a')).toBeLessThan(luma('#38383f'))
 
     const base = rules(read('styles/appearance.css'))
     const bodyOf = (selector) => base.find((rule) => rule.selectors.includes(selector))?.body
