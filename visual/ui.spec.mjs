@@ -1,10 +1,18 @@
 import { expect, test } from '@playwright/test'
+import { freezeClock } from './helpers.mjs'
 
 /**
  * ui 站视觉基线 — 精选稳定页面
  * 原则：不选运行中含强随机/时钟驱动内容的页面；首批评选首页 + 代表性组件页 + 一个整页案例。
  * 新增页面时先肉眼跑 pnpm visual:update，再连跑两遍确认零差异后提交基线。
  */
+
+/**
+ * 冻结时钟的页面：轮播页的 :autoplay="4000" 是 JS 定时器，animations:'disabled' 管不到。
+ * 页加载到截图的耗时取决于远程 unsplash 图何时到齐，同一份代码能截到第 1 张或第 3 张——
+ * 计时竞态，不是回归。冻住时钟后固定第 1 帧。（见 helpers.freezeClock 的取舍说明）
+ */
+const FROZEN_CLOCK = new Set(['components-carousel'])
 const PAGES = [
   ['home', '/'],
   ['components-ai-prompt-box', '/components/ai-prompt-box'],
@@ -89,6 +97,7 @@ for (const [name, path] of PAGES) {
     if (OLD_MODE) {
       await page.addInitScript(() => document.documentElement.classList.add('ev-old-theme'))
     }
+    if (FROZEN_CLOCK.has(name)) await freezeClock(page)
     await page.goto(path, { waitUntil: 'networkidle' })
     await page.evaluate(() => document.fonts.ready)
     // 懒加载图片不参与 networkidle，等全部落定（onerror 也放行，避免坏图挂死）
@@ -117,6 +126,7 @@ for (const [name, path] of PAGES) {
     await page.addInitScript(() => {
       try { localStorage.setItem('ev-theme', 'dark') } catch {}
     })
+    if (FROZEN_CLOCK.has(name)) await freezeClock(page)
     await page.goto(path, { waitUntil: 'networkidle' })
     await page.evaluate(() => document.fonts.ready)
     await page.evaluate(async () => {
