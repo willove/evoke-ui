@@ -346,7 +346,8 @@
                   <strong>{{ ex.title }}</strong>
                   <span>{{ ex.meta }}</span>
                 </div>
-                <span class="ng-bento__ex-badge" :class="{ 'is-ng': ex.ng }">{{ ex.ng ? 'NG' : '经典' }}</span>
+                <!-- 三张卡都是当前外观的可交互示例，不再有「NG / 经典」之分：徽标只说明性质 -->
+                <span class="ng-bento__ex-badge is-live">可交互</span>
               </a>
             </div>
             <div class="ng-bento__foot">
@@ -555,9 +556,9 @@ const chartOptions = {
 
 /* ── Bento 示例清单 ── */
 const featuredExamples = [
-  { title: '订单审批', meta: '工作区、看板与侧边详情', path: '/examples/live/approval', ng: true },
-  { title: '运营中台', meta: '指标挂件、图表与多模块菜单', path: '/examples/live/dashboard', ng: true },
-  { title: '会员资产台账', meta: '筛选、表格批量操作与导入导出', path: '/examples/live/crud-list', ng: true },
+  { title: '订单审批', meta: '工作区、看板与侧边详情', path: '/examples/live/approval' },
+  { title: '运营中台', meta: '指标挂件、图表与多模块菜单', path: '/examples/live/dashboard' },
+  { title: '会员资产台账', meta: '筛选、表格批量操作与导入导出', path: '/examples/live/crud-list' },
 ]
 
 /* ── 30 秒接入代码台 ── */

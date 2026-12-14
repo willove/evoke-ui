@@ -1611,7 +1611,7 @@ html:root.dark .ng-stage__avatar.is-slate.eb-avatar {
   flex-shrink: 0;
 }
 
-.ng-bento__ex-badge.is-ng {
+.ng-bento__ex-badge.is-live {
   background: var(--bd-primary-bg);
   color: var(--bd-primary);
 }
