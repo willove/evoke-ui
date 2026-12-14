@@ -298,6 +298,51 @@ function pushFinding(findings, rule, severity, file, source, index, message, hin
 
 const CARD_TAGS = ['eb-widget', 'eb-board-card']
 
+/**
+ * 收集「把内距明确归零」的类名，以及类名自带通栏语义的（flush / no-padding / bare）。
+ * 只认 padding 简写全零——`padding: 0 var(--x)` 这类水平仍有内距，不算。
+ * 返回 name → 类名在 style 文本里的偏移，用于把告警指到声明处。
+ */
+function collectZeroPaddingClasses(styleText) {
+  const found = new Map()
+  for (const block of styleText.matchAll(/([^{}]+)\{([^}]*)\}/g)) {
+    const selectors = block[1]
+    const body = block[2]
+    const zeroPadding = /(?:^|;)\s*padding\s*:\s*0(?:\s*!important)?\s*(?:;|$)/.test(body)
+    const named = /\.([\w-]*(?:flush|no-padding|--bare)[\w-]*)/.test(selectors)
+    if (!zeroPadding && !named) continue
+    for (const cls of selectors.matchAll(/\.([\w-]+)/g)) {
+      if (found.has(cls[1])) continue
+      found.set(cls[1], block.index + selectors.indexOf(cls[0]))
+    }
+  }
+  return found
+}
+
+/** 从开标签之后找到同名闭合标签的位置（按嵌套计数，自闭合不计层） */
+function findClosingTag(template, from, tag) {
+  const openRe = new RegExp(`<${tag}\\b[^>]*>`, 'g')
+  const closeRe = new RegExp(`</${tag}\\s*>`, 'g')
+  let depth = 1
+  let index = from
+  while (index < template.length) {
+    openRe.lastIndex = index
+    closeRe.lastIndex = index
+    const open = openRe.exec(template)
+    const close = closeRe.exec(template)
+    if (!close) return -1
+    if (open && open.index < close.index) {
+      if (!open[0].endsWith('/>')) depth += 1
+      index = open.index + open[0].length
+      continue
+    }
+    depth -= 1
+    if (depth === 0) return close.index
+    index = close.index + close[0].length
+  }
+  return -1
+}
+
 function toKebab(name) {
   return name.replace(/([a-z0-9])([A-Z])/g, '$1-$2').toLowerCase()
 }
@@ -348,6 +393,37 @@ function checkStructure({ file, source, template, templateOffset, styleText, sty
       `网格固定重复 ${match[1]} 列`,
       '确认不是等大卡片阵列；多条记录优先 EbDataTable 或 EbBoard',
     )
+  }
+
+  /* 通栏容器里的表格：容器把内距归零后，表格首列只剩单元格自带的
+     --eb-cell-pad-x(8px)，会贴着容器壁，与容器标题的 20px 差出一截。
+     框架已为 EbSectionCard padding=false 与 workspace 主体自动补
+     --eb-table-edge-pad；页面自写的 flush 面板不在其中，这里点名。 */
+  const flushClasses = collectZeroPaddingClasses(styleText)
+  for (const [name, styleIndex] of flushClasses) {
+    const openRe = new RegExp(`<([a-z][\\w-]*)\\b[^>]*\\bclass="[^"]*(?<![\\w-])${name}(?![\\w-])[^"]*"[^>]*>`, 'g')
+    for (const open of template.matchAll(openRe)) {
+      const tag = open[1]
+      // 框架容器自带边缘内距，不算问题
+      if (tag === 'eb-section-card') continue
+      if (/eb-section-card__body/.test(open[0])) continue
+      const openEnd = open.index + open[0].length
+      if (open[0].endsWith('/>')) continue
+      const closeIndex = findClosingTag(template, openEnd, tag)
+      if (closeIndex < 0) continue
+      const inner = template.slice(openEnd, closeIndex)
+      if (!/<(?:eb-data-table|eb-table)\b/.test(inner)) continue
+      pushFinding(
+        findings,
+        'flush-table',
+        'warning',
+        file,
+        source,
+        styleOffset + styleIndex,
+        `通栏容器 .${name} 内含表格，表格首列只余 8px 内距，会贴着容器壁`,
+        '容器改用 EbSectionCard 的 padding=false（自动补 --eb-table-edge-pad），或给表格首末列补该令牌',
+      )
+    }
   }
 
   const nested = findNestedCard(template)

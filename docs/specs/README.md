@@ -101,7 +101,7 @@ pnpm spec:docs       # 生成 docs/specs/generated
 pnpm spec:verify     # 契约 + 文档漂移 + 页面规则
 ```
 
-检查器当前覆盖 22 条规则：未登记组件、**页面未声明配方或配方必需组件缺失**、**整页零 Eb 组件**、**卡片套卡片**、三列以上固定网格、**原生 `input` / `select` / `textarea`**、`:deep` 私有 DOM、`!important`、`transition: all`、硬编码颜色与**模板内联颜色**、**渐变**、页面私有像素宽度、**刻度外像素值（间距、字号、圆角、尺寸，允许集由 `scale.json` 从令牌展开）**、图标按钮可访问名称、`v-html`、DataWorkspace 状态遗漏/缺 `@retry`、原生 `<table>`、表单过密、主按钮数量、调试输出。几何微调可写 `/* scale-audit: 理由 */`，降级为 warning 并保留理由；完整表格见 `packages/evoke-business-ui/contracts/README.md`。
+检查器当前覆盖 24 条规则：未登记组件、**页面未声明配方或配方必需组件缺失**、**整页零 Eb 组件**、**卡片套卡片**、三列以上固定网格、**页面自写的通栏容器里放表格**、**页面直接使用 EbAlert**、**原生 `input` / `select` / `textarea`**、`:deep` 私有 DOM、`!important`、`transition: all`、硬编码颜色与**模板内联颜色**、**渐变**、页面私有像素宽度、**刻度外像素值（间距、字号、圆角、尺寸，允许集由 `scale.json` 从令牌展开）**、图标按钮可访问名称、`v-html`、DataWorkspace 状态遗漏/缺 `@retry`、原生 `<table>`、表单过密、主按钮数量、调试输出。几何微调可写 `/* scale-audit: 理由 */`，降级为 warning 并保留理由；完整表格见 `packages/evoke-business-ui/contracts/README.md`。
 
 ### 验证
 
