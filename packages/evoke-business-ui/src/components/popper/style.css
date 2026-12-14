@@ -128,7 +128,11 @@
 
 .eb-popper-mask-enter-active,
 .eb-popper-mask-leave-active {
-  transition: opacity var(--eb-duration-fast) var(--eb-ease-out);
+  transition: opacity var(--eb-motion-duration-fast) var(--eb-motion-ease-out);
+}
+
+.eb-popper-mask-leave-active {
+  transition-timing-function: var(--eb-motion-ease-in);
 }
 
 .eb-popper-mask-enter-from,
@@ -137,11 +141,12 @@
 }
 
 /* 过渡 */
+/* 小浮层用快档：鼠标一移开就该走，等 0.24s 会被当成卡住 */
 .eb-popper-fade-enter-active,
 .eb-popper-fade-leave-active {
   transition:
-    opacity var(--eb-duration-fast) var(--eb-ease-out),
-    transform var(--eb-duration-fast) var(--eb-ease-out);
+    opacity var(--eb-motion-duration-fast) var(--eb-motion-ease-out),
+    transform var(--eb-motion-duration-fast) var(--eb-motion-ease-out);
 }
 .eb-popper-fade-enter-from,
 .eb-popper-fade-leave-to {

@@ -272,10 +272,13 @@
             </span>
           </div>
         </div>
-        <!-- 加载遮罩：盖在表体可视区，不随滚动内容移动 -->
-        <div v-if="loading" class="eb-table__loading-mask">
-          <eb-spin size="small" />
-        </div>
+        <!-- 加载遮罩：盖在表体可视区，不随滚动内容移动。
+             淡入淡出走统一预设（eb-fade）：此前 v-if 直接插拔，加载结束时整块白布瞬间消失 -->
+        <Transition name="eb-fade">
+          <div v-if="loading" class="eb-table__loading-mask eb-mask-blurred">
+            <eb-spin size="small" />
+          </div>
+        </Transition>
       </div>
     </div>
 

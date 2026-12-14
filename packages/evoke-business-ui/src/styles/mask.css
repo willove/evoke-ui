@@ -1,0 +1,21 @@
+/* ============================================
+   遮罩层 — 统一约定
+
+   任何盖在内容上的遮罩（对话框/抽屉/浮层/上下文面板/加载/图片查看器/底部选择面板）
+   都要满足两条：
+     1. 底色留出能看见背后的余量（半透明，不是一块实心布）；
+     2. 支持高斯模糊，强度取 --eb-mask-blur（默认 2px），可被实例用同名变量覆盖。
+
+   模糊统一走 .eb-mask-blurred：组件保留自己的底色变量，只在类名上挂这一个。
+   z 序、点击关闭、滚动锁仍由各组件负责——这里只解决「看起来是一层玻璃」。
+   ============================================ */
+
+@supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .eb-mask-blurred {
+    -webkit-backdrop-filter: blur(var(--eb-mask-blur, 2px));
+    backdrop-filter: blur(var(--eb-mask-blur, 2px));
+  }
+}
+
+/* Tour 的遮罩是用超大 box-shadow 在提示区外「挖洞」实现的（见 components/tour），
+   模糊会把被高亮的目标也一起糊掉，所以它不挂 .eb-mask-blurred，保持纯色外扩。 */

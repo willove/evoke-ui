@@ -156,15 +156,15 @@
 
 /* ─── 过渡 ─── */
 .eb-cp-enter-active {
-  transition: opacity var(--eb-duration-base) var(--eb-ease-out);
+  transition: opacity var(--eb-motion-duration) var(--eb-motion-ease-out);
 }
 .eb-cp-enter-active .eb-command-palette__panel {
   transition:
-    transform var(--eb-duration-slow) var(--eb-ease-out-back),
-    opacity var(--eb-duration-base) var(--eb-ease-out);
+    transform var(--eb-motion-duration) var(--eb-motion-ease-out),
+    opacity var(--eb-motion-duration) var(--eb-motion-ease-out);
 }
 .eb-cp-leave-active {
-  transition: opacity var(--eb-duration-fast) var(--eb-ease-out);
+  transition: opacity var(--eb-motion-duration-out) var(--eb-motion-ease-in);
 }
 .eb-cp-enter-from,
 .eb-cp-leave-to {

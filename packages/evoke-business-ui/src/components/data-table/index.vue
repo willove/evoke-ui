@@ -74,9 +74,11 @@
         </eb-table-column>
         <template v-if="$slots.empty" #empty><slot name="empty" /></template>
       </eb-table>
-      <div v-if="loading" class="eb-data-table__loading-mask" aria-label="加载中">
-        <eb-spin size="default" />
-      </div>
+      <Transition name="eb-fade">
+        <div v-if="loading" class="eb-data-table__loading-mask eb-mask-blurred" aria-label="加载中">
+          <eb-spin size="default" />
+        </div>
+      </Transition>
     </div>
 
     <!-- 分页 -->

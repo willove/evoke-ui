@@ -40,7 +40,12 @@
 
 .eb-inspector-mask-enter-active,
 .eb-inspector-mask-leave-active {
-  transition: opacity var(--eb-duration-base) var(--eb-ease-out);
+  transition: opacity var(--eb-motion-duration) var(--eb-motion-ease-out);
+}
+
+.eb-inspector-mask-leave-active {
+  transition-duration: var(--eb-motion-duration-out);
+  transition-timing-function: var(--eb-motion-ease-in);
 }
 
 .eb-inspector-mask-enter-from,
@@ -125,20 +130,20 @@
   border-top: 1px solid var(--eb-border);
 }
 
-/* 入场/出场与抽屉同一套：从右缘整块滑入（不是位移 16px 的淡入），
-   enter 0.32s 减速曲线收尾、leave 0.22s 加速收回；遮罩单独淡入淡出，两者不同步才不会像同一块板子 */
+/* 入场/出场与抽屉同一套（时长曲线取 --eb-motion-*）：从右缘整块滑入，
+   遮罩单独淡入淡出，两者不同步才不会像同一块板子 */
 .eb-inspector-enter-active,
 .eb-inspector-leave-active {
   will-change: transform, opacity;
   transition:
-    opacity 0.24s var(--eb-ease-out),
-    transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+    opacity var(--eb-motion-duration) var(--eb-motion-ease-out),
+    transform var(--eb-motion-duration) var(--eb-motion-ease-out);
 }
 
 .eb-inspector-leave-active {
   transition:
-    opacity 0.18s ease-in,
-    transform 0.22s cubic-bezier(0.4, 0, 1, 1);
+    opacity var(--eb-motion-duration-out) var(--eb-motion-ease-in),
+    transform var(--eb-motion-duration-out) var(--eb-motion-ease-in);
 }
 
 .eb-inspector-enter-from,

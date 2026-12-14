@@ -40,15 +40,16 @@
 }
 
 /* ─── 遮罩 ─── */
+/* 遮罩：半透明底 + 高斯模糊（.eb-mask-blurred）。此前是「纯白 0.6 不透明度」，
+   把内容盖成一片白；现在背后还看得见，只是失焦 */
 .eb-spin__overlay {
   position: absolute;
   inset: 0;
-  background: var(--eb-bg-color);
-  opacity: 0.6;
+  background: var(--eb-loading-mask-bg, rgba(255, 255, 255, 0.55));
   pointer-events: all;
 }
 .eb-spin--fullscreen .eb-spin__overlay {
-  opacity: 0.8;
+  background: var(--eb-loading-mask-bg, rgba(255, 255, 255, 0.6));
 }
 
 /* ─── 内容 ─── */
@@ -115,12 +116,14 @@
   height: 100%;
   background: var(--eb-color-primary);
   border-radius: 1px;
-  transition: width 0.3s ease;
+  transition: width var(--eb-motion-duration) var(--eb-motion-ease-out);
 }
 
 /* ─── 内容模糊 ─── */
 .eb-spin__container {
-  transition: opacity 0.3s, filter 0.3s;
+  transition:
+    opacity var(--eb-motion-duration) var(--eb-motion-ease-out),
+    filter var(--eb-motion-duration) var(--eb-motion-ease-out);
 }
 .eb-spin__container--blur {
   opacity: 0.5;
@@ -141,7 +144,11 @@
 /* ─── 过渡 ─── */
 .eb-spin-fade-enter-active,
 .eb-spin-fade-leave-active {
-  transition: opacity 0.3s ease;
+  transition: opacity var(--eb-motion-duration) var(--eb-motion-ease-out);
+}
+.eb-spin-fade-leave-active {
+  transition-duration: var(--eb-motion-duration-out);
+  transition-timing-function: var(--eb-motion-ease-in);
 }
 .eb-spin-fade-enter-from,
 .eb-spin-fade-leave-to {

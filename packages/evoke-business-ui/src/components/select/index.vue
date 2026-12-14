@@ -160,7 +160,7 @@
       <Transition name="eb-select-sheet">
         <div
           v-if="dropdownVisible && isMobilePlatform"
-          class="eb-select__sheet-mask"
+          class="eb-select__sheet-mask eb-mask-blurred"
           :style="{ zIndex: zIndex }"
           @click.stop="closeDropdown"
         >

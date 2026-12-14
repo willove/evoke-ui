@@ -387,7 +387,9 @@ body.eb-table-resizing * {
   display: flex;
   align-items: center;
   justify-content: center;
-  background-color: var(--eb-mask-color);
+  /* 半透明 + .eb-mask-blurred：加载时表体是「隔着一层毛玻璃」，而不是被一块白布盖死 */
+  background-color: var(--eb-loading-mask-bg, rgba(255, 255, 255, 0.55));
+  border-radius: inherit;
 }
 
 /* ─── 表尾合计 ─── */

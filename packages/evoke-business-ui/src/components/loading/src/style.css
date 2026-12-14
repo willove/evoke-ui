@@ -4,11 +4,11 @@
   position: absolute;
   inset: 0;
   z-index: 2000;
-  background-color: var(--eb-mask-color, rgba(255, 255, 255, 0.9));
+  background-color: var(--eb-loading-mask-bg, rgba(255, 255, 255, 0.55));
   display: flex;
   align-items: center;
   justify-content: center;
-  transition: opacity var(--eb-duration-base) var(--eb-ease-out);
+  transition: opacity var(--eb-motion-duration) var(--eb-motion-ease-out);
 }
 .eb-loading-mask.eb-loading-mask.is-fullscreen {
   position: fixed;
@@ -69,7 +69,11 @@
 /* 过渡 */
 .eb-loading-fade-enter-active,
 .eb-loading-fade-leave-active {
-  transition: opacity var(--eb-duration-base) var(--eb-ease-out);
+  transition: opacity var(--eb-motion-duration) var(--eb-motion-ease-out);
+}
+.eb-loading-fade-leave-active {
+  transition-duration: var(--eb-motion-duration-out);
+  transition-timing-function: var(--eb-motion-ease-in);
 }
 .eb-loading-fade-enter-from,
 .eb-loading-fade-leave-to {

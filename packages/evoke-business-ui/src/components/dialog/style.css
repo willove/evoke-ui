@@ -164,13 +164,25 @@
 }
 
 /* ─── 过渡（fade + zoom） ─── */
+/* 时长与曲线走浮层统一口径（--eb-motion-*）：此前是 0.3s + ease-out-back，
+   对话框比下拉慢半拍、回弹还更明显，与抽屉/面板不是一套 */
 .eb-dialog-fade-enter-active,
 .eb-dialog-fade-leave-active {
-  transition: opacity var(--eb-duration-slow) var(--eb-ease-out);
+  transition: opacity var(--eb-motion-duration) var(--eb-motion-ease-out);
+}
+.eb-dialog-fade-leave-active {
+  transition-duration: var(--eb-motion-duration-out);
+  transition-timing-function: var(--eb-motion-ease-in);
 }
 .eb-dialog-fade-enter-active .eb-dialog.eb-dialog,
 .eb-dialog-fade-leave-active .eb-dialog.eb-dialog {
-  transition: transform var(--eb-duration-slow) var(--eb-ease-out-back);
+  transition:
+    transform var(--eb-motion-duration) var(--eb-motion-ease-out),
+    opacity var(--eb-motion-duration) var(--eb-motion-ease-out);
+}
+.eb-dialog-fade-leave-active .eb-dialog.eb-dialog {
+  transition-duration: var(--eb-motion-duration-out);
+  transition-timing-function: var(--eb-motion-ease-in);
 }
 .eb-dialog-fade-enter-from,
 .eb-dialog-fade-leave-to {

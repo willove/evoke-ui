@@ -20,6 +20,14 @@
 - 令牌 `--eb-mask-bg` / `--eb-mask-blur`（2px，抽屉、对话框、上下文面板共用），
   `--eb-popper-mask-bg`（小浮层只把底色调浅一档）。模糊强度不分档：4px 往上正文就糊成色块，
   遮罩比内容本身更抢眼
+- **遮罩一律「半透明底 + 高斯模糊」**：新增 `.eb-mask-blurred` 与 `--eb-loading-mask-bg` /
+  `--eb-image-mask-bg` / `--eb-sheet-mask-bg`。加载遮罩（Loading、Spin、Table、DataTable）从
+  「纯白 0.7~0.9 的实心布」改成半透明 + 2px 模糊，图片查看器、操作表、移动端底部面板、
+  移动侧栏一并接上。Tour 是挖洞式高亮，模糊会把目标一起糊掉，明确不模糊
+- **动效统一**：新增 `--eb-motion-duration(-fast/-out)` 与 `--eb-motion-ease-out/in` 五个令牌，
+  外加 `.eb-fade` / `.eb-zoom` 预设（`styles/motion.css`）。对话框、消息框、抽屉、上下文面板、
+  浮层、命令面板、操作表、消息、通知、加载层不再各自写 0.28/0.32/0.3 与自定义贝塞尔
+- 表格 / 数据表格的加载遮罩补上淡入淡出：此前 `v-if` 直接插拔，加载结束时整块白布瞬间消失
 
 ### 修复
 

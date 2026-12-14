@@ -9,7 +9,7 @@
 .eb-image-viewer__wrapper.eb-image-viewer .eb-image-viewer__mask {
   position: absolute;
   inset: 0;
-  background-color: rgba(0, 0, 0, 0.5);
+  background-color: var(--eb-image-mask-bg, rgba(0, 0, 0, 0.55));
 }
 
 .eb-image-viewer__wrapper.eb-image-viewer .eb-image-viewer__btn {

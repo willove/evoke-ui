@@ -109,14 +109,21 @@
   justify-content: center;
 }
 
-/* 过渡 */
+/* 过渡：与对话框同一套（--eb-motion-*） */
 .eb-msgbox-fade-enter-active,
 .eb-msgbox-fade-leave-active {
-  transition: opacity var(--eb-duration-slow) var(--eb-ease-out);
+  transition: opacity var(--eb-motion-duration) var(--eb-motion-ease-out);
 }
 .eb-msgbox-fade-enter-active .eb-message-box,
 .eb-msgbox-fade-leave-active .eb-message-box {
-  transition: transform var(--eb-duration-slow) var(--eb-ease-out-back);
+  transition:
+    transform var(--eb-motion-duration) var(--eb-motion-ease-out),
+    opacity var(--eb-motion-duration) var(--eb-motion-ease-out);
+}
+.eb-msgbox-fade-leave-active,
+.eb-msgbox-fade-leave-active .eb-message-box {
+  transition-duration: var(--eb-motion-duration-out);
+  transition-timing-function: var(--eb-motion-ease-in);
 }
 .eb-msgbox-fade-enter-from,
 .eb-msgbox-fade-leave-to {

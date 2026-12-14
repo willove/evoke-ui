@@ -2,7 +2,7 @@
   <Teleport v-if="fullscreen" to="body">
     <Transition name="eb-spin-fade">
       <div v-if="visible" class="eb-spin eb-spin--fullscreen">
-        <div class="eb-spin__overlay" />
+        <div class="eb-spin__overlay eb-mask-blurred" />
         <div class="eb-spin__content">
           <div :class="spinnerClasses" :style="spinnerStyle">
             <slot name="indicator">
@@ -27,7 +27,7 @@
   <div v-else-if="hasSlotContent" class="eb-spin-wrapper eb-spin-wrapper--nested">
     <Transition name="eb-spin-fade">
       <div v-if="spinning && visible" class="eb-spin eb-spin--nested">
-        <div class="eb-spin__overlay" />
+        <div class="eb-spin__overlay eb-mask-blurred" />
         <div class="eb-spin__content">
           <div :class="spinnerClasses" :style="spinnerStyle">
             <slot name="indicator">

@@ -12,7 +12,7 @@
         tabindex="-1"
         @click.self="handleOverlayClick"
       >
-        <div class="eb-image-viewer__mask" />
+        <div class="eb-image-viewer__mask eb-mask-blurred" />
         <button type="button" class="eb-image-viewer__btn eb-image-viewer__close" aria-label="关闭" @click="close">
           <eb-icon name="close" :size="24" />
         </button>

@@ -74,8 +74,12 @@
 .eb-notify-fade-enter-active,
 .eb-notify-fade-leave-active {
   transition:
-    opacity var(--eb-duration-base) var(--eb-ease-out),
-    transform var(--eb-duration-base) var(--eb-ease-out);
+    opacity var(--eb-motion-duration) var(--eb-motion-ease-out),
+    transform var(--eb-motion-duration) var(--eb-motion-ease-out);
+}
+.eb-notify-fade-leave-active {
+  transition-duration: var(--eb-motion-duration-out);
+  transition-timing-function: var(--eb-motion-ease-in);
 }
 .eb-notify-fade-enter-from.eb-notification--top-right,
 .eb-notify-fade-leave-to.eb-notification--top-right,

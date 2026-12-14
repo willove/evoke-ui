@@ -38,7 +38,7 @@
       </div>
     </aside>
 
-    <div class="eb-layout__overlay" @click="mobileMenuOpen = false" />
+    <div class="eb-layout__overlay eb-mask-blurred" @click="mobileMenuOpen = false" />
 
     <!-- 主区 -->
     <div class="eb-layout__main">

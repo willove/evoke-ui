@@ -210,7 +210,8 @@
   /* ─── 遮罩 ─── */
   --eb-overlay-color:         rgba(0, 0, 0, 0.5);
   --eb-overlay-color-lighter: rgba(0, 0, 0, 0.3);
-  /* 加载遮罩（表格、数据表格、v-loading 盖在内容上的那一层）：浅色下用白，内容退到后面；暗色重映射成黑 */
+  /* 旧名保留：外部若直接用它调加载遮罩底色仍然有效。
+     组件内部已换到 --eb-loading-mask-bg（半透明 + 模糊，见 styles/mask.css） */
   --eb-mask-color:            rgba(255, 255, 255, 0.7);
   /* 遮罩做模糊时的底色与强度：底色比纯色遮罩浅，模糊负责把背景轻轻推后一层。
      2px 是「几乎只是失焦」的一档——再往上（4px/6px）正文就糊成色块，遮罩比内容本身更抢眼。
@@ -220,6 +221,11 @@
   /* 小浮层（Popover 详情面板）的底色再浅一档：它只盖住页面一角，压暗到整屏的程度会显脏。
      模糊强度沿用 --eb-mask-blur，不再单独分档 */
   --eb-popper-mask-bg:        rgba(15, 23, 42, 0.1);
+  /* 加载遮罩：不再是「一块白布」，半透明 + 模糊，背后是谁还看得出来 */
+  --eb-loading-mask-bg:       rgba(255, 255, 255, 0.55);
+  /* 图片查看器 / 移动端底部选择面板：深色底，同样留出模糊能透出来的余量 */
+  --eb-image-mask-bg:         rgba(0, 0, 0, 0.55);
+  --eb-sheet-mask-bg:         rgba(0, 0, 0, 0.45);
 
   /* ─── 阴影 — 极简 ─── */
   --eb-box-shadow:            0 1px 2px rgba(0,0,0,.04);
@@ -231,6 +237,16 @@
   --eb-dialog-padding-primary: 20px;
   --eb-messagebox-padding-primary: 20px;
   --eb-dialog-margin-top: 15vh;
+
+  /* ─── 动效（浮层族统一口径）───
+     入场比出场慢一档：出现要有「从某处来」的过程，消失要干脆，否则关掉时拖泥带水。
+     所有浮层（对话框、抽屉、浮层、上下文面板、命令面板、操作表、消息提示、加载遮罩）
+     都从这里取时长和曲线，不再各自写 0.28/0.32 与自定义贝塞尔。 */
+  --eb-motion-duration-fast: 0.16s;
+  --eb-motion-duration:      0.24s;
+  --eb-motion-duration-out:  0.18s;
+  --eb-motion-ease-out:      cubic-bezier(0.22, 1, 0.36, 1);
+  --eb-motion-ease-in:       cubic-bezier(0.4, 0, 1, 1);
 
   /* ─── 过渡 ─── */
   --eb-transition-duration:     0.2s;

@@ -3,7 +3,7 @@
     <div
       v-if="visible"
       class="eb-loading-mask"
-      :class="{ 'is-fullscreen': fullscreen }"
+      :class="{ 'is-fullscreen': fullscreen, 'eb-mask-blurred': blur }"
       :style="{ zIndex, backgroundColor: background }"
       role="status"
       :aria-label="text || 'loading'"
@@ -28,6 +28,8 @@ defineOptions({ name: 'EbLoadingView' })
 
 const props = defineProps({
   fullscreen: { type: Boolean, default: false },
+  /** 遮罩背后做高斯模糊（强度取 --eb-mask-blur）；底色本来就半透明，关掉会退回「一块白布」 */
+  blur: { type: Boolean, default: true },
   text: { type: String, default: '' },
   background: { type: String, default: undefined },
   zIndex: { type: Number, default: undefined },

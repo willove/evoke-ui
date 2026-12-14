@@ -76,8 +76,12 @@
 .eb-message-fade-enter-active,
 .eb-message-fade-leave-active {
   transition:
-    opacity var(--eb-duration-base) var(--eb-ease-out),
-    transform var(--eb-duration-base) var(--eb-ease-out);
+    opacity var(--eb-motion-duration) var(--eb-motion-ease-out),
+    transform var(--eb-motion-duration) var(--eb-motion-ease-out);
+}
+.eb-message-fade-leave-active {
+  transition-duration: var(--eb-motion-duration-out);
+  transition-timing-function: var(--eb-motion-ease-in);
 }
 .eb-message-fade-enter-from,
 .eb-message-fade-leave-to {

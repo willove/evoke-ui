@@ -3,7 +3,7 @@
     <Transition name="eb-action-sheet-fade" @after-enter="emit('opened')" @after-leave="emit('closed')">
       <div
         v-if="visible"
-        class="eb-action-sheet__overlay"
+        class="eb-action-sheet__overlay eb-mask-blurred"
         :style="{ zIndex }"
         @click.self="onOverlayClick"
       >

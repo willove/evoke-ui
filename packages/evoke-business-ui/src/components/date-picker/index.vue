@@ -153,7 +153,7 @@
       <Transition name="eb-picker-sheet">
         <div
           v-if="pickerVisible && isMobilePlatform"
-          class="eb-picker__sheet-mask"
+          class="eb-picker__sheet-mask eb-mask-blurred"
           :style="{ zIndex: zIndex }"
           @click.stop="closePanel"
         >

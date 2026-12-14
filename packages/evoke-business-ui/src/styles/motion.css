@@ -1,0 +1,76 @@
+/* ============================================
+   动效预设 — 浮层族共用
+
+   统一口径（见 variables.css）：入场 --eb-motion-duration，出场 --eb-motion-duration-out，
+   曲线 --eb-motion-ease-out / --eb-motion-ease-in。
+
+   用法：
+     <Transition name="eb-fade">        只淡入淡出（遮罩、加载层、图片查看器）
+     <Transition name="eb-zoom">        遮罩淡入 + 面板从 .eb-zoom-panel 轻微放大
+   ============================================ */
+
+/* 淡入淡出 */
+.eb-fade-enter-active,
+.eb-fade-leave-active {
+  transition: opacity var(--eb-motion-duration) var(--eb-motion-ease-out);
+}
+
+.eb-fade-leave-active {
+  transition-duration: var(--eb-motion-duration-out);
+  transition-timing-function: var(--eb-motion-ease-in);
+}
+
+.eb-fade-enter-from,
+.eb-fade-leave-to {
+  opacity: 0;
+}
+
+/* 淡入 + 面板缩放（对话框、命令面板这类「居中出现」的层） */
+.eb-zoom-enter-active,
+.eb-zoom-leave-active {
+  transition: opacity var(--eb-motion-duration) var(--eb-motion-ease-out);
+}
+
+.eb-zoom-leave-active {
+  transition-duration: var(--eb-motion-duration-out);
+  transition-timing-function: var(--eb-motion-ease-in);
+}
+
+.eb-zoom-enter-active .eb-zoom-panel,
+.eb-zoom-leave-active .eb-zoom-panel {
+  transition:
+    transform var(--eb-motion-duration) var(--eb-motion-ease-out),
+    opacity var(--eb-motion-duration) var(--eb-motion-ease-out);
+}
+
+.eb-zoom-leave-active .eb-zoom-panel {
+  transition-duration: var(--eb-motion-duration-out);
+  transition-timing-function: var(--eb-motion-ease-in);
+}
+
+.eb-zoom-enter-from,
+.eb-zoom-leave-to {
+  opacity: 0;
+}
+
+.eb-zoom-enter-from .eb-zoom-panel,
+.eb-zoom-leave-to .eb-zoom-panel {
+  opacity: 0;
+  transform: scale(0.96);
+}
+
+/* 从右侧滑入（抽屉、上下文面板）：距离由组件给，时长与曲线走同一套 */
+.eb-slide-right-enter-active,
+.eb-slide-right-leave-active {
+  transition: opacity var(--eb-motion-duration) var(--eb-motion-ease-out);
+}
+
+.eb-slide-right-leave-active {
+  transition-duration: var(--eb-motion-duration-out);
+  transition-timing-function: var(--eb-motion-ease-in);
+}
+
+.eb-slide-right-enter-from,
+.eb-slide-right-leave-to {
+  opacity: 0;
+}
