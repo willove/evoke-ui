@@ -37,9 +37,10 @@ describe('文档站版本号与本包版本一致', () => {
     expect(stale, `docs/index.md 里出现了非当前版本号：${stale.join(', ')}`).toEqual([])
   })
 
-  it('主题元信息 version（页头徽标）与包版本一致', () => {
-    const m = read('docs/.vitepress/theme/meta.js').match(/^\s*version:\s*'([^']+)'/m)
-    expect(m, 'meta.js 里应有 version 字段').toBeTruthy()
-    expect(m[1]).toBe(pkg.version)
+  it('主题元信息 version（页头徽标）直接取自本包 package.json，不再手写', () => {
+    const src = read('docs/.vitepress/theme/meta.js')
+    // 手写版本号是这条守卫存在的理由：发版漏改就会挂着旧号
+    expect(src, 'meta.js 的 version 应读包版本').toMatch(/version:\s*businessUiPkg\.version/)
+    expect(src, 'meta.js 不应再手写版本号').not.toMatch(/^\s*version:\s*'[^']*'/m)
   })
 })

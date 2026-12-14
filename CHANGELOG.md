@@ -2,6 +2,91 @@
 
 本库遵循 [Semantic Versioning](https://semver.org/)。
 
+## [business-ui 1.3.0] — 2026-12-14
+
+> minor：新增契约、选型表与三项 API，另有几处默认值调整（操作列宽度、空槽占位），**无破坏性变更**——
+> 类名、令牌、导出名全部保留，`closeAllPoppers` 等旧名以别名继续可用。
+
+### 契约：组件可见范围 36 → 155
+
+检查器把「未登记组件」判为 error，而 `components.json` 只收录 36 个，于是 153 个导出组件里
+有 119 个一用就报错——需要日期只能手写 input，需要详情只能手写 div 网格。这与「禁绕开组件库手写」
+直接冲突，AI 只能退回基础款。本次补齐到 155 条：
+
+- 与 `src/index.js` 的 153 个导出**双向零差**（导出未登记 0、登记未导出 0）；`EbChart`（独立包别名）
+  与 `EbMessage`（具名导入）经核实真实存在
+- 子件一并登记（`eb-descriptions-item` / `eb-table-column` / `eb-option` / `eb-skeleton-item` 等），
+  否则用父组件时子件仍报 error；`descriptions-item` / `table-column` 自身不渲染 DOM，按结构性组件写，不编造槽位
+- `purpose` 取各组件文档首段（已审校），`avoidWhen` 一律指向具体替代组件
+- 校验补 4 类检查：purpose 至少十字、槽位须有 name 与 purpose、事件须有 name 与 payload、禁止 schema 外字段
+  （此前都不查，`textarea` 的 purpose 只有 7 字却一直没被发现）
+
+### 选型表：从「有哪些」到「该用哪个」
+
+`useWhen` 是单组件自述，解决不了 `select` 与 `cascader` 该选谁。新增 `contracts/selection.json`：
+
+- **16 组**按任务语言提问（层级取值、选时间、页面骨架、分组、浮层、反馈、加载、列表、详情、进度、
+  状态、空错、导航、排版、输入件、布局），每组给 `rule`（判断顺序）与 `misuse`（真实踩过的错配）
+- 易混分工写进契约：`app-layout` 是空底架 / `app-shell` 在其上加标准区域；`popper` 是基座 /
+  `tooltip`、`popover` 是成品；`drawer` 保留背景上下文 / `dialog` 要求确认；`time-select` 取离散点 /
+  `time-picker` 取连续时刻
+- 命令式 API（`EbMessage` / `EbNotify` / `EbMsgbox`）登记在 `commands` 段，它们不是组件标签，
+  此前在选型里无处安放
+- 校验逐项核对候选已登记、未下线、同组不重复、命令式 API 真实导出；**它自己抓出了 4 处错误**
+  （`layout-card-list` 是凭印象编的、`typography` 实为目录名、`notify` 与 `msgbox` 是函数而非标签）
+
+### 浮起层有了统一生命周期
+
+`EbPopper` 与 `EbInspector` 都脱离内容流，此前只能靠「父组件恰好被 `v-if` 卸载」清理。
+
+- 新增 `closeAllOverlays()`（`closeAllPoppers()` 保留为别名）、`openOverlayCount()`（`openPopperCount()` 别名）：
+  路由切换、换模块、换视图时一行收起所有打开中的浮起层
+- `EbPopper` 打开即入栈、关闭或卸载即出栈；卸载时同步摘除自身节点，过渡被打断也不会在 `body` 上留下空容器
+
+### Inspector：不再留空白壳，开合可受控
+
+- **无内容不显示**：面板要求 `model-value` 为真**且插槽有实际内容**。此前业务切页只清了数据
+  （`inspected = null`）而没关开合，页面上会留下一块 360px 宽的白色空卡片
+- **接入统一收起**：与 popper 同一条栈，`closeAllPoppers()` 现在也收得掉它
+- **新增 `v-model:inspector-open`**：不传为非受控（`openInspector()` / `closeInspector()` 照旧），
+  传了则完全听外部。该值表示「要不要打开」，不等于「此刻是否看得见」，面板无内容时不会反过来改写它
+- `EbDataWorkspace` 实例暴露的 `inspectorOpen` 由可写 ref 改为只读 computed
+
+### 布局：空槽不占位、通栏表格不贴边、操作列自适应
+
+- **空插槽不再占位**：`$slots.x` 只代表「插槽被声明过」，`<template v-if="cond" #widgets>` 条件为假时
+  容器仍渲染并吃掉自己的 `margin-bottom`。可选槽改为按实际 VNode 判断（注释、空白文本、空 Fragment 都不算）
+- **新增 `#filters-actions` 槽**：筛选条自身的动作（筛选开关、列设置）此前只能塞进 `#views-actions`，
+  于是一个按钮独占一整行 32px + 16px。现在与筛选控件同行，页头到筛选条的净空从 68px 降到 20px
+- **新增令牌 `--eb-table-edge-pad`**：表格在「明确表示通栏」的容器里（`EbSectionCard padding=false`、
+  工作区主体）首末列补 12px，`8 + 12 = 20` 与容器内距对齐。用直接子级限定，避免卡片内再放表格被叠两次
+- **操作列宽度按操作数量推算**：`operationsWidth` 默认由 `136` 改为 `'auto'`——`32 + 56 × 个数`
+  （1 个 88px / 2 个 144px / 3 个 200px），表头与内容都居中。此前示例手写 `72` 减去单元格内距与边缘内距
+  只剩 44px，装不下一个 48px 的「详情」按钮，被 `text-overflow` 裁成「详情 …」；表头左对齐而按钮自带
+  11px 内边距，两者错位 8px。显式传数值仍然优先
+
+### 检查器
+
+- 新增 `flush-table`（warning）：页面自写「内距归零」的容器里放表格时点名，给出「改用 `padding=false` 的
+  `EbSectionCard`」或「补 `--eb-table-edge-pad`」两条出口
+- 新增 `hand-rolled`（warning）：页面写了 `eb-*` 内部类名却没有对应组件标签——照着组件重画了一遍。
+  类名归属按源码统计而非按 id 推导（`data-workspace` 的类名是 `.eb-workspace__*`）
+- 规则总数 23 → 25；`unknown-component` 的提示文案修正为 `contracts/components.json`（去 ng 时漏改）
+
+### 文档
+
+- 选型表进文档站指南区 `/guide/selection`，与 AI 读的 `generated/selection.md` 同源，一致性由文档漂移校验保证
+- `AGENTS.md` 新增「中后台页面必走契约」一节（此前只覆盖官网整页组装，对中后台页面零指引）
+- `frontend-ui-ux` 技能的四步顺序：选型表 → 单组件 → 配方 → 才允许手写
+- 修正三处与实现对不上的说明：`inspector` 的 `docked` 默认值本是 `true`，文档写成 `false` 且描述为
+  「默认流内吸顶」；`data-workspace` 原写「面板停靠后主内容自动让位」，实际浮起不占宽度
+- 文档站版本号改为直接读 `package.json`，发版只改一处，站点不会停在旧号上
+
+### 验证
+
+`vitest` 2963/2963 · `spec:verify` 0 error / 2 warning（两条既有几何豁免）· business 视觉回归 9/9 ·
+组件库构建 155 组件通过 · 导出与登记双向零差
+
 ## [business-ui 1.2.0 / evoke-ui 1.1.0] — 2026-12-14
 
 > 两个包都按 minor 发布。破坏性在于类名 `eb-ng-*` → `eb-*` 没有兼容别名（CSS 无法给选择器起别名），

@@ -2,6 +2,7 @@
  * 组件目录 — 侧边栏 / 首页展示 / 站内搜索共用
  * 仅有 pages 的组件才出现在侧栏（其余后续补充文档后加入）
  */
+import businessUiPkg from '../../../packages/evoke-business-ui/package.json'
 export const CATEGORIES = [
   {
     name: '总览',
@@ -388,5 +389,6 @@ export const COMPONENT_COUNT = countComponents(CATEGORIES)
 export const BRAND = {
   name: 'Evoke Business UI',
   primary: '#5a5bdc',
-  version: '1.2.0',
+  // 直接读包版本：发版只改 package.json 一处，站点不会停在旧号上
+  version: businessUiPkg.version,
 }
