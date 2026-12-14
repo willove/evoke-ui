@@ -18,6 +18,8 @@
   </eb-descriptions>
 </DemoBlock>
 
+边框模式下格子线与外框取 `--eb-descriptions-line`（浅色 `#dfe2ea`、暗色 `#36363d`）。它不沿用最浅的 `--eb-border`：label 列有 `--eb-surface-subtle` 底色，线比底色还浅时格子会整格看不见。需要更重或更轻的网格时覆盖这一个令牌即可。
+
 ## 垂直排列
 
 `direction="vertical"` 时标签在上、内容在下（渲染为两个 tbody），适合字段值较长的场景。

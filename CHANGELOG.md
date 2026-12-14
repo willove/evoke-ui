@@ -38,6 +38,10 @@
 - `EbDescriptions`：数字 `column` 现在表示「最多几列」，并按**容器宽度**自动降档
   （<480px 单列、<760px 最多 2 列，用 ResizeObserver 量自己而不是视口）；新增 `responsive`
   开关，对象形态不受影响。此前 `column=3` 放进 330px 容器的示例里，标签被挤成竖排
+- `EbDescriptions` 的边框模式改用专门的分隔线令牌 `--eb-descriptions-line`（浅色 `#dfe2ea`、
+  暗色 `#36363d`）。此前格子线沿用最浅的 `--eb-border`（`#f6f6f9`），比 label 列自己的
+  `--eb-surface-subtle`（`#f4f5f7`）还浅——线画在比它更亮的底上，整格直接消失，
+  只剩一块没有分行的灰底。外框同步换到同一档，右缘与下缘不再「缺边」
 
 ### 修复
 

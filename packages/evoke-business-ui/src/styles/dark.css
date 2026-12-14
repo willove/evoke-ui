@@ -148,6 +148,9 @@ html.dark {
   /* 暗色模式：固定列阴影加深以呈现层次 */
   --eb-table-fixed-shadow:    -4px 0 8px rgba(0, 0, 0, 0.5);
 
+  /* Descriptions 表格线：暗色下 label 列底色 #2a2a2d，线要更亮一级才分得清格子 */
+  --eb-descriptions-line:     #36363d;
+
   /* Drawer 浮层外框与虚化遮罩 */
   --eb-drawer-modal-bg:       rgba(0, 0, 0, 0.42);
   --eb-drawer-frame-border:   rgba(255, 255, 255, 0.10);

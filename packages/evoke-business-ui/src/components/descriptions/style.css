@@ -59,9 +59,10 @@
   color: var(--eb-text-color-secondary);
 }
 
-/* bordered 变体 */
+/* bordered 变体。格子线用 --eb-descriptions-line 而不是最浅的 border 档：
+   label 列自带 close-to-white 的底色，线比底色浅就整格看不见 */
 .eb-descriptions.eb-descriptions.is-bordered .eb-descriptions__cell {
-  border: 1px solid var(--eb-border-color-lighter);
+  border: 1px solid var(--eb-descriptions-line, var(--eb-border-color-lighter));
   padding: var(--eb-space-2) var(--eb-space-3);
 }
 .eb-descriptions.eb-descriptions.is-bordered .eb-descriptions__label {

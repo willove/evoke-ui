@@ -634,10 +634,53 @@ describe('设计契约 — 对旧组件的 NG 映射', () => {
     // 这样「表格是一块」靠外框、行与行靠留白，线不抢内容。
     expect(bodyOf('.eb-table.eb-table')).toMatch(/border:\s*1px solid var\(--eb-border-container\)/)
     expect(bodyOf('.eb-table.eb-table--border.eb-table .eb-table__body .eb-table__cell:not(:last-child)')).toMatch(/border-right-color:\s*var\(--eb-border\)/)
-    // 描述列表用最浅一档浅灰圆角外框（与表格的 --eb-border-container 区分开）
-    expect(bodyOf('.eb-descriptions.eb-descriptions .eb-descriptions__body')).toMatch(/border:\s*1px solid var\(--eb-border\)/)
-    expect(bodyOf('.eb-descriptions.eb-descriptions.is-bordered .eb-descriptions__cell')).toMatch(/border-right:\s*1px solid var\(--eb-border\)/)
+    // 描述列表的格子线与外框走单独的 --eb-descriptions-line：label 列自带底色，
+    // 用最浅的 --eb-border 会比底色还浅，格子消失（见「label 列分隔线看不清」）
+    expect(bodyOf('.eb-descriptions.eb-descriptions .eb-descriptions__body')).toMatch(/border:\s*1px solid var\(--eb-descriptions-line\)/)
+    expect(bodyOf('.eb-descriptions.eb-descriptions.is-bordered .eb-descriptions__cell')).toMatch(/border-right:\s*1px solid var\(--eb-descriptions-line\)/)
     expect(bodyOf('.eb-popper')).toMatch(/--eb-arrow-edge:\s*transparent/)
+  })
+
+  it('Descriptions 的格子线比 label 列底色深，浅色暗色都成立', () => {
+    // label 列自带 surface-subtle 底色。线若沿用最浅的 --eb-border(#f6f6f9)，比底色 #f4f5f7
+    // 还浅——格子在线本来该出现的位置「消失」，只剩一块灰底（曾经的「分隔线看不清」）。
+    const hex = (value) => {
+      const m = /^#([\da-f]{6})$/i.exec(value.trim())
+      if (!m) return null
+      const n = parseInt(m[1], 16)
+      return [(n >> 16) & 255, (n >> 8) & 255, n & 255]
+    }
+    const luminance = (rgb) => {
+      const [r, g, b] = rgb.map((v) => {
+        const c = v / 255
+        return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4
+      })
+      return 0.2126 * r + 0.7152 * g + 0.0722 * b
+    }
+    const contrast = (a, b) => {
+      const [l1, l2] = [luminance(a), luminance(b)].sort((x, y) => y - x)
+      return (l1 + 0.05) / (l2 + 0.05)
+    }
+    const tokenOf = (css, name) => new RegExp(`--${name}:\\s*([^;]+);`).exec(css)?.[1].trim()
+    // label 列底色走 NG 的 --eb-surface-subtle（tokens.css 的 :root 与 html.dark 各一份）
+    const tokensCss = read('styles/tokens.css')
+    const darkAt = tokensCss.indexOf('html.dark')
+    const subtleOf = (css) => tokenOf(css, 'eb-surface-subtle')
+
+    const cases = [
+      { theme: '浅色', line: tokenOf(read('styles/variables.css'), 'eb-descriptions-line'), fill: subtleOf(tokensCss.slice(0, darkAt)) },
+      { theme: '暗色', line: tokenOf(read('styles/dark.css'), 'eb-descriptions-line'), fill: subtleOf(tokensCss.slice(darkAt)) },
+    ]
+    for (const item of cases) {
+      expect(item.line, `${item.theme}未定义 --eb-descriptions-line`).toBeTruthy()
+      expect(item.fill, `${item.theme}未定义 --eb-surface-subtle`).toBeTruthy()
+      // 只认十六进制：间接引用取不到值就直接失败，别静默放过
+      const line = hex(item.line)
+      const fill = hex(item.fill)
+      expect(line, `${item.theme}的线不是十六进制色值：${item.line}`).not.toBeNull()
+      expect(fill, `${item.theme}的底色不是十六进制色值：${item.fill}`).not.toBeNull()
+      expect(contrast(line, fill), `${item.theme}格子线与 label 底色的对比度`).toBeGreaterThan(1.15)
+    }
   })
 
   it('线：表达层级的线保留，不被顺手去掉', () => {
@@ -648,8 +691,7 @@ describe('设计契约 — 对旧组件的 NG 映射', () => {
       '.eb-calendar__cell',
     ]) {
       expect(bodyOf(selector), selector).not.toMatch(/border-(bottom|top)-color:\s*transparent/)
-    }
-    // 没有任何 NG 规则把下面这些线设成透明：折叠条目之间、级联列与列之间、评论回复的引导线、菜单分组线
+    }    // 没有任何 NG 规则把下面这些线设成透明：折叠条目之间、级联列与列之间、评论回复的引导线、菜单分组线
     const ngRules = rules(read('styles/appearance.css'))
     const removed = ngRules.filter((rule) => /transparent/.test(rule.body)).map((rule) => rule.selectors.join(', ')).join('\n')
     for (const kept of ['.eb-collapse-item', '.eb-cascader-menu:not', '.eb-comment', '.eb-menu-item-group', '.eb-timeline-item__tail']) {

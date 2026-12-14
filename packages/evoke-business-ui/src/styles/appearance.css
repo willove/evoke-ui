@@ -393,7 +393,7 @@ html:root .eb-calendar__cell {
 
 /* 描述列表：浅淡灰（--eb-border）圆角外框与极轻内部细线，比表格（--eb-border-strong + 深底表头）更轻、区隔数据表 */
 html:root .eb-descriptions.eb-descriptions .eb-descriptions__body {
-  border: 1px solid var(--eb-border);
+  border: 1px solid var(--eb-descriptions-line);
   border-radius: var(--eb-radius-panel);
   background-color: var(--eb-surface);
   overflow: hidden;
@@ -405,13 +405,15 @@ html:root .eb-descriptions.eb-descriptions .eb-descriptions__table {
 }
 html:root .eb-descriptions.eb-descriptions:not(.is-bordered) .eb-descriptions__row:not(:last-child) > .eb-descriptions__cell,
 html:root .eb-descriptions.eb-descriptions:not(.is-bordered) tbody:not(:last-child) .eb-descriptions__cell {
-  border-bottom: 1px solid var(--eb-border);
+  border-bottom: 1px solid var(--eb-descriptions-line);
 }
+/* 格子线单独一档（--eb-descriptions-line）：label 列是 surface-subtle 底色，
+   沿用最浅的 --eb-border 会比底色还浅，格子直接消失——「label 列的分隔线看不清」就是这个 */
 html:root .eb-descriptions.eb-descriptions.is-bordered .eb-descriptions__cell {
   border-top: none;
   border-left: none;
-  border-right: 1px solid var(--eb-border);
-  border-bottom: 1px solid var(--eb-border);
+  border-right: 1px solid var(--eb-descriptions-line);
+  border-bottom: 1px solid var(--eb-descriptions-line);
 }
 html:root .eb-descriptions.eb-descriptions.is-bordered .eb-descriptions__cell:last-child {
   border-right: none;
