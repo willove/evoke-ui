@@ -61,7 +61,13 @@
           </template>
         </eb-table-column>
         <!-- 操作列 -->
-        <eb-table-column v-if="$slots.operations" :label="operationsLabel" :width="operationsWidth" :fixed="operationsFixed">
+        <eb-table-column
+          v-if="$slots.operations"
+          :label="operationsLabel"
+          :width="operationsColumnWidth"
+          :fixed="operationsFixed"
+          align="center"
+        >
           <template #default="scope">
             <slot name="operations" v-bind="scope" />
           </template>
@@ -95,7 +101,7 @@
  * 分页受控：page/pageSize props + update:page/update:pageSize/page-change 事件；
  * expose 透传 EbTable 实例方法（clearSelection/toggleRowSelection 等）
  */
-import { onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { Fragment, computed, onBeforeUnmount, onMounted, ref, useSlots, watch } from 'vue'
 import EbButton from '../button/index.vue'
 import EbCellStack from '../cell-stack/index.vue'
 import EbIcon from '../icon/index.vue'
@@ -103,6 +109,62 @@ import EbPagination from '../pagination/index.vue'
 import EbSpin from '../spin/index.vue'
 import EbTable from '../table/index.vue'
 import EbTableColumn from '../table/column.vue'
+
+const slots = useSlots()
+
+/**
+ * 操作列宽度推算。
+ *
+ * 实测：small 文字按钮「详情」含左右内边距 48px；操作列在最右，要吃 cell-pad-x(8)
+ * 与 --eb-table-edge-pad(12)，可用宽度比列宽少 20px 以上。此前默认 136 对单按钮
+ * 过宽、示例手写的 72 又不够（8+20 之后只剩 44，按钮 48），于是被 text-overflow
+ * 裁成「详情 …」。
+ *
+ * 插槽只探测一次结构：用空代理挡住 row.xxx，探测失败（插槽依赖真实数据形态）就
+ * 退回旧的 136。按钮数固定是这类列的常态，所以不做响应式重算。
+ */
+const OPERATIONS_BUTTON_W = 48
+const OPERATIONS_BUTTON_GAP = 8
+const OPERATIONS_CELL_PAD = 28
+const OPERATIONS_SLACK = 12
+const OPERATIONS_FALLBACK = 136
+
+function countOperationControls(nodes) {
+  let count = 0
+  const walk = (list) => {
+    for (const node of Array.isArray(list) ? list : [list]) {
+      if (!node || typeof node !== 'object') continue
+      // 注释、纯文本、Fragment 都不算一个操作；Fragment 往下展开继续数
+      if (typeof node.type === 'symbol') {
+        if (node.type === Fragment) walk(node.children)
+        continue
+      }
+      count += 1
+    }
+  }
+  walk(nodes)
+  return count
+}
+
+const operationsColumnWidth = computed(() => {
+  if (props.operationsWidth !== 'auto') return props.operationsWidth
+  const render = slots.operations
+  if (!render) return OPERATIONS_FALLBACK
+  let count = 0
+  try {
+    const probe = new Proxy({}, { get: () => '' })
+    count = countOperationControls(render({ row: probe, $index: 0, column: {}, value: '' }))
+  } catch {
+    return OPERATIONS_FALLBACK
+  }
+  if (!count) return OPERATIONS_FALLBACK
+  return (
+    OPERATIONS_CELL_PAD +
+    count * OPERATIONS_BUTTON_W +
+    (count - 1) * OPERATIONS_BUTTON_GAP +
+    OPERATIONS_SLACK
+  )
+})
 
 const props = defineProps({
   data: { type: Array, default: () => [] },
@@ -116,8 +178,11 @@ const props = defineProps({
   indexWidth: { type: [String, Number], default: 56 },
   /** 操作列 */
   operationsLabel: { type: String, default: '操作' },
-  /** 操作列按钮数量通常固定，默认固定宽度 136px（足以单行容纳两枚常规操作按钮），把表格剩余空间留给标题等主体内容列 */
-  operationsWidth: { type: [String, Number], default: 136 },
+  /**
+   * 操作列宽度。'auto' 时按插槽里的按钮数量推算：一个 2 字文字按钮实测 48px，
+   * 末列还要吃单元格内距与边缘内距，写死 72 这类估算值一遇边距调整就被裁成省略号。
+   */
+  operationsWidth: { type: [String, Number], default: 'auto' },
   operationsFixed: { type: [Boolean, String], default: 'right' },
   // 分页
   page: { type: Number, default: 1 },

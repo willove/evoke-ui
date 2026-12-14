@@ -318,7 +318,6 @@
           :show-pagination="activeModule === 'orders'"
           :show-total="activeModule === 'orders'"
           :selectable="true"
-          :operations-width="72"
           :table-attrs="{ highlightCurrentRow: true, stripe: false }"
           @page-change="onOrderPageChange"
           @row-click="inspectOrder"
@@ -454,7 +453,6 @@
           :total="0"
           :show-total="false"
           :show-pagination="false"
-          :operations-width="92"
           :table-attrs="{ highlightCurrentRow: true, stripe: false }"
           @row-click="inspectGood"
         >
@@ -548,7 +546,6 @@
             :total="0"
             :show-total="false"
             :show-pagination="false"
-            :operations-width="72"
             :table-attrs="{ highlightCurrentRow: true, stripe: false }"
             @row-click="inspectGood"
           >

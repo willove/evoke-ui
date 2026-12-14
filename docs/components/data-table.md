@@ -28,7 +28,7 @@ CRUD 场景的表格封装：工具栏（标题 + 计数角标 + 操作区）、
 
 ## 多选与操作列
 
-`selectable` 打开多选列并 emit `selection-change`；`show-index` 打开序号列（宽度由 `index-width` 控制）。`operations` 插槽渲染操作列，作用域为 `{ row, $index, column }`，列头文案与宽度用 `operations-label / operations-width` 调整。
+`selectable` 打开多选列并 emit `selection-change`；`show-index` 打开序号列（宽度由 `index-width` 控制）。`operations` 插槽渲染操作列，作用域为 `{ row, $index, column }`。列宽按操作数量推算、列头与内容都居中；按钮文案较长时用 `operations-width` 指定。
 
 <DemoBlock>
   <eb-data-table
@@ -133,7 +133,8 @@ const dtPageRows = Array.from({ length: 23 }, (_, i) => ({ name: '订单 B-' + (
   { name: 'selectable', desc: '显示多选列', type: 'boolean', default: 'false' },
   { name: 'showIndex', desc: '显示序号列', type: 'boolean', default: 'false' },
   { name: 'indexWidth', desc: '序号列宽度', type: 'number | string', default: '56' },
-  { name: 'operationsLabel / operationsWidth', desc: '操作列标题 / 宽度', type: 'string / number', default: '操作 / 136' },
+  { name: 'operationsLabel', desc: '操作列标题', type: 'string', default: '操作' },
+  { name: 'operationsWidth', desc: '操作列宽度；默认 auto 按操作数量推算（32 + 56 × 个数），也可给固定数值', type: 'string | number', default: 'auto' },
   { name: 'operationsFixed', desc: '操作列固定方向', type: 'boolean | string', default: 'right' },
   { name: 'page / pageSize', desc: '分页受控', type: 'number', default: '1 / 10' },
   { name: 'total', desc: '总条数（计数角标与分页）', type: 'number', default: '0' },

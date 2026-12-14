@@ -247,7 +247,7 @@ describe('EbDataTable', () => {
     wrapper.unmount()
   })
 
-  it('操作列默认使用固定窄宽（136px），不以 auto 抢占标题列剩余空间', async () => {
+  it('操作列宽度按操作数量推算成固定像素，不以 CSS auto 抢占标题列剩余空间', async () => {
     const wrapper = mount(EbDataTable, {
       props: {
         columns: [
@@ -265,7 +265,9 @@ describe('EbDataTable', () => {
     const cols = wrapper.findAll('.eb-table__header colgroup col')
     expect(cols).toHaveLength(3)
     expect(cols[0].element.style.width).toBe('auto')
-    expect(cols[2].element.style.width).toBe('136px')
+    // 单个操作推算为 88px；仍然是固定像素——CSS auto 会让末列与标题列争抢剩余宽度
+    expect(cols[2].element.style.width).toBe('88px')
+    expect(cols[2].element.style.width).toMatch(/^\d+px$/)
     wrapper.unmount()
   })
 
