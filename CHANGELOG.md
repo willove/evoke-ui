@@ -2,10 +2,17 @@
 
 本库遵循 [Semantic Versioning](https://semver.org/)。
 
-## [未发布] — 2026-12-15 · charts 饼族与 3D 饼/漏斗交互修复
+## [charts 2.1.0] — 2026-12-15
 
-> patch：环形图 / 饼图 / 玫瑰图与三维饼、三维漏斗的悬浮命中、颜色与强调错位修复。
-> 无 API 变更；仅修行为。
+> minor：2.0.0 为旧色系 id 留的兼容期结束（当时写明「一个 minor 后删」），`palette: 'ng'` 等旧 id 不再取色、
+> 校验判为未知；同时带上饼族与三维饼 / 漏斗的交互修复。
+
+### 破坏性：旧色系 id 兼容层移除
+
+- `palettes.js` 删除 `LEGACY_PALETTE_IDS` / `normalizePaletteId`；`resolveChartPalette('ng')`、`resolveChartRamp('ng')` 改回直查，未知 id 返回 `null`
+- `validateOptions` / `validateOptions3d` 的返回对象去掉 `deprecations` 字段（该字段只为旧 id 迁移提示而加），旧 id 回到普通未知 id 报错（`ok: false`）
+- `lintChartSpec` 不再为旧 id 单独报 `warn`；`EvChart` dev 校验去掉旧 id 改名提示
+- 相关测试：删 4 条兼容期用例；「未知色系 id 取不到色、校验判为非法」补到二维与三维校验；业务库 `chart-tokens.test.js` 的局部变量 `ng` 改名 `appearance`
 
 ### 修复
 
@@ -29,6 +36,7 @@
 
 - 新增 `test/pie-interaction.test.js`（16 项）：抽出后命中、原位防抖、隐藏换色、emphasis 校验与渲染、
   引线随动、3D 静态拾取、3D 网格扫描无振荡、漏斗上浮、3D 图例保留隐藏项
+
 
 ## [charts 2.0.0 / business-ui 2.0.0 / ui 1.1.1] — 2026-12-15
 

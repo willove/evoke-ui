@@ -5,7 +5,7 @@
  * 同 id 同色值、同一处维护，二维与三维并排必然一致。本文件只保留三维独有的
  * 连续色带（低→高）与解析函数。
  */
-import { CHART_PALETTES, resolveChartPalette, normalizePaletteId } from '../palettes.js'
+import { CHART_PALETTES, resolveChartPalette } from '../palettes.js'
 
 /** 系列色系 = 主体系注册表（别名导出，三维内部引用不动） */
 export const CHART3D_PALETTES = CHART_PALETTES
@@ -23,9 +23,9 @@ export const CHART3D_RAMPS = {
   appearance: { light: ['#EEECFB', '#BCBDF4', '#7F80E6', '#5A5BDC', '#3A3BB8'], dark: ['#232358', '#4D4DBD', '#7C7CF2', '#A3A3F6', '#D0D0FB'] },
 }
 
-/** 按 id 取曲面色带；未指定时取 classic，未知 id 返回 null（旧色系 id 与二维同一张别名表） */
+/** 按 id 取曲面色带；未指定时取 classic，未知 id 返回 null */
 export function resolveChartRamp(id, isDark) {
-  const ramp = CHART3D_RAMPS[normalizePaletteId(id)]
+  const ramp = CHART3D_RAMPS[id]
   if (!ramp) return null
   return (isDark ? ramp.dark : ramp.light).slice()
 }

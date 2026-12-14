@@ -84,7 +84,7 @@ examples/ebui-example-crud-list/
   src/
     app-main.js
     pages/
-      ng/
+      app/
         CrudListPage.vue       # 本页预览的源码
       mock.js                # 会员数据的内存模拟：fetch / create / update / remove / import（新旧两版共用）
 ```

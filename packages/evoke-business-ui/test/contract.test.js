@@ -52,7 +52,7 @@ describe('设计契约 — 注册表与配方', () => {
     const registryDoc = renderRegistryMarkdown(contract.registry)
     // recipes 数组按目录名字母序读入，配方越加越多，[0] 不再是订单审批——按 id 取
     const orderApproval = contract.recipes.find((r) => r.id === 'order-approval')
-    expect(orderApproval, 'ng/recipes/ 里应有 order-approval.json').toBeTruthy()
+    expect(orderApproval, 'contracts/recipes/ 里应有 order-approval.json').toBeTruthy()
     const recipeDoc = renderRecipeMarkdown(orderApproval, contract.registry)
     expect(registryDoc).toContain('EbDataWorkspace')
     expect(registryDoc).toContain('--eb-inspector-w')
@@ -108,7 +108,7 @@ describe('设计契约 — 生成后静态检查', () => {
   <eb-data-workspace :state="state" @retry="retry">
     <template #views><eb-segmented /></template>
     <eb-ghost-widget />
-    <button class="ng-icon-btn"><eb-icon name="more" /></button>
+    <button class="demo-icon-btn"><eb-icon name="more" /></button>
   </eb-data-workspace>
 </template>
 <script setup>
@@ -146,12 +146,12 @@ const state = 'default'
 <template>
   <eb-data-workspace :state="state">
     <eb-ghost-widget />
-    <button class="ng-icon-btn"><eb-icon name="more" /></button>
+    <button class="demo-icon-btn"><eb-icon name="more" /></button>
   </eb-data-workspace>
 </template>
 <style scoped>
-.ng-page { color: #ff0000; }
-.ng-table :deep(.eb-table__row) { transition: all .2s; }
+.demo-page { color: #ff0000; }
+.demo-table :deep(.eb-table__row) { transition: all .2s; }
 </style>`
     const findings = checkVueSource('fixture.vue', source, registry)
     const rules = new Set(findings.map((finding) => finding.rule))
@@ -165,10 +165,10 @@ const state = 'default'
 
   it('拦截页面私写像素宽度和 !important', () => {
     const source = `
-<template><div class="ng-page">页面</div></template>
+<template><div class="demo-page">页面</div></template>
 <style scoped>
-.ng-page { max-width: 960px; }
-.ng-page__title { color: var(--eb-text) !important; }
+.demo-page { max-width: 960px; }
+.demo-page__title { color: var(--eb-text) !important; }
 </style>`
     const findings = checkVueSource('fixture.vue', source, registry)
     const rules = new Set(findings.map((finding) => finding.rule))

@@ -13,6 +13,20 @@ evoke-charts 的版本演进，最新在上。完整的变更明细（含行为�
 
 <script setup>
 const releases = [
+  { version: '2.1.0', date: '2026-12-15', tag: 'v1.9.0', notes: [
+    '破坏性（兼容期结束）：旧色系 id `ng` 移除——`palette: \'ng\'` / `surface.ramp: \'ng\'` / `scatter.colorScale: \'ng\'` 不再取色，校验判为未知；请改用 `appearance`',
+    '`validateOptions` / `validateOptions3d` 返回对象去掉 `deprecations` 字段，旧的改名提示随兼容层一起删除',
+    '修复饼族（pie / doughnut / rose）悬浮命中与扇区抽出错位：渲染与命中同源，抽出后的扇区按抽出位置判定并对原位保留并集防抖',
+    '修复隐藏图例项后整盘换色：色槽按 `sourceIndex` 固定，不再随可见下标前移',
+    '修复 `emphasis` 在饼族不生效且误告警：按 `pieData` 名称解析，其余扇区降到 22%',
+    '修复外置引线不随抽出扇区移动',
+    '修复 3D 饼图上浮后 hover 振荡（静态拾取几何 `pickPoints`）；3D 饼图图例保留隐藏项可点回；3D 漏斗补上悬浮上浮',
+  ] },
+  { version: '2.0.0', date: '2026-12-15', tag: 'v1.8.0', notes: [
+    '破坏性改名：`ngWidgetOptions` → `widgetOptions`，profile `ng-widget` → `widget`，色系 / 色带 id `ng` → `appearance`（`CHART_PALETTES` 第 8 项 name 改「默认外观」）',
+    '设计章程附录 `NG.1–NG.7` 重编号为 `A.1–A.7`，正文交叉引用同步',
+    '兼容期（本版）：旧 id `ng` 仍能取到 `appearance` 的色值，校验通过 `deprecations` 给迁移提示；2.1.0 移除',
+  ] },
   { version: '1.2.0', date: '2026-12-11', tag: 'v1.3.0', notes: [
     '修复堆叠面积图开启平滑后相邻带间的白色缝隙（含缺值数据，带间基线逐边贴合）',
     '修复散点图数值 x 模式 x 轴刻度与点位对不上（与 y 轴同一套 nice 取档）',

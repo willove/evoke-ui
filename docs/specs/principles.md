@@ -163,7 +163,7 @@
 - 每个项目自己定一套间距，理由都是「规范没写这一档」。
 - 规范里抄了一堆「建议」「尽量」「适度」；这些词下游读不懂，也没法验证。
 
-落地：`ng/scale.json` 刻度闭合、`ng/skeletons` 可复制骨架、`spec:check` 22 条规则、`recipe-declared` 自报家门。
+落地：`contracts/scale.json` 刻度闭合、`contracts/skeletons` 可复制骨架、`spec:check` 22 条规则、`recipe-declared` 自报家门。
 
 ---
 

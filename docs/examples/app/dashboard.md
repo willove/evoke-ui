@@ -85,7 +85,7 @@ examples/ebui-example-dashboard/
   src/
     app-main.js
     pages/
-      ng/
+      app/
         DashboardPage.vue      # 本页预览的源码
       mock.js                # KPI、趋势、渠道、订单、待办、公告、商品、类目、活动数据（新旧两版共用）
 ```

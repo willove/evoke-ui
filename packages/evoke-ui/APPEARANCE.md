@@ -39,7 +39,7 @@ D4 的圆角整档上调是唯一动设计层令牌的预设。四组预设的�
 - 门控写法二：默认外观缺省进 tokens.css 的 `:root` / `html.dark`（加载序在 variables.css 之后）；
   旧外观 `html.ev-old-theme` / `html.ev-old-theme.dark` 恢复；消费方 `:root` 覆盖继续有效
 - 组件级覆盖与新令牌用 `:where(html:not(.ev-old-theme))`（特异性 0，实测组件层可行）
-- 旧值逐令牌相等校验守卫；组件不直引 --ev-ng-* 守卫
+- 令牌命名守卫：组件只用 `--ev-*` 前缀，不跨库引用（`scripts/check-token-rule.mjs`）
 - 系列八槽：默认外观下图表槽 1 保持回读主色（D1 与紫 primary 同源，全绑与否批 1 按此定）
 
 ### A.5 四族成员名单（批 3–6 精修范围）

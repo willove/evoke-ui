@@ -22,7 +22,7 @@ describe('EbAppShell — 默认外观应用壳', () => {
         'sidebar-footer': () => h('button', { class: 'ng-user' }, '蒋老师'),
         'topbar-actions': () => h('button', { class: 'ng-action' }, '视图'),
         'topbar-primary': () => h('button', { class: 'ng-primary' }, '新建订单'),
-        default: () => h('main', { class: 'ng-page' }, '页面内容'),
+        default: () => h('main', { class: 'demo-page' }, '页面内容'),
       },
     })
 
@@ -34,7 +34,7 @@ describe('EbAppShell — 默认外观应用壳', () => {
     expect(wrapper.find('.ng-user').text()).toBe('蒋老师')
     expect(wrapper.find('.ng-action').exists()).toBe(true)
     expect(wrapper.find('.ng-primary').text()).toBe('新建订单')
-    expect(wrapper.find('.ng-page').text()).toBe('页面内容')
+    expect(wrapper.find('.demo-page').text()).toBe('页面内容')
     expect(wrapper.find('.eb-layout__theme-btn').exists()).toBe(false)
   })
 

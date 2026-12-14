@@ -114,10 +114,9 @@ export function lintChartSpec(spec, opts = {}) {
     return { issues, spec: fixed };
   }
 
-  // 1. schema 校验（旧色系 id 单独走 deprecations：取色已归一，只提醒改名，不算错）
-  const { warnings, deprecations = [] } = validateOptions(fixed);
+  // 1. schema 校验
+  const { warnings } = validateOptions(fixed);
   warnings.forEach((w) => issues.push({ level: "error", message: `${w.path} ${w.message}`, path: w.path }));
-  deprecations.forEach((d) => issues.push({ level: "warn", message: `${d.path} ${d.message}`, path: d.path }));
   if (issues.some((i) => i.level === "error" && i.path === "options.type")) {
     return { issues, spec: fixed };
   }

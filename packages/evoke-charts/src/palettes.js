@@ -63,22 +63,9 @@ export const CHART_PALETTES = [
   },
 ];
 
-/**
- * 兼容期别名：色系 id 与函数名不同——它会写进用户的 options，甚至存进数据库。
- * 改名当天就把旧 id 判成「未知」的话，存量配置的画会悄悄换回内置缺省色板，
- * 不报错、不提示，最难查。所以取色时统一归一，校验时给一条可读的迁移提示。
- * 一个 minor 周期后连同本表一起删。
- */
-export const LEGACY_PALETTE_IDS = { ng: "appearance" };
-
-/** 旧色系 id 归一到现名；不是旧名就原样返回 */
-export function normalizePaletteId(id) {
-  return Object.hasOwn(LEGACY_PALETTE_IDS, id) ? LEGACY_PALETTE_IDS[id] : id;
-}
-
 /** 按 id 取色系在指定明暗模式下的 8 槽色值；未知 id 返回 null */
 export function resolveChartPalette(id, isDark) {
-  const palette = CHART_PALETTES.find((p) => p.id === normalizePaletteId(id));
+  const palette = CHART_PALETTES.find((p) => p.id === id);
   if (!palette) return null;
   return (isDark ? palette.dark : palette.light).slice(0, 8);
 }

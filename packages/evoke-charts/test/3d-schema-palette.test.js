@@ -109,10 +109,6 @@ describe('内置色系', () => {
     expect(resolveChartRamp('classic', true)).toEqual(['#12244d', '#26417f', '#4d8bff', '#9ec2ff', '#e5eeff'])
   })
 
-  it('兼容期：旧色系 id 的色带与色板都走同一张别名表', () => {
-    expect(resolveChartRamp('ng', false)).toEqual(resolveChartRamp('appearance', false))
-    expect(resolveChartPalette('ng', false)).toEqual(resolveChartPalette('appearance', false))
-  })
 
   it('render3d 未传 theme 时随 html.dark 取对色系明暗套', () => {
     document.documentElement.classList.remove('dark')

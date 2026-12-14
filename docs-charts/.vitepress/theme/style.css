@@ -64,7 +64,7 @@ html.dark {
 /* ══════ 图表令牌契约（--ev-*，evoke-charts 运行时在 documentElement 上读取） ══════
    本站按 guide/theme 的契约表向图表供令牌；系列色与网格色绑定为
    Evoke Business UI 1.0 默认外观的取值（与业务站内嵌图表同款配色，
-   即色系 id 'ng' 的八槽）——站上演示图不写配置即呈现该配色，
+   即色系 id 'appearance' 的八槽）——站上演示图不写配置即呈现该配色，
    库自身的缺省色板仍是 classic（见 guide/palette）。 */
 :root {
   --ev-color-series-1: #5a5bdc;

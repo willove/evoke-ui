@@ -2,7 +2,7 @@
 // chartOptionsSchema 是 options 的 JSON Schema 描述，供宿主与 AI 生成合法 Spec；
 // validateOptions 是配套的轻量校验（仅覆盖本 Schema 用到的子集），零依赖。
 
-import { CHART_PALETTES, LEGACY_PALETTE_IDS } from "./palettes";
+import { CHART_PALETTES } from "./palettes";
 
 const CHART_TYPES = [
   "line", "area", "bar", "stacked-bar", "horizontal-bar",
@@ -490,29 +490,10 @@ const ALIAS_HINTS = {
 /** 顶层字段全集（schema 即全量 API 契约，未知键提示只做顶层，嵌套对象不检防误报） */
 const TOP_KEYS = Object.keys(chartOptionsSchema.properties);
 
-/**
- * 旧色系 id 不该判成「非法」——取色已经归一，图是好的。
- * 校验时把那条 enum 告警摘掉，换成一条迁移提示（单独放 deprecations，
- * 不混进 warnings：lint 把 warnings 一律当 error）。
- */
-function takeLegacyPalette(options, warnings) {
-  const id = options.palette;
-  if (typeof id !== "string" || !Object.hasOwn(LEGACY_PALETTE_IDS, id)) return [];
-  const path = "options.palette";
-  const at = warnings.findIndex((w) => w.path === path);
-  if (at >= 0) warnings.splice(at, 1);
-  return [
-    {
-      path,
-      message: `「${id}」是旧名，现名是「${LEGACY_PALETTE_IDS[id]}」；本版仍按它取色，请择机改名`,
-    },
-  ];
-}
-
 export function validateOptions(options) {
   const warnings = [];
   if (options === null || typeof options !== "object" || Array.isArray(options)) {
-    return { ok: false, warnings: [{ path: "options", message: "应为对象" }], deprecations: [] };
+    return { ok: false, warnings: [{ path: "options", message: "应为对象" }] };
   }
   validateNode(chartOptionsSchema, options, "options", warnings);
   // 未知顶层字段：ECharts 习惯键给对应写法；近似键给「是否想写」建议
@@ -549,6 +530,5 @@ export function validateOptions(options) {
       warnings.push({ path: "options.emphasis.series", message: `系列索引越界（共 ${names.length} 个系列）` });
     }
   }
-  const deprecations = takeLegacyPalette(options, warnings);
-  return { ok: warnings.length === 0, warnings, deprecations };
+  return { ok: warnings.length === 0, warnings };
 }

@@ -497,7 +497,7 @@ AI 并不缺组件名，缺的是：
 - 是否使用 `:deep()` 穿透私有 DOM。
 - 是否出现 `!important`、`transition: all`。
 - 是否硬编码颜色或私写像素 `max-width`。
-- 受管属性（间距、字号、圆角、尺寸）出现的每个 px 是否落在 `ng/scale.json` 的刻度上；刻度值由令牌展开，不在规则里维护第二份数字表。数据图形的柱间距、半像素对齐这类几何值可写 `/* scale-audit: 理由 */`，降级为 warning 并保留理由。
+- 受管属性（间距、字号、圆角、尺寸）出现的每个 px 是否落在 `packages/evoke-business-ui/contracts/scale.json` 的刻度上；刻度值由令牌展开，不在规则里维护第二份数字表。数据图形的柱间距、半像素对齐这类几何值可写 `/* scale-audit: 理由 */`，降级为 warning 并保留理由。
 - 工作区页面是否声明了所用配方（`<!-- recipe: ... -->`），配方里必需的结构组件是否真的出现。
 - 结构反模式：整页零 Eb 组件、卡片里套卡片、固定三列以上的等大网格、渐变、原生 `input` / `select` / `textarea`、模板内联颜色。完整清单见 [设计契约的页面规则](../../packages/evoke-business-ui/contracts/README.md)。
 - 图标按钮是否缺少可访问名称。

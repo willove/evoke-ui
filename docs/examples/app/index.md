@@ -88,8 +88,8 @@ examples/
       pages/
         XxxPage.vue          # 旧版场景页面
         mock.js              # 模拟数据（换成真实接口即可投产）
-        ng/
-          NgXxx.vue          # 1.0 新版场景页面（被文档站引入预览与全屏中心）
+        app/
+          XxxPage.vue        # 1.0 新版场景页面（被文档站引入预览与全屏中心）
 ```
 
 ## 新增示例

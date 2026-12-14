@@ -5,7 +5,7 @@
  * - 旧版存档站（`EB_DOCS_SITE=old`，`/old/`）：固定消费 `legacy`。
  * - 映射关系在 `docs/.vitepress/config.mts` 中由 `EXAMPLE_EDITION` 控制，两套源码互不打包污染。
  *
- * 有正式版的示例（下面 `ng` 不为空的那几个），介绍页同样分两份、路由相同：
+ * 有正式版的示例（下面 `app` 不为空的那几个），介绍页同样分两份、路由相同：
  * - 正式主站读 `docs/examples/app/<key>.md`（讲默认外观版页面），由 config.mts 的 rewrites 落到 `/examples/<key>`；
  * - 旧版存档站读 `docs/examples/<key>.md`（讲 legacy 版页面），路径就是路由。
  * 总览页同理：`docs/examples/app/index.md` 对应 `/examples/`。

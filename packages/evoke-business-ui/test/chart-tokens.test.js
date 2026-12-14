@@ -8,8 +8,8 @@ const here = dirname(fileURLToPath(import.meta.url))
 const pkg = join(here, '..')
 const css = readFileSync(join(pkg, 'src/styles/tokens.css'), 'utf8')
 
-// 从图表库注册表源码提取 ng 条目的明暗色值（不依赖跨包构建产物）
-function ngEntry() {
+// 从图表库注册表源码提取 appearance 条目的明暗色值（不依赖跨包构建产物）
+function appearanceEntry() {
   const src = readFileSync(join(pkg, '../evoke-charts/src/palettes.js'), 'utf8')
   const i = src.indexOf('id: "appearance"')
   const seg = src.slice(i, src.indexOf('];', i))
@@ -31,7 +31,7 @@ function tokenValue(blockText, name) {
   return m ? m[1] : null
 }
 
-const ng = ngEntry()
+const appearance = appearanceEntry()
 const rootBlock = block(css, ':root {')
 const darkBlock = block(css, 'html.dark {')
 const whereBlock = block(css, ':where(html:root) {')
@@ -45,13 +45,13 @@ const gridRule = afterWhere.match(/html:root\s*\{([^}]*)\}/)
 describe('默认外观图表令牌', () => {
   it(':root 段的数据色 8 槽与色系注册表逐槽相等（不分大小写）', () => {
     for (let i = 0; i < 8; i++) {
-      expect(tokenValue(rootBlock, '--eb-chart-' + (i + 1)).toLowerCase()).toBe(ng.light[i].toLowerCase())
+      expect(tokenValue(rootBlock, '--eb-chart-' + (i + 1)).toLowerCase()).toBe(appearance.light[i].toLowerCase())
     }
   })
 
   it('html.dark 段与注册表暗色套逐槽相等', () => {
-    for (let ngSlot = 0; ngSlot < 8; ngSlot++) {
-      expect(tokenValue(darkBlock, '--eb-chart-' + (ngSlot + 1)).toLowerCase()).toBe(ng.dark[ngSlot].toLowerCase())
+    for (let appearanceSlot = 0; appearanceSlot < 8; appearanceSlot++) {
+      expect(tokenValue(darkBlock, '--eb-chart-' + (appearanceSlot + 1)).toLowerCase()).toBe(appearance.dark[appearanceSlot].toLowerCase())
     }
   })
 

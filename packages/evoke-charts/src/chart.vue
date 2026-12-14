@@ -2247,19 +2247,12 @@ const IS_DEV = typeof import.meta !== "undefined" && !!import.meta.env?.DEV;
 const devWarned = new Set();
 function runDevValidation() {
   if (!IS_DEV) return;
-  const { warnings, deprecations = [] } = validateOptions(props.options);
+  const { warnings } = validateOptions(props.options);
   warnings.slice(0, 8).forEach((w) => {
     const key = `${w.path}:${w.message}`;
     if (devWarned.has(key)) return;
     devWarned.add(key);
     console.warn(`[EvChart] ${w.path} ${w.message}`);
-  });
-  // 兼容期提示：旧色系 id 能跑但不该再写，单独打一条，不与非法配置混在一起
-  deprecations.forEach((d) => {
-    const key = `deprecated:${d.path}:${d.message}`;
-    if (devWarned.has(key)) return;
-    devWarned.add(key);
-    console.warn(`[EvChart] ${d.path} ${d.message}`);
   });
 }
 let prevOptionsSnapshot = null;

@@ -257,7 +257,7 @@ function validateRecipe(recipe, { componentsById, definedTokens, registry }, err
   // 页面级配方（结构里出现工作区骨架）必须给可复制骨架，否则生成方又回到自由发挥
   const pageLevel = (recipe.structure || []).some((entry) => entry.component === 'data-workspace')
   if (pageLevel && !recipe.skeleton) {
-    issue(errors, `配方 ${recipe.id} 是页面级配方，必须提供 skeleton`, '在 ng/skeletons 下补一份可复制的最小页')
+    issue(errors, `配方 ${recipe.id} 是页面级配方，必须提供 skeleton`, '在 contracts/skeletons 下补一份可复制的最小页')
   }
   if (recipe.skeleton) {
     const file = resolve(REPO_ROOT, recipe.skeleton)
@@ -617,7 +617,7 @@ function checkStructure({ file, source, template, templateOffset, styleText, sty
       source,
       templateOffset,
       `模板 ${templateLines} 行里没有用一个 Eb 组件`,
-      '整页自绘会同时丢掉令牌、密度、可访问性与状态；从 ng/skeletons 里选骨架',
+      '整页自绘会同时丢掉令牌、密度、可访问性与状态；从 contracts/skeletons 里选骨架',
     )
   }
 
@@ -633,7 +633,7 @@ function checkStructure({ file, source, template, templateOffset, styleText, sty
       source,
       templateOffset,
       '工作区页面没有声明所用配方',
-      '在根模板首行写 <!-- recipe: workspace-list -->，配方见 ng/recipes',
+      '在根模板首行写 <!-- recipe: workspace-list -->，配方见 contracts/recipes',
     )
     return
   }
@@ -647,7 +647,7 @@ function checkStructure({ file, source, template, templateOffset, styleText, sty
       source,
       templateOffset,
       `声明了不存在的配方：${declared[1]}`,
-      '从 ng/recipes 里选一个已登记的配方',
+      '从 contracts/recipes 里选一个已登记的配方',
     )
     return
   }
