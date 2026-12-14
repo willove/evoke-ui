@@ -120,6 +120,21 @@
 .eb-table.eb-table th .cell {
   white-space: nowrap;
 }
+
+/* ─── 通栏容器里的首末列边缘内距 ───
+   容器内距归零时（无内距卡片 / 工作区主体），表格只有单元格的 8px，
+   首列文字会贴着容器壁，与容器的标题差出一截。这里为首末列补
+   --eb-table-edge-pad，让表格文字与容器标题落在同一条左缘上。
+   选择列自带居中对齐，不参与。 */
+.eb-section-card__body--no-padding > :is(.eb-data-table, .eb-table) .eb-table__cell:first-child > .cell:not(.is-selection),
+.eb-workspace__content > :is(.eb-data-table, .eb-table) .eb-table__cell:first-child > .cell:not(.is-selection) {
+  padding-left: calc(var(--eb-cell-pad-x) + var(--eb-table-edge-pad));
+}
+
+.eb-section-card__body--no-padding > :is(.eb-data-table, .eb-table) .eb-table__cell:last-child > .cell:not(.is-selection),
+.eb-workspace__content > :is(.eb-data-table, .eb-table) .eb-table__cell:last-child > .cell:not(.is-selection) {
+  padding-right: calc(var(--eb-cell-pad-x) + var(--eb-table-edge-pad));
+}
 .eb-table.eb-table .cell.is-center {
   text-align: center;
 }

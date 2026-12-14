@@ -531,8 +531,8 @@
           </ul>
         </section>
 
-        <section class="ngd-panel ngd-panel--flush">
-          <header class="ngd-panel__head ngd-panel__head--padded">
+        <section class="ngd-panel">
+          <header class="ngd-panel__head">
             <div>
               <h2 class="ngd-panel__title">{{ currentCategory?.name || '全部商品' }}</h2>
               <p class="ngd-panel__sub">该类目下聚合展示 {{ categoryGoods.length }} 款样本商品</p>
@@ -1561,22 +1561,12 @@ onBeforeUnmount(() => clearTimeout(timer))
   box-shadow: var(--eb-shadow-card);
 }
 
-.ngd-panel--flush {
-  padding: 0;
-  overflow: hidden;
-}
-
 .ngd-panel__head {
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
   gap: 12px;
   margin-bottom: var(--eb-space-3);
-}
-
-.ngd-panel__head--padded {
-  margin-bottom: 0;
-  padding: 16px var(--eb-space-4) 12px;
 }
 
 .ngd-panel__title {

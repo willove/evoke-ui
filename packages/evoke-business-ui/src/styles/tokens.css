@@ -117,6 +117,10 @@
   --eb-row-h-compact: 28px;
   --eb-cell-pad-x: 8px;
   --eb-cell-pad-y: 4px;
+  /* 表格通栏时的边缘内距：容器内距归零（flush 面板、无内距卡片）那一刻，
+     单元格自带的 8px 会让首列文字贴着容器壁。首末列补这一层，使表格文字
+     与容器标题落在同一条左缘上：8 + 12 = 20 = --eb-space-5。 */
+  --eb-table-edge-pad: var(--eb-space-3);
   /* 叠纸边：堆叠样式下挂件底部、看板卡片顶部探出的那一截纸的高度 */
   --eb-stack-h: 7px;
 
