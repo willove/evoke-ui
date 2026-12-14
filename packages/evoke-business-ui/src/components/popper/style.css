@@ -87,6 +87,25 @@
   border-right-color: var(--eb-arrow-edge);
 }
 
+/* 有遮罩的浮层是页面的「主层」：抬高一档阴影并让缩放入场贴着触发方位长出来，
+   否则白色卡片落在被糊掉的浅色底上几乎没有边界（此前看起来像贴纸） */
+.eb-popper.is-modal {
+  box-shadow: var(--eb-shadow-4);
+}
+
+.eb-popper.is-modal[data-popper-side='top'] {
+  transform-origin: center bottom;
+}
+.eb-popper.is-modal[data-popper-side='bottom'] {
+  transform-origin: center top;
+}
+.eb-popper.is-modal[data-popper-side='left'] {
+  transform-origin: right center;
+}
+.eb-popper.is-modal[data-popper-side='right'] {
+  transform-origin: left center;
+}
+
 /* 遮罩 — 浮层打开时把页面压下去。点它由全局 pointerdown 判「外部」触发关闭，
    这里不额外绑事件，避免与那条路径重复触发 */
 .eb-popper-mask {
@@ -97,13 +116,13 @@
   background-color: var(--eb-overlay-color-lighter, rgba(0, 0, 0, 0.3));
 }
 
-/* 模糊态：底色换成更浅的一层，隔断交给模糊。不支持 backdrop-filter 时整条不生效，
-   自动退回上面那层半透明底 */
+/* 模糊态：浮层专用的一档更浅底色 + 更少强度（--eb-popper-mask-*，2px）。
+   整屏模糊留给抽屉/对话框；不支持 backdrop-filter 时退回上面那层半透明底 */
 @supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
   .eb-popper-mask.is-modal-blur {
-    background-color: var(--eb-mask-bg, rgba(15, 23, 42, 0.18));
-    -webkit-backdrop-filter: blur(var(--eb-popper-modal-blur, var(--eb-mask-blur, 4px)));
-    backdrop-filter: blur(var(--eb-popper-modal-blur, var(--eb-mask-blur, 4px)));
+    background-color: var(--eb-popper-mask-bg, rgba(15, 23, 42, 0.1));
+    -webkit-backdrop-filter: blur(var(--eb-popper-modal-blur, var(--eb-popper-mask-blur, 2px)));
+    backdrop-filter: blur(var(--eb-popper-modal-blur, var(--eb-popper-mask-blur, 2px)));
   }
 }
 
@@ -128,4 +147,11 @@
 .eb-popper-fade-leave-to {
   opacity: 0;
   transform: translateY(-4px);
+}
+
+/* 有遮罩时不平移（平移会像「一块板子滑进来」），改成从触发方向轻微放大 */
+.eb-popper.is-modal.eb-popper-fade-enter-from,
+.eb-popper.is-modal.eb-popper-fade-leave-to {
+  opacity: 0;
+  transform: scale(0.98);
 }

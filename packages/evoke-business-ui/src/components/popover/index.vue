@@ -68,9 +68,9 @@ const props = defineProps({
     validator: (v) => ['hover', 'click', 'focus', 'contextmenu'].includes(v),
   },
   disabled: { type: Boolean, default: false },
-  /** 遮罩：打开时锁定页面滚动、置一层遮罩，点遮罩即关闭（与 Drawer / Dialog 的 modal 同义） */
+  /** 遮罩：默认关——筛选、挂件这类轻量浮层不该隔断页面；只有「查看详情」这类专注面板才开 */
   modal: { type: Boolean, default: false },
-  /** 遮罩形态：false 只要半透明底色；true 用默认较少模糊（4px）；数字/字符串指定强度 */
+  /** 遮罩形态：false 只要半透明底色；true 用浮层那一档较少模糊（2px，比抽屉/对话框更轻）；数字/字符串指定强度 */
   modalBlur: { type: [Boolean, Number, String], default: true },
   showAfter: { type: Number, default: 0 },
   hideAfter: { type: Number, default: 200 },

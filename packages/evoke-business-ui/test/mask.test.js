@@ -56,6 +56,13 @@ describe('EbPopper 遮罩', () => {
     await openPopper({ modal: true })
     expect(mask()).not.toBeNull()
     expect(mask().classList.contains('is-modal-blur')).toBe(true)
+    // 有遮罩的浮层是主层：样式侧靠 .is-modal 抬阴影 + 缩放定位原点
+    expect(document.querySelector('.eb-popper').classList.contains('is-modal')).toBe(true)
+  })
+
+  it('无遮罩时不带 is-modal（不影响默认外观）', async () => {
+    await openPopper()
+    expect(document.querySelector('.eb-popper').classList.contains('is-modal')).toBe(false)
   })
 
   it('modal-blur=false 时只留半透明底色，不加模糊类', async () => {
@@ -171,5 +178,13 @@ describe('遮罩令牌', () => {
   it('默认强度是「较少」档，不是 6px 以上', () => {
     const value = Number(read('variables.css').match(/--eb-mask-blur:\s*(\d+(?:\.\d+)?)px/)[1])
     expect(value).toBeLessThanOrEqual(4)
+  })
+
+  it('浮层遮罩有自己更轻的一档，浅色暗色都覆盖', () => {
+    const light = read('variables.css')
+    const dark = read('dark.css')
+    expect(light).toMatch(/--eb-popper-mask-bg:/)
+    expect(light).toMatch(/--eb-popper-mask-blur:\s*2px/)
+    expect(dark).toMatch(/--eb-popper-mask-bg:/)
   })
 })

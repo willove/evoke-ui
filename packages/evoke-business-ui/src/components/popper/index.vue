@@ -29,11 +29,12 @@
         v-if="show"
         ref="floatingRef"
         class="eb-popper"
-        :class="[popperClass]"
+        :class="[popperClass, { 'is-modal': modalActive }]"
         :style="{ zIndex }"
         :role="contentRole || undefined"
         :id="contentId || undefined"
         :aria-label="contentAriaLabel || undefined"
+        :aria-modal="modalActive ? 'true' : undefined"
       >
         <slot />
         <span v-if="showArrow" ref="arrowRef" class="eb-popper__arrow" />
@@ -81,9 +82,9 @@ const props = defineProps({
    */
   modal: { type: Boolean, default: false },
   /**
-   * 遮罩形态，与 Drawer 的 modal-blur 一致：
+   * 遮罩形态，与 Drawer 的 modal-blur 同一套写法，强度按浮层调轻：
    *   false       只要半透明底色
-   *   true        默认强度的高斯模糊（--eb-mask-blur，4px「较少」档）
+   *   true        默认强度的高斯模糊（--eb-popper-mask-blur，2px；抽屉/对话框才是 4px）
    *   8 / '8px'   指定强度
    */
   modalBlur: { type: [Boolean, Number, String], default: true },

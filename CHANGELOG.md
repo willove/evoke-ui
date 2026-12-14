@@ -2,6 +2,25 @@
 
 本库遵循 [Semantic Versioning](https://semver.org/)。
 
+## [business-ui 1.4.0] — 待发布
+
+> minor：浮层与对话框可以带遮罩（纯色或高斯模糊）。默认值只有一处可见变化——对话框遮罩
+> 从「0.5 纯黑」变成「0.18 浅底 + 4px 模糊」，类名、令牌、导出名全部保留。
+
+### 新增
+
+- `EbPopover` / `EbPopper` 新增 `modal`：打开时锁定页面滚动、置一层遮罩，点遮罩即关闭。
+  **默认关闭**——筛选、挂件、列设置这类旁支浮层不该隔断页面，只有「查看详情」这类专注面板才开
+- `modal-blur` 决定遮罩形态：`false` 纯色；`true` 走默认强度；数字或 `'8px'` 指定强度
+- `EbDialog` / `EbMessageBox` 新增 `modal-blur`，默认开启
+- 令牌 `--eb-mask-bg` / `--eb-mask-blur`（抽屉、对话框），`--eb-popper-mask-bg` /
+  `--eb-popper-mask-blur`（浮层）。浮层 2px、整屏 4px：小卡片用 4px 会把周围字段一起糊掉
+
+### 修复
+
+- 有遮罩的浮层抬高一档阴影（`--eb-shadow-4`）并从触发方位缩放入场。此前白卡片落在被糊掉的
+  浅底上几乎没有边界，看起来像贴纸
+
 ## [business-ui 1.3.1] — 2026-12-14
 
 > patch：修 1.3.0 的打包遗漏。`selection.json` 进了包，但 `exports` 没登记，按包路径导入时
