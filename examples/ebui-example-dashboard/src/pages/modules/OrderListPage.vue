@@ -9,37 +9,35 @@
       </template>
     </eb-page-header>
 
-    <eb-section-card class="odm-card">
-      <eb-search-filter v-model="query" :fields="fields" :loading="loading" @search="onSearch" />
-      <eb-data-table
-        title="订单列表"
-        show-index
-        :operations-width="130"
-        :loading="loading"
-        :columns="columns"
-        :data="pagedRows"
-        :show-pagination="false"
-        :show-total="false"
-      >
-        <template #status="{ row }">
-          <eb-status-tag :value="row.status" :statuses="ORDER_STATUS" />
-        </template>
-        <template #operations="{ row }">
-          <eb-button text type="primary" size="small" @click="view(row)">查看</eb-button>
-          <eb-popconfirm
-            v-if="row.status === 'unpaid'"
-            title="待付款订单确认取消？"
-            icon-type="danger"
-            @confirm="cancel(row)"
-          >
-            <eb-button text type="danger" size="small">取消</eb-button>
-          </eb-popconfirm>
-        </template>
-      </eb-data-table>
-      <div class="odm-footer">
-        <eb-pagination v-model="page" :total="filteredRows.length" :page-size="pageSize" layout="total, prev, pager, next" />
-      </div>
-    </eb-section-card>
+    <!-- 筛选条是一行工具，不装卡；表格也不再套一层和自带重复标题 -->
+    <eb-search-filter class="odm-filter" v-model="query" :fields="fields" :loading="loading" size="small" @search="onSearch" />
+    <eb-data-table
+      show-index
+      :operations-width="130"
+      :loading="loading"
+      :columns="columns"
+      :data="pagedRows"
+      :show-pagination="false"
+      :show-total="false"
+    >
+      <template #status="{ row }">
+        <eb-status-tag :value="row.status" :statuses="ORDER_STATUS" />
+      </template>
+      <template #operations="{ row }">
+        <eb-button text type="primary" size="small" @click="view(row)">查看</eb-button>
+        <eb-popconfirm
+          v-if="row.status === 'unpaid'"
+          title="待付款订单确认取消？"
+          icon-type="danger"
+          @confirm="cancel(row)"
+        >
+          <eb-button text type="danger" size="small">取消</eb-button>
+        </eb-popconfirm>
+      </template>
+    </eb-data-table>
+    <div class="odm-footer">
+      <eb-pagination v-model="page" :total="filteredRows.length" :page-size="pageSize" layout="total, prev, pager, next" />
+    </div>
 
     <eb-dialog v-model="detailVisible" title="订单详情" width="560px">
       <eb-detail-descriptions :column="2" border :data="current" :items="detailItems">
@@ -120,16 +118,23 @@ function exporting() {
 .odm-page {
   padding: 16px;
 }
-.odm-card {
-  margin-top: 12px;
+/* 页头到工具行 12、工具行到表格 12：桌面密度下节奏按 4px 网格收，不用 24 撑开 */
+.odm-page :deep(.eb-page-header) {
+  margin-bottom: 12px;
 }
-/* SearchFilter 自带外框，与表格之间只留间距 */
-.odm-card :deep(.eb-search-filter) {
-  margin-bottom: 16px;
+/* 工具行保留一层淡底做「可操作区」提示，但它不是卡：不加描边、不加阴影、不与表格同框 */
+.odm-filter {
+  margin-bottom: 12px;
+  --eb-search-filter-padding: 12px;
+}
+.odm-page :deep(.eb-search-filter) {
+  border: 0;
+  border-radius: var(--eb-radius-panel);
+  padding: 12px;
 }
 .odm-footer {
   display: flex;
   justify-content: flex-end;
-  padding-top: 12px;
+  padding-top: 8px;
 }
 </style>

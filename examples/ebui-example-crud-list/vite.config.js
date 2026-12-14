@@ -34,7 +34,7 @@ export default defineConfig({
     rollupOptions: {
       input: {
         main: resolve(__dirname, 'index.html'),
-        ng: resolve(__dirname, 'ng.html'),
+        app: resolve(__dirname, 'app.html'),
       },
     },
   },

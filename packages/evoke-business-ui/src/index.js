@@ -125,6 +125,7 @@ import EbAppLayout from './components/app-layout/index.vue'
 import EbAppShell from './components/app-shell/index.vue'
 import EbDataWorkspace from './components/data-workspace/index.vue'
 import EbInspector from './components/inspector/index.vue'
+import EbInspectorSection from './components/inspector-section/index.vue'
 import EbWidget from './components/widget/index.vue'
 import EbBoard from './components/board/index.vue'
 import EbBoardCard from './components/board-card/index.vue'
@@ -373,6 +374,7 @@ const components = {
   EbAppShell,
   EbDataWorkspace,
   EbInspector,
+  EbInspectorSection,
   EbWidget,
   EbBoard,
   EbBoardCard,
@@ -574,6 +576,7 @@ export {
   EbAppShell,
   EbDataWorkspace,
   EbInspector,
+  EbInspectorSection,
   EbWidget,
   EbBoard,
   EbBoardCard,

@@ -1,0 +1,84 @@
+/* ── 废弃别名：--eb-ng-* → --eb-* ──
+   1.1 起新旧名并存，给下游一个 minor 的迁移窗口；下一个 minor 删除本文件。
+   新代码只用 --eb-*，不要新增 --eb-ng-*。
+   只给仍然存在的令牌起别名：已删除的令牌不复活，免得下游对着一个空值继续用。
+   值取 var(--eb-*) 实时解析，暗色与密度切档会自动跟随。 */
+:root {
+  --eb-ng-action: var(--eb-action);
+  --eb-ng-action-hover: var(--eb-action-hover);
+  --eb-ng-action-text: var(--eb-action-text);
+  --eb-ng-border: var(--eb-border);
+  --eb-ng-border-hover: var(--eb-border-hover);
+  --eb-ng-border-strong: var(--eb-border-strong);
+  --eb-ng-canvas: var(--eb-canvas);
+  --eb-ng-card-pad: var(--eb-card-pad);
+  --eb-ng-chart-1: var(--eb-chart-1);
+  --eb-ng-chart-2: var(--eb-chart-2);
+  --eb-ng-chart-3: var(--eb-chart-3);
+  --eb-ng-chart-4: var(--eb-chart-4);
+  --eb-ng-chart-5: var(--eb-chart-5);
+  --eb-ng-chart-6: var(--eb-chart-6);
+  --eb-ng-chart-7: var(--eb-chart-7);
+  --eb-ng-chart-8: var(--eb-chart-8);
+  --eb-ng-chart-grid: var(--eb-chart-grid);
+  --eb-ng-chart-track: var(--eb-chart-track);
+  --eb-ng-content-pad: var(--eb-content-pad);
+  --eb-ng-content-pad-x: var(--eb-content-pad-x);
+  --eb-ng-control-h: var(--eb-control-h);
+  --eb-ng-danger: var(--eb-danger);
+  --eb-ng-danger-soft: var(--eb-danger-soft);
+  --eb-ng-duration-base: var(--eb-duration-base);
+  --eb-ng-duration-fast: var(--eb-duration-fast);
+  --eb-ng-duration-slow: var(--eb-duration-slow);
+  --eb-ng-ease: var(--eb-ease);
+  --eb-ng-focus-ring: var(--eb-focus-ring);
+  --eb-ng-font-body: var(--eb-font-body);
+  --eb-ng-font-micro: var(--eb-font-micro);
+  --eb-ng-font-number: var(--eb-font-number);
+  --eb-ng-font-small: var(--eb-font-small);
+  --eb-ng-font-title: var(--eb-font-title);
+  --eb-ng-header-h: var(--eb-header-h);
+  --eb-ng-inspector-w: var(--eb-inspector-w);
+  --eb-ng-page: var(--eb-page);
+  --eb-ng-primary: var(--eb-primary);
+  --eb-ng-primary-hover: var(--eb-primary-hover);
+  --eb-ng-primary-soft: var(--eb-primary-soft);
+  --eb-ng-radius-control: var(--eb-radius-control);
+  --eb-ng-radius-mini: var(--eb-radius-mini);
+  --eb-ng-radius-panel: var(--eb-radius-panel);
+  --eb-ng-radius-sheet: var(--eb-radius-sheet);
+  --eb-ng-radius-shell: var(--eb-radius-shell);
+  --eb-ng-radius-small: var(--eb-radius-small);
+  --eb-ng-shadow-card: var(--eb-shadow-card);
+  --eb-ng-shadow-overlay: var(--eb-shadow-overlay);
+  --eb-ng-shadow-panel: var(--eb-shadow-panel);
+  --eb-ng-shadow-shell: var(--eb-shadow-shell);
+  --eb-ng-shell-gap: var(--eb-shell-gap);
+  --eb-ng-sidebar: var(--eb-sidebar);
+  --eb-ng-sidebar-w: var(--eb-sidebar-w);
+  --eb-ng-space-1: var(--eb-space-1);
+  --eb-ng-space-2: var(--eb-space-2);
+  --eb-ng-space-3: var(--eb-space-3);
+  --eb-ng-space-4: var(--eb-space-4);
+  --eb-ng-space-5: var(--eb-space-5);
+  --eb-ng-space-6: var(--eb-space-6);
+  --eb-ng-space-8: var(--eb-space-8);
+  --eb-ng-stack-h: var(--eb-stack-h);
+  --eb-ng-success: var(--eb-success);
+  --eb-ng-success-soft: var(--eb-success-soft);
+  --eb-ng-surface: var(--eb-surface);
+  --eb-ng-surface-active: var(--eb-surface-active);
+  --eb-ng-surface-hover: var(--eb-surface-hover);
+  --eb-ng-surface-subtle: var(--eb-surface-subtle);
+  --eb-ng-text: var(--eb-text);
+  --eb-ng-text-muted: var(--eb-text-muted);
+  --eb-ng-text-secondary: var(--eb-text-secondary);
+  --eb-ng-topbar: var(--eb-topbar);
+  --eb-ng-warning: var(--eb-warning);
+  --eb-ng-warning-soft: var(--eb-warning-soft);
+  --eb-ng-widget-body-pad: var(--eb-widget-body-pad);
+  --eb-ng-widget-h: var(--eb-widget-h);
+  --eb-ng-widget-head-pad: var(--eb-widget-head-pad);
+  --eb-ng-widget-tool-h: var(--eb-widget-tool-h);
+  --eb-ng-workspace-max: var(--eb-workspace-max);
+}

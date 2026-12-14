@@ -1,57 +1,56 @@
 /* EbInspector — NG 上下文面板 */
 
-.eb-ng-inspector {
+.eb-inspector {
   position: sticky;
-  top: var(--eb-ng-content-pad);
+  top: var(--eb-content-pad);
   display: flex;
   flex-direction: column;
   min-width: 0;
-  max-height: calc(100vh - var(--eb-ng-content-pad) * 2);
+  max-height: calc(100vh - var(--eb-content-pad) * 2);
   overflow: hidden;
-  background: var(--eb-ng-surface);
-  border: 1px solid var(--eb-ng-border);
-  border-radius: var(--eb-ng-radius-panel);
-  box-shadow: var(--eb-ng-shadow-card);
-  color: var(--eb-ng-text);
+  background: var(--eb-surface);
+  border: 1px solid var(--eb-border);
+  border-radius: var(--eb-radius-panel);
+  color: var(--eb-text);
 }
 
-.eb-ng-inspector:focus {
+.eb-inspector:focus {
   outline: none;
 }
 
-.eb-ng-inspector__backdrop {
+.eb-inspector__backdrop {
   display: none;
 }
 
-.eb-ng-inspector__header {
+.eb-inspector__header {
   display: flex;
   align-items: flex-start;
-  gap: var(--eb-ng-space-2);
+  gap: var(--eb-space-2);
   padding: 14px 12px 12px 18px;
-  border-bottom: 1px solid var(--eb-ng-border);
+  border-bottom: 1px solid var(--eb-border);
 }
 
-.eb-ng-inspector__heading {
+.eb-inspector__heading {
   min-width: 0;
   flex: 1;
 }
 
-.eb-ng-inspector__title {
+.eb-inspector__title {
   margin: 0;
-  color: var(--eb-ng-text);
+  color: var(--eb-text);
   font-size: 15px;
   line-height: 1.35;
   font-weight: 650;
   letter-spacing: -0.01em;
 }
 
-.eb-ng-inspector__subtitle {
+.eb-inspector__subtitle {
   margin: 3px 0 0;
-  color: var(--eb-ng-text-muted);
-  font-size: var(--eb-ng-font-small);
+  color: var(--eb-text-muted);
+  font-size: var(--eb-font-small);
 }
 
-.eb-ng-inspector__close {
+.eb-inspector__close {
   width: 28px;
   height: 28px;
   display: inline-grid;
@@ -59,81 +58,92 @@
   flex: 0 0 auto;
   margin-top: -2px;
   padding: 0;
-  color: var(--eb-ng-text-muted);
+  color: var(--eb-text-muted);
   background: transparent;
   border: 0;
-  border-radius: var(--eb-ng-radius-small);
+  border-radius: var(--eb-radius-small);
   cursor: pointer;
   transition:
-    background-color var(--eb-ng-duration-fast) var(--eb-ng-ease),
-    color var(--eb-ng-duration-fast) var(--eb-ng-ease);
+    background-color var(--eb-duration-fast) var(--eb-ease),
+    color var(--eb-duration-fast) var(--eb-ease);
 }
 
-.eb-ng-inspector__close:hover {
-  color: var(--eb-ng-text);
-  background: var(--eb-ng-surface-hover);
+.eb-inspector__close:hover {
+  color: var(--eb-text);
+  background: var(--eb-surface-hover);
 }
 
-.eb-ng-inspector__close:focus-visible {
+.eb-inspector__close:focus-visible {
   outline: none;
-  box-shadow: var(--eb-ng-focus-ring);
+  box-shadow: var(--eb-focus-ring);
 }
 
-.eb-ng-inspector__body {
+/* 正文自带纵向节奏：分段之间的间距由容器给，不由每段的 margin 拼。
+   这样业务方不必再写 `display: grid; gap: 16px`，也不会各写一套。 */
+.eb-inspector__body {
+  display: grid;
   flex: 1;
   min-height: 0;
   overflow: auto;
+  align-content: start;
+  gap: var(--eb-space-4);
   padding: 18px;
 }
 
-.eb-ng-inspector__footer {
+.eb-inspector__footer {
   display: flex;
   justify-content: flex-end;
-  gap: var(--eb-ng-space-2);
+  gap: var(--eb-space-2);
   padding: 12px 14px;
-  background: var(--eb-ng-surface);
-  border-top: 1px solid var(--eb-ng-border);
+  background: var(--eb-surface);
+  border-top: 1px solid var(--eb-border);
 }
 
-.eb-ng-inspector-enter-active,
-.eb-ng-inspector-leave-active {
+.eb-inspector-enter-active,
+.eb-inspector-leave-active {
   transition:
-    opacity var(--eb-ng-duration-base) var(--eb-ng-ease),
-    transform var(--eb-ng-duration-slow) var(--eb-ng-ease);
+    opacity var(--eb-duration-base) var(--eb-ease),
+    transform var(--eb-duration-slow) var(--eb-ease);
 }
 
-.eb-ng-inspector-enter-from,
-.eb-ng-inspector-leave-to {
+.eb-inspector-enter-from,
+.eb-inspector-leave-to {
   opacity: 0;
   transform: translateX(16px);
 }
 
-/* 停靠态：贴着 NG 应用壳右缘浮在内容之上，位置由壳的留白令牌推出 */
+/* 浮层态（桌面）：贴着应用壳右缘浮在内容之上，不参与布局。
+   打开与关闭都不改变内容宽度——面板盖住的那一截内容仍然在原位，关掉就看见。
+   docked 描述的是「固定在壳的右缘」，不是「占掉一列」；这两件事在早期版本里被混在了一起。 */
 @media (min-width: 1221px) {
-  .eb-ng-inspector.is-docked {
+  .eb-inspector.is-docked {
     position: fixed;
-    top: calc(var(--eb-ng-shell-gap) + var(--eb-ng-header-h) + var(--eb-ng-content-pad));
-    right: calc(var(--eb-ng-shell-gap) + var(--eb-ng-content-pad-x));
-    bottom: calc(var(--eb-ng-shell-gap) + var(--eb-ng-content-pad));
+    top: calc(var(--eb-shell-gap) + var(--eb-header-h) + var(--eb-content-pad));
+    right: calc(var(--eb-shell-gap) + var(--eb-content-pad-x));
+    bottom: calc(var(--eb-shell-gap) + var(--eb-content-pad));
     z-index: 60;
-    width: var(--eb-ng-inspector-w);
+    width: var(--eb-inspector-w);
     max-height: none;
-    box-shadow: var(--eb-ng-shadow-panel);
+    /* 浮起只用投影表达；描边同时存在会让它像贴在内容上的一个框，而不是浮在上面。
+       边框宽度保留 1px，只把颜色让出去，尺寸不变。 */
+    box-shadow: var(--eb-shadow-panel);
+    border-color: transparent;
   }
 }
 
 @media (max-width: 1220px) {
-  .eb-ng-inspector {
+  .eb-inspector {
     position: fixed;
     inset: 0 0 0 auto;
     z-index: 120;
     width: min(420px, 100%);
     max-height: none;
     border-radius: 0;
-    box-shadow: var(--eb-ng-shadow-overlay);
+    box-shadow: var(--eb-shadow-overlay);
+    border-color: transparent;
   }
 
-  .eb-ng-inspector__backdrop {
+  .eb-inspector__backdrop {
     position: fixed;
     inset: 0;
     z-index: 110;
@@ -144,8 +154,8 @@
     cursor: default;
   }
 
-  .eb-ng-inspector-enter-from,
-  .eb-ng-inspector-leave-to {
+  .eb-inspector-enter-from,
+  .eb-inspector-leave-to {
     transform: translateX(24px);
   }
 }

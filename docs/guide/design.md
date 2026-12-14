@@ -8,8 +8,8 @@
 
 | 令牌 | 值 | 用途 |
 | --- | --- | --- |
-| `--eb-ng-action` | #1c1c1e | 主操作按钮（暗色反转为 #f5f5f5） |
-| `--eb-color-primary` | #5a5bdc | 选中态、焦点、链接与数据图形（旧版外观 `eb-old-theme` 为 `#175DFF`） |
+| `--eb-action` | #1c1c1e | 主操作按钮（暗色反转为 #f5f5f5） |
+| `--eb-color-primary` | #5a5bdc | 选中态、焦点、链接与数据图形 |
 | `--eb-color-success` | #18a85a | 成功、通过、在线 |
 | `--eb-color-warning` | #f2811d | 警告、待处理、风险提示 |
 | `--eb-color-danger` | #e03a4e | 错误、失败、危险操作 |
@@ -28,7 +28,7 @@
 | 禁用文字 | `--eb-text-color-disabled` | #d1d5db |
 | 页面底 | `--eb-bg-color-page` | #f9fafb |
 | 容器底 | `--eb-bg-color` | #ffffff |
-| 边框（常规 / 轻 / 重） | `--eb-border-color(-light/-dark)` | #e0e3ea / #e8ebf1 / #d6d9e0 |
+| 边框（常规 / 轻 / 重） | `--eb-border-color(-light/-dark)` | #e4e4e9 / #f6f6f9 / #e4e4e9 |
 
 文字层级按「越重要越深」取用；对比度实测数据见[「无障碍与对比度」](/guide/accessibility)。
 

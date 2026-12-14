@@ -6,23 +6,23 @@
 
 ## 指标与贴底图表
 
-图表类挂件开启 `flush` 会去掉正文底部内边距，让绘图区延伸到卡片底缘。配合内建的 `.eb-ng-widget__metric`、`.eb-ng-widget__value`、`.eb-ng-widget__unit` 与 `.eb-ng-widget__trend` 可以直接排出指标卡；趋势色同时提供涨跌（`is-up` / `is-down`）与好坏（`is-good` / `is-bad`）两组语义，例如「用时缩短」属于好转，可用 `is-good` 配向下箭头。
+图表类挂件开启 `flush` 会去掉正文底部内边距，让绘图区延伸到卡片底缘。配合内建的 `.eb-widget__metric`、`.eb-widget__value`、`.eb-widget__unit` 与 `.eb-widget__trend` 可以直接排出指标卡；趋势色同时提供涨跌（`is-up` / `is-down`）与好坏（`is-good` / `is-bad`）两组语义，例如「用时缩短」属于好转，可用 `is-good` 配向下箭头。
 
 <DemoBlock>
   <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px">
     <eb-widget title="待审批" caption="今日" icon="file-list">
-      <div class="eb-ng-widget__metric">
-        <span class="eb-ng-widget__value">12</span>
-        <span class="eb-ng-widget__unit">笔</span>
+      <div class="eb-widget__metric">
+        <span class="eb-widget__value">12</span>
+        <span class="eb-widget__unit">笔</span>
       </div>
-      <span class="eb-ng-widget__trend is-bad">其中 2 笔待风险核对</span>
+      <span class="eb-widget__trend is-bad">其中 2 笔待风险核对</span>
     </eb-widget>
     <eb-widget title="平均用时" caption="近 7 日" icon="clock">
-      <div class="eb-ng-widget__metric">
-        <span class="eb-ng-widget__value">1.8</span>
-        <span class="eb-ng-widget__unit">天</span>
+      <div class="eb-widget__metric">
+        <span class="eb-widget__value">1.8</span>
+        <span class="eb-widget__unit">天</span>
       </div>
-      <span class="eb-ng-widget__trend is-good">较上周缩短 0.4 天</span>
+      <span class="eb-widget__trend is-good">较上周缩短 0.4 天</span>
     </eb-widget>
     <eb-widget title="近两周走势" icon="line-chart" flush style="grid-column: 1 / -1">
       <eb-chart :options="trendOptions" height="108px" />
@@ -43,15 +43,15 @@
       expandable
       :expanded="isMax"
       :menu="widgetMenu"
-      :style="isMax ? '--eb-ng-widget-h: 240px' : ''"
+      :style="isMax ? '--eb-widget-h: 240px' : ''"
       @expand="isMax = !isMax"
       @menu-command="onMenuCommand"
     >
-      <div class="eb-ng-widget__metric">
-        <span class="eb-ng-widget__value">36.4%</span>
-        <span class="eb-ng-widget__unit">已签约 / 已提交</span>
+      <div class="eb-widget__metric">
+        <span class="eb-widget__value">36.4%</span>
+        <span class="eb-widget__unit">已签约 / 已提交</span>
       </div>
-      <span class="eb-ng-widget__trend is-up">+4.1%<span class="eb-ng-widget__trend-period"> · 较上月同期</span></span>
+      <span class="eb-widget__trend is-up">+4.1%<span class="eb-widget__trend-period"> · 较上月同期</span></span>
     </eb-widget>
     <eb-widget
       v-if="!isMax"
@@ -61,39 +61,39 @@
       :menu="widgetMenu"
       @menu-command="onMenuCommand"
     >
-      <div class="eb-ng-widget__metric">
-        <span class="eb-ng-widget__value">¥186</span>
-        <span class="eb-ng-widget__unit">万 / 220 万</span>
+      <div class="eb-widget__metric">
+        <span class="eb-widget__value">¥186</span>
+        <span class="eb-widget__unit">万 / 220 万</span>
       </div>
-      <span class="eb-ng-widget__trend is-good">达成率 84.5%</span>
+      <span class="eb-widget__trend is-good">达成率 84.5%</span>
     </eb-widget>
   </div>
 </DemoBlock>
 
 ## 自定义右上角动作与叠纸边
 
-传入 `#actions` 插槽可以整体替换默认的放大钮与溢出菜单。`stacked` 控制卡底探出的叠纸边，它支持三态：`true` 强制开启、`false` 强制关闭、不传时跟随外层容器（如 `DataWorkspace` 的 `stacked` 或祖先元素上的 `data-eb-ng-stack="on"`）。
+传入 `#actions` 插槽可以整体替换默认的放大钮与溢出菜单。`stacked` 控制卡底探出的叠纸边，它支持三态：`true` 强制开启、`false` 强制关闭、不传时跟随外层容器（如 `DataWorkspace` 的 `stacked` 或祖先元素上的 `data-eb-stack="on"`）。
 
 <DemoBlock>
-  <div data-eb-ng-stack="on" style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; padding-bottom: 10px">
+  <div data-eb-stack="on" style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; padding-bottom: 10px">
     <eb-widget title="审批通过率" icon="shield">
       <template #actions>
         <eb-tag type="success" effect="light" size="small">正常</eb-tag>
       </template>
-      <div class="eb-ng-widget__metric">
-        <span class="eb-ng-widget__value">94.2%</span>
+      <div class="eb-widget__metric">
+        <span class="eb-widget__value">94.2%</span>
       </div>
-      <span class="eb-ng-widget__trend is-good">继承外层叠纸边</span>
+      <span class="eb-widget__trend is-good">继承外层叠纸边</span>
     </eb-widget>
     <eb-widget title="异常拦截" icon="alert" :stacked="false">
       <template #actions>
         <eb-button text size="small" @click="onInspectRisk">查看记录</eb-button>
       </template>
-      <div class="eb-ng-widget__metric">
-        <span class="eb-ng-widget__value">3</span>
-        <span class="eb-ng-widget__unit">次</span>
+      <div class="eb-widget__metric">
+        <span class="eb-widget__value">3</span>
+        <span class="eb-widget__unit">次</span>
       </div>
-      <span class="eb-ng-widget__trend is-bad">单卡设 stacked=false 单独关闭</span>
+      <span class="eb-widget__trend is-bad">单卡设 stacked=false 单独关闭</span>
     </eb-widget>
   </div>
 </DemoBlock>
@@ -102,11 +102,11 @@
 
 | 类名 | 用途 |
 | --- | --- |
-| `eb-ng-widget__metric` | 主数值与单位的基线对齐行 |
-| `eb-ng-widget__value` | 等宽数字主值（24px） |
-| `eb-ng-widget__unit` | 主值后的弱化单位文字 |
-| `eb-ng-widget__trend` | 数值下方的趋势说明行，可搭配 `is-up` / `is-down` / `is-good` / `is-bad` 着色 |
-| `eb-ng-widget__trend-period` | 趋势行内保持弱化灰色的统计周期文字 |
+| `eb-widget__metric` | 主数值与单位的基线对齐行 |
+| `eb-widget__value` | 等宽数字主值（24px） |
+| `eb-widget__unit` | 主值后的弱化单位文字 |
+| `eb-widget__trend` | 数值下方的趋势说明行，可搭配 `is-up` / `is-down` / `is-good` / `is-bad` 着色 |
+| `eb-widget__trend-period` | 趋势行内保持弱化灰色的统计周期文字 |
 
 ## API
 

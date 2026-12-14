@@ -333,17 +333,17 @@ export function getDensity(): DensityMode {
   return (document.documentElement.getAttribute('data-eb-density') as DensityMode) || 'default'
 }
 
-/** 全局堆叠卡片开关：html[data-eb-ng-stack]，NG 挂件与看板卡片的叠纸边据此生效 */
+/** 全局堆叠卡片开关：html[data-eb-stack]，NG 挂件与看板卡片的叠纸边据此生效 */
 export function setStacked(on: boolean): boolean {
   if (typeof document === 'undefined') return false
-  if (on) document.documentElement.setAttribute('data-eb-ng-stack', 'on')
-  else document.documentElement.removeAttribute('data-eb-ng-stack')
+  if (on) document.documentElement.setAttribute('data-eb-stack', 'on')
+  else document.documentElement.removeAttribute('data-eb-stack')
   return true
 }
 
 export function isStacked(): boolean {
   if (typeof document === 'undefined') return false
-  return document.documentElement.getAttribute('data-eb-ng-stack') === 'on'
+  return document.documentElement.getAttribute('data-eb-stack') === 'on'
 }
 
 /** 全局激活涟漪开关：html[data-eb-ripple]，关闭后所有输入类组件聚焦不再播放涟漪。

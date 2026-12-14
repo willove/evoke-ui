@@ -1,32 +1,32 @@
 <template>
   <button
     v-show="modelValue"
-    class="eb-ng-inspector__backdrop"
+    class="eb-inspector__backdrop"
     type="button"
     aria-label="关闭详情"
     @click="close"
   />
-  <Transition name="eb-ng-inspector">
+  <Transition name="eb-inspector">
     <aside
       v-show="modelValue"
       ref="rootRef"
-      class="eb-ng-inspector"
+      class="eb-inspector"
       :class="{ 'is-docked': docked }"
       tabindex="-1"
       :role="isMobile ? 'dialog' : 'complementary'"
       :aria-modal="isMobile ? 'true' : null"
       aria-label="详情面板"
     >
-      <header class="eb-ng-inspector__header">
+      <header class="eb-inspector__header">
         <slot name="header">
-          <div class="eb-ng-inspector__heading">
-            <h2 class="eb-ng-inspector__title">{{ title }}</h2>
-            <p v-if="subtitle" class="eb-ng-inspector__subtitle">{{ subtitle }}</p>
+          <div class="eb-inspector__heading">
+            <h2 class="eb-inspector__title">{{ title }}</h2>
+            <p v-if="subtitle" class="eb-inspector__subtitle">{{ subtitle }}</p>
           </div>
         </slot>
         <button
           ref="closeRef"
-          class="eb-ng-inspector__close"
+          class="eb-inspector__close"
           type="button"
           aria-label="关闭详情"
           @click="close"
@@ -34,10 +34,10 @@
           <eb-icon name="close" :size="18" />
         </button>
       </header>
-      <div class="eb-ng-inspector__body">
+      <div class="eb-inspector__body">
         <slot />
       </div>
-      <footer v-if="$slots.footer" class="eb-ng-inspector__footer">
+      <footer v-if="$slots.footer" class="eb-inspector__footer">
         <slot name="footer" />
       </footer>
     </aside>
@@ -58,8 +58,12 @@ const props = defineProps({
   modelValue: { type: Boolean, default: false },
   title: { type: String, default: '' },
   subtitle: { type: String, default: '' },
-  /** 桌面端停靠为右侧浮层，覆盖在内容之上而不改变内容宽度 */
-  docked: { type: Boolean, default: false },
+  /**
+   * 桌面端固定在应用壳右缘、浮在内容之上，**不占内容宽度**。
+   * 默认就是这种浮层：打开与关闭都不改变页头、挂件与主内容的宽度与位置。
+   * 传 false 得到一个嵌在自定义 flex 布局里的 sticky 列（会占位），只在宿主自己管理布局时用。
+   */
+  docked: { type: Boolean, default: true },
 })
 
 const emit = defineEmits(['update:modelValue', 'close'])

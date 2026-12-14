@@ -2,6 +2,57 @@
 
 本库遵循 [Semantic Versioning](https://semver.org/)。
 
+## [business-ui 1.2.0 / evoke-ui 1.1.0] — 2026-12-14
+
+> 两个包都按 minor 发布。破坏性在于类名 `eb-ng-*` → `eb-*` 没有兼容别名（CSS 无法给选择器起别名），
+> 以及 `eb-old-theme` / `ev-old-theme` 回退开关被删除；令牌旧名保留一版别名过渡。
+
+### @wil-works/evoke-business-ui — 破坏性：去掉 ng 层级
+
+设计体系全员已在新版，`ng` 不再是一个与旧外观并列的层级。代码、路径、脚本、标记一次性收口：
+
+- **令牌**：`--eb-ng-*` 全部改为 `--eb-*`（3744 处引用）。撞名的 11 个按「值相同则合并、值不同以新版为准」处理——`space-1..8` 与 `duration-fast` 值相同直接合并；`duration-base` 0.2s → 160ms、`duration-slow` 0.3s → 220ms。
+- **类名**：`eb-ng-*` → `eb-*`（106 个类、5884 处；与现有 `eb-*` 撞名 0）。
+- **旧主题下线**：`html:not(.eb-old-theme)` 前缀改为等权重的 `html:root`（327 处），`eb-old-theme` 不再能退回 0.x 外观。样式文件 `ng-tokens.css` → `tokens.css`、`ng-base.css` → `appearance.css`。
+- **兼容**：新增 `styles/legacy-ng-aliases.css`，为仍存在的 77 个令牌保留 `--eb-ng-X: var(--eb-X)` 别名，一个 minor 后删除。**类名没有别名**（CSS 无法给选择器起别名），依赖方需在同一窗口把 `.eb-ng-*` 改为 `.eb-*`。
+- **路径**：`ng/` → `contracts/`、`docs/ng/` → `docs/specs/`、`docs/examples/ng/` → `docs/examples/app/`、`examples/*/src/pages/ng/` → `src/pages/app/`、`ng.html` → `app.html`、`src/ng-main.js` → `src/app-main.js`；示例页面文件 `NgOrderApproval/NgDashboard/NgCrudList` → `OrderApprovalPage/DashboardPage/CrudListPage`。
+- **脚本**：`ng:check` / `ng:contract` / `ng:verify` / `ng:docs` → `spec:check` / `spec:contract` / `spec:verify` / `spec:docs`；`scripts/ng-check.mjs` / `ng-contract.mjs` 同步改名。
+- **页面标记**：`<!-- ng-recipe: x -->` → `<!-- recipe: x -->`，审计注释 `ng-primary-audit` / `ng-scale-audit` → `primary-audit` / `scale-audit`。
+- **验证**：改名前后同一页截图逐字节相同；`business-ui` 单测 1310/1310、文档站构建含 0 死链、`spec:verify` 0 error / 2 warning（两条已标注的几何豁免）。
+
+### @wil-works/evoke-business-ui — 刻度闭合、页面骨架与结构契约
+
+- **新增**：`contracts/scale.json` 刻度闭合表——只声明「哪些属性受管、刻度从哪些令牌取」，不含任何数字；允许集由 `lib.mjs` 展开 `variables.css` / `tokens.css` 的 `var()` 链算出，令牌一变规则自动跟随。
+- **新增**：`spec:check` 的 `off-scale` 规则——间距、字号、圆角、尺寸出现刻度外像素报 error 并给出最近档位；数据图形几何（柱间距、半像素对齐）可写 `/* scale-audit: 理由 */` 降级为 warning 并保留理由。
+- **修复**：`gap: 10px var(--eb-ng-space-3)` 这类简写此前因含 `var(` 被整条跳过，剥离 `var()` 后残留数字现在照常评估。
+- **新增**：`contracts/skeletons/` 三份可复制最小页——`workspace-list`（列表工作台）、`workspace-board`（看板工作台）、`workspace-detail`（单据详情）。每处待填位置标 `@fill`，示范 `loading → default/empty/error` 流转；页面级配方必须声明骨架，骨架自己必须过 `spec:check`。
+- **新增**：结构断言 7 条——`recipe-declared`（页面声明 `<!-- recipe: x -->` 且配方必需组件真的出现）、`no-component`（整页零 Eb 组件）、`gradient`、`raw-control`（原生 input/select/textarea）、`inline-color`、`nested-card`（卡片套卡片）、`card-grid`（固定三列以上等大网格，warning）。检查器规则由 15 条增至 23 条。
+- **新增**：契约测试含骨架 SFC 编译校验、AI 漂移页回归夹具（`test/fixtures/ai-drift.vue`：零组件自绘 + 渐变 hero + 四张等大卡片），用作「从零写一页」的负样本。
+
+### @wil-works/evoke-business-ui — 数据密度、边框与减法
+
+- **新增**：`--eb-ng-font-metric`（28px）/ `-metric-line`（1.1）/ `-metric-track`（-0.02em）；`EbWidget` 指标数字 24px/650 改 28px/600。采样 Vercel Geist、GitHub Primer、Datadog、Attio、Stripe 后确定：正文 13–14、辅助 11–12、KPI 28、表格 28/32/48。
+- **新增**：`--eb-row-h`（32）/ `-row-h-compact`（28）/ `-cell-pad-y`（4）/ `-cell-pad-x`（8），并入既有 `data-eb-density` 开关——切档只改行高与纵向内距，字号、颜色、描边、状态样式不动。
+- **修复**：表格行高被算两遍（`td` 给一次内距、内部 `.cell` 又给一次），设计的 32px 行被撑到 50.6px；`td` 纵向内距归零，行高只由 `.cell` 决定。选择列勾选框（自身 32px 点击高度）不再被叠加 4px。
+- **修复**：`.eb-workspace__main.is-framed` 同时画 1px 边框、圆角与卡片阴影，而内层表格又画一层框——三层叠加让表格像浮在纸面上。改为只留一层容器框（`--eb-border-container`），描边与阴影不叠用；内层表格不再重复画框。
+- **变更**：边框拆四档，只动浅色——行线 `--eb-border` `#f0f0f3` → `#f6f6f9`，新增 `--eb-border-container` `#eeeef3` 给表格与描述列表外框（`#e4e4e9` → 容器档），控件描边 `--eb-border-strong` `#e4e4e9` 与悬停档不变（163 处控件消费点）。暗色逐像素不变。
+- **变更**：减法清掉六类装饰——7 个漏网浮层（自动完成、级联、日期、时间面板、时间区间、提及、下拉选择）不再「描边+投影」叠用；`EbInspector` 静止态去卡片阴影、浮层态反过来只留投影；`EbTabs--border-card` 去阴影；侧栏品牌块由「渐变 + 白内描边 + 750 字重」改为单一强调色 + 600；`EbRate` 删悬停 `scale(1.06)`；表单校验消息 `transition: all` 收窄为 `opacity, transform`。
+- **文档**：`docs/specs/design.md` 新增 §18（采样校准、密度与容器层数、边框收浅、减法）；`docs/specs/principles.md` 新增「减法的六个默认动作」——默认删，留下任何装饰都要说出它替用户解决了什么。
+- **验证**：`spec:verify` 0 error / 2 warning；单测 1312/1312；视觉基线 181 张重跑，3 张表格页按预期更新。
+
+### @wil-works/evoke-ui — 破坏性：旧观感恢复机制下线
+
+- **变更**：删除 `ng-tokens.css` 里 `html.ev-old-theme` / `html.ev-old-theme.dark` 的逐令牌恢复块（486 → 294 行），`:where(html:not(.ev-old-theme))` 统一改为 `:where(html:root)`。`ev-old-theme` 不再改变任何取值，**没有回退到 0.x 观感的开关**。
+- **变更**：`:root` 换肤不再需要写成 `:root, html.ev-old-theme` 组合选择器。
+- **删除**：`test/ng-tokens.test.js`（逐令牌相等守卫）与 `ui:old:build` 脚本。
+
+### 文档站 — `/old/` 旧版存档站下线
+
+- **删除**：`docs` 的 `OLD_SITE` 分支（`EB_DOCS_SITE=old`、`dist-old`、`transformHtml` 加类、`srcExclude` 与插件分支）、顶栏「旧版 / 正式版」切换徽标、`bd-devwarn` 存档提示条与其高度测量、`?old=1` 单页预览、`docs:old:dev/build/preview` 脚本。
+- **删除**：`docs-web` 的 `UI_DOCS_SITE=old` 分支、`ev-old-theme` 全页改写与横幅样式（`old-archive.css`）、`ui:old:build` 冻结首页脚本。
+- **更新**：两站升级指南与变更日志改为「旧观感已下线，没有回退开关」；`docs/.vitepress/theme/meta.js` 删 `exampleName` / `MAIN_ONLY_COMPONENTS`。
+- **验证**：两站构建通过；基础包与业务包单测共 1661/1661；视觉基线重跑。
+
 ## [business-ui 1.1.2] — 2026-12-14
 
 ### @wil-works/evoke-business-ui@1.1.2 — 浮层层级统一：一套队列，后打开的在上

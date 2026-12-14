@@ -138,7 +138,11 @@
 /* 错误提示过渡 */
 .eb-form-item-fade-enter-active,
 .eb-form-item-fade-leave-active {
-  transition: all var(--eb-duration-fast) var(--eb-ease-out);
+  /* 只过渡实际变化的两个属性：all 会把 padding / margin 一并补间，
+     校验消息出现时整块内容跟着抖 */
+  transition:
+    opacity var(--eb-duration-fast) var(--eb-ease-out),
+    transform var(--eb-duration-fast) var(--eb-ease-out);
 }
 .eb-form-item-fade-enter-from,
 .eb-form-item-fade-leave-to {

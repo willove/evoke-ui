@@ -1,0 +1,58 @@
+/* EbInspectorSection — 面板正文分区 */
+
+.eb-inspector-section {
+  display: grid;
+  gap: var(--eb-space-3);
+  min-width: 0;
+}
+
+.eb-inspector-section__header {
+  display: flex;
+  align-items: center;
+  gap: var(--eb-space-2);
+  min-width: 0;
+}
+
+.eb-inspector-section__title {
+  margin: 0;
+  color: var(--eb-text);
+  font-size: var(--eb-font-body);
+  font-weight: 600;
+  line-height: 1.4;
+  letter-spacing: -0.005em;
+  overflow-wrap: anywhere;
+}
+
+/* 标题行的右侧：状态、时间这类一眼扫到的补充，不与标题抢宽度 */
+.eb-inspector-section__meta {
+  display: flex;
+  align-items: center;
+  gap: var(--eb-space-2);
+  min-width: 0;
+  margin-left: auto;
+  color: var(--eb-text-muted);
+  font-size: var(--eb-font-small);
+}
+
+.eb-inspector-section__note {
+  margin: 0;
+  color: var(--eb-text-secondary);
+  font-size: var(--eb-font-small);
+  line-height: 1.6;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.eb-inspector-section__body {
+  display: grid;
+  gap: var(--eb-space-2);
+  min-width: 0;
+}
+
+/* 动作跟读向排在左；整块面板的主操作走 EbInspector 的 footer，不在这里右对齐 */
+.eb-inspector-section__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--eb-space-2);
+}

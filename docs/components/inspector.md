@@ -44,12 +44,12 @@
 
 ## 右侧停靠与自定义头部
 
-开启 `docked` 后，在宽屏（≥ 1221px）下以 `position: fixed` 停靠在应用壳右侧，高度跟随顶栏与内容区内边距自动对齐（宽度默认 360px，由 `--eb-ng-inspector-w` 控制）。搭配 [DataWorkspace](/components/data-workspace) 使用时，主内容会自动向左让位；独立使用时也可像下方示例一样放在含定位上下文的舞台中。需要带状态标签或图标的标题行，可用 `#header` 插槽整体替换。
+开启 `docked` 后，在宽屏（≥ 1221px）下以 `position: fixed` 停靠在应用壳右侧，高度跟随顶栏与内容区内边距自动对齐（宽度默认 360px，由 `--eb-inspector-w` 控制）。搭配 [DataWorkspace](/components/data-workspace) 使用时，主内容会自动向左让位；独立使用时也可像下方示例一样放在含定位上下文的舞台中。需要带状态标签或图标的标题行，可用 `#header` 插槽整体替换。
 
 <DemoBlock>
-  <div style="position: relative; transform: translateZ(0); min-height: 320px; padding: 16px; overflow: hidden; background: var(--eb-ng-surface-subtle); border-radius: 8px; --eb-ng-shell-gap: 0px; --eb-ng-header-h: 0px; --eb-ng-content-pad: 12px; --eb-ng-content-pad-x: 12px; --eb-ng-inspector-w: 300px">
+  <div style="position: relative; transform: translateZ(0); min-height: 320px; padding: 16px; overflow: hidden; background: var(--eb-surface-subtle); border-radius: 8px; --eb-shell-gap: 0px; --eb-header-h: 0px; --eb-content-pad: 12px; --eb-content-pad-x: 12px; --eb-inspector-w: 300px">
     <div style="display: flex; flex-direction: column; align-items: flex-start; gap: 12px; max-width: calc(100% - 320px)">
-      <p style="margin: 0; font-size: 13px; color: var(--eb-ng-text-secondary)">点击按钮在当前区域右侧停靠展开详情面板，按 Esc 键可直接关闭。</p>
+      <p style="margin: 0; font-size: 13px; color: var(--eb-text-secondary)">点击按钮在当前区域右侧停靠展开详情面板，按 Esc 键可直接关闭。</p>
       <eb-button type="primary" @click="dockedOpen = !dockedOpen">
         {{ dockedOpen ? '收起停靠面板' : '打开停靠面板' }}
       </eb-button>
@@ -61,7 +61,7 @@
             <strong style="font-size: 15px">山海智能</strong>
             <eb-tag type="danger" effect="light" size="small">风险核对</eb-tag>
           </div>
-          <span style="font-size: 12px; color: var(--eb-ng-text-muted)">EB-2026-1205 · 渠道：合作伙伴</span>
+          <span style="font-size: 12px; color: var(--eb-text-muted)">EB-2026-1205 · 渠道：合作伙伴</span>
         </div>
       </template>
       <div style="display: flex; flex-direction: column; gap: 10px; font-size: 13px">

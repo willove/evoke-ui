@@ -57,6 +57,7 @@ export const CATEGORIES = [
       { name: 'AppShell', zh: '应用壳', path: '/components/app-shell' },
       { name: 'DataWorkspace', zh: '任务工作区', path: '/components/data-workspace' },
       { name: 'Inspector', zh: '上下文面板', path: '/components/inspector' },
+      { name: 'InspectorSection', zh: '面板分区', path: '/components/inspector-section' },
       { name: 'Widget', zh: '挂件卡', path: '/components/widget' },
       { name: 'Board', zh: '分列看板', path: '/components/board' },
       { name: 'BoardCard', zh: '看板卡片', path: '/components/board-card' },
@@ -260,7 +261,6 @@ export const CHART_NAV = [
 
 /**
  * 示例分区导航 — 侧栏在 /examples 路由下展示（对应 examples/ 下的独立示例工程）
- * 有 NG 版的示例带 legacyName：正式主站用 name（NG 版的名字），旧版存档站用 legacyName，见 exampleName
  */
 export const EXAMPLES_NAV = [
   {
@@ -281,10 +281,6 @@ export const EXAMPLES_NAV = [
     ],
   },
 ]
-
-/** 示例名称随站点版本走：旧版存档站取 legacyName，没登记 legacyName 的示例两站同名 */
-export const exampleName = (entry, oldSite = false) =>
-  oldSite && entry.legacyName ? entry.legacyName : entry.name
 
 /** 移动端分区导航 — 侧栏在 /mobile 路由下展示（桌面组件的移动表达与容器规范） */
 export const MOBILE_NAV = [
@@ -326,7 +322,7 @@ export const ALL_MOBILE_PAGES = MOBILE_NAV.flatMap((c) =>
     .map((comp) => ({ ...comp, category: '移动端' })),
 )
 
-/** 示例子站点（/examples/live/*）— 微型顶栏切换用的清单，名字同样按站点版本取（见 exampleName） */
+/** 示例子站点（/examples/live/*）— 微型顶栏切换用的清单 */
 export const LIVE_EXAMPLES = [
   { key: 'dashboard', name: '运营中台', legacyName: '工作台', path: '/examples/live/dashboard' },
   { key: 'crud-list', name: '会员资产台账', legacyName: 'CRUD 列表', path: '/examples/live/crud-list' },
@@ -361,9 +357,6 @@ export const ALL_COMPONENTS = CATEGORIES.flatMap((c) =>
   c.components.map((comp) => ({ ...comp, category: c.name, mainOnly: Boolean(c.mainOnly) })),
 )
 
-/** 只在正式主站出现的组件页（旧版存档站构建时整页排除） */
-export const MAIN_ONLY_COMPONENTS = ALL_COMPONENTS.filter((comp) => comp.mainOnly)
-
 /** 算作「组件」的条目：不含总览页与工具页；图标总览是 Icon 的浏览页，不算组件 */
 const isComponentEntry = (cat, comp) =>
   cat.key !== 'overview' && cat.key !== 'utils' && comp.path !== '/components/icon-gallery'
@@ -394,5 +387,5 @@ export const COMPONENT_COUNT = countComponents(CATEGORIES)
 export const BRAND = {
   name: 'Evoke Business UI',
   primary: '#5a5bdc',
-  version: '1.1.2',
+  version: '1.2.0',
 }

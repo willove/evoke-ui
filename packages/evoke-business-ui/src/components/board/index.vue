@@ -1,32 +1,32 @@
 <template>
-  <div class="eb-ng-board" :data-eb-ng-stack="stacked ? 'on' : undefined">
+  <div class="eb-board" :data-eb-stack="stacked ? 'on' : undefined">
     <div
-      class="eb-ng-board__track"
+      class="eb-board__track"
       :data-cols="columns.length"
-      :style="{ '--eb-ng-board-cols': columns.length }"
+      :style="{ '--eb-board-cols': columns.length }"
       role="list"
     >
       <section
         v-for="(column, index) in columns"
         :key="column.key"
-        class="eb-ng-board__column"
+        class="eb-board__column"
         role="listitem"
         :aria-label="column.label"
       >
-        <header class="eb-ng-board__column-header">
+        <header class="eb-board__column-header">
           <slot name="column-header" :column="column" :index="index">
             <eb-icon
               v-if="column.icon"
-              class="eb-ng-board__column-icon"
+              class="eb-board__column-icon"
               :class="`is-${column.tone || 'neutral'}`"
               :name="column.icon"
               :size="16"
             />
-            <h2 class="eb-ng-board__column-title">{{ column.label }}</h2>
-            <span v-if="column.count !== undefined" class="eb-ng-board__column-count">{{ column.count }}</span>
+            <h2 class="eb-board__column-title">{{ column.label }}</h2>
+            <span v-if="column.count !== undefined" class="eb-board__column-count">{{ column.count }}</span>
             <button
               v-if="columnAction"
-              class="eb-ng-board__column-more"
+              class="eb-board__column-more"
               type="button"
               :aria-label="`${column.label}列更多操作`"
               aria-haspopup="menu"
@@ -36,7 +36,7 @@
             </button>
           </slot>
         </header>
-        <div class="eb-ng-board__column-body">
+        <div class="eb-board__column-body">
           <slot :column="column" :index="index" />
         </div>
       </section>

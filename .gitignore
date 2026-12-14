@@ -71,8 +71,11 @@ coverage/
 
 plans/
 
-# NG 换肤/评审过程对照图（体量约 26MB，本地保留供核对，不进 git 历史；11 张正式参考页图 01..11-*.png 正常入库）
-docs/ng/reference/skin-*/
+# 换肤/评审过程对照图（体量约 50MB，本地保留供核对，不进 git 历史；正式参考页图与 before/after 单图正常入库）
+docs/specs/reference/skin-*/
+
+# 设计工具源文件（AI 设计输出草稿，非产物）
+*.miora
 
 # pnpm 本地 store（自建 store-dir 时不要入库）
 .pnpm-store/

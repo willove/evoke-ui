@@ -18,11 +18,11 @@ const releases = [
     date: '2026-12-11',
     title: 'NG 默认外观 · 1.0',
     bullets: [
-      '视觉升级、API 零破坏：NG（紫灰壳）成为 1.0 缺省外观，给 html 加 ev-old-theme 即回 0.x 旧观感；:root 换肤需写成 :root, html.ev-old-theme 组合选择器或走 EvConfigProvider（见升级指南）',
+      '视觉升级、API 零破坏：新外观成为 1.0 缺省（石墨主按钮 + 紫强调色）。当时可用 html 的 ev-old-theme 类回 0.x 旧观感——该开关已在 1.1 下线',
       '新增四组色系组预设（电光蓝/焦糖/编辑部级/暖调亲和），EvConfigProvider mood 属性或 useThemeConfig.setMood 一键切换整套色系',
       '暗色令牌补齐：primary 全 ramp、边界三件、fill 与文字三级、ink 系，暗色下 ramp 反向（light-N 压暗、dark-2 提亮）',
       '组件精修：石墨 CTA hover、徽标底色随语义令牌、遮罩/图注渐变转石墨调、暗色色板白内描、动作面板遮罩石墨调',
-      '首页重设计：四族组件目录、四氛围预设联动演示、撤开发横幅；?old=1 预览旧观感',
+      '首页重设计：四族组件目录、四氛围预设联动演示、撤开发横幅；当时可用 ?old=1 单页预览旧观感（1.1 起随存档站一并移除）',
     ],
   },
   {

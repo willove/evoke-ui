@@ -1,7 +1,7 @@
 <template>
   <eb-app-layout
     ref="layoutRef"
-    class="eb-ng-app-shell"
+    class="eb-app-shell"
     :title="title"
     :logo-text="logoText"
     :active-menu="activeMenu"
@@ -14,17 +14,17 @@
     @toggle="emit('toggle')"
   >
     <template #sidebar-logo>
-      <div class="eb-ng-app-shell__brand">
+      <div class="eb-app-shell__brand">
         <slot name="sidebar-logo">
-          <span class="eb-ng-app-shell__mark" aria-hidden="true">{{ logoText }}</span>
-          <span class="eb-ng-app-shell__brand-copy">
-            <strong class="eb-ng-app-shell__brand-name">{{ title }}</strong>
-            <small v-if="subtitle" class="eb-ng-app-shell__brand-sub">{{ subtitle }}</small>
+          <span class="eb-app-shell__mark" aria-hidden="true">{{ logoText }}</span>
+          <span class="eb-app-shell__brand-copy">
+            <strong class="eb-app-shell__brand-name">{{ title }}</strong>
+            <small v-if="subtitle" class="eb-app-shell__brand-sub">{{ subtitle }}</small>
           </span>
         </slot>
         <button
           v-if="collapsible"
-          class="eb-ng-app-shell__collapse"
+          class="eb-app-shell__collapse"
           type="button"
           :aria-label="isDrawerMode ? '关闭菜单' : (effectiveCollapsed ? '展开侧栏' : '收起侧栏')"
           :aria-expanded="isDrawerMode ? true : !effectiveCollapsed"
@@ -42,7 +42,7 @@
     <template #sidebar-footer>
       <nav
         v-if="$slots['sidebar-utility']"
-        class="eb-ng-app-shell__utility"
+        class="eb-app-shell__utility"
         :class="{ 'is-collapsed': effectiveCollapsed }"
         aria-label="辅助导航"
       >
@@ -50,7 +50,7 @@
       </nav>
       <div
         v-if="$slots['sidebar-footer']"
-        class="eb-ng-app-shell__account"
+        class="eb-app-shell__account"
         :class="{ 'is-collapsed': effectiveCollapsed }"
       >
         <slot name="sidebar-footer" :collapsed="effectiveCollapsed" />
@@ -58,21 +58,21 @@
       <!-- 两个插槽都没传时补一个空节点：只含注释的插槽会被底层布局当成没传，回落出默认的收起按钮 -->
       <span
         v-if="!$slots['sidebar-utility'] && !$slots['sidebar-footer']"
-        class="eb-ng-app-shell__footer-anchor"
+        class="eb-app-shell__footer-anchor"
       />
     </template>
 
     <template #topbar-left>
       <button
         v-if="showBack"
-        class="eb-ng-app-shell__icon-btn"
+        class="eb-app-shell__icon-btn"
         type="button"
         aria-label="返回"
         @click="emit('back')"
       >
         <eb-icon name="arrow-left" :size="18" />
       </button>
-      <span v-if="showBack" class="eb-ng-app-shell__divider" aria-hidden="true" />
+      <span v-if="showBack" class="eb-app-shell__divider" aria-hidden="true" />
       <slot name="topbar-left">
         <eb-breadcrumb :items="resolvedBreadcrumb" separator-icon="caret-right" />
       </slot>
@@ -83,22 +83,22 @@
     </template>
 
     <template #topbar-right>
-      <div class="eb-ng-app-shell__bar">
+      <div class="eb-app-shell__bar">
         <slot name="topbar-search">
           <button
             v-if="searchable"
-            class="eb-ng-app-shell__search"
+            class="eb-app-shell__search"
             type="button"
             @click="emit('search')"
           >
             <eb-icon name="search" :size="15" />
-            <span class="eb-ng-app-shell__search-text">{{ searchPlaceholder }}</span>
-            <kbd v-if="searchHotkey" class="eb-ng-app-shell__kbd">{{ searchHotkey }}</kbd>
+            <span class="eb-app-shell__search-text">{{ searchPlaceholder }}</span>
+            <kbd v-if="searchHotkey" class="eb-app-shell__kbd">{{ searchHotkey }}</kbd>
           </button>
         </slot>
         <template v-if="$slots['topbar-actions']">
-          <span class="eb-ng-app-shell__divider" aria-hidden="true" />
-          <div class="eb-ng-app-shell__actions">
+          <span class="eb-app-shell__divider" aria-hidden="true" />
+          <div class="eb-app-shell__actions">
             <slot name="topbar-actions" />
           </div>
         </template>

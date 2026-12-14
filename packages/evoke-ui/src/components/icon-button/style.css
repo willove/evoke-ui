@@ -92,15 +92,15 @@ html.dark .ev-icon-button.is-dark:hover:not(.is-disabled) {
 }
 
 /* NG：暗色下石墨 CTA 反白——ink 在 NG 暗色是浅色，旧规则（浅底浅字）不可读；
-   门控限 NG 生效，ev-old-theme 下走旧规则不变。浅底配画布深字。 */
-html.dark:where(html:not(.ev-old-theme)) .ev-icon-button.is-dark {
+   只在默认外观下生效的覆盖（旧外观层已下线）。浅底配画布深字。 */
+html.dark:where(html:root) .ev-icon-button.is-dark {
   color: var(--ev-bg-page);
 }
 
 /* NG：同 button——石墨 hover 去海军蓝残留（亮色 ink 调亮一档随 mood；暗色底白文字翻深）。 */
-:where(html:not(.ev-old-theme)) .ev-icon-button.is-dark:hover:not(.is-disabled) {
+:where(html:root) .ev-icon-button.is-dark:hover:not(.is-disabled) {
   background-color: color-mix(in srgb, var(--ev-color-ink) 88%, #ffffff);
 }
-html.dark:where(html:not(.ev-old-theme)) .ev-icon-button.is-dark:hover:not(.is-disabled) {
+html.dark:where(html:root) .ev-icon-button.is-dark:hover:not(.is-disabled) {
   color: var(--ev-bg-page);
 }

@@ -50,7 +50,7 @@
   color: var(--eb-table-header-text-color);
   font-weight: var(--eb-font-weight-medium);
   text-align: left;
-  padding: var(--eb-table-cell-padding-y, 8px) 12px;
+  padding: 0 4px;
   border-bottom: var(--eb-table-border);
   vertical-align: middle;
   user-select: none;
@@ -74,8 +74,10 @@
   margin: 0;
   font-size: inherit;
 }
+/* 纵向内距归零：行高由内部 .cell 的 --eb-row-h 给。
+   td 与 .cell 各给一遍，32px 的行会被撑成 50px——这是「后台太空」的最大单项。 */
 .eb-table.eb-table .eb-table__body .eb-table__cell {
-  padding: var(--eb-table-cell-padding-y, 8px) 12px;
+  padding: 0 4px;
   border-bottom: var(--eb-table-border);
   vertical-align: middle;
   box-sizing: border-box;
@@ -102,14 +104,21 @@
 
 /* ─── cell ─── */
 .eb-table.eb-table .cell {
-  min-height: 22px;
-  line-height: 22px;
-  padding: 0 4px;
+  /* 行密度走令牌：默认舒适档 32px，html[data-eb-density='compact'] 降到 28px。
+     只改行高与纵向内距，字号、颜色、描边、状态样式不跟着变。 */
+  min-height: var(--eb-row-h);
+  line-height: calc(var(--eb-row-h) - var(--eb-cell-pad-y) * 2);
+  padding: var(--eb-cell-pad-y) var(--eb-cell-pad-x);
   box-sizing: border-box;
   text-overflow: ellipsis;
   overflow: hidden;
   white-space: normal;
   word-break: break-word;
+}
+/* 表头是短标签：给它 nowrap，宁可占够宽度也不折成「操 作」两行竖字。
+   单元格横向内距走令牌后，这一条从「可选优化」变成必须项。 */
+.eb-table.eb-table th .cell {
+  white-space: nowrap;
 }
 .eb-table.eb-table .cell.is-center {
   text-align: center;
@@ -122,6 +131,12 @@
 }
 /* 选择列里放的是勾选框：列比勾选框窄时内容盒会溢出，这时不出省略号（省略号只露出一个点，落在勾选框右侧） */
 .eb-table.eb-table .cell.is-selection {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  /* 勾选框自身就是 32px 的点击高度，单元格再加 4px 上下内距会把整行撑到 41px */
+  padding-top: 0;
+  padding-bottom: 0;
   text-overflow: clip;
 }
 

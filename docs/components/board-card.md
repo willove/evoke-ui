@@ -56,7 +56,7 @@
       @click="onClickCustom('INV-2026-092')"
     >
       <template #meta>
-        <span class="eb-ng-board-card__id">INV-2026-092</span>
+        <span class="eb-board-card__id">INV-2026-092</span>
         <eb-tag type="primary" effect="light" size="small">专票</eb-tag>
       </template>
       <template #aside>¥9,500</template>
@@ -64,16 +64,16 @@
         <eb-icon name="folder" :size="13" /><span>财务结算 · 12 月批次</span>
       </template>
       <template #chips>
-        <span class="eb-ng-board-card__chip">
+        <span class="eb-board-card__chip">
           <eb-icon name="tag" :size="13" /><span>税率</span><b>6%</b>
         </span>
-        <span class="eb-ng-board-card__chip">
+        <span class="eb-board-card__chip">
           <eb-icon name="calendar" :size="13" /><span>开票</span><b>12月12日</b>
         </span>
       </template>
       <template #footer>
-        <span style="color: var(--eb-ng-text-muted)">待财务复核</span>
-        <span class="eb-ng-board-card__date">10 分钟前</span>
+        <span style="color: var(--eb-text-muted)">待财务复核</span>
+        <span class="eb-board-card__date">10 分钟前</span>
       </template>
     </eb-board-card>
   </div>

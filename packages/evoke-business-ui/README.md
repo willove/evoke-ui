@@ -98,11 +98,9 @@ import { setPrimaryColor } from '@wil-works/evoke-business-ui'
 setPrimaryColor('#175dff')
 ```
 
-如需保留 0.x 旧版外观（蓝色主按钮与旧刻度），在 `<html>` 上添加 `eb-old-theme` 类即可完整退回：
+0.x 旧版外观（蓝色主按钮与旧刻度）已在 1.1 下线：`--eb-ng-*` 与 `.eb-ng-*` 改为 `--eb-*` / `.eb-*`，不再提供回退开关。
 
-```js
-document.documentElement.classList.add('eb-old-theme')
-```
+迁移：把 `--eb-ng-space-4` 这类令牌改成 `--eb-space-4`、`.eb-ng-widget` 改成 `.eb-widget`；令牌的旧名保留为 `var(--eb-*)` 的废弃别名一个 minor 周期，类名没有别名（CSS 无法给选择器起别名），需要同窗口改名。
 
 ## 工作区与组合组件
 
@@ -187,8 +185,8 @@ function openOrder(order) {
 包还提供机器可读的组件契约与场景配方，可直接导入：
 
 ```js
-import registry from '@wil-works/evoke-business-ui/ng/components.json' with { type: 'json' }
-import recipe from '@wil-works/evoke-business-ui/ng/recipes/order-approval.json' with { type: 'json' }
+import registry from '@wil-works/evoke-business-ui/contracts/components.json' with { type: 'json' }
+import recipe from '@wil-works/evoke-business-ui/contracts/recipes/order-approval.json' with { type: 'json' }
 ```
 
 契约覆盖组件用途、适用与不适用场景、槽位、事件、状态、令牌、无障碍要求与禁用搭配；配方给出页面结构、数据形状、状态矩阵、键盘路径与验收清单。

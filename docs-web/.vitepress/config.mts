@@ -1,5 +1,4 @@
 import { defineConfig } from 'vitepress'
-import { readFileSync } from 'node:fs'
 import { resolve, dirname } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import llmstxt from 'vitepress-plugin-llms'
@@ -8,61 +7,22 @@ const __dirname = dirname(fileURLToPath(import.meta.url))
 const pkgRoot = resolve(__dirname, '../../packages/evoke-ui')
 
 /**
- * Evoke UI 文档站（v1.0 主站 + /old/ 旧版存档，照 business 站双入口先例）
- * 默认构建：NG 默认外观，挂在根路径 `/`（dist）
- * 旧版构建（UI_DOCS_SITE=old）：0.x 旧观感存档，html 全页带 ev-old-theme 类，
- *   挂在 `/old/`（dist-old）；首页冻结自批 7 前提交（0.13.1 首页），其余页面当前源重建
+ * Evoke UI 文档站：单站，挂在根路径 `/`（dist）。
+ *
+ * 曾经并行过 `/old/` 0.x 旧观感存档（UI_DOCS_SITE=old，全页带 `ev-old-theme` 类）。
+ * 该恢复机制已在 1.1 下线，`ev-old-theme` 不再改变任何取值，存档站只会产出与主站
+ * 同观感的副本——整条分支、`?old=1` 单页预览、横幅样式与 docs:old:* 脚本一并移除。
  */
-const OLD_SITE = process.env.UI_DOCS_SITE === 'old'
-
-/** 主站单页预览旧观感：地址带 ?old=1 时在首屏绘制前挂上 ev-old-theme 类 */
-const OLD_PREVIEW_BOOTSTRAP =
-  "try{if(new URLSearchParams(location.search).get('old')==='1'){document.documentElement.classList.add('ev-old-theme')}}catch(e){}"
-
-/** 旧版存档站的页面带着 ev-old-theme 类直接输出；并注入横幅样式（冻结首页带横幅 HTML，
-    该样式已从主站 custom.css 移除，存档站按 0.13.1 原样回带，含 layout 偏移与导航让位） */
-const OLD_ARCHIVE_CSS = readFileSync(resolve(__dirname, 'old-archive.css'), 'utf8')
-
-const withOldHtmlClass = (html: string) => html.replace(/<html(\s|>)/, '<html class="ev-old-theme"$1')
 export default defineConfig({
   lang: 'zh-CN',
   title: 'Evoke UI',
   description: '面向官网与纯前端站点的 Vue3 组件库，明暗双主题与运行时主题定制',
-  ...(OLD_SITE ? { base: '/old/', outDir: '.vitepress/dist-old' } : {}),
-  head: OLD_SITE ? [] : [['script', {}, OLD_PREVIEW_BOOTSTRAP]],
-
-  // 构建期整页 HTML 改写（VitePress 1.6 的 vite transformIndexHtml 只在 dev 生效，构建要用本钩子）：
-  // 存档站全页带 ev-old-theme 类 + 注入横幅样式（冻结首页带横幅 HTML，该样式已从主站移除）
-  // + 存档提示条（注入在 #app 之外，水合不冲掉；链接切回主站同一页）
-  // + 站内原生链接补 /old/ 前缀（evoke 组件渲染原生 <a href>，VitePress base 只管自身资产与 router-link；
-  //   白名单只覆盖站内板块，外链/锚点/已带 /old/ 的资产不受影响）
-  transformHtml: OLD_SITE
-    ? (html: string, htmlFileName: string) => {
-        // 存档页 -> 主站同一页：htmlFileName 实测为绝对路径，取 dist-old/ 之后的相对部分；
-        // index.html 映射目录、其余按相对路径加根斜杠
-        const rel = String(htmlFileName).split('dist-old/').pop() as string
-        let peer = '/' + rel.replace(/(^|\/)index\.html$/, '$1')
-        return (
-          withOldHtmlClass(html)
-            .replace('</head>', '<style>' + OLD_ARCHIVE_CSS + '</style></head>')
-            .replace(/(href|src)="\/(guide|components|cases|mobile|media|images)\//g, '$1="/old/$2/')
-            .replace(/href="\/"/g, 'href="/old/"')
-            // 提示条最后注入：链接指向主站同一页，不能再被上面的 /old/ 前缀改写碰到
-            .replace(
-              '<div id="app">',
-              '<div class="ev-archive-hint">当前为 v0.x 旧版观感存档 · <a href="' +
-                peer +
-                '" target="_self">切回 v1.0 正式版</a></div><div id="app">',
-            )
-        )
-      }
-    : undefined,
 
   // 暗色切换由库的 EvThemeToggle / useTheme 负责（与首页一致），关闭默认开关
   appearance: false,
 
   // 批 0 的 NG 定调提案页是内部调研产物，不进公开站点与 llms.txt
-  srcExclude: ['ng/**'],
+  srcExclude: ['specs/**'],
 
   vite: {
     plugins: [llmstxt()],

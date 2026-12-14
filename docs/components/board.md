@@ -6,7 +6,7 @@
 
 ## 基础看板
 
-传入 `columns` 数组，每列包含 `key`、`label`，可选 `icon`、`tone`（图标语义色：`neutral` / `primary` / `success` / `warning` / `danger`）与 `count`。列体在默认插槽中通过 `{ column }` 拿到当前列信息，再渲染对应卡片；空列可以放一个 `.eb-ng-board__empty` 保持列高稳定。
+传入 `columns` 数组，每列包含 `key`、`label`，可选 `icon`、`tone`（图标语义色：`neutral` / `primary` / `success` / `warning` / `danger`）与 `count`。列体在默认插槽中通过 `{ column }` 拿到当前列信息，再渲染对应卡片；空列可以放一个 `.eb-board__empty` 保持列高稳定。
 
 <DemoBlock>
   <eb-board :columns="basicColumns" @column-action="onColumnAction">
@@ -26,7 +26,7 @@
         :selected="selectedId === item.id"
         @click="selectedId = item.id"
       />
-      <div v-if="!itemsByStage(column.key).length" class="eb-ng-board__empty">
+      <div v-if="!itemsByStage(column.key).length" class="eb-board__empty">
         暂无{{ column.label }}订单
       </div>
     </template>
@@ -47,15 +47,15 @@
     <template #column-header="{ column }">
       <eb-icon
         v-if="column.icon"
-        class="eb-ng-board__column-icon"
+        class="eb-board__column-icon"
         :class="`is-${column.tone || 'neutral'}`"
         :name="column.icon"
         :size="16"
       />
-      <h2 class="eb-ng-board__column-title">{{ column.label }}</h2>
-      <span class="eb-ng-board__column-count">{{ column.count }}</span>
+      <h2 class="eb-board__column-title">{{ column.label }}</h2>
+      <span class="eb-board__column-count">{{ column.count }}</span>
       <eb-dropdown trigger="click" @command="(cmd) => onHeaderCommand(cmd, column)">
-        <button class="eb-ng-board__column-more" type="button" :aria-label="`${column.label}列更多操作`">
+        <button class="eb-board__column-more" type="button" :aria-label="`${column.label}列更多操作`">
           <eb-icon name="more" :size="16" />
         </button>
         <template #dropdown>
@@ -78,7 +78,7 @@
         :assignees="item.assignees"
         @click="onPickCard(item)"
       />
-      <div v-if="!customItemsOf(column.key).length" class="eb-ng-board__empty">
+      <div v-if="!customItemsOf(column.key).length" class="eb-board__empty">
         当前无待处理项
       </div>
     </template>
@@ -98,11 +98,11 @@
 
 | 类名 | 用途 |
 | --- | --- |
-| `eb-ng-board__empty` | 空列占位块，保持与相邻列一致的起步高度 |
-| `eb-ng-board__column-icon` | 自定义列头里的列图标，配合 `is-neutral` / `is-primary` / `is-success` / `is-warning` / `is-danger` 着色 |
-| `eb-ng-board__column-title` | 自定义列头里的列名称 |
-| `eb-ng-board__column-count` | 自定义列头里的计数小胶囊 |
-| `eb-ng-board__column-more` | 自定义列头右侧的图标按钮（位于列头最后一项时自动右对齐） |
+| `eb-board__empty` | 空列占位块，保持与相邻列一致的起步高度 |
+| `eb-board__column-icon` | 自定义列头里的列图标，配合 `is-neutral` / `is-primary` / `is-success` / `is-warning` / `is-danger` 着色 |
+| `eb-board__column-title` | 自定义列头里的列名称 |
+| `eb-board__column-count` | 自定义列头里的计数小胶囊 |
+| `eb-board__column-more` | 自定义列头右侧的图标按钮（位于列头最后一项时自动右对齐） |
 
 ## API
 

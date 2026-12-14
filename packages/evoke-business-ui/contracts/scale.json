@@ -1,0 +1,137 @@
+{
+  "schemaVersion": 1,
+  "status": "reference",
+  "description": "NG 页面的刻度闭合表。受管 CSS 属性只允许出现这里列出的 px 值；数值全部由 sources 里的令牌反推，本文件不手写数字，令牌改刻度这里自动跟随。",
+  "sources": [
+    "src/styles/variables.css",
+    "src/styles/tokens.css"
+  ],
+  "groups": {
+    "space": {
+      "label": "间距",
+      "tokens": [
+        "--eb-space-"
+      ],
+      "properties": [
+        "padding",
+        "padding-top",
+        "padding-right",
+        "padding-bottom",
+        "padding-left",
+        "margin",
+        "margin-top",
+        "margin-right",
+        "margin-bottom",
+        "margin-left",
+        "gap",
+        "row-gap",
+        "column-gap"
+      ],
+      "grid": 4
+    },
+    "font": {
+      "label": "字号",
+      "tokens": [
+        "--eb-font-",
+        "--eb-font-size-"
+      ],
+      "properties": [
+        "font-size"
+      ]
+    },
+    "radius": {
+      "label": "圆角",
+      "tokens": [
+        "--eb-radius-",
+        "--eb-radius-"
+      ],
+      "properties": [
+        "border-radius",
+        "border-top-left-radius",
+        "border-top-right-radius",
+        "border-bottom-left-radius",
+        "border-bottom-right-radius"
+      ]
+    },
+    "size": {
+      "label": "尺寸",
+      "tokens": [
+        "--eb-widget-h",
+        "--eb-widget-head-pad",
+        "--eb-widget-tool-h",
+        "--eb-card-pad",
+        "--eb-stack-h",
+        "--eb-control-h",
+        "--eb-sidebar-w",
+        "--eb-header-h",
+        "--eb-inspector-w",
+        "--eb-workspace-max",
+        "--eb-column-gap",
+        "--eb-card-gap",
+        "--eb-component-size"
+      ],
+      "properties": [
+        "width",
+        "height",
+        "min-width",
+        "min-height",
+        "max-width",
+        "max-height",
+        "top",
+        "right",
+        "bottom",
+        "left",
+        "flex-basis"
+      ],
+      "grid": 4
+    }
+  },
+  "extra": [
+    2,
+    4,
+    6
+  ],
+  "ignoreProperties": [
+    "border",
+    "border-top",
+    "border-right",
+    "border-bottom",
+    "border-left",
+    "border-width",
+    "border-top-width",
+    "border-right-width",
+    "border-bottom-width",
+    "border-left-width",
+    "outline",
+    "outline-offset",
+    "box-shadow",
+    "text-shadow",
+    "background-position",
+    "background-size",
+    "letter-spacing",
+    "word-spacing",
+    "line-height",
+    "text-indent",
+    "stroke-width",
+    "stroke-dasharray",
+    "stroke-dashoffset",
+    "transform",
+    "translate",
+    "inset",
+    "filter",
+    "grid-template-columns",
+    "grid-template-rows",
+    "grid-auto-columns",
+    "grid-auto-rows",
+    "scroll-margin",
+    "scroll-padding",
+    "aspect-ratio",
+    "flex"
+  ],
+  "ignorePatterns": [
+    "calc(",
+    "clamp(",
+    "min(",
+    "max("
+  ]
+}

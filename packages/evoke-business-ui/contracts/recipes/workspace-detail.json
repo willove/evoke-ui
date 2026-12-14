@@ -1,0 +1,85 @@
+{
+  "schemaVersion": 1,
+  "id": "workspace-detail",
+  "version": "1.0.0",
+  "title": "单据详情与审批",
+  "status": "reference",
+  "intent": "看一条记录做决定：单据正文在左，判据与审批动作在右，两边不重复。",
+  "primaryTask": "读正文与明细 → 看流转与风险提示 → 驳回、转交或通过",
+  "reference": "examples/ebui-example-approval/src/pages/app/OrderApprovalPage.vue",
+  "skeleton": "packages/evoke-business-ui/contracts/skeletons/workspace-detail.vue",
+  "components": [
+    { "id": "data-workspace", "role": "页面骨架与四态" },
+    { "id": "widget", "role": "单据金额与停留时长" },
+    { "id": "data-table", "role": "单据明细行" },
+    { "id": "empty-state", "role": "单据不存在或已撤回" },
+    { "id": "tag", "role": "单据状态与优先级" }
+  ],
+  "structure": [
+    { "order": 1, "slot": "actions", "component": "data-workspace", "required": true, "rule": "页头只放次操作（返回），强调主操作留给审批区" },
+    { "order": 2, "slot": "widgets", "component": "data-workspace", "required": false, "rule": "最多两块：单据金额与停留时长" },
+    { "order": 3, "slot": "default", "component": "data-workspace", "required": true, "rule": "一块表面承托正文，内部靠留白分组，不画分隔线" },
+    { "order": 4, "slot": "empty", "component": "data-workspace", "required": true, "rule": "单据不存在时给出返回出口" },
+    { "order": 5, "slot": "inspector", "component": "data-workspace", "required": true, "rule": "判据在前（金额、超时、风险提示），流转记录在后" },
+    { "order": 6, "slot": "inspector-footer", "component": "data-workspace", "required": true, "rule": "驳回、转交、通过；通过是唯一强调主操作" },
+    { "order": 7, "slot": "default", "component": "widget", "required": false, "rule": "一块挂件只放一个数值" },
+    { "order": 8, "slot": "toolbar", "component": "data-table", "required": false, "rule": "明细表不需要分页时关掉分页与总数" }
+  ],
+  "dataShape": {
+    "doc": "{ id, title, status, amount, dept, applicant, due }",
+    "lines": "Array<{ sku, name, qty, amount }>",
+    "flow": "Array<{ actor, action, at, note, done }>"
+  },
+  "stateMatrix": [
+    { "state": "default", "behavior": "正文、明细与审批区同时可用" },
+    { "state": "loading", "behavior": "正文替换为加载态，Inspector 结构保留" },
+    { "state": "empty", "behavior": "单据不存在或已撤回，给返回出口" },
+    { "state": "error", "behavior": "显示失败原因与重新加载，审批动作禁用" }
+  ],
+  "keyboard": [
+    { "keys": "Tab", "behavior": "正文 → 明细 → 审批动作顺序移动" },
+    { "keys": "Enter", "behavior": "触发当前审批动作并弹出二次确认" },
+    { "keys": "Esc", "behavior": "关闭二次确认，不改变单据状态" }
+  ],
+  "tokens": [
+    "--eb-surface",
+    "--eb-surface-subtle",
+    "--eb-text",
+    "--eb-text-secondary",
+    "--eb-text-muted",
+    "--eb-border",
+    "--eb-border-hover",
+    "--eb-radius-control",
+    "--eb-radius-panel",
+    "--eb-space-1",
+    "--eb-space-2",
+    "--eb-space-3",
+    "--eb-space-4",
+    "--eb-space-6",
+    "--eb-font-title",
+    "--eb-font-body",
+    "--eb-font-small",
+    "--eb-font-number",
+    "--eb-warning-soft",
+    "--eb-success"
+  ],
+  "forbidden": [
+    "正文里出现编辑态或第二次提交入口",
+    "审批主操作跑到页头",
+    "用分隔线把正文切成条块",
+    "Inspector 与正文重复同一组字段",
+    "把风险提示写成没有任何动作指向的说明段"
+  ],
+  "acceptance": [
+    "强调主操作只在审批区，页头只有次操作",
+    "正文每个字段只出现一次，Inspector 不重复",
+    "流转记录按时间正序，未完成的那一步没有勾选态",
+    "驳回需要二次确认并说明后果",
+    "所有间距、字号、圆角都来自 --eb-* 令牌"
+  ],
+  "verification": {
+    "contract": "pnpm spec:contract",
+    "static": "pnpm spec:check",
+    "tests": "pnpm test"
+  }
+}

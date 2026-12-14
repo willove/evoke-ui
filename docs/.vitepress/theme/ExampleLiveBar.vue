@@ -31,21 +31,18 @@
  * 右侧暗色切换与文档站共用 localStorage 'bd-dark'（DocLayout 挂载时会读取应用）。
  */
 import { computed, onMounted, ref } from 'vue'
-import { useData, useRouter, withBase } from 'vitepress'
+import { useRouter, withBase } from 'vitepress'
 import Icon from './Icon.vue'
 import { pageHref } from './pageHref.js'
-import { LIVE_EXAMPLES, exampleName } from './meta.js'
+import { LIVE_EXAMPLES } from './meta.js'
 
 const props = defineProps({
   current: { type: String, default: '' },
 })
 
 const router = useRouter()
-const { site } = useData()
-const isOldSite = computed(() => Boolean(site.value.themeConfig?.oldSite))
-/** 有 NG 版的示例在两站名字不同（如主站「订单审批」、旧版存档站「报销审批」） */
 const options = computed(() =>
-  LIVE_EXAMPLES.map((e) => ({ label: exampleName(e, isOldSite.value), value: e.key })),
+  LIVE_EXAMPLES.map((e) => ({ label: e.name, value: e.key })),
 )
 
 const isDark = ref(false)

@@ -1,48 +1,48 @@
 <template>
   <section
-    class="eb-ng-workspace"
+    class="eb-workspace"
     :aria-busy="state === 'loading'"
-    :data-eb-ng-stack="stacked ? 'on' : undefined"
+    :data-eb-stack="stacked ? 'on' : undefined"
   >
-    <header v-if="hasHeader" class="eb-ng-workspace__header">
-      <div class="eb-ng-workspace__heading">
-        <h1 v-if="title" class="eb-ng-workspace__title">{{ title }}</h1>
-        <p v-if="description" class="eb-ng-workspace__description">{{ description }}</p>
+    <header v-if="hasHeader" class="eb-workspace__header">
+      <div class="eb-workspace__heading">
+        <h1 v-if="title" class="eb-workspace__title">{{ title }}</h1>
+        <p v-if="description" class="eb-workspace__description">{{ description }}</p>
       </div>
-      <div v-if="$slots.aside" class="eb-ng-workspace__aside">
+      <div v-if="$slots.aside" class="eb-workspace__aside">
         <slot name="aside" />
       </div>
-      <div v-if="$slots.actions" class="eb-ng-workspace__actions">
+      <div v-if="$slots.actions" class="eb-workspace__actions">
         <slot name="actions" />
       </div>
     </header>
 
     <div
       v-if="$slots.widgets"
-      class="eb-ng-workspace__widgets"
+      class="eb-workspace__widgets"
       :class="{ 'is-expanded': widgetsExpanded }"
     >
       <slot name="widgets" />
     </div>
 
-    <div v-if="$slots.views || $slots['views-actions']" class="eb-ng-workspace__toolbar">
-      <div v-if="$slots.views" class="eb-ng-workspace__views">
+    <div v-if="$slots.views || $slots['views-actions']" class="eb-workspace__toolbar">
+      <div v-if="$slots.views" class="eb-workspace__views">
         <slot name="views" />
       </div>
-      <div v-if="$slots['views-actions']" class="eb-ng-workspace__views-actions">
+      <div v-if="$slots['views-actions']" class="eb-workspace__views-actions">
         <slot name="views-actions" />
       </div>
     </div>
 
-    <div v-if="$slots.filters" class="eb-ng-workspace__filters">
+    <div v-if="$slots.filters" class="eb-workspace__filters">
       <slot name="filters" />
     </div>
 
-    <div class="eb-ng-workspace__body" :class="{ 'is-inspected': inspectorOpen }">
-      <div class="eb-ng-workspace__main" :class="{ 'is-framed': framed }">
-        <div v-if="selectionCount > 0" class="eb-ng-workspace__selection" role="status">
+    <div class="eb-workspace__body" :class="{ 'is-inspected': inspectorOpen }">
+      <div class="eb-workspace__main" :class="{ 'is-framed': framed }">
+        <div v-if="selectionCount > 0" class="eb-workspace__selection" role="status">
           <span>已选择 {{ selectionCount }} 项</span>
-          <div class="eb-ng-workspace__selection-actions">
+          <div class="eb-workspace__selection-actions">
             <slot name="selection-actions" />
             <eb-button
               v-if="!$slots['selection-actions']"
@@ -52,23 +52,23 @@
           </div>
         </div>
 
-        <div v-if="state === 'default'" class="eb-ng-workspace__content">
+        <div v-if="state === 'default'" class="eb-workspace__content">
           <slot />
         </div>
-        <div v-else-if="state === 'loading'" class="eb-ng-workspace__state" role="status">
+        <div v-else-if="state === 'loading'" class="eb-workspace__state" role="status">
           <slot name="loading">
             <eb-spin />
             <span>正在加载数据…</span>
           </slot>
         </div>
-        <div v-else-if="state === 'empty'" class="eb-ng-workspace__state">
+        <div v-else-if="state === 'empty'" class="eb-workspace__state">
           <slot name="empty">
             <eb-empty-state title="暂无数据" description="数据出现后会显示在这里。">
               <template #actions><slot name="empty-actions" /></template>
             </eb-empty-state>
           </slot>
         </div>
-        <div v-else-if="state === 'error'" class="eb-ng-workspace__state">
+        <div v-else-if="state === 'error'" class="eb-workspace__state">
           <slot name="error">
             <eb-empty-state
               icon="alert"
@@ -142,8 +142,8 @@ const hasHeader = computed(
   () => Boolean(props.title || props.description || slots.aside || slots.actions),
 )
 
-/* 面板打开时主体带 is-inspected。是否让位由样式按断点决定：
-   桌面宽度下面板停靠、内容让位；窄屏面板是抽屉，内容不动 */
+/* 面板打开时主体带 is-inspected。它只是一个状态标记，不参与布局：
+   面板是浮层，打开与关闭都不改变内容宽度，也不重排挂件与主内容 */
 const inspectorOpen = ref(false)
 
 function openInspector() {

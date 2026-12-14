@@ -107,7 +107,7 @@ export const EV_PALETTE_PRESETS = {
 
 /**
  * NG 氛围预设（色系组）：D1 之外的四个方向转为可切换预设。
- * key 与 ng-tokens.css 的 data-ev-mood 块一一对应；值源 docs-web/ng/prototype/tokens/。
+ * key 与 ng-tokens.css 的 data-ev-mood 块一一对应；值源 docs-web/specs/prototype/tokens/。
  * d4 是唯一带圆角组变化的预设（整档上调）。
  */
 export const EV_MOOD_PRESETS = {

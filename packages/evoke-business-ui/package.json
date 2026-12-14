@@ -1,6 +1,6 @@
 {
   "name": "@wil-works/evoke-business-ui",
-  "version": "1.1.2",
+  "version": "1.2.0",
   "description": "Evoke Business UI — 纯 JS Vue3 中后台组件库，内置 Remix Icon 图标体系（图表能力由 @wil-works/evoke-charts 提供）",
   "type": "module",
   "main": "./dist/index.mjs",
@@ -20,9 +20,10 @@
       "types": "./dist/types/full-icons.d.ts",
       "default": "./dist/full-icons.mjs"
     },
-    "./ng/components.json": "./ng/components.json",
-    "./ng/schema.json": "./ng/schema.json",
-    "./ng/recipes/*": "./ng/recipes/*",
+    "./contracts/components.json": "./contracts/components.json",
+    "./contracts/schema.json": "./contracts/schema.json",
+    "./contracts/scale.json": "./contracts/scale.json",
+    "./contracts/recipes/*": "./contracts/recipes/*",
     "./*": {
       "types": "./dist/types/entries/*.d.ts",
       "default": "./dist/*.mjs"
@@ -34,7 +35,7 @@
   ],
   "files": [
     "dist",
-    "ng"
+    "contracts"
   ],
   "scripts": {
     "dev": "vite build --watch",
@@ -43,9 +44,9 @@
     "gen:icons": "node scripts/generate-remix-icons.mjs",
     "compat:check": "node scripts/compat-check.mjs",
     "lint:tokens": "node scripts/check-token-rule.mjs",
-    "ng:contract": "node scripts/ng-contract.mjs",
-    "ng:check": "node scripts/ng-check.mjs",
-    "ng:docs": "node scripts/ng-contract.mjs --write-docs",
+    "spec:contract": "node scripts/spec-contract.mjs",
+    "spec:check": "node scripts/spec-check.mjs",
+    "spec:docs": "node scripts/spec-contract.mjs --write-docs",
     "publish:pkg": "pnpm publish --access public --no-git-checks"
   },
   "dependencies": {
@@ -83,6 +84,7 @@
     "directory": "packages/evoke-business-ui"
   },
   "publishConfig": {
-    "access": "public"
+    "access": "public",
+    "registry": "https://registry.npmjs.org/"
   }
 }

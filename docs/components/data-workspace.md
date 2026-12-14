@@ -63,10 +63,10 @@
         :expanded="expandedKey === 'pending'"
         @expand="toggleWidget('pending')"
       >
-        <div class="eb-ng-widget__metric">
-          <span class="eb-ng-widget__value">12</span><span class="eb-ng-widget__unit">笔</span>
+        <div class="eb-widget__metric">
+          <span class="eb-widget__value">12</span><span class="eb-widget__unit">笔</span>
         </div>
-        <span class="eb-ng-widget__trend is-bad">其中 2 笔待风险核对</span>
+        <span class="eb-widget__trend is-bad">其中 2 笔待风险核对</span>
       </eb-widget>
       <eb-widget
         v-if="!expandedKey || expandedKey === 'sla'"
@@ -77,10 +77,10 @@
         :expanded="expandedKey === 'sla'"
         @expand="toggleWidget('sla')"
       >
-        <div class="eb-ng-widget__metric">
-          <span class="eb-ng-widget__value">2.4</span><span class="eb-ng-widget__unit">小时</span>
+        <div class="eb-widget__metric">
+          <span class="eb-widget__value">2.4</span><span class="eb-widget__unit">小时</span>
         </div>
-        <span class="eb-ng-widget__trend is-good">较上周缩短 18%</span>
+        <span class="eb-widget__trend is-good">较上周缩短 18%</span>
       </eb-widget>
       <eb-widget
         v-if="!expandedKey || expandedKey === 'done'"
@@ -91,10 +91,10 @@
         :expanded="expandedKey === 'done'"
         @expand="toggleWidget('done')"
       >
-        <div class="eb-ng-widget__metric">
-          <span class="eb-ng-widget__value">34</span><span class="eb-ng-widget__unit">笔</span>
+        <div class="eb-widget__metric">
+          <span class="eb-widget__value">34</span><span class="eb-widget__unit">笔</span>
         </div>
-        <span class="eb-ng-widget__trend is-up">通过率 94.4%</span>
+        <span class="eb-widget__trend is-up">通过率 94.4%</span>
       </eb-widget>
       <eb-widget
         v-if="!expandedKey || expandedKey === 'amount'"
@@ -106,13 +106,13 @@
         :expanded="expandedKey === 'amount'"
         @expand="toggleWidget('amount')"
       >
-        <div class="eb-ng-widget__metric">
-          <span class="eb-ng-widget__value">¥48.6</span><span class="eb-ng-widget__unit">万</span>
+        <div class="eb-widget__metric">
+          <span class="eb-widget__value">¥48.6</span><span class="eb-widget__unit">万</span>
         </div>
-        <span class="eb-ng-widget__trend is-up">较上月 +14.2%<span class="eb-ng-widget__trend-period"> · 已通过 34 笔</span></span>
+        <span class="eb-widget__trend is-up">较上月 +14.2%<span class="eb-widget__trend-period"> · 已通过 34 笔</span></span>
       </eb-widget>
     </template>
-    <p style="margin: 0; font-size: 13px; color: var(--eb-ng-text-secondary)">点击任一挂件右上角的放大图标可查看单列放大效果。</p>
+    <p style="margin: 0; font-size: 13px; color: var(--eb-text-secondary)">点击任一挂件右上角的放大图标可查看单列放大效果。</p>
   </eb-data-workspace>
 </DemoBlock>
 
@@ -150,7 +150,7 @@
 传入 `selection-count > 0` 会在主内容顶部展示批量选择条，默认提供「取消选择」按钮（触发 `clear-selection`），也可通过 `#selection-actions` 放入批量操作。提供 `#inspector` 插槽后，通过组件实例的 `openInspector()` / `closeInspector()` 控制右侧详情面板：桌面宽屏（≥ 1221px）面板停靠在右侧，工作区内容自动向左让出空间；窄屏（≤ 1220px）面板自动转为模态抽屉。
 
 <DemoBlock>
-  <div style="position: relative; transform: translateZ(0); min-height: 360px; overflow: hidden; --eb-ng-shell-gap: 0px; --eb-ng-header-h: 0px; --eb-ng-content-pad: 12px; --eb-ng-content-pad-x: 12px; --eb-ng-inspector-w: 280px">
+  <div style="position: relative; transform: translateZ(0); min-height: 360px; overflow: hidden; --eb-shell-gap: 0px; --eb-header-h: 0px; --eb-content-pad: 12px; --eb-content-pad-x: 12px; --eb-inspector-w: 280px">
     <eb-data-workspace
       ref="inspectWsRef"
       title="待办订单"

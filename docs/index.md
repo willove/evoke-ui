@@ -3,7 +3,7 @@ layout: home
 ---
 
 <div class="bd-hero">
-  <p class="bd-hero__badge">v1.1.2 · 旧版外观存档</p>
+  <p class="bd-hero__badge">v1.2.0 · 1.2 发布</p>
   <h1 class="bd-hero__title">
     Evoke <span class="accent">Business</span> UI
   </h1>

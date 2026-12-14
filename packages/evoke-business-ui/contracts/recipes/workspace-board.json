@@ -1,0 +1,83 @@
+{
+  "schemaVersion": 1,
+  "id": "workspace-board",
+  "version": "1.0.0",
+  "title": "看板工作台",
+  "status": "reference",
+  "intent": "一屏看状态流转，按列推进卡片：谁在等、谁卡住、接下来推哪一张。",
+  "primaryTask": "看列分布 → 找卡点卡片 → 打开右侧上下文 → 推进到下一列",
+  "reference": "examples/ebui-example-dashboard/src/pages/app/DashboardPage.vue",
+  "skeleton": "packages/evoke-business-ui/contracts/skeletons/workspace-board.vue",
+  "components": [
+    { "id": "data-workspace", "role": "页面骨架与四态" },
+    { "id": "widget", "role": "在途总量与卡点时长" },
+    { "id": "board", "role": "按状态分列的主内容" },
+    { "id": "board-card", "role": "列内卡片" },
+    { "id": "segmented", "role": "负责人筛选" },
+    { "id": "empty-state", "role": "无卡片时的空态" }
+  ],
+  "structure": [
+    { "order": 1, "slot": "actions", "component": "data-workspace", "required": true, "rule": "页头只放次操作；强调主操作经应用壳的 topbar-primary 传入" },
+    { "order": 2, "slot": "widgets", "component": "data-workspace", "required": true, "rule": "看板已承担分布，挂件只留总量与卡点两块" },
+    { "order": 3, "slot": "views", "component": "data-workspace", "required": false, "rule": "看板与表格之间切换" },
+    { "order": 4, "slot": "filters", "component": "data-workspace", "required": true, "rule": "一组负责人或状态筛选加可见计数" },
+    { "order": 5, "slot": "default", "component": "data-workspace", "required": true, "rule": "看板为主内容，无卡片时替换成空态" },
+    { "order": 6, "slot": "empty", "component": "data-workspace", "required": true, "rule": "没有任何卡片时的空态" },
+    { "order": 7, "slot": "inspector", "component": "data-workspace", "required": true, "rule": "卡片上下文：金额、卡点原因、停留时长" },
+    { "order": 8, "slot": "inspector-footer", "component": "data-workspace", "required": true, "rule": "推进与转交，推进是唯一强调主操作" },
+    { "order": 9, "slot": "column-header", "component": "board", "required": true, "rule": "图标加列名加计数，计数是纯文字不加颜色" },
+    { "order": 10, "slot": "default", "component": "board", "required": true, "rule": "列内只放卡片，空列给一句说明而不是空盒子" }
+  ],
+  "dataShape": {
+    "columns": "Array<{ key, label, icon, tone }>",
+    "cards": "Array<{ id, title, amount, priority, customer, due, column, dwell, owner }>",
+    "currentId": "string"
+  },
+  "stateMatrix": [
+    { "state": "default", "behavior": "按列渲染卡片，可打开详情" },
+    { "state": "loading", "behavior": "主内容替换为加载态，列结构保留" },
+    { "state": "empty", "behavior": "一张卡片都没有，给新建出口" },
+    { "state": "error", "behavior": "显示失败原因与重新加载" }
+  ],
+  "keyboard": [
+    { "keys": "Tab", "behavior": "按列顺序在卡片之间移动" },
+    { "keys": "Enter", "behavior": "打开当前卡片的详情" },
+    { "keys": "Esc", "behavior": "关闭详情并把焦点还给卡片" }
+  ],
+  "tokens": [
+    "--eb-surface",
+    "--eb-surface-subtle",
+    "--eb-text",
+    "--eb-text-muted",
+    "--eb-border",
+    "--eb-radius-control",
+    "--eb-radius-panel",
+    "--eb-space-1",
+    "--eb-space-2",
+    "--eb-space-3",
+    "--eb-font-small",
+    "--eb-font-number",
+    "--eb-column-gap",
+    "--eb-card-gap",
+    "--eb-warning-soft"
+  ],
+  "forbidden": [
+    "列内放非卡片内容（统计块、表单、说明段落）",
+    "把拖拽与数据请求写进看板骨架",
+    "同屏出现超过三种列色",
+    "窄容器下压扁卡片换取列数",
+    "看板与挂件重复表达同一组分布"
+  ],
+  "acceptance": [
+    "列内只有卡片，空列有说明文字",
+    "卡片优先级用旗标加文字，不只靠颜色",
+    "看板宽度随容器重排列数，不出现半截列",
+    "推进动作只出现在详情底部，页头不放主操作",
+    "所有间距、字号、圆角都来自 --eb-* 令牌"
+  ],
+  "verification": {
+    "contract": "pnpm spec:contract",
+    "static": "pnpm spec:check",
+    "tests": "pnpm test"
+  }
+}

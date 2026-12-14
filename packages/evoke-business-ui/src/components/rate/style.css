@@ -26,7 +26,8 @@
   justify-content: center;
   line-height: 1;
   font-style: normal;
-  transition: color var(--eb-duration-fast) var(--eb-ease-out), transform var(--eb-duration-fast) var(--eb-ease-out);
+  /* 只过渡颜色：星标不缩放、不位移，悬停反馈交给颜色一档 */
+  transition: color var(--eb-duration-fast) var(--eb-ease-out);
 }
 
 /* 激活星叠加在空星上层，半星时裁掉右半 */
@@ -44,10 +45,6 @@
 }
 .eb-rate.eb-rate .eb-rate__icon--half .eb-icon {
   flex-shrink: 0;
-}
-
-.eb-rate.eb-rate:not(.is-disabled):not(.is-readonly) .eb-rate__item:hover .eb-rate__icon--active {
-  transform: scale(1.06);
 }
 
 .eb-rate.eb-rate.is-disabled .eb-rate__item,

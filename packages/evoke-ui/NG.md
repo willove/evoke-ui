@@ -8,7 +8,7 @@
 > 2026-12-11 定调：方向 D1「紫灰壳营销变体」经 specimen 出图后用户拍板定为 NG 默认；
 > 其余四个方向（d2-cold 电光蓝 / d2-warm 焦糖 / d3 编辑部级 / d4 暖调亲和）转为**色系组切换预设**，
 > 挂进现有运行时换色体系（EvConfigProvider / useThemeConfig）。specimen 与出图存
-> docs-web/ng/prototype/（tokens/*.css 为各方向决定性令牌）。
+> docs-web/specs/prototype/（tokens/*.css 为各方向决定性令牌）。
 
 ### NG.1 基调
 
@@ -36,7 +36,7 @@ D4 的圆角整档上调是唯一动设计层令牌的预设。四组预设的�
 
 ### NG.4 落地机制（批 1 起）
 
-- 门控写法二：NG 缺省进 ng-tokens.css 的 `:root` / `html.dark`（加载序在 variables.css 之后）；
+- 门控写法二：NG 缺省进 tokens.css 的 `:root` / `html.dark`（加载序在 variables.css 之后）；
   旧外观 `html.ev-old-theme` / `html.ev-old-theme.dark` 恢复；消费方 `:root` 覆盖继续有效
 - 组件级覆盖与新令牌用 `:where(html:not(.ev-old-theme))`（特异性 0，实测组件层可行）
 - 旧值逐令牌相等校验守卫；组件不直引 --ev-ng-* 守卫
@@ -63,7 +63,7 @@ D4 的圆角整档上调是唯一动设计层令牌的预设。四组预设的�
 
 ### NG.6 组件映射（批 2–7 精修总账）
 
-- **令牌层**：NG 缺省经 ng-tokens.css 流通全部 61 组件（写法二门控）；暗色块 33 项（primary 全 ramp
+- **令牌层**：NG 缺省经 tokens.css 流通全部 61 组件（写法二门控）；暗色块 33 项（primary 全 ramp
   反向 / 边界四件 / fill / 文字三级 / ink 系），消费方 :root 覆盖不受影响
 - **门控精修清单**：button 与 icon-button 石墨 CTA hover（亮色 ink 调亮一档、暗色底白字翻深）、
   badge 底色随语义 danger 令牌、comparison-table 暗色色板白内描、modal/carousel/image-preview/

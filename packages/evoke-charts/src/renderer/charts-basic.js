@@ -229,14 +229,12 @@ function renderLineChart(ctx, yRange, side = "left") {
           canvasCtx.lineTo(seg[seg.length - 1][0], plotArea.y + plotArea.height);
         }
         canvasCtx.closePath();
+        // 面积填充用纯色降到约 30%，不用垂直渐变：上深下浅会被读成「置信区间」
+        // 或第二组数据，而它只是同一组数据的填充。要更强调请显式给 areaOpacity。
         if (series.areaOpacity !== void 0) {
           canvasCtx.fillStyle = color + alphaHex(series.areaOpacity);
         } else {
-          const gradientTop = seg.reduce((minY, p) => Math.min(minY, p[1]), Infinity);
-          const gradient = canvasCtx.createLinearGradient(0, gradientTop, 0, baseY);
-          gradient.addColorStop(0, color + (isStackedArea ? "55" : "40"));
-          gradient.addColorStop(1, color + "05");
-          canvasCtx.fillStyle = gradient;
+          canvasCtx.fillStyle = color + alphaHex(isStackedArea ? 0.33 : 0.3);
         }
         canvasCtx.fill();
       });

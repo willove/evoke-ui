@@ -3,9 +3,9 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import {
+  ALL_COMPONENTS,
   CATEGORIES,
   COMPONENT_COUNT,
-  MAIN_ONLY_COMPONENTS,
   MOBILE_NAV,
   countComponents,
 } from '../../../docs/.vitepress/theme/meta.js'
@@ -16,9 +16,9 @@ import {
  * 口径：一种组件算一个，与 src/components 下的目录数一一对应。
  * 钉住四件事：
  *   1. 每个组件目录都有对应的文档页，且在 meta.js 的导航里能查到
- *   2. COMPONENT_COUNT 与组件目录数相等，旧版存档站计数扣掉 mainOnly 项后与旧版首页一致
+ *   2. COMPONENT_COUNT 与组件目录数相等（单站，不再有存档站扣减口径）
  *   3. 首页与两个 README 的组件数、图标数、图表类型数与源码口径一致，不再漂回 150+
- *   4. 6 个 1.0 组合组件文档页中引用的图标名都在库内图标集中存在
+ *   4. 组件文档页中引用的图标名都在库内图标集中存在
  */
 
 const here = dirname(fileURLToPath(import.meta.url))
@@ -75,19 +75,14 @@ describe('组件文档覆盖与对外计数一致', () => {
     expect(inMetaNotDirs, `在导航但无对应目录：${inMetaNotDirs.join(', ')}`).toEqual([])
   })
 
-  it('COMPONENT_COUNT 等于组件目录数，旧版存档首页计数与排除 mainOnly 后的总数一致', () => {
+  it('COMPONENT_COUNT 等于组件目录数，导航总数与之一致', () => {
     expect(COMPONENT_COUNT).toBe(slugs.length)
-    const oldCount = countComponents(CATEGORIES.filter((cat) => !cat.mainOnly))
-    expect(oldCount).toBe(slugs.length - MAIN_ONLY_COMPONENTS.length)
-
-    const oldHome = readFileSync(join(docsDir, 'index.md'), 'utf8')
-    const match = oldHome.match(/<strong>(\d+)<\/strong><span>通用与业务组件<\/span>/)
-    expect(match, '旧版首页应展示组件数').toBeTruthy()
-    expect(Number(match[1])).toBe(oldCount)
+    // 旧版存档站已下线，导航不再按 mainOnly 扣减：全量组件都出页
+    expect(countComponents(CATEGORIES)).toBe(slugs.length)
   })
 
   it('正式首页的图表与图标计数与源码一致，且引用统一 COMPONENT_COUNT', () => {
-    const ngHome = readFileSync(join(docsDir, '.vitepress/theme/NgHomePage.vue'), 'utf8')
+    const ngHome = readFileSync(join(docsDir, '.vitepress/theme/HomePage.vue'), 'utf8')
     expect(ngHome).toContain('<strong>{{ COMPONENT_COUNT }}</strong>')
     expect(ngHome).not.toMatch(/150\+|145\+/)
 
@@ -109,11 +104,16 @@ describe('组件文档覆盖与对外计数一致', () => {
     }
   })
 
-  it('1.0 组合组件文档页里用到的图标名都在库内图标集中存在', () => {
+  it('组件文档页里用到的图标名都在库内图标集中存在', () => {
     const lib = libraryIconNames()
     const broken = []
-    for (const comp of MAIN_ONLY_COMPONENTS) {
+    for (const comp of ALL_COMPONENTS) {
+      // Icon 页是图标目录本身：里面有 Remix 全量按需图标（不在主包图标集）与
+      // 文档内 registerIcons 注册的自定义名，不属于「拼错名字」的检查对象
+      if (comp.path === '/components/icon') continue
       const file = join(docsDir, `${comp.path.slice(1)}.md`)
+      // 导航里还有总览/工具这类没有独立 Markdown 的条目
+      if (!existsSync(file)) continue
       const body = readFileSync(file, 'utf8').replace(/```[\s\S]*?```/g, '')
       for (const m of body.matchAll(/<eb-icon\b[^>]*\bname="([a-z0-9-]+)"/g)) {
         if (!lib.has(m[1])) broken.push(`${comp.name}: <eb-icon name="${m[1]}">`)

@@ -16,10 +16,8 @@
   --bd-bg: #ffffff;
   --bd-bg-secondary: #f7f8fa;
   --bd-header-h: 60px;
-  /* 顶部警示横幅高度（37px 仅为单行初始值，实际高度由 DocLayout 按横幅实测回写）
-     + 顶栏的总偏移，替代直接消费 --bd-header-h 的定位场景 */
-  --bd-devwarn-h: 37px;
-  --bd-top: calc(var(--bd-devwarn-h) + var(--bd-header-h));
+  /* 顶栏总偏移：存档站横幅已下线，偏移只由顶栏高度决定 */
+  --bd-top: var(--bd-header-h);
   --bd-sidebar-w: 240px;
   --bd-radius: 8px;
   --bd-font: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC',
@@ -38,44 +36,6 @@ html.dark {
   --bd-border-light: #2a2f36;
   --bd-bg: #141619;
   --bd-bg-secondary: #1b1e23;
-}
-
-/* 顶部开发中警示横幅：fixed 永驻吸顶，高度随内容自适应（窄屏换行不截断） */
-.bd-devwarn {
-  position: fixed;
-  top: 0;
-  left: 0;
-  right: 0;
-  z-index: 101;
-  height: auto;
-  min-height: 37px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 6px 16px;
-  font-size: 13px;
-  line-height: 1.4;
-  text-align: center;
-  color: #8a5a00;
-  background: #fff7e6;
-  border-bottom: 1px solid #f0e2bd;
-}
-.bd-devwarn a {
-  color: inherit;
-  font-weight: 600;
-  text-decoration: underline;
-  text-underline-offset: 3px;
-}
-html.dark .bd-devwarn {
-  color: #e5b969;
-  background: #2b2414;
-  border-bottom-color: #3f3418;
-}
-@media (max-width: 640px) {
-  .bd-devwarn {
-    padding: 5px 12px;
-    font-size: 11.5px;
-  }
 }
 
 * {
@@ -100,7 +60,7 @@ a {
 /* ══════ 顶栏 ══════ */
 .bd-header {
   position: fixed;
-  top: var(--bd-devwarn-h);
+  top: 0;
   left: 0;
   right: 0;
   z-index: 100;
@@ -1028,7 +988,7 @@ html.dark .api-table__type {
   border-color: var(--bd-primary);
 }
 
-/* 旧版外观专属：窄屏下首屏按钮放不下时整颗换行，文字不折行（正式主站的首屏按钮由 ng-docs.css 负责） */
+/* 旧版外观专属：窄屏下首屏按钮放不下时整颗换行，文字不折行（正式主站的首屏按钮由 app-docs.css 负责） */
 @media (max-width: 640px) {
   html.eb-old-theme .bd-hero__actions {
     flex-wrap: wrap;
@@ -1247,82 +1207,82 @@ html.dark .api-table__type {
 }
 
 /* 骨架型示例（旧版 AppLayout 100vh）：让出顶栏高度，避免舞台内多出 44px 滚动 */
-.example-live__stage .example-live__app--shell:not(.eb-ng-app-shell) {
+.example-live__stage .example-live__app--shell:not(.eb-app-shell) {
   height: calc(100vh - var(--live-bar-h)) !important;
 }
 
 /* NG 应用壳（EbAppShell）在全屏示例舞台中：铺满全部空间并创建 fixed 包含块，避免 Inspector 盖住微型顶栏 */
-.example-live__stage:has(.eb-ng-app-shell) {
+.example-live__stage:has(.eb-app-shell) {
   position: relative;
   display: flow-root;
   overflow: hidden;
-  background: var(--eb-ng-page);
+  background: var(--eb-page);
   transform: translateZ(0);
 }
 
-.example-live__stage:has(.eb-ng-app-shell) > div {
+.example-live__stage:has(.eb-app-shell) > div {
   display: flow-root;
   height: 100%;
   min-height: 0;
 }
 
-.example-live__stage .eb-ng-app-shell {
-  --eb-ng-shell-gap: 0px;
-  --eb-ng-radius-shell: 0px;
+.example-live__stage .eb-app-shell {
+  --eb-shell-gap: 0px;
+  --eb-radius-shell: 0px;
   --eb-app-layout-height: calc(100vh - var(--live-bar-h));
 }
 
 @media (max-width: 768px) {
-  .example-live__stage .eb-ng-app-shell {
+  .example-live__stage .eb-app-shell {
     height: calc(100vh - var(--live-bar-h));
   }
 }
 
 /* NG 应用壳在文档页内嵌预览块（<DocExample>）中：铺满预览区并屏蔽 .bd-doc 排版渗透 */
-.demo-block__preview:has(.eb-ng-app-shell) {
+.demo-block__preview:has(.eb-app-shell) {
   position: relative;
   display: flow-root;
   padding: 0;
   overflow: hidden;
-  background: var(--eb-ng-page);
+  background: var(--eb-page);
   transform: translateZ(0);
 }
 
-.demo-block__preview .eb-ng-app-shell {
-  --eb-ng-shell-gap: 0px;
-  --eb-ng-radius-shell: 0px;
-  --eb-ng-sidebar-w: 196px;
-  --eb-ng-content-pad-x: 18px;
+.demo-block__preview .eb-app-shell {
+  --eb-shell-gap: 0px;
+  --eb-radius-shell: 0px;
+  --eb-sidebar-w: 196px;
+  --eb-content-pad-x: 18px;
   --eb-app-layout-height: 760px;
 }
 
-.demo-block__preview .eb-ng-app-shell .eb-breadcrumb {
+.demo-block__preview .eb-app-shell .eb-breadcrumb {
   white-space: nowrap;
 }
 
-.demo-block__preview .eb-ng-app-shell__search {
-  width: var(--eb-ng-control-h);
+.demo-block__preview .eb-app-shell__search {
+  width: var(--eb-control-h);
   padding: 0;
   justify-content: center;
   background: transparent;
 }
 
-.demo-block__preview .eb-ng-app-shell__search-text,
-.demo-block__preview .eb-ng-app-shell__kbd {
+.demo-block__preview .eb-app-shell__search-text,
+.demo-block__preview .eb-app-shell__kbd {
   display: none;
 }
 
-.bd-doc .demo-block .eb-ng-app-shell h1,
-.bd-doc .demo-block .eb-ng-app-shell h2,
-.bd-doc .demo-block .eb-ng-app-shell h3 {
+.bd-doc .demo-block .eb-app-shell h1,
+.bd-doc .demo-block .eb-app-shell h2,
+.bd-doc .demo-block .eb-app-shell h3 {
   margin: 0;
   padding: 0;
   border: 0;
   line-height: inherit;
 }
 
-.bd-doc .demo-block .eb-ng-app-shell ul,
-.bd-doc .demo-block .eb-ng-app-shell ol {
+.bd-doc .demo-block .eb-app-shell ul,
+.bd-doc .demo-block .eb-app-shell ol {
   margin: 0;
   padding-left: 0;
   list-style: none;
@@ -1330,7 +1290,7 @@ html.dark .api-table__type {
 }
 
 /* 流式页面示例：撑满舞台即可，滚动交给舞台（NG 应用壳自己控制浮层高度） */
-.example-live__stage .example-live__app--flow:not(.eb-ng-app-shell) {
+.example-live__stage .example-live__app--flow:not(.eb-app-shell) {
   min-height: 100%;
 }
 
@@ -2120,7 +2080,7 @@ a.bd-header__btn {
   }
   .bd-search__input:focus {
     position: fixed;
-    top: calc(var(--bd-devwarn-h) + 10px);
+    top: calc(var(--bd-header-h) + 10px);
     left: 14px;
     z-index: 110;
     width: calc(100vw - 28px);
@@ -2134,13 +2094,13 @@ a.bd-header__btn {
   }
   .bd-search:focus-within .bd-search__icon {
     position: fixed;
-    top: calc(var(--bd-devwarn-h) + 22px);
+    top: calc(var(--bd-header-h) + 22px);
     left: 24px;
     z-index: 111;
   }
   .bd-search__results {
     position: fixed;
-    top: calc(var(--bd-devwarn-h) + 56px);
+    top: calc(var(--bd-header-h) + 56px);
     left: 14px;
     width: calc(100vw - 28px);
   }

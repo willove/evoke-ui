@@ -1,6 +1,6 @@
 <template>
   <button
-    class="eb-ng-board-card"
+    class="eb-board-card"
     :class="{
       'is-selected': selected,
       'is-stacked': stacked === true,
@@ -9,12 +9,12 @@
     :aria-current="selected ? 'true' : undefined"
     type="button"
   >
-    <span class="eb-ng-board-card__meta">
+    <span class="eb-board-card__meta">
       <slot name="meta">
-        <span v-if="id" class="eb-ng-board-card__id">{{ id }}</span>
+        <span v-if="id" class="eb-board-card__id">{{ id }}</span>
         <span
           v-if="priorityMeta"
-          class="eb-ng-board-card__priority"
+          class="eb-board-card__priority"
           :class="`is-${priorityMeta.tone}`"
         >
           <eb-icon name="flag" :size="12" />{{ priorityLabel || priorityMeta.label }}
@@ -22,50 +22,50 @@
       </slot>
     </span>
 
-    <span class="eb-ng-board-card__headline">
-      <span class="eb-ng-board-card__title">
+    <span class="eb-board-card__headline">
+      <span class="eb-board-card__title">
         <slot name="title">{{ title }}</slot>
       </span>
-      <span v-if="$slots.aside || aside" class="eb-ng-board-card__aside">
+      <span v-if="$slots.aside || aside" class="eb-board-card__aside">
         <slot name="aside">{{ aside }}</slot>
       </span>
     </span>
 
-    <span v-if="$slots.sub || parent" class="eb-ng-board-card__sub">
+    <span v-if="$slots.sub || parent" class="eb-board-card__sub">
       <slot name="sub">{{ parent }}</slot>
     </span>
 
-    <span v-if="$slots.chips || due" class="eb-ng-board-card__chips">
+    <span v-if="$slots.chips || due" class="eb-board-card__chips">
       <slot name="chips">
-        <span v-if="due" class="eb-ng-board-card__chip">
+        <span v-if="due" class="eb-board-card__chip">
           <eb-icon name="calendar" :size="13" />
-          <span v-if="dueLabel" class="eb-ng-board-card__chip-label">{{ dueLabel }}</span>
+          <span v-if="dueLabel" class="eb-board-card__chip-label">{{ dueLabel }}</span>
           <b>{{ due }}</b>
         </span>
       </slot>
     </span>
 
-    <span v-if="$slots.footer || hasFooter" class="eb-ng-board-card__footer">
+    <span v-if="$slots.footer || hasFooter" class="eb-board-card__footer">
       <slot name="footer">
-        <span class="eb-ng-board-card__footer-start">
-          <span v-if="visibleAssignees.length" class="eb-ng-board-card__assignees">
+        <span class="eb-board-card__footer-start">
+          <span v-if="visibleAssignees.length" class="eb-board-card__assignees">
             <eb-avatar
               v-for="name in visibleAssignees"
               :key="name"
-              class="eb-ng-board-card__avatar"
+              class="eb-board-card__avatar"
               :class="`is-tone-${toneOf(name)}`"
               :size="20"
               aria-hidden="true"
             >{{ name }}</eb-avatar>
-            <span v-if="extra" class="eb-ng-board-card__extra">+{{ extra }}</span>
+            <span v-if="extra" class="eb-board-card__extra">+{{ extra }}</span>
           </span>
-          <span v-if="assignees.length" class="eb-ng-board-card__sr-only">{{ assigneeLabel }}：{{ assignees.join('、') }}</span>
+          <span v-if="assignees.length" class="eb-board-card__sr-only">{{ assigneeLabel }}：{{ assignees.join('、') }}</span>
         </span>
-        <span class="eb-ng-board-card__footer-end">
-          <span v-if="comments !== undefined" class="eb-ng-board-card__meta-item">
+        <span class="eb-board-card__footer-end">
+          <span v-if="comments !== undefined" class="eb-board-card__meta-item">
             <eb-icon name="message" :size="13" /><span>{{ comments }}</span>
           </span>
-          <span v-if="date" class="eb-ng-board-card__date">{{ date }}</span>
+          <span v-if="date" class="eb-board-card__date">{{ date }}</span>
         </span>
       </slot>
     </span>

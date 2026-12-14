@@ -166,7 +166,6 @@
   background: var(--eb-bg-color);
   border: 1px solid var(--eb-border-color-light);
   border-radius: var(--eb-radius-md);
-  box-shadow: var(--eb-shadow-1);
   padding: 0;
 }
 .eb-tabs.eb-tabs--border-card.eb-tabs .eb-tabs__content {

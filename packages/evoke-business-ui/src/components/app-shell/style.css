@@ -1,12 +1,12 @@
 /* EbAppShell — NG 应用壳（浮层窗口 / 分组侧栏 / 三段顶栏） */
 
 /* 仅当应用壳作为独立顶层应用挂载时接管页面画布与根滚动；嵌入文档站演示块时不干预宿主滚动 */
-html:has(> body > #app > .eb-ng-app-shell),
-body:has(> #app > .eb-ng-app-shell) {
-  background: var(--eb-ng-canvas);
+html:has(> body > #app > .eb-app-shell),
+body:has(> #app > .eb-app-shell) {
+  background: var(--eb-canvas);
 }
 
-#app:has(> .eb-ng-app-shell) {
+#app:has(> .eb-app-shell) {
   display: flow-root;
   height: 100%;
   overflow: hidden;
@@ -15,80 +15,81 @@ body:has(> #app > .eb-ng-app-shell) {
 /* 对基础令牌与基础组件的 NG 映射在 styles/ng-tokens.css 与 styles/ng-base.css；
    这里只放窗口自身需要的布局参数 */
 /* ── 窗口 ── */
-.eb-ng-app-shell {
-  --eb-sidebar-width: var(--eb-ng-sidebar-w);
-  --eb-header-height: var(--eb-ng-header-h);
-  --eb-component-size: var(--eb-ng-control-h);
-  --eb-app-layout-height: calc(100vh - var(--eb-ng-shell-gap) * 2);
-  --eb-bg-color: var(--eb-ng-surface);
-  --eb-bg-color-page: var(--eb-ng-page);
-  --eb-text-color-primary: var(--eb-ng-text);
-  --eb-text-color-regular: var(--eb-ng-text);
-  --eb-text-color-secondary: var(--eb-ng-text-secondary);
-  --eb-text-color-placeholder: var(--eb-ng-text-muted);
-  --eb-border-color: var(--eb-ng-border-strong);
-  --eb-border-color-dark: var(--eb-ng-border-strong);
-  --eb-border-color-hover: var(--eb-ng-border-hover);
-  --eb-border-color-light: var(--eb-ng-border);
-  --eb-border-color-lighter: var(--eb-ng-border);
-  --eb-border-color-extra-light: var(--eb-ng-border);
-  --eb-app-card-border: var(--eb-ng-border);
-  --eb-fill-color: var(--eb-ng-surface-hover);
-  --eb-fill-color-light: var(--eb-ng-surface-subtle);
-  --eb-sidebar-bg: var(--eb-ng-sidebar);
-  --eb-sidebar-text: var(--eb-ng-text-secondary);
-  --eb-sidebar-text-hover: var(--eb-ng-text);
-  --eb-sidebar-text-active: var(--eb-ng-text);
-  --eb-sidebar-hover-bg: var(--eb-ng-surface-hover);
-  --eb-sidebar-active-bg: var(--eb-ng-surface-active);
+.eb-app-shell {
+  --eb-sidebar-width: var(--eb-sidebar-w);
+  --eb-header-height: var(--eb-header-h);
+  --eb-component-size: var(--eb-control-h);
+  --eb-app-layout-height: calc(100vh - var(--eb-shell-gap) * 2);
+  --eb-bg-color: var(--eb-surface);
+  --eb-bg-color-page: var(--eb-page);
+  --eb-text-color-primary: var(--eb-text);
+  --eb-text-color-regular: var(--eb-text);
+  --eb-text-color-secondary: var(--eb-text-secondary);
+  --eb-text-color-placeholder: var(--eb-text-muted);
+  --eb-border-color: var(--eb-border-strong);
+  --eb-border-color-dark: var(--eb-border-strong);
+  --eb-border-color-hover: var(--eb-border-hover);
+  --eb-border-color-light: var(--eb-border);
+  --eb-border-color-lighter: var(--eb-border);
+  --eb-border-color-extra-light: var(--eb-border);
+  --eb-app-card-border: var(--eb-border);
+  --eb-fill-color: var(--eb-surface-hover);
+  --eb-fill-color-light: var(--eb-surface-subtle);
+  --eb-sidebar-bg: var(--eb-sidebar);
+  --eb-sidebar-text: var(--eb-text-secondary);
+  --eb-sidebar-text-hover: var(--eb-text);
+  --eb-sidebar-text-active: var(--eb-text);
+  --eb-sidebar-hover-bg: var(--eb-surface-hover);
+  --eb-sidebar-active-bg: var(--eb-surface-active);
   /* 侧栏与内容之间不画线，靠两侧底色不同分开 */
   --eb-sidebar-border: transparent;
-  --eb-header-bg: var(--eb-ng-topbar);
-  --eb-header-border: var(--eb-ng-border);
+  --eb-header-bg: var(--eb-topbar);
+  --eb-header-border: var(--eb-border);
   height: var(--eb-app-layout-height);
-  margin: var(--eb-ng-shell-gap);
+  margin: var(--eb-shell-gap);
   overflow: hidden;
-  background: var(--eb-ng-page);
+  background: var(--eb-page);
   border: 0;
-  border-radius: var(--eb-ng-radius-shell);
+  border-radius: var(--eb-radius-shell);
   box-shadow: none;
-  color: var(--eb-ng-text);
-  font-size: var(--eb-ng-font-body);
+  color: var(--eb-text);
+  font-size: var(--eb-font-body);
 }
 
 /* ── 侧栏：品牌区 ── */
-.eb-ng-app-shell .eb-layout__sidebar {
+.eb-app-shell .eb-layout__sidebar {
   border-right-color: transparent;
 }
 
 /* 品牌块整体替换了布局自带的 logo 槽，高度与内边距由它自己负责；
    高度跟顶栏走，两边的轴线才在同一水平线上 */
-.eb-ng-app-shell__brand {
+.eb-app-shell__brand {
   width: 100%;
   min-width: 0;
-  height: var(--eb-ng-header-h);
+  height: var(--eb-header-h);
   display: flex;
   align-items: center;
   gap: 10px;
   padding: 0 12px 0 14px;
 }
 
-.eb-ng-app-shell__mark {
+.eb-app-shell__mark {
   width: 30px;
   height: 30px;
   display: grid;
   place-items: center;
   flex: 0 0 auto;
-  color: #fff;
-  background: linear-gradient(135deg, #8f7bf2 0%, #c9a6f5 55%, #f3c1e3 100%);
-  border-radius: 9px;
-  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.35);
-  font-size: 13px;
-  font-weight: 750;
+  /* 30px 的侧栏标识不承担任何操作，不该用渐变、内描边、750 字重三样一起去争注意力。
+     单一强调色 + 强调色上的文字色：暗色下随主色变亮，文字自动转深，不用第二套。 */
+  color: var(--eb-action-text);
+  background: var(--eb-primary);
+  border-radius: var(--eb-radius-md);
+  font-size: var(--eb-font-size-sm);
+  font-weight: 600;
   letter-spacing: -0.02em;
 }
 
-.eb-ng-app-shell__brand-copy {
+.eb-app-shell__brand-copy {
   min-width: 0;
   flex: 1;
   display: flex;
@@ -96,134 +97,134 @@ body:has(> #app > .eb-ng-app-shell) {
   line-height: 1.2;
 }
 
-.eb-ng-app-shell__brand-name {
+.eb-app-shell__brand-name {
   overflow: hidden;
-  color: var(--eb-ng-text);
-  font-size: var(--eb-ng-font-body);
+  color: var(--eb-text);
+  font-size: var(--eb-font-body);
   font-weight: 650;
   letter-spacing: -0.01em;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-.eb-ng-app-shell__brand-sub {
+.eb-app-shell__brand-sub {
   margin-top: 2px;
   overflow: hidden;
-  color: var(--eb-ng-text-muted);
-  font-size: var(--eb-ng-font-micro);
+  color: var(--eb-text-muted);
+  font-size: var(--eb-font-micro);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-.eb-ng-app-shell__collapse {
+.eb-app-shell__collapse {
   width: 24px;
   height: 24px;
   display: grid;
   place-items: center;
   flex: 0 0 auto;
   padding: 0;
-  color: var(--eb-ng-text-muted);
+  color: var(--eb-text-muted);
   background: transparent;
   border: 0;
-  border-radius: var(--eb-ng-radius-small);
+  border-radius: var(--eb-radius-small);
   cursor: pointer;
   transition:
-    color var(--eb-ng-duration-fast) var(--eb-ng-ease),
-    background-color var(--eb-ng-duration-fast) var(--eb-ng-ease);
+    color var(--eb-duration-fast) var(--eb-ease),
+    background-color var(--eb-duration-fast) var(--eb-ease);
 }
 
-.eb-ng-app-shell__collapse:hover {
-  color: var(--eb-ng-text);
-  background: var(--eb-ng-surface-hover);
+.eb-app-shell__collapse:hover {
+  color: var(--eb-text);
+  background: var(--eb-surface-hover);
 }
 
-.eb-ng-app-shell__collapse:focus-visible {
+.eb-app-shell__collapse:focus-visible {
   outline: none;
-  box-shadow: var(--eb-ng-focus-ring);
+  box-shadow: var(--eb-focus-ring);
 }
 
 /* ── 侧栏：导航 ── */
-.eb-ng-app-shell .eb-layout__sidebar .eb-menu {
+.eb-app-shell .eb-layout__sidebar .eb-menu {
   --eb-menu-item-height: 32px;
   --eb-menu-bg-color: transparent;
-  --eb-menu-text-color: var(--eb-ng-text-secondary);
-  --eb-menu-active-color: var(--eb-ng-text);
-  --eb-menu-hover-bg-color: var(--eb-ng-surface-hover);
+  --eb-menu-text-color: var(--eb-text-secondary);
+  --eb-menu-active-color: var(--eb-text);
+  --eb-menu-hover-bg-color: var(--eb-surface-hover);
   padding: 10px 10px 0;
 }
 
-.eb-ng-app-shell .eb-layout__sidebar .eb-menu .eb-menu-item,
-.eb-ng-app-shell .eb-layout__sidebar .eb-menu .eb-sub-menu__title {
+.eb-app-shell .eb-layout__sidebar .eb-menu .eb-menu-item,
+.eb-app-shell .eb-layout__sidebar .eb-menu .eb-sub-menu__title {
   height: var(--eb-menu-item-height);
   padding: 0 10px;
-  border-radius: var(--eb-ng-radius-control);
-  color: var(--eb-ng-text-secondary);
-  font-size: var(--eb-ng-font-body);
+  border-radius: var(--eb-radius-control);
+  color: var(--eb-text-secondary);
+  font-size: var(--eb-font-body);
   font-weight: 500;
   line-height: var(--eb-menu-item-height);
   gap: 10px;
 }
 
-.eb-ng-app-shell .eb-layout__sidebar .eb-menu .eb-menu-item.is-active {
-  background: var(--eb-ng-surface-active);
-  color: var(--eb-ng-text);
+.eb-app-shell .eb-layout__sidebar .eb-menu .eb-menu-item.is-active {
+  background: var(--eb-surface-active);
+  color: var(--eb-text);
   font-weight: 600;
 }
 
 /* 当前所在的父级入口：与子项激活态同一块底色 */
-.eb-ng-app-shell .eb-layout__sidebar .eb-menu .eb-sub-menu.is-current > .eb-sub-menu__title {
-  background: var(--eb-ng-surface-active);
-  color: var(--eb-ng-text);
+.eb-app-shell .eb-layout__sidebar .eb-menu .eb-sub-menu.is-current > .eb-sub-menu__title {
+  background: var(--eb-surface-active);
+  color: var(--eb-text);
   font-weight: 600;
 }
 
-.eb-ng-app-shell .eb-layout__sidebar .eb-menu .eb-sub-menu__icon-arrow {
-  color: var(--eb-ng-text-muted);
+.eb-app-shell .eb-layout__sidebar .eb-menu .eb-sub-menu__icon-arrow {
+  color: var(--eb-text-muted);
 }
 
 /* 嵌套子项：只靠缩进表达层级，不画树形连接线 */
-.eb-ng-app-shell .eb-layout__sidebar .eb-menu .eb-menu--inline .eb-menu-item {
+.eb-app-shell .eb-layout__sidebar .eb-menu .eb-menu--inline .eb-menu-item {
   padding-left: 36px;
   font-weight: 450;
 }
 
-.eb-ng-app-shell .eb-layout__sidebar .eb-menu-item-group__title {
+.eb-app-shell .eb-layout__sidebar .eb-menu-item-group__title {
   padding: 16px 10px 6px;
-  color: var(--eb-ng-text-muted);
-  font-size: var(--eb-ng-font-small);
+  color: var(--eb-text-muted);
+  font-size: var(--eb-font-small);
   font-weight: 500;
   line-height: 20px;
 }
 
-.eb-ng-app-shell .eb-layout__sidebar .eb-menu-item-group:first-child .eb-menu-item-group__title {
+.eb-app-shell .eb-layout__sidebar .eb-menu-item-group:first-child .eb-menu-item-group__title {
   padding-top: 4px;
 }
 
 /* 导航项右侧计数：纯文字，不加底不描边；--dot 为实心提醒数 */
-.eb-ng-app-shell__nav-count {
+.eb-app-shell__nav-count {
   margin-left: auto;
-  padding-left: var(--eb-ng-space-2);
-  color: var(--eb-ng-text-muted);
-  font-size: var(--eb-ng-font-micro);
+  padding-left: var(--eb-space-2);
+  color: var(--eb-text-muted);
+  font-size: var(--eb-font-micro);
   font-weight: 500;
   font-variant-numeric: tabular-nums;
   line-height: 1;
 }
 
-.eb-ng-app-shell__nav-count--dot {
+.eb-app-shell__nav-count--dot {
   min-width: 18px;
   height: 18px;
   display: inline-grid;
   place-items: center;
   margin-left: auto;
   padding: 0 5px;
-  color: var(--eb-ng-action-text);
-  background: var(--eb-ng-danger);
-  border-radius: var(--eb-ng-radius-small);
+  color: var(--eb-action-text);
+  background: var(--eb-danger);
+  border-radius: var(--eb-radius-small);
 }
 
 /* 分组标题按钮：折叠 / 展开该组 */
-.eb-ng-app-shell__nav-toggle {
+.eb-app-shell__nav-toggle {
   width: 100%;
   height: 20px;
   display: flex;
@@ -233,33 +234,33 @@ body:has(> #app > .eb-ng-app-shell) {
   color: inherit;
   background: transparent;
   border: 0;
-  border-radius: var(--eb-ng-radius-small);
+  border-radius: var(--eb-radius-small);
   cursor: pointer;
   font: inherit;
   text-align: left;
 }
 
-.eb-ng-app-shell__nav-toggle:hover {
-  color: var(--eb-ng-text-secondary);
+.eb-app-shell__nav-toggle:hover {
+  color: var(--eb-text-secondary);
 }
 
-.eb-ng-app-shell__nav-toggle .eb-icon {
-  color: var(--eb-ng-text-muted);
-  transition: transform var(--eb-ng-duration-base) var(--eb-ng-ease);
+.eb-app-shell__nav-toggle .eb-icon {
+  color: var(--eb-text-muted);
+  transition: transform var(--eb-duration-base) var(--eb-ease);
 }
 
-.eb-ng-app-shell__nav-toggle[aria-expanded='false'] .eb-icon {
+.eb-app-shell__nav-toggle[aria-expanded='false'] .eb-icon {
   transform: rotate(180deg);
 }
 
 /* ── 侧栏：辅助入口与账户区 ── */
-.eb-ng-app-shell .eb-layout__sidebar-footer {
+.eb-app-shell .eb-layout__sidebar-footer {
   padding: 0 10px 10px;
   border-top: 0;
 }
 
 /* 辅助入口靠一段留白与导航分开，不画分隔线 */
-.eb-ng-app-shell__utility {
+.eb-app-shell__utility {
   display: flex;
   flex-direction: column;
   gap: 2px;
@@ -268,55 +269,55 @@ body:has(> #app > .eb-ng-app-shell) {
   border-top: 0;
 }
 
-.eb-ng-app-shell__utility-item {
+.eb-app-shell__utility-item {
   height: 32px;
   display: flex;
   align-items: center;
   gap: 10px;
   padding: 0 10px;
-  color: var(--eb-ng-text-secondary);
+  color: var(--eb-text-secondary);
   background: transparent;
   border: 0;
-  border-radius: var(--eb-ng-radius-control);
+  border-radius: var(--eb-radius-control);
   cursor: pointer;
-  font-size: var(--eb-ng-font-body);
+  font-size: var(--eb-font-body);
   font-weight: 500;
   text-decoration: none;
   white-space: nowrap;
   transition:
-    color var(--eb-ng-duration-fast) var(--eb-ng-ease),
-    background-color var(--eb-ng-duration-fast) var(--eb-ng-ease);
+    color var(--eb-duration-fast) var(--eb-ease),
+    background-color var(--eb-duration-fast) var(--eb-ease);
 }
 
-.eb-ng-app-shell__utility-item:hover {
-  color: var(--eb-ng-text);
-  background: var(--eb-ng-surface-hover);
+.eb-app-shell__utility-item:hover {
+  color: var(--eb-text);
+  background: var(--eb-surface-hover);
 }
 
-.eb-ng-app-shell__utility-item:focus-visible {
+.eb-app-shell__utility-item:focus-visible {
   outline: none;
-  box-shadow: var(--eb-ng-focus-ring);
+  box-shadow: var(--eb-focus-ring);
 }
 
 /* 外链角标：辅助入口最右侧 */
-.eb-ng-app-shell__utility-item > .eb-icon:last-child {
+.eb-app-shell__utility-item > .eb-icon:last-child {
   margin-left: auto;
-  color: var(--eb-ng-text-muted);
+  color: var(--eb-text-muted);
 }
 
-.eb-ng-app-shell__utility.is-collapsed .eb-ng-app-shell__utility-item {
+.eb-app-shell__utility.is-collapsed .eb-app-shell__utility-item {
   justify-content: center;
   padding: 0;
 }
 
-.eb-ng-app-shell__utility.is-collapsed .eb-ng-app-shell__utility-item > span,
-.eb-ng-app-shell__utility.is-collapsed .eb-ng-app-shell__utility-item > .eb-icon:last-child {
+.eb-app-shell__utility.is-collapsed .eb-app-shell__utility-item > span,
+.eb-app-shell__utility.is-collapsed .eb-app-shell__utility-item > .eb-icon:last-child {
   display: none;
 }
 
 /* 账户区：头像、名称与邮箱、主题切换排在一条线上；
    间距收着留，紧凑密度下侧栏只有 216px，一串常规长度的邮箱也要放得下 */
-.eb-ng-app-shell__account {
+.eb-app-shell__account {
   display: flex;
   align-items: center;
   gap: 8px;
@@ -325,7 +326,7 @@ body:has(> #app > .eb-ng-app-shell) {
   border-radius: 12px;
 }
 
-.eb-ng-app-shell__account-copy {
+.eb-app-shell__account-copy {
   min-width: 0;
   flex: 1;
   display: flex;
@@ -333,221 +334,221 @@ body:has(> #app > .eb-ng-app-shell) {
   line-height: 1.25;
 }
 
-.eb-ng-app-shell__account-name {
+.eb-app-shell__account-name {
   overflow: hidden;
-  color: var(--eb-ng-text);
-  font-size: var(--eb-ng-font-body);
+  color: var(--eb-text);
+  font-size: var(--eb-font-body);
   font-weight: 600;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-.eb-ng-app-shell__account-desc {
+.eb-app-shell__account-desc {
   margin-top: 1px;
   overflow: hidden;
-  color: var(--eb-ng-text-muted);
-  font-size: var(--eb-ng-font-micro);
+  color: var(--eb-text-muted);
+  font-size: var(--eb-font-micro);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-.eb-ng-app-shell__account.is-collapsed {
+.eb-app-shell__account.is-collapsed {
   justify-content: center;
   padding: 6px 0;
 }
 
-.eb-ng-app-shell__account.is-collapsed .eb-ng-app-shell__account-copy,
-.eb-ng-app-shell__account.is-collapsed > button {
+.eb-app-shell__account.is-collapsed .eb-app-shell__account-copy,
+.eb-app-shell__account.is-collapsed > button {
   display: none;
 }
 
 /* ── 侧栏：折叠态 ── */
-.eb-ng-app-shell .eb-layout__sidebar--collapsed .eb-ng-app-shell__brand {
+.eb-app-shell .eb-layout__sidebar--collapsed .eb-app-shell__brand {
   flex-direction: column;
   gap: 3px;
   padding: 0;
 }
 
-.eb-ng-app-shell .eb-layout__sidebar--collapsed .eb-ng-app-shell__brand-copy {
+.eb-app-shell .eb-layout__sidebar--collapsed .eb-app-shell__brand-copy {
   display: none;
 }
 
-.eb-ng-app-shell .eb-layout__sidebar--collapsed .eb-menu.eb-menu--collapse .eb-menu-item,
-.eb-ng-app-shell .eb-layout__sidebar--collapsed .eb-menu.eb-menu--collapse .eb-sub-menu__title {
+.eb-app-shell .eb-layout__sidebar--collapsed .eb-menu.eb-menu--collapse .eb-menu-item,
+.eb-app-shell .eb-layout__sidebar--collapsed .eb-menu.eb-menu--collapse .eb-sub-menu__title {
   gap: 0;
   padding-left: calc((100% - var(--eb-menu-item-icon-size, 16px)) / 2);
   padding-right: 0;
 }
 
-.eb-ng-app-shell .eb-layout__sidebar--collapsed .eb-ng-app-shell__nav-count {
+.eb-app-shell .eb-layout__sidebar--collapsed .eb-app-shell__nav-count {
   display: none;
 }
 
-.eb-ng-app-shell .eb-layout__sidebar--collapsed .eb-layout__sidebar-footer {
+.eb-app-shell .eb-layout__sidebar--collapsed .eb-layout__sidebar-footer {
   padding: 0 0 10px;
 }
 
 /* ── 顶栏 ── */
-.eb-ng-app-shell .eb-layout__topbar {
-  gap: var(--eb-ng-space-3);
-  padding: 0 var(--eb-ng-content-pad-x) 0 0;
+.eb-app-shell .eb-layout__topbar {
+  gap: var(--eb-space-3);
+  padding: 0 var(--eb-content-pad-x) 0 0;
   /* 顶栏与内容同色，只留一条比卡片描边更淡的分隔 */
-  border-bottom-color: color-mix(in srgb, var(--eb-ng-border) 55%, var(--eb-ng-topbar));
-  background: var(--eb-ng-topbar);
+  border-bottom-color: color-mix(in srgb, var(--eb-border) 55%, var(--eb-topbar));
+  background: var(--eb-topbar);
 }
 
-.eb-ng-app-shell .eb-layout__topbar-left {
+.eb-app-shell .eb-layout__topbar-left {
   flex: 0 1 auto;
   min-width: 0;
   gap: 10px;
   padding-left: 18px;
 }
 
-.eb-ng-app-shell .eb-layout__topbar-right {
+.eb-app-shell .eb-layout__topbar-right {
   flex: 0 0 auto;
 }
 
-.eb-ng-app-shell .eb-layout__mobile-btn {
-  color: var(--eb-ng-text-secondary);
+.eb-app-shell .eb-layout__mobile-btn {
+  color: var(--eb-text-secondary);
 }
 
-.eb-ng-app-shell .eb-breadcrumb {
+.eb-app-shell .eb-breadcrumb {
   gap: 6px;
-  color: var(--eb-ng-text-secondary);
-  font-size: var(--eb-ng-font-body);
+  color: var(--eb-text-secondary);
+  font-size: var(--eb-font-body);
 }
 
-.eb-ng-app-shell .eb-breadcrumb .eb-breadcrumb__inner {
-  color: var(--eb-ng-text-secondary);
+.eb-app-shell .eb-breadcrumb .eb-breadcrumb__inner {
+  color: var(--eb-text-secondary);
   font-weight: 500;
 }
 
-.eb-ng-app-shell .eb-breadcrumb .eb-breadcrumb__item:last-child .eb-breadcrumb__inner {
-  color: var(--eb-ng-text);
+.eb-app-shell .eb-breadcrumb .eb-breadcrumb__item:last-child .eb-breadcrumb__inner {
+  color: var(--eb-text);
   font-weight: 600;
 }
 
-.eb-ng-app-shell .eb-breadcrumb .eb-breadcrumb__separator,
-.eb-ng-app-shell .eb-breadcrumb .eb-breadcrumb__item:not(:last-child) .eb-icon {
-  color: var(--eb-ng-text-muted);
+.eb-app-shell .eb-breadcrumb .eb-breadcrumb__separator,
+.eb-app-shell .eb-breadcrumb .eb-breadcrumb__item:not(:last-child) .eb-icon {
+  color: var(--eb-text-muted);
 }
 
-.eb-ng-app-shell__bar {
+.eb-app-shell__bar {
   height: 100%;
   display: flex;
   align-items: center;
   gap: 12px;
 }
 
-.eb-ng-app-shell__divider {
+.eb-app-shell__divider {
   width: 1px;
   height: 16px;
   flex: 0 0 auto;
-  background: var(--eb-ng-border);
+  background: var(--eb-border);
 }
 
-.eb-ng-app-shell__icon-btn,
-.eb-ng-app-shell__action {
-  height: var(--eb-ng-control-h);
+.eb-app-shell__icon-btn,
+.eb-app-shell__action {
+  height: var(--eb-control-h);
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 6px;
   padding: 0 8px;
-  color: var(--eb-ng-text);
+  color: var(--eb-text);
   background: transparent;
   border: 0;
-  border-radius: var(--eb-ng-radius-control);
+  border-radius: var(--eb-radius-control);
   cursor: pointer;
   font-family: inherit;
-  font-size: var(--eb-ng-font-body);
+  font-size: var(--eb-font-body);
   font-weight: 500;
   white-space: nowrap;
   transition:
-    color var(--eb-ng-duration-fast) var(--eb-ng-ease),
-    background-color var(--eb-ng-duration-fast) var(--eb-ng-ease);
+    color var(--eb-duration-fast) var(--eb-ease),
+    background-color var(--eb-duration-fast) var(--eb-ease);
 }
 
-.eb-ng-app-shell__icon-btn {
-  width: var(--eb-ng-control-h);
+.eb-app-shell__icon-btn {
+  width: var(--eb-control-h);
   padding: 0;
-  color: var(--eb-ng-text-secondary);
+  color: var(--eb-text-secondary);
 }
 
-.eb-ng-app-shell__icon-btn:hover,
-.eb-ng-app-shell__action:hover {
-  color: var(--eb-ng-text);
-  background: var(--eb-ng-surface-hover);
+.eb-app-shell__icon-btn:hover,
+.eb-app-shell__action:hover {
+  color: var(--eb-text);
+  background: var(--eb-surface-hover);
 }
 
-.eb-ng-app-shell__icon-btn:focus-visible,
-.eb-ng-app-shell__action:focus-visible,
-.eb-ng-app-shell__search:focus-visible {
+.eb-app-shell__icon-btn:focus-visible,
+.eb-app-shell__action:focus-visible,
+.eb-app-shell__search:focus-visible {
   outline: none;
-  box-shadow: var(--eb-ng-focus-ring);
+  box-shadow: var(--eb-focus-ring);
 }
 
 /* 搜索是一块填充，悬停只换底色，不出描边 */
-.eb-ng-app-shell__search {
+.eb-app-shell__search {
   width: 240px;
-  height: var(--eb-ng-control-h);
+  height: var(--eb-control-h);
   display: flex;
   align-items: center;
   gap: 8px;
   padding: 0 8px 0 10px;
-  color: var(--eb-ng-text-muted);
-  background: var(--eb-ng-surface-subtle);
+  color: var(--eb-text-muted);
+  background: var(--eb-surface-subtle);
   border: 0;
-  border-radius: var(--eb-ng-radius-control);
+  border-radius: var(--eb-radius-control);
   cursor: text;
   font-family: inherit;
-  font-size: var(--eb-ng-font-body);
+  font-size: var(--eb-font-body);
   text-align: left;
   transition:
-    color var(--eb-ng-duration-fast) var(--eb-ng-ease),
-    background-color var(--eb-ng-duration-fast) var(--eb-ng-ease);
+    color var(--eb-duration-fast) var(--eb-ease),
+    background-color var(--eb-duration-fast) var(--eb-ease);
 }
 
-.eb-ng-app-shell__search:hover {
-  color: var(--eb-ng-text-secondary);
-  background: var(--eb-ng-surface-hover);
+.eb-app-shell__search:hover {
+  color: var(--eb-text-secondary);
+  background: var(--eb-surface-hover);
 }
 
-.eb-ng-app-shell__search-text {
+.eb-app-shell__search-text {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-.eb-ng-app-shell__kbd {
+.eb-app-shell__kbd {
   height: 18px;
   margin-left: auto;
   padding: 0 5px;
   display: inline-grid;
   place-items: center;
-  color: var(--eb-ng-text-muted);
-  background: var(--eb-ng-surface);
+  color: var(--eb-text-muted);
+  background: var(--eb-surface);
   border-radius: 4px;
   font-family: inherit;
-  font-size: var(--eb-ng-font-micro);
+  font-size: var(--eb-font-micro);
   line-height: 1;
 }
 
-.eb-ng-app-shell__actions {
+.eb-app-shell__actions {
   display: flex;
   align-items: center;
   gap: 2px;
 }
 
 /* ── 内容区 ── */
-.eb-ng-app-shell .eb-layout__content {
-  padding: var(--eb-ng-content-pad) var(--eb-ng-content-pad-x);
-  background: var(--eb-ng-page);
+.eb-app-shell .eb-layout__content {
+  padding: var(--eb-content-pad) var(--eb-content-pad-x);
+  background: var(--eb-page);
 }
 
 /* ── 响应式 ── */
 @media (max-width: 768px) {
-  .eb-ng-app-shell {
+  .eb-app-shell {
     height: 100vh;
     margin: 0;
     border: 0;
@@ -555,36 +556,36 @@ body:has(> #app > .eb-ng-app-shell) {
     box-shadow: none;
   }
 
-  .eb-ng-app-shell .eb-layout__topbar {
+  .eb-app-shell .eb-layout__topbar {
     padding: 0 10px 0 0;
   }
 
-  .eb-ng-app-shell .eb-layout__topbar-left {
+  .eb-app-shell .eb-layout__topbar-left {
     padding-left: 4px;
   }
 
-  .eb-ng-app-shell__bar {
+  .eb-app-shell__bar {
     gap: 4px;
   }
 
-  .eb-ng-app-shell__search {
+  .eb-app-shell__search {
     width: 30px;
     padding: 0;
     justify-content: center;
     background: transparent;
   }
 
-  .eb-ng-app-shell__search-text,
-  .eb-ng-app-shell__kbd,
-  .eb-ng-app-shell__action > span,
-  .eb-ng-app-shell__bar > .eb-ng-app-shell__divider {
+  .eb-app-shell__search-text,
+  .eb-app-shell__kbd,
+  .eb-app-shell__action > span,
+  .eb-app-shell__bar > .eb-app-shell__divider {
     display: none;
   }
 }
 
 /* 手机宽度：顶栏只留当前页名，上级面包屑让位给搜索与主按钮 */
 @media (max-width: 480px) {
-  .eb-ng-app-shell .eb-layout__topbar .eb-breadcrumb__item:not(:last-child) {
+  .eb-app-shell .eb-layout__topbar .eb-breadcrumb__item:not(:last-child) {
     display: none;
   }
 }

@@ -28,18 +28,18 @@
         </eb-menu-item>
         <eb-menu-item index="/notifications" @click="activeNav = '/notifications'">
           <eb-icon name="bell" :size="16" /><span>通知</span>
-          <span class="eb-ng-app-shell__nav-count eb-ng-app-shell__nav-count--dot">3</span>
+          <span class="eb-app-shell__nav-count eb-app-shell__nav-count--dot">3</span>
         </eb-menu-item>
       </eb-menu-item-group>
       <eb-sub-menu index="/orders">
         <template #title><eb-icon name="inbox" :size="16" /><span>订单</span></template>
         <eb-menu-item index="/orders/pending" @click="activeNav = '/orders/pending'">
           <eb-icon name="clock" :size="16" /><span>待审批</span>
-          <span class="eb-ng-app-shell__nav-count">6</span>
+          <span class="eb-app-shell__nav-count">6</span>
         </eb-menu-item>
         <eb-menu-item index="/orders/approved" @click="activeNav = '/orders/approved'">
           <eb-icon name="check-circle" :size="16" /><span>已通过</span>
-          <span class="eb-ng-app-shell__nav-count">24</span>
+          <span class="eb-app-shell__nav-count">24</span>
         </eb-menu-item>
       </eb-sub-menu>
       <eb-menu-item index="/customers" @click="activeNav = '/customers'">
@@ -47,19 +47,19 @@
       </eb-menu-item>
     </template>
     <template #sidebar-utility>
-      <a class="eb-ng-app-shell__utility-item" href="/guide/getting-started.html">
+      <a class="eb-app-shell__utility-item" href="/guide/getting-started.html">
         <eb-icon name="question-circle" :size="16" /><span>使用文档</span>
         <eb-icon name="top-right" :size="14" />
       </a>
-      <button class="eb-ng-app-shell__utility-item" type="button" @click="onUtility">
+      <button class="eb-app-shell__utility-item" type="button" @click="onUtility">
         <eb-icon name="setting" :size="16" /><span>偏好设置</span>
       </button>
     </template>
     <template #sidebar-footer>
       <eb-avatar :size="32">蒋</eb-avatar>
-      <span class="eb-ng-app-shell__account-copy">
-        <strong class="eb-ng-app-shell__account-name">蒋老师</strong>
-        <small class="eb-ng-app-shell__account-desc">jiang@cumubase.cn</small>
+      <span class="eb-app-shell__account-copy">
+        <strong class="eb-app-shell__account-name">蒋老师</strong>
+        <small class="eb-app-shell__account-desc">jiang@cumubase.cn</small>
       </span>
     </template>
     <template #topbar-primary>
@@ -110,10 +110,10 @@
       </eb-menu-item>
     </template>
     <template #topbar-actions>
-      <button class="eb-ng-app-shell__action" type="button" @click="onShare">
+      <button class="eb-app-shell__action" type="button" @click="onShare">
         <eb-icon name="link" :size="16" /><span>分享</span>
       </button>
-      <button class="eb-ng-app-shell__icon-btn" type="button" aria-label="刷新" @click="onRefresh">
+      <button class="eb-app-shell__icon-btn" type="button" aria-label="刷新" @click="onRefresh">
         <eb-icon name="refresh-right" :size="16" />
       </button>
     </template>
@@ -136,17 +136,17 @@
 
 ## 响应式与明暗切换
 
-- **侧栏抽屉**：视口宽度 ≤ 1024px 时侧栏自动收进抽屉，顶栏左侧出现菜单开关，抽屉打开后保持展开态而非图标栏；视口 ≤ 768px 时外壳贴边全屏，顶栏搜索按钮与带文字的 `.eb-ng-app-shell__action` 自动收为纯图标；视口 ≤ 480px 时面包屑只保留当前页名。
-- **明暗切换位置**：`AppShell` 默认隐藏了 `AppLayout` 顶栏里的明暗切换按钮，推荐把切换按钮放在 `#sidebar-footer` 的账户行末尾（用 `.eb-ng-app-shell__icon-btn`），或需要放回顶栏时使用 `#theme-toggle` 插槽：
+- **侧栏抽屉**：视口宽度 ≤ 1024px 时侧栏自动收进抽屉，顶栏左侧出现菜单开关，抽屉打开后保持展开态而非图标栏；视口 ≤ 768px 时外壳贴边全屏，顶栏搜索按钮与带文字的 `.eb-app-shell__action` 自动收为纯图标；视口 ≤ 480px 时面包屑只保留当前页名。
+- **明暗切换位置**：`AppShell` 默认隐藏了 `AppLayout` 顶栏里的明暗切换按钮，推荐把切换按钮放在 `#sidebar-footer` 的账户行末尾（用 `.eb-app-shell__icon-btn`），或需要放回顶栏时使用 `#theme-toggle` 插槽：
 
 ```vue
 <template #sidebar-footer>
   <eb-avatar :size="34">蒋</eb-avatar>
-  <span class="eb-ng-app-shell__account-copy">
-    <strong class="eb-ng-app-shell__account-name">蒋老师</strong>
-    <small class="eb-ng-app-shell__account-desc">jiang@cumubase.cn</small>
+  <span class="eb-app-shell__account-copy">
+    <strong class="eb-app-shell__account-name">蒋老师</strong>
+    <small class="eb-app-shell__account-desc">jiang@cumubase.cn</small>
   </span>
-  <button class="eb-ng-app-shell__icon-btn" type="button" aria-label="切换明暗主题" @click="toggleDark">
+  <button class="eb-app-shell__icon-btn" type="button" aria-label="切换明暗主题" @click="toggleDark">
     <eb-icon :name="isDark ? 'sunny' : 'moon'" :size="16" />
   </button>
 </template>
@@ -160,12 +160,12 @@
 
 | 类名 | 用途 |
 | --- | --- |
-| `eb-ng-app-shell__nav-count` | 菜单项右侧的纯文字计数，侧栏折叠时自动隐藏 |
-| `eb-ng-app-shell__nav-count--dot` | 搭配上面类名使用，变成实心红色提醒数字 |
-| `eb-ng-app-shell__nav-toggle` | 放在 `eb-menu-item-group` 的 `#title` 里，作为可折叠分组标题按钮 |
-| `eb-ng-app-shell__utility-item` | `#sidebar-utility` 里的辅助链接或按钮，折叠时只保留图标 |
-| `eb-ng-app-shell__account-copy` / `__account-name` / `__account-desc` | `#sidebar-footer` 的账户名称与副信息，折叠时自动隐藏 |
-| `eb-ng-app-shell__action` / `__icon-btn` | `#topbar-actions` 里的文字动作按钮与纯图标按钮 |
+| `eb-app-shell__nav-count` | 菜单项右侧的纯文字计数，侧栏折叠时自动隐藏 |
+| `eb-app-shell__nav-count--dot` | 搭配上面类名使用，变成实心红色提醒数字 |
+| `eb-app-shell__nav-toggle` | 放在 `eb-menu-item-group` 的 `#title` 里，作为可折叠分组标题按钮 |
+| `eb-app-shell__utility-item` | `#sidebar-utility` 里的辅助链接或按钮，折叠时只保留图标 |
+| `eb-app-shell__account-copy` / `__account-name` / `__account-desc` | `#sidebar-footer` 的账户名称与副信息，折叠时自动隐藏 |
+| `eb-app-shell__action` / `__icon-btn` | `#topbar-actions` 里的文字动作按钮与纯图标按钮 |
 
 ## API
 

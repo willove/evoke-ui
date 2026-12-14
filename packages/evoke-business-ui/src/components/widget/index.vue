@@ -1,21 +1,21 @@
 <template>
   <section
-    class="eb-ng-widget"
+    class="eb-widget"
     :class="{ 'is-flush': flush, 'is-stacked': stacked === true, 'no-stacked': stacked === false }"
   >
-    <header class="eb-ng-widget__header">
-      <div class="eb-ng-widget__heading">
-        <eb-icon v-if="icon" class="eb-ng-widget__icon" :name="icon" :size="16" />
-        <h3 class="eb-ng-widget__title">{{ title }}</h3>
-        <span v-if="caption" class="eb-ng-widget__caption">{{ caption }}</span>
+    <header class="eb-widget__header">
+      <div class="eb-widget__heading">
+        <eb-icon v-if="icon" class="eb-widget__icon" :name="icon" :size="16" />
+        <h3 class="eb-widget__title">{{ title }}</h3>
+        <span v-if="caption" class="eb-widget__caption">{{ caption }}</span>
       </div>
-      <div v-if="$slots.actions" class="eb-ng-widget__actions">
+      <div v-if="$slots.actions" class="eb-widget__actions">
         <slot name="actions" />
       </div>
-      <div v-else-if="expandable || menu.length" class="eb-ng-widget__tools">
+      <div v-else-if="expandable || menu.length" class="eb-widget__tools">
         <button
           v-if="expandable"
-          class="eb-ng-widget__tool"
+          class="eb-widget__tool"
           type="button"
           :aria-label="expanded ? '还原挂件' : '放大挂件'"
           :aria-pressed="expanded"
@@ -24,7 +24,7 @@
           <eb-icon :name="expanded ? 'contract' : 'fullscreen'" :size="14" />
         </button>
         <eb-dropdown v-if="menu.length" trigger="click" @command="emit('menu-command', $event)">
-          <button class="eb-ng-widget__tool" type="button" aria-label="更多挂件操作">
+          <button class="eb-widget__tool" type="button" aria-label="更多挂件操作">
             <eb-icon name="more" :size="14" />
           </button>
           <template #dropdown>
@@ -42,7 +42,7 @@
         </eb-dropdown>
       </div>
     </header>
-    <div class="eb-ng-widget__body">
+    <div class="eb-widget__body">
       <slot />
     </div>
   </section>
@@ -53,7 +53,7 @@
  * EbWidget — NG 挂件卡
  * 图标标题 + 可选说明 + 右上角工具位的卡片壳，正文由使用方填充。
  * expandable 提供「放大 / 还原」，menu 提供溢出菜单；actions 槽位可整体替换工具位。
- * stacked 是三态：true 强制带叠纸边，false 强制不带，不传时跟随外层的 data-eb-ng-stack。
+ * stacked 是三态：true 强制带叠纸边，false 强制不带，不传时跟随外层的 data-eb-stack。
  */
 import EbIcon from '../icon/index.vue'
 import EbDropdown from '../dropdown/index.vue'

@@ -148,7 +148,7 @@ function onSearchEnter() {
   <template #logo>
     <a href="/" class="home-brand">
       <span class="home-brand__name">Evoke UI</span>
-      <EvTag size="small">v1.0.0</EvTag>
+      <EvTag size="small">v1.1.0</EvTag>
     </a>
   </template>
   <template #actions>
@@ -191,7 +191,7 @@ function onSearchEnter() {
   <div class="home-hero__guides" aria-hidden="true"><i v-for="n in 12" :key="n"></i></div>
   <EvHero reveal>
     <template #badge>
-      <EvTag tone="primary" size="small">v1.0.0</EvTag>
+      <EvTag tone="primary" size="small">v1.1.0</EvTag>
       <span class="home-hero__facts">61 个组件 · 960+ 图标 · MIT 开源</span>
     </template>
     <template #title>官网的<span class="home-hero__accent">气质</span>，从首屏开始</template>
@@ -355,7 +355,7 @@ function onSearchEnter() {
           <CapLinks :names="['contact-form']" />
         </div>
         <div class="home-cell is-5">
-          <EvAlert title="新版本可用" tone="info">1.0.0 带来整页换装。</EvAlert>
+          <EvAlert title="新版本可用" tone="info">1.0 带来整页换装，1.1 起旧观感回退开关下线。</EvAlert>
           <EvAlert title="部署成功" tone="success" closable>官网已发布到生产环境。</EvAlert>
           <EvAudio title="Vol.12 聊聊官网搭建设计">
             <span class="home-cell__hint">播放控件占位（演示环境无音频源）</span>
