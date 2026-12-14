@@ -20,7 +20,7 @@ export const CHART3D_RAMPS = {
   viridis: { light: ['#440154', '#31688e', '#35b779', '#fde725'], dark: ['#440154', '#31688e', '#35b779', '#fde725'] },
   heat: { light: ['#fff5eb', '#fdd0a2', '#fd8d3c', '#d94801', '#7f2704'], dark: ['#2b0f00', '#8c2d04', '#d94801', '#fdd0a2', '#fff5eb'] },
   mono: { light: ['#f3f4f6', '#9ca3af', '#4b5563', '#111827'], dark: ['#111827', '#4b5563', '#9ca3af', '#f3f4f6'] },
-  ng: { light: ['#EEECFB', '#BCBDF4', '#7F80E6', '#5A5BDC', '#3A3BB8'], dark: ['#232358', '#4D4DBD', '#7C7CF2', '#A3A3F6', '#D0D0FB'] },
+  appearance: { light: ['#EEECFB', '#BCBDF4', '#7F80E6', '#5A5BDC', '#3A3BB8'], dark: ['#232358', '#4D4DBD', '#7C7CF2', '#A3A3F6', '#D0D0FB'] },
 }
 
 /** 按 id 取曲面色带；未指定时取 classic，未知 id 返回 null */

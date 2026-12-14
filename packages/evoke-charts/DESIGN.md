@@ -61,10 +61,10 @@
 | forest | 林间 | 健康 / 环保 / 农业供应链——自然绿主导，ESG 与可持续叙事 |
 | ink | 墨蓝 | 金融 / 政企 / 严肃年报——克制深稳，深蓝为骨、暖色点缀 |
 | candy | 糖果 | 营销活动 / 年轻品牌 / 大屏展示——高饱和明快，视觉抓人 |
-| ng | NG | Evoke Business UI 1.0 默认外观配套：紫与橙打头，挂件与看板里的图表用 |
+| ng | 默认外观 | Evoke Business UI 1.0 默认外观配套：紫与橙打头，挂件与看板里的图表用 |
 
 色值唯一事实源在 `src/palettes.js`（每系浅 / 暗各 8 槽，与 2.1 表同构），
-新增或调整色系先改实现表再回填本节 id 与场景边界。`ng` 的八槽与业务库的
+新增或调整色系先改实现表再回填本节 id 与场景边界。`appearance` 的八槽与业务库的
 图表令牌（`--eb-chart-1..8`）逐槽相等；比对测试已落（业务库 `test/chart-tokens.test.js`）。
 
 ### 2.2 结构色（非数据元素）
@@ -587,10 +587,10 @@
 | 14 | 内置 `applySeriesPalette` / `clearSeriesPalette` 中性工具 | ✅ | 契约官方实现，宿主零重复；单测覆盖数组/对象/非法输入 |
 | 15 | 叙述注解 `annotations[]`（text / callout / point / delta / region）+ `emphasis` 焦点 | ✅ | 注解 demo 截图对照；旧 `annotation` 字段兼容；STUB 单测覆盖五类型 |
 | 16 | scenes 编排时间轴（reveal / step / loop，静态首帧） | ✅ | 分幕演示三幕推进 + 事件载荷单测；`getEffectiveSpec` 可核对生效 Spec |
-| 17 | NG 档标准（本章 NG.1–NG.7） | ✅ | 八槽色值与 `docs-charts/specs/design.md` 2.1 逐槽比对通过；绑定、预设、tooltip 规则成文 |
-| 18 | 色系与色带 `ng`、三维暗色取对色系 | ✅ | `palette: 'ng'` 进二维/三维枚举；色带明暗各 5 档；三维暗色取暗色一套 |
+| 17 | 默认外观档标准（本章 A.1–A.7） | ✅ | 八槽色值与 `docs-charts/specs/design.md` 2.1 逐槽比对通过；绑定、预设、tooltip 规则成文 |
+| 18 | 色系与色带 `appearance`、三维暗色取对色系 | ✅ | `palette: 'appearance'` 进二维/三维枚举；色带明暗各 5 档；三维暗色取暗色一套 |
 | 19 | tooltip 钩子类 `ec-tooltip` | ✅ | 二维/三维 tooltip 根元素带钩子类；不写覆写的宿主观感与 0.7.0 逐项相同 |
-| 20 | 挂件预设 `ngWidgetOptions` | ✅ | 预设产出过 schema 校验与 lint；320×120 挂件画布渲染验收 |
+| 20 | 挂件预设 `widgetOptions` | ✅ | 预设产出过 schema 校验与 lint；320×120 挂件画布渲染验收 |
 | 21 | 排名变化图 bump | ✅ | 并列名次 / 缺失断线 / maxRank 布局单测；文档页 + 明暗视觉基线 |
 | 22 | 河流图 streamgraph | ✅ | 中线对称布局单测；负值断层；文档页 + 明暗视觉基线 |
 | 23 | 三维堆叠柱林与散点尺寸通道 | ✅ | 堆叠层底 = 前层累计；size 4–12px 线性映射；tooltip 带累计与 size |
@@ -694,26 +694,26 @@
 
 ---
 
-# NG 档（Evoke Business UI 1.0 默认外观配套）
+# 默认外观档（Evoke Business UI 1.0 默认外观配套）
 
-NG 是业务库 1.0 的默认外观。本章定死图表在这套外观下的取值：业务库默认外观下不写配置就是对的；离开业务库，`palette: 'ng'` 取到同一套数据色。取舍与分批见 `docs-charts/specs/`（需求 / 设计 / 迁移）。取值顺序不变（§2.1、NG.4.2）：`series[].color` > `theme.colors` > `palette` > 运行时注入 > 样式表槽位 > 内置缺省。业务库只剩一套外观，旧主题层已下线，加类退出的路径不再存在。
+本章讲的「默认外观」即业务库 1.0 的默认外观。图表在这套外观下的取值在这里定死：业务库默认外观下不写配置就是对的；离开业务库，`palette: 'appearance'` 取到同一套数据色。取舍与分批见 `docs-charts/specs/`（需求 / 设计 / 迁移）。取值顺序不变（§2.1、A.4.2）：`series[].color` > `theme.colors` > `palette` > 运行时注入 > 样式表槽位 > 内置缺省。业务库只剩一套外观，旧主题层已下线，加类退出的路径不再存在。
 
-## NG.1 组成
+## A.1 组成
 
 | 项 | 浅色 | 暗色 | 怎么生效 | 状态 |
 | --- | --- | --- | --- | --- |
-| 数据色 8 槽 | 见 NG.2 | 见 NG.2 | 业务库 NG 外观下靠变量绑定（NG.4）；任何宿主下靠 `palette: 'ng'`（NG.5） | ✅ |
+| 数据色 8 槽 | 见 A.2 | 见 A.2 | 业务库默认外观下靠变量绑定（A.4）；任何宿主下靠 `palette: 'appearance'`（A.5） | ✅ |
 | 网格色 | `#E6E6EC` | `#2D2D32` | 浅色靠绑定；暗色已经由业务库适配层映射到同一档 | ✅ |
-| 轴、文字、背景、描边 | 见 NG.3 | 见 NG.3 | 适配层已经映射，不改 | ✅ |
-| 常规图的留白、线宽、字号 | 见 NG.3 | 同左 | 现有缺省，不改 | ✅ |
-| 挂件图的留白、刻度数、网格样式 | 见 NG.6 | 同左 | `ngWidgetOptions` | ✅ |
+| 轴、文字、背景、描边 | 见 A.3 | 见 A.3 | 适配层已经映射，不改 | ✅ |
+| 常规图的留白、线宽、字号 | 见 A.3 | 同左 | 现有缺省，不改 | ✅ |
+| 挂件图的留白、刻度数、网格样式 | 见 A.6 | 同左 | `widgetOptions` | ✅ |
 | tooltip 的描边、圆角、阴影 | 不描边、8px、面板投影 | 不描边、8px、面板投影 | 图表库加钩子类 `ec-tooltip`，业务库按类名覆写 | ✅ |
 
-## NG.2 色板
+## A.2 色板
 
-### NG.2.1 八槽
+### A.2.1 八槽
 
-| 槽 | 名称 | 浅色 | 暗色 | 色相 | NG 令牌 | 令牌现状 |
+| 槽 | 名称 | 浅色 | 暗色 | 色相 | 默认外观令牌 | 令牌现状 |
 | --- | --- | --- | --- | --- | --- | --- |
 | 1 | 紫 | `#5A5BDC` | `#7C7CF2` | 240° | `--eb-chart-1` | 已有，值不变 |
 | 2 | 橙 | `#F28A2E` | `#F59A4A` | 28° | `--eb-chart-2` | 已有，值不变 |
@@ -726,7 +726,7 @@ NG 是业务库 1.0 的默认外观。本章定死图表在这套外观下的取
 
 取值顺序就是槽位顺序。第 8 槽饱和度低于 20%，按 DESIGN.md §2.1 豁免色相差检查。
 
-### NG.2.2 验收实测
+### A.2.2 验收实测
 
 2026-12-09 实算。色相与明暗按 `test/palettes.test.js:7-32` 的算法；色差为 CIELAB ΔE76（D65，sRGB 先解码），对比度按 WCAG 相对亮度：
 
@@ -738,33 +738,33 @@ NG 是业务库 1.0 的默认外观。本章定死图表在这套外观下的取
 | 全部两两之间的最小色差（CIELAB ΔE76） | 浅色 30.7，暗色 31.1；现有 7 套的范围是浅色 11.1–29.5、暗色 10.7–31.3 |
 | 前 4 个系列之间的最小色差 | 浅色 39.7，暗色 34.1 |
 | 浅色对白底的最低对比度 | 2.49:1，在橙槽；现有缺省色板的最低值是 1.72:1 |
-| 第 3–8 槽与 NG 成功、警示、危险三色的最小色差 | 浅色 33.7、暗色 37.9 |
+| 第 3–8 槽与默认外观成功、警示、危险三色的最小色差 | 浅色 33.7、暗色 37.9 |
 
-### NG.2.3 与状态色的关系
+### A.2.3 与状态色的关系
 
 - 第 2 槽和警示色同色：明色下 CIELAB 色差 6.2，暗色下两者同为 `#F59A4A`（`src/styles/tokens.css:289`、`:295`）。两个都是已发布的取值，不改。文档里写明：橙色系列只表示第 2 个数据系列，不用来表达警示。
 - 色板不设纯绿和正红。150° 与 353° 两段留给成功色和危险色（`src/styles/tokens.css:43-48`、`:287-292`）。绿系用 188° 的青和 82° 的黄绿，红系用 298° 的品红和 340° 的浅玫粉。
-- 挂件里不超过 3 条序列时，图上只有紫、橙、青三种彩色，符合 NG 的「同屏彩色种类 ≤ 3」（`docs/specs/design.md:68`）。
+- 挂件里不超过 3 条序列时，图上只有紫、橙、青三种彩色，符合默认外观的「同屏彩色种类 ≤ 3」（`docs/specs/design.md:68`）。
 
-### NG.2.4 配色以色系为准
+### A.2.4 配色以色系为准
 
 图表的配色取一套色系，不以所在页面其余元素的颜色为约束。类目多的图（比如四段环形图）按槽位顺序取到第 4 槽及以后，会超出 2.3 第三条的彩色数限制，这是允许的。不为迁就页面上的其他颜色手选槽位。
 
 要换一套，有三种写法，优先级从高到低：
 
 - `theme.colors`：逐槽自定。
-- `palette`：填一个内置色系的 id，整图固定成该色系，现有 7 套加 `ng` 共 8 套，注册表在 `src/palettes.js`。
-- 都不写：跟随宿主。业务库 NG 外观下取到绑定（NG.4），其他宿主下取内置缺省色板。
+- `palette`：填一个内置色系的 id，整图固定成该色系，现有 7 套加 `appearance` 共 8 套，注册表在 `src/palettes.js`。
+- 都不写：跟随宿主。业务库默认外观下取到绑定（A.4），其他宿主下取内置缺省色板。
 
-### NG.2.5 为什么是这八个色相
+### A.2.5 为什么是这八个色相
 
-- 紫、橙是 NG 已发布的两个数据色，示例页在读，作为第 1、2 槽不动。
+- 紫、橙是默认外观已发布的两个数据色，示例页在读，作为第 1、2 槽不动。
 - 150°（成功）、353°（危险）两段不能用，240°、28° 已被占用。剩下的色相里挑彼此拉开、又能覆盖整个色环的五个，再加一个中性槽收尾。
 - 试过并被排除的：再放一个绿（贴着成功色的色相段，色差过小）、再放一个玫红（贴着危险色，色差过小）、在末尾再放一个蓝（与石板灰的色相过近，暗色下分不清）。
 
-## NG.3 结构色与像素缺省值
+## A.3 结构色与像素缺省值
 
-下表是 NG 档的缺省值。「怎么生效」一栏里，适配层指业务库 `src/styles/variables.css:318-340` 的映射，它的取值在 NG 外观下由 `src/styles/tokens.css` 换成 NG 的值。
+下表是默认外观档的缺省值。「怎么生效」一栏里，适配层指业务库 `src/styles/variables.css:318-340` 的映射，它的取值在默认外观下由 `src/styles/tokens.css` 换成默认外观的值。
 
 | 项 | 缺省值 | 代码位置 | 怎么生效 |
 | --- | --- | --- | --- |
@@ -779,19 +779,19 @@ NG 是业务库 1.0 的默认外观。本章定死图表在这套外观下的取
 | 柱 | 宽度占组宽的 80%。圆角：分组柱 2px，单系列柱与条形 4px | `src/renderer/charts-basic.js:301,308,396,486` | 现有缺省 |
 | 数据点 | 缺省不画；悬浮时画空心圆环，半径 4.5px，环宽 2px | 见 §3 | 现有缺省 |
 | 留白，常规图 | 上 18、右 24、下 46（隐藏 x 轴时 12），左按刻度标签宽度自适应，范围 40–140 | `src/renderer/core.js:478-481` | 现有缺省 |
-| 留白，挂件 | 上 8、右 16、下 24、左 28 | NG.6 | 挂件预设 |
+| 留白，挂件 | 上 8、右 16、下 24、左 28 | A.6 | 挂件预设 |
 | 刻度密度，常规图 | 每档至少 24px 高，按绘图区高度自适应，最多 5 档 | `src/renderer/axes.js:56-58` | 现有缺省 |
-| 刻度密度，挂件 | y 轴 3 档 | NG.6 | 挂件预设 |
+| 刻度密度，挂件 | y 轴 3 档 | A.6 | 挂件预设 |
 | 面积填充 | 渐变，系列色 25% 到 2%；堆叠面积的顶层 33% | `src/renderer/charts-basic.js:195-197` | 现有缺省 |
 | 悬浮高亮带与准线 | 高亮带用主色，浅色 6%、暗色 12%；准线用主色，浅色 50%、暗色 55% | `src/renderer/core.js:538-541,549-550,558-559` | 随 `--ev-color-primary-rgb` |
-| tooltip | 底色浅 `#FFFFFF`、暗 `#222124`。内边距 9×12px，字号 13px，行高 1.6，标题 12px，离光标 12px。描边、圆角、阴影见 NG.7 | `src/chart.vue:2633-2650`、`src/interactions.js:16-21` | 尺寸与位置是现有缺省；描边、圆角、阴影靠钩子类加业务库覆写 |
+| tooltip | 底色浅 `#FFFFFF`、暗 `#222124`。内边距 9×12px，字号 13px，行高 1.6，标题 12px，离光标 12px。描边、圆角、阴影见 A.7 | `src/chart.vue:2633-2650`、`src/interactions.js:16-21` | 尺寸与位置是现有缺省；描边、圆角、阴影靠钩子类加业务库覆写 |
 | 画布字体 | `Inter, sans-serif` | `src/renderer/axes.js:80` | 现有缺省 |
 
 系列色的令牌值必须是 6 位 hex：渲染器用字符串拼接透明度（`color + "40"`，`src/renderer/charts-basic.js:195-196`），换成 `rgb()` 写法会拼出无效颜色。
 
-## NG.4 在业务库 NG 外观下生效：变量绑定
+## A.4 在业务库默认外观下生效：变量绑定
 
-### NG.4.1 要加的规则
+### A.4.1 要加的规则
 
 都在 `src/styles/tokens.css` 里。
 
@@ -841,39 +841,39 @@ html:root {
 
 业务库里 hex 写小写，与该文件现有写法一致；色系注册表里写大写。两处比相等时不分大小写。
 
-### NG.4.2 层叠与优先级
+### A.4.2 层叠与优先级
 
 - 系列色的绑定包在 `:where()` 里，原因在运行时换色：`applySeriesPalette({ light, dark })` 往 `<head>` 注入一张样式表，浅色写在 `:root` 上（`src/palette.js:89-96`）。绑定如果写成 `html:root`，特异性高于 `:root`，浅色模式下注入的色板会被绑定盖住。包进 `:where()` 后绑定的特异性是 0，任何直接写在元素上的声明都排在它前面。
 - 网格色的绑定要盖过业务库 `src/styles/variables.css:335` 的 `:root` 映射，所以用 `html:root`。
 - 运行时换色的四条路径都在绑定之上。`setSeriesPalette` 与 `applySeriesPalette` 的数组形态写内联样式（`src/utils/theme.ts:199-218`、`src/palette.js:79-87`）；对象形态注入样式表；`<eb-config-provider :series>` 走 `setSeriesPalette`（`src/components/config-provider/index.vue:77-80`）。
-- 清除之后回到绑定值，不再是内置色板。`src/utils/theme.ts:220-222` 的注释写的是「回到内置成套色板」，在 NG 外观下这句要改成「回到样式表里的取值」。
-- 完整的取值顺序：`series[].color` > `theme.colors` > `palette` > 运行时注入 > 样式表里的槽位（NG 绑定或使用方自己的样式）> 内置缺省槽。
+- 清除之后回到绑定值，不再是内置色板。`src/utils/theme.ts:220-222` 的注释写的是「回到内置成套色板」，在默认外观下这句要改成「回到样式表里的取值」。
+- 完整的取值顺序：`series[].color` > `theme.colors` > `palette` > 运行时注入 > 样式表里的槽位（默认外观绑定或使用方自己的样式）> 内置缺省槽。
 
-### NG.4.3 没有退出路径
+### A.4.3 没有退出路径
 
-旧外观层已在业务库 1.1 下线，`eb-old-theme` 类不再产生任何效果。NG.4.1 的两个选择器挂在 `html:root` 上恒成立：
+旧外观层已在业务库 1.1 下线，`eb-old-theme` 类不再产生任何效果。A.4.1 的两个选择器挂在 `html:root` 上恒成立：
 
 - 8 个系列色变量总有定义，图表不会回落内置色板。
 - `--ev-border-color-light` 恒取 `--eb-chart-grid`，业务库 `src/styles/variables.css:335` 的 `:root` 映射被它盖住。
 - 想换色只能走运行时接口（`palette`、`theme.colors`、`series[].color`），没有「关掉绑定」的开关。
 
-### NG.4.4 要满足的现有检查
+### A.4.4 要满足的现有检查
 
-- 业务库 `scripts/check-token-rule.mjs:70-71`：源码里的 `--ev-*` 只放行单行映射，含 `--ev-color-series-` 的行另行放行（`:51`）。NG.4.1 的每一行都满足。
-- 令牌检查按整行文本匹配，不区分注释。注释里出现 `--ev-` 字样又不成映射，会被判违规。NG.4.1 的注释里不写令牌名。
+- 业务库 `scripts/check-token-rule.mjs:70-71`：源码里的 `--ev-*` 只放行单行映射，含 `--ev-color-series-` 的行另行放行（`:51`）。A.4.1 的每一行都满足。
+- 令牌检查按整行文本匹配，不区分注释。注释里出现 `--ev-` 字样又不成映射，会被判违规。A.4.1 的注释里不写令牌名。
 - `test/contract.test.js`：`tokens.css` 里改写 `--eb-*` 基础令牌的规则集中在 `html:root` 下。新增的规则只声明 `--ev-*`，不受这条约束。
 - `scripts/spec/lib.mjs:117-121`：注册表条目引用的令牌必须已经定义。`EbChart` 条目（`contracts/components.json:217`）的令牌清单改成 `--eb-chart-1` 到 `--eb-chart-8`、`--eb-chart-grid`、`--eb-text-secondary`。改完跑 `pnpm spec:docs`，重新生成 `docs/specs/generated/components.md`。
 
-## NG.5 在任何宿主下生效：色系 ng
+## A.5 在任何宿主下生效：色系 appearance
 
-### NG.5.1 注册表条目
+### A.5.1 注册表条目
 
 追加在 `src/palettes.js` 数组的末尾（`];` 之前）：
 
 ```js
 {
-  id: "ng",
-  name: "NG",
+  id: "appearance",
+  name: "默认外观",
   scene: "Evoke Business UI 1.0 默认外观配套：紫与橙打头，挂件与看板里的图表用",
   light: ["#5A5BDC", "#F28A2E", "#11A4BC", "#C73CCB", "#3D8EE0", "#7FAE2B", "#EC7FA3", "#8A909B"],
   dark: ["#7C7CF2", "#F59A4A", "#2FB6CC", "#CF5FDF", "#6AA8EC", "#A9D25E", "#F8A6C0", "#9BA2AE"],
@@ -884,9 +884,9 @@ html:root {
 - schema 不用手改。二维的 `palette` 枚举由注册表派生（`src/schema.js:158`），三维的也是（`src/3d/palette.js:12`、`src/3d/schema.js:66`）。
 - 文档站的色系页遍历注册表生成试色按钮与总览（`docs-charts/guide/palette.md:35`、`:51`），新色系自动出现。
 
-### NG.5.2 独立使用时的接入样式
+### A.5.2 独立使用时的接入样式
 
-只用图表库、又想要完整的 NG 档（网格色、文字色一起换）时，把下面这段放进自己的全局样式。它就是 NG.4.1 的绑定加上适配层里对应的几项，取值相同。
+只用图表库、又想要完整的默认外观档（网格色、文字色一起换）时，把下面这段放进自己的全局样式。它就是 A.4.1 的绑定加上适配层里对应的几项，取值相同。
 
 ```css
 :root {
@@ -930,14 +930,14 @@ html.dark {
 
 这段直接写在 `:root` 上，不需要 `:where()`：独立使用时没有适配层那组 `:root` 规则要压，运行时注入的样式表排在它之后。暗色段不写 `--ev-border-color-light`，因为图表在暗色下读的网格色是 `--ev-border-color`。
 
-tooltip 的写法见 NG.7.4。
+tooltip 的写法见 A.7.4。
 
-### NG.5.3 取色
+### A.5.3 取色
 
-- 系列色与二维共用一份读取（`src/3d/types.js:9`、`:42-44`）。变量绑定对三维同样生效；`palette: 'ng'` 也自动进三维的枚举。
+- 系列色与二维共用一份读取（`src/3d/types.js:9`、`:42-44`）。变量绑定对三维同样生效；`palette: 'appearance'` 也自动进三维的枚举。
 - 结构色不绑。三维的网格读 `--ev-border-color-lighter`（`src/3d/types.js:121`），业务库适配层没有这个变量，取内置的半透明值；墙面、棱线相同。三维的线叠在有远近深浅的面上，半透明比实色合适（见上文「三维篇章」§3.2）。
 
-### NG.5.4 暗色下取错色系的修法
+### A.5.4 暗色下取错色系的修法
 
 `src/3d/chart3d.vue:196-198` 与 `src/3d/renderer/index.js:145` 取色系时把明暗参数写死成 `undefined` 与 `false`，暗色下拿到的是浅色那一套。实算 `resolveChartPalette('aurora', undefined)`，返回的首槽是 `#3B82F6`，暗色应为 `#60A5FA`。
 
@@ -947,22 +947,22 @@ tooltip 的写法见 NG.7.4。
 
 这一处与色系配置在同一批修。
 
-### NG.5.5 色带
+### A.5.5 色带
 
-曲面与色标散点的色带缺省取 `classic`（`src/3d/renderer/charts/surface3d.js:36-37`、`scatter3d.js:47-48`），不随色系切换。用 `palette: 'ng'` 画曲面，出现的是蓝色色带。
+曲面与色标散点的色带缺省取 `classic`（`src/3d/renderer/charts/surface3d.js:36-37`、`scatter3d.js:47-48`），不随色系切换。用 `palette: 'appearance'` 画曲面，出现的是蓝色色带。
 
-随色系配置加一条 `ng` 色带，缺省行为不变，要同色系时显式指定：曲面写 `surface: { ramp: 'ng' }`，色标散点写 `scatter: { colorScale: 'ng' }`（两个字段在 `src/3d/schema.js:153`、`:144`）。取值（未经视觉校准）：浅色 `['#EEECFB', '#BCBDF4', '#7F80E6', '#5A5BDC', '#3A3BB8']`，暗色 `['#232358', '#4D4DBD', '#7C7CF2', '#A3A3F6', '#D0D0FB']`，浅色前三档取自 NG 主色色阶的 light-9/7/3，暗色只有第三档取自色阶（`src/styles/tokens.css:126-131`、`:311-317`）。
+随色系配置加一条 `appearance` 色带，缺省行为不变，要同色系时显式指定：曲面写 `surface: { ramp: 'appearance' }`，色标散点写 `scatter: { colorScale: 'appearance' }`（两个字段在 `src/3d/schema.js:153`、`:144`）。取值（未经视觉校准）：浅色 `['#EEECFB', '#BCBDF4', '#7F80E6', '#5A5BDC', '#3A3BB8']`，暗色 `['#232358', '#4D4DBD', '#7C7CF2', '#A3A3F6', '#D0D0FB']`，浅色前三档取自默认外观主色色阶的 light-9/7/3，暗色只有第三档取自色阶（`src/styles/tokens.css:126-131`、`:311-317`）。
 
 `src/3d/palette.js:25` 的注释写的是「未指定时随色系联动」，与实现不符，同一批改掉。
 
-## NG.6 挂件预设 ngWidgetOptions
+## A.6 挂件预设 widgetOptions
 
-### NG.6.1 接口
+### A.6.1 接口
 
 ```js
-import { ngWidgetOptions } from '@wil-works/evoke-charts'
+import { widgetOptions } from '@wil-works/evoke-charts'
 
-const options = ngWidgetOptions({
+const options = widgetOptions({
   type: 'line',
   labels: ['周一', '周二', '周三', '周四', '周五', '周六', '周日'],
   series: [{ name: '成交额', data: [320, 356, 401, 388, 520, 560, 610] }],
@@ -971,7 +971,7 @@ const options = ngWidgetOptions({
 
 新文件 `src/presets.js`，从 `src/index.js` 导出，放在导出清单里「内置色系」一组之后。
 
-### NG.6.2 合并规则
+### A.6.2 合并规则
 
 1. 返回新对象，入参不被修改。
 2. 入参给出的键优先。`padding`、`xAxis`、`yAxis`、`legend`、`theme`、`animation` 六个对象逐字段合并：入参的字段盖过预设，预设的其余字段保留。
@@ -992,11 +992,11 @@ const options = ngWidgetOptions({
 6. 预设里不写 `xAxis`。折线、柱状这类图的 x 轴网格缺省不画（`src/renderer/axes.js:238`），四处手写配置里的 `xAxis: { show: true, grid: { show: false } }` 可以直接删。
 7. 不碰 `series`、`palette`、`tooltip`；不读任何 CSS 变量。同样的入参永远得到同样的输出。
 8. `type: 'sparkline'` 且入参自带 `padding` 时不删除，按上一条逐字段合并；`horizontal-bar` 入参自带的 `yAxis`（类目轴配置）原样保留，只有预设的轴设置写到 `xAxis`；`padding` 为数字时视为整体覆写。
-9. 生成入口 `hint.profile: 'ng-widget'`：生成器按系列数写的图例让位预设（挂件图例关）；pie / doughnut 无轴，只套图例、动画与底色。
+9. 生成入口 `hint.profile: 'widget'`：生成器按系列数写的图例让位预设（挂件图例关）；pie / doughnut 无轴，只套图例、动画与底色。
 
 `axisLine` 渲染器早就支持（`src/renderer/axes.js:28-38`），但不在 schema 里。随预设一起把 `axisLine`（`show`、`color`、`width`）与 `axisTick`（`show`、`length`）补进 `xAxis`、`yAxis` 的 schema（`src/schema.js:109-139`）。
 
-### NG.6.3 取值依据
+### A.6.3 取值依据
 
 取自现在四处手写配置里出现最多的值：
 
@@ -1013,17 +1013,17 @@ const options = ngWidgetOptions({
 | 进场动画 | 关 | 关 | 关 | 关 | 关 |
 | 底色 | 透明 | 透明 | 透明 | 不设 | 透明 |
 
-进场动画与底色也收进预设。动画四处都关了；底色三个示例页设成透明，挂件组件页没设，取到的是 NG 的面板底色。收进预设后图自己不铺底色，卡片是什么底，图就是什么底。
+进场动画与底色也收进预设。动画四处都关了；底色三个示例页设成透明，挂件组件页没设，取到的是默认外观的面板底色。收进预设后图自己不铺底色，卡片是什么底，图就是什么底。
 
 预设不设轴文字颜色。轴文字取次文字色 `#6B6B71`，由适配层给出；四处手写配置里有三处把它改成了弱文字 `#95959B`，对白底的对比度只有 2.98:1。改用预设后轴文字统一成次文字色，这是定下的变化。
 
-## NG.7 tooltip
+## A.7 tooltip
 
 现状：tooltip 的样式写在组件里，描边、圆角、投影是固定值（`src/chart.vue:2639-2641`，暗色在 `:2836-2841`；三维在 `src/3d/chart3d.vue:1066-1079`、`:1149-1154`）。
 
-NG 对浮层的要求：不描边，靠投影和底色浮在页面上（业务库 `src/styles/appearance.css:430-448`）；圆角跟面板一档，8px，紧凑密度下 6px（`src/styles/tokens.css:80`、`:358`）；投影用面板一级（`:117`、`:307`）。
+默认外观对浮层的要求：不描边，靠投影和底色浮在页面上（业务库 `src/styles/appearance.css:430-448`）；圆角跟面板一档，8px，紧凑密度下 6px（`src/styles/tokens.css:80`、`:358`）；投影用面板一级（`:117`、`:307`）。
 
-### NG.7.1 图表库：钩子类
+### A.7.1 图表库：钩子类
 
 二维与三维的 tooltip 根元素各加一个固定类 `ec-tooltip`，原有的类名都不动：
 
@@ -1037,7 +1037,7 @@ NG 对浮层的要求：不描边，靠投影和底色浮在页面上（业务�
 
 图表库自己的样式一行不改，不新增 CSS 变量。不写覆写的宿主看到的 tooltip 与 0.7.0 逐项相同。
 
-### NG.7.2 业务库：覆写规则
+### A.7.2 业务库：覆写规则
 
 加在业务库 `src/styles/appearance.css` 的浮层一节：
 
@@ -1063,14 +1063,14 @@ html:root .ec-tooltip.ec-tooltip {
 
 紧凑密度下 `--eb-radius-panel` 已经是 6px（`src/styles/tokens.css`），tooltip 的圆角随之变化，不用另写规则。
 
-### NG.7.3 这条规则要满足的现有检查
+### A.7.3 这条规则要满足的现有检查
 
 - 业务库令牌检查：规则里没有 `--ev-*`，也没有 `ev-*` 类名（`scripts/check-token-rule.mjs:71`、`:74`）。`var(--eb-radius-panel)` 与 `var(--eb-shadow-panel)` 不带回退值，两个令牌在库内有定义（同文件的规则 5）。
 - `test/contract.test.js`：`appearance.css` 的每条规则都挂在 `html:root` 下。
 
-### NG.7.4 独立使用时
+### A.7.4 独立使用时
 
-只用图表库、要同样的 tooltip，把 NG.7.2 的规则去掉前缀，令牌换成取值：
+只用图表库、要同样的 tooltip，把 A.7.2 的规则去掉前缀，令牌换成取值：
 
 ```css
 .ec-tooltip.ec-tooltip {
@@ -1085,6 +1085,6 @@ html.dark .ec-tooltip.ec-tooltip {
 
 两个投影值取自业务库的面板投影（`src/styles/tokens.css:117`、`:307`）。
 
-### NG.7.5 不动的部分
+### A.7.5 不动的部分
 
 内边距 9×12px、字号 13px、行高 1.6、标题 12px、离光标 12px、位置过渡 0.25s、淡入 0.18s（`src/chart.vue:2637-2643`、`:2672-2674`、`src/interactions.js:16-21`）。

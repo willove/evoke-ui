@@ -5,7 +5,7 @@ import { chartOptionsSchema } from "../schema";
 import { maxOf, minOf } from "../extent";
 import { parseDataTable, inferColumns, distinctCount } from "./table";
 import { planThreed } from "./threed";
-import { ngWidgetOptions } from "../presets";
+import { widgetOptions } from "../presets";
 
 const INTENT_KEYWORDS = {
   trend: ["趋势", "走势", "变化", "随时间", "增长", "trend"],
@@ -296,7 +296,7 @@ export const SPEC_RULES = [
   "小提琴图 violin：violinData 为 [{ label, values: [样本数组] }]，每个类目一组样本；自动计算密度与箱线，样本少于 3 个只画箱线；适合看分布形状与离群值",
   "河流图 streamgraph：labels 加 series 写法同面积图，值不小于 0；整列沿中线对齐看构成随时间的此消彼长，不画数值轴；tooltip 带各系列占比",
   "排名变化图 bump：labels 是时期、series 每项一条线，data 是各期指标值；bump.maxRank 缺省等于系列数；恰好两个时期时自动在两端标系列名，bump.endLabels 可强制开或关",
-  "挂件小图（指标卡趋势、看板部件）用 ngWidgetOptions(options) 包装或按其预设手写：留白 8/16/24/28、yAxis 3 档刻度 + 虚线网格 + 不画 y 轴线、legend 关、animation 关、theme.backgroundColor 'transparent'；horizontal-bar 的数值轴在 x，轴设置落 xAxis；sparkline 不写 padding",
+  "挂件小图（指标卡趋势、看板部件）用 widgetOptions(options) 包装或按其预设手写：留白 8/16/24/28、yAxis 3 档刻度 + 虚线网格 + 不画 y 轴线、legend 关、animation 关、theme.backgroundColor 'transparent'；horizontal-bar 的数值轴在 x，轴设置落 xAxis；sparkline 不写 padding",
   "不使用 schema 之外的字段",
   `支持的图表类型：${chartOptionsSchema.properties.type.enum.join(" / ")}`,
 ];
@@ -304,12 +304,12 @@ export const SPEC_RULES = [
 // 无轴图型：预设的留白与轴设置不适用，只套图例 / 动画 / 底色
 const AXISLESS_TYPES = new Set(["pie", "doughnut"]);
 
-// 生成入口：hint.profile 为 "ng-widget" 时对产出的二维 spec 套挂件预设（NG 档挂件）
+// 生成入口：hint.profile 为 "widget" 时对产出的二维 spec 套挂件预设（默认外观档挂件）
 export function generateChartSpec(data, hint = {}) {
   const { spec, report } = generateSpecCore(data, hint);
-  if (!spec || hint.profile !== "ng-widget" || /3d$/.test(String(spec.type))) return { spec, report };
+  if (!spec || hint.profile !== "widget" || /3d$/.test(String(spec.type))) return { spec, report };
   delete spec.legend; // 生成器按系列数写的图例让位预设：挂件图例关
-  const presetted = ngWidgetOptions(spec);
+  const presetted = widgetOptions(spec);
   if (AXISLESS_TYPES.has(String(spec.type))) {
     delete presetted.padding;
     delete presetted.yAxis;

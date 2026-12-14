@@ -87,7 +87,7 @@ export declare const applySeriesPalette: any
 export declare const clearSeriesPalette: any
 export declare const CHART_PALETTES: any
 export declare const resolveChartPalette: any
-export declare const ngWidgetOptions: any
+export declare const widgetOptions: any
 export declare const chartOptionsSchema: {
   properties: Record<string, unknown>
 } & Record<string, any>

@@ -115,13 +115,13 @@ describe('render3d 管线', () => {
     expect(hidden.stats.pickable).toBe(4)
   })
 
-  it('色带取样：ng 显式取 ng 色带，不指定仍取 classic', () => {
+  it('色带取样：appearance 显式取 appearance 色带，不指定仍取 classic', () => {
     const surface = () => ({ type: 'surface3d', surfaceData: { x: [1, 2], y: [1, 2], z: [[1, 2], [3, 4]] } })
-    const ng = render3d(fakeCanvas(stubCtx()), renderParams({ options: { ...surface(), surface: { ramp: 'ng' } } }))
-    expect(ng.colorScale.colors).toEqual(['#EEECFB', '#BCBDF4', '#7F80E6', '#5A5BDC', '#3A3BB8'])
+    const appearance = render3d(fakeCanvas(stubCtx()), renderParams({ options: { ...surface(), surface: { ramp: 'appearance' } } }))
+    expect(appearance.colorScale.colors).toEqual(['#EEECFB', '#BCBDF4', '#7F80E6', '#5A5BDC', '#3A3BB8'])
     const classic = render3d(fakeCanvas(stubCtx()), renderParams({ options: surface() }))
     expect(classic.colorScale.colors).toEqual(['#e8f0ff', '#8ab0ff', '#4d86ff', '#175DFF', '#00329b'])
-    const scatter = render3d(fakeCanvas(stubCtx()), renderParams({ options: { type: 'scatter3d', scatterData: [[1, 1, 1], [2, 2, 5]], scatter: { colorScale: 'ng' } } }))
+    const scatter = render3d(fakeCanvas(stubCtx()), renderParams({ options: { type: 'scatter3d', scatterData: [[1, 1, 1], [2, 2, 5]], scatter: { colorScale: 'appearance' } } }))
     expect(scatter.colorScale.colors).toEqual(['#EEECFB', '#BCBDF4', '#7F80E6', '#5A5BDC', '#3A3BB8'])
   })
 

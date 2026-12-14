@@ -55,8 +55,8 @@ export const CHART_PALETTES = [
     dark: ["#F472B6", "#A78BFA", "#FBBF24", "#4ADE80", "#22D3EE", "#F87171", "#818CF8", "#A1A1AA"],
   },
   {
-    id: "ng",
-    name: "NG",
+    id: "appearance",
+    name: "默认外观",
     scene: "Evoke Business UI 1.0 默认外观配套：紫与橙打头，挂件与看板里的图表用",
     light: ["#5A5BDC", "#F28A2E", "#11A4BC", "#C73CCB", "#3D8EE0", "#7FAE2B", "#EC7FA3", "#8A909B"],
     dark: ["#7C7CF2", "#F59A4A", "#2FB6CC", "#CF5FDF", "#6AA8EC", "#A9D25E", "#F8A6C0", "#9BA2AE"],

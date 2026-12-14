@@ -1,4 +1,4 @@
-// ─── 挂件预设：看板挂件里图表的缺省（DESIGN.md「NG 档」NG.6）───
+// ─── 挂件预设：看板挂件里图表的缺省（DESIGN.md「默认外观档」A.6）───
 // 入参给出的键优先，六个对象逐字段合并；horizontal-bar 的数值轴在 x，
 // 轴设置落 xAxis；sparkline 缺省四周 6px，不写 padding；
 // 不碰 series / palette / tooltip，不读 CSS 变量，同入参同输出。
@@ -15,7 +15,7 @@ function clone(value) {
   return value === undefined ? undefined : JSON.parse(JSON.stringify(value))
 }
 
-export function ngWidgetOptions(options = {}) {
+export function widgetOptions(options = {}) {
   const src = options || {}
   const out = { ...src }
   for (const key of Object.keys(WIDGET_PRESET)) {

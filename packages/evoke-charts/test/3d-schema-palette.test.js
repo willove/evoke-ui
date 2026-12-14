@@ -103,8 +103,8 @@ describe('内置色系', () => {
   })
 
   it('ng 色带明暗各 5 档；classic 缺省不变', () => {
-    expect(resolveChartRamp('ng', false)).toEqual(['#EEECFB', '#BCBDF4', '#7F80E6', '#5A5BDC', '#3A3BB8'])
-    expect(resolveChartRamp('ng', true)).toEqual(['#232358', '#4D4DBD', '#7C7CF2', '#A3A3F6', '#D0D0FB'])
+    expect(resolveChartRamp('appearance', false)).toEqual(['#EEECFB', '#BCBDF4', '#7F80E6', '#5A5BDC', '#3A3BB8'])
+    expect(resolveChartRamp('appearance', true)).toEqual(['#232358', '#4D4DBD', '#7C7CF2', '#A3A3F6', '#D0D0FB'])
     expect(resolveChartRamp('classic', false)).toEqual(['#e8f0ff', '#8ab0ff', '#4d86ff', '#175DFF', '#00329b'])
     expect(resolveChartRamp('classic', true)).toEqual(['#12244d', '#26417f', '#4d8bff', '#9ec2ff', '#e5eeff'])
   })

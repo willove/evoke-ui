@@ -2,7 +2,7 @@ import EvChart from './chart.vue'
 import { useChart, provideChartContext, injectChartContext } from './useChart'
 import { applySeriesPalette, clearSeriesPalette } from './palette'
 import { CHART_PALETTES, resolveChartPalette } from './palettes'
-import { ngWidgetOptions } from './presets'
+import { widgetOptions } from './presets'
 import { chartOptionsSchema, validateOptions } from './schema'
 import {
   generateChartSpec,
@@ -38,7 +38,7 @@ export {
   CHART_PALETTES,
   resolveChartPalette,
   // 挂件预设（看板图表缺省）
-  ngWidgetOptions,
+  widgetOptions,
   // Spec 契约
   chartOptionsSchema,
   validateOptions,

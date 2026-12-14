@@ -35,7 +35,7 @@ const hueGap = (a, b) => {
 describe('内置色系注册表', () => {
   it('8 套色系，id 唯一，明暗各 8 槽，名称与场景齐备', () => {
     expect(CHART_PALETTES.map((p) => p.id)).toEqual([
-      'classic', 'aurora', 'sunset', 'morandi', 'forest', 'ink', 'candy', 'ng',
+      'classic', 'aurora', 'sunset', 'morandi', 'forest', 'ink', 'candy', 'appearance',
     ])
     for (const p of CHART_PALETTES) {
       expect(p.light).toHaveLength(8)
@@ -106,14 +106,14 @@ describe('options.palette 固定语义', () => {
     expect(getTheme(true, undefined).colors[0]).toBe('#4d8bff')
   })
 
-  it('ng 色系：getTheme 明暗逐槽取到注册表色值', () => {
-    const ng = CHART_PALETTES.find((p) => p.id === 'ng')
-    expect(getTheme(false, undefined, 'ng').colors).toEqual(ng.light)
-    expect(getTheme(true, undefined, 'ng').colors).toEqual(ng.dark)
+  it('appearance 色系：getTheme 明暗逐槽取到注册表色值', () => {
+    const appearance = CHART_PALETTES.find((p) => p.id === 'appearance')
+    expect(getTheme(false, undefined, 'appearance').colors).toEqual(appearance.light)
+    expect(getTheme(true, undefined, 'appearance').colors).toEqual(appearance.dark)
   })
 
   it('兼容：只在末尾追加，前 7 套 id、顺序与色值不变', () => {
-    expect(CHART_PALETTES[7].id).toBe('ng')
+    expect(CHART_PALETTES[7].id).toBe('appearance')
     expect(CHART_PALETTES.slice(0, 7).map((p) => p.light.join() + '|' + p.dark.join())).toEqual([
       '#175DFF,#5AD8A6,#F6BD16,#6DC8EC,#E8684A,#9270CA,#FF9D4D,#5D7092|#4d8bff,#5ad8a6,#f6bd16,#6dc8ec,#f08568,#a585e8,#ff9d4d,#8da3bf',
       '#3B82F6,#10B981,#F59E0B,#8B5CF6,#EC4899,#06B6D4,#F97316,#64748B|#60A5FA,#34D399,#FBBF24,#A78BFA,#F472B6,#22D3EE,#FB923C,#94A3B8',
@@ -126,7 +126,7 @@ describe('options.palette 固定语义', () => {
   })
 
   it('ng 过二维与三维 schema 校验', () => {
-    expect(validateOptions({ type: 'bar', palette: 'ng' }).ok).toBe(true)
-    expect(validateOptions3d({ type: 'bar3d', palette: 'ng' }).ok).toBe(true)
+    expect(validateOptions({ type: 'bar', palette: 'appearance' }).ok).toBe(true)
+    expect(validateOptions3d({ type: 'bar3d', palette: 'appearance' }).ok).toBe(true)
   })
 })
