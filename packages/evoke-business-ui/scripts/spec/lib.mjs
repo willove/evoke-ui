@@ -17,6 +17,21 @@ const COMPONENT_CATEGORIES = new Set([
   'overlay',
 ])
 const COMPONENT_STATUSES = new Set(['stable', 'proposed', 'deprecated'])
+const COMPONENT_FIELDS = new Set([
+  'id',
+  'name',
+  'category',
+  'status',
+  'purpose',
+  'useWhen',
+  'avoidWhen',
+  'slots',
+  'events',
+  'states',
+  'tokens',
+  'a11y',
+  'forbidden',
+])
 const RECIPE_STATUSES = new Set(['draft', 'reference', 'stable'])
 const REQUIRED_RECIPE_STATES = ['default', 'loading', 'empty', 'error']
 
@@ -186,6 +201,46 @@ function validateComponent(component, { indexSource, definedTokens, seenIds, see
       issue(errors, `${component.id} 的令牌命名非法：${token}`)
     } else if (!definedTokens.has(token)) {
       issue(errors, `${component.id} 引用了未定义令牌：${token}`)
+    }
+  }
+
+  // purpose 是 AI 判断「这个组件干什么」的第一手材料，一句话都说不清就没法选型
+  if (typeof component.purpose !== 'string' || component.purpose.trim().length < 10) {
+    issue(errors, `${component.id} 的 purpose 缺失或过短`, '至少一句话说清它解决什么问题')
+  }
+
+  // slots / events 只收录会影响选型与对接的那部分，但收录的必须完整，否则生成文档与被引用处都会失真
+  for (const slot of component.slots || []) {
+    if (!slot || typeof slot.name !== 'string' || !slot.name) {
+      issue(errors, `${component.id} 的槽位缺少 name`)
+    }
+    if (!slot || typeof slot.purpose !== 'string' || !slot.purpose) {
+      issue(errors, `${component.id} 的槽位 ${slot?.name || '?'} 缺少 purpose`)
+    }
+    for (const key of Object.keys(slot || {})) {
+      if (key !== 'name' && key !== 'purpose') {
+        issue(errors, `${component.id} 的槽位 ${slot.name} 含未定义字段 ${key}`)
+      }
+    }
+  }
+  for (const event of component.events || []) {
+    if (!event || typeof event.name !== 'string' || !event.name) {
+      issue(errors, `${component.id} 的事件缺少 name`)
+    }
+    if (!event || typeof event.payload !== 'string' || !event.payload) {
+      issue(errors, `${component.id} 的事件 ${event?.name || '?'} 缺少 payload`)
+    }
+    for (const key of Object.keys(event || {})) {
+      if (key !== 'name' && key !== 'payload') {
+        issue(errors, `${component.id} 的事件 ${event.name} 含未定义字段 ${key}`)
+      }
+    }
+  }
+
+  // schema 声明 additionalProperties: false —— 多写的字段不会有人读，只会让人误以为契约支持它
+  for (const key of Object.keys(component)) {
+    if (!COMPONENT_FIELDS.has(key)) {
+      issue(errors, `${component.id} 含未定义字段 ${key}`)
     }
   }
 }
@@ -647,7 +702,7 @@ export function checkVueSource(file, source, registry) {
         file,
         source,
         templateOffset + match.index,
-        `组件 <${tag}> 未在 ng/components.json 登记`,
+        `组件 <${tag}> 未在 contracts/components.json 登记`,
         '先在注册表登记组件用途、槽位与状态',
       )
     }

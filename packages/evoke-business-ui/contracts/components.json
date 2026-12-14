@@ -3,12 +3,80 @@
   "package": "@wil-works/evoke-business-ui",
   "contractVersion": "ng-0.3",
   "status": "stable",
-  "updatedAt": "2026-12-09",
+  "updatedAt": "2026-12-14",
   "coverage": {
-    "scope": "NG 核心链路",
-    "note": "覆盖组合骨架、看板与挂件、订单审批配方用到的基础组件，以及少量通用的数据展示组件；后续按迁移顺序扩展。"
+    "scope": "全量组件",
+    "note": "覆盖全部对外导出的组件，含结构性子件；每条 useWhen / avoidWhen 指向具体替代，供选型判断。"
   },
   "components": [
+    {
+      "id": "app-layout",
+      "name": "EbAppLayout",
+      "category": "composition",
+      "status": "stable",
+      "purpose": "空白应用底架：侧栏、顶栏与内容区，菜单与顶栏内容全部由插槽注入，移动端侧栏转为抽屉。",
+      "useWhen": [
+        "需要一个空白侧栏加顶栏的底架",
+        "侧栏与顶栏结构需要完全自定义"
+      ],
+      "avoidWhen": [
+        "标准中后台系统需要品牌区、分组菜单、辅助入口、面包屑与页面主操作分区，改用 EbAppShell",
+        "局部页面的框架，改用 EbDataWorkspace"
+      ],
+      "slots": [
+        {
+          "name": "sidebar-logo",
+          "purpose": "品牌区"
+        },
+        {
+          "name": "menu",
+          "purpose": "侧栏导航"
+        },
+        {
+          "name": "sidebar-footer",
+          "purpose": "侧栏底部账户区"
+        },
+        {
+          "name": "topbar-left",
+          "purpose": "顶栏左侧"
+        },
+        {
+          "name": "topbar-right",
+          "purpose": "顶栏右侧动作区"
+        },
+        {
+          "name": "default",
+          "purpose": "内容区"
+        }
+      ],
+      "events": [
+        {
+          "name": "update:collapsed",
+          "payload": "boolean"
+        },
+        {
+          "name": "toggle",
+          "payload": "void"
+        }
+      ],
+      "states": [
+        "default",
+        "collapsed"
+      ],
+      "tokens": [
+        "--eb-sidebar-w",
+        "--eb-header-h",
+        "--eb-content-pad"
+      ],
+      "a11y": [
+        "窄屏导航可关闭",
+        "当前导航不只靠颜色"
+      ],
+      "forbidden": [
+        "用它替代 AppShell 再手写一套顶栏分区",
+        "侧栏放非导航内容"
+      ]
+    },
     {
       "id": "app-shell",
       "name": "EbAppShell",
@@ -108,217 +176,69 @@
       ]
     },
     {
-      "id": "data-workspace",
-      "name": "EbDataWorkspace",
+      "id": "app-toolbar",
+      "name": "EbAppToolbar",
       "category": "composition",
       "status": "stable",
-      "purpose": "组织页头、挂件区、视图切换、筛选、选择、主内容和 Inspector，统一任务页结构。桌面宽度下 Inspector 停靠在右侧，页头到主内容整体让位重排。",
+      "purpose": "列表页顶部的标准工具栏：内置搜索框，左侧筛选插槽与右侧动作插槽。",
       "useWhen": [
-        "列表、审批、工单等数据任务页",
-        "需要同屏列表与上下文"
+        "列表页需要一条搜索加筛选加动作的工具栏",
+        "需要统一搜索框的位置与宽度"
       ],
       "avoidWhen": [
-        "纯展示页",
-        "单表单流程"
+        "页面已经有 EbDataWorkspace 的筛选行，用其 filters 与 filters-actions 槽",
+        "需要完整查询表单，改用 EbSearchFilter"
       ],
       "slots": [
         {
-          "name": "aside",
-          "purpose": "页头右侧的成员或状态"
+          "name": "filters",
+          "purpose": "左侧筛选控件"
         },
         {
           "name": "actions",
-          "purpose": "页面级操作，强调主操作最多一个"
-        },
-        {
-          "name": "widgets",
-          "purpose": "页头下方的一行定高挂件，带 .is-wide 的占两格"
-        },
-        {
-          "name": "views",
-          "purpose": "视图切换"
-        },
-        {
-          "name": "views-actions",
-          "purpose": "挂件显隐与筛选入口"
-        },
-        {
-          "name": "filters",
-          "purpose": "当前视图内的高频筛选"
-        },
-        {
-          "name": "selection-actions",
-          "purpose": "选择后出现的批量操作"
-        },
-        {
-          "name": "default",
-          "purpose": "主内容"
-        },
-        {
-          "name": "loading",
-          "purpose": "加载状态替换"
-        },
-        {
-          "name": "empty",
-          "purpose": "空状态替换"
-        },
-        {
-          "name": "empty-actions",
-          "purpose": "空状态的下一步"
-        },
-        {
-          "name": "error",
-          "purpose": "异常状态替换"
-        },
-        {
-          "name": "inspector-header",
-          "purpose": "上下文面板标题区，带 close 作用域"
-        },
-        {
-          "name": "inspector",
-          "purpose": "当前项上下文，带 close 作用域"
-        },
-        {
-          "name": "inspector-footer",
-          "purpose": "上下文操作区，带 close 作用域"
-        }
-      ],
-      "events": [
-        {
-          "name": "retry",
-          "payload": "void"
-        },
-        {
-          "name": "clear-selection",
-          "payload": "void"
-        },
-        {
-          "name": "inspector-close",
-          "payload": "void"
-        }
-      ],
-      "states": [
-        "default",
-        "inspected",
-        "loading",
-        "empty",
-        "error"
-      ],
-      "tokens": [
-        "--eb-surface",
-        "--eb-border",
-        "--eb-radius-panel",
-        "--eb-inspector-w",
-        "--eb-content-pad-x",
-        "--eb-workspace-max",
-        "--eb-widget-h",
-        "--eb-stack-h"
-      ],
-      "a11y": [
-        "状态区可被辅助技术识别",
-        "Inspector 关闭后焦点可恢复",
-        "挂件区放大后仅保留当前挂件"
-      ],
-      "forbidden": [
-        "在骨架内硬编码业务请求",
-        "默认态同时出现多个强调主按钮",
-        "省略 loading / empty / error",
-        "页头与挂件区各用一套左右边界",
-        "让面板改变主内容的宽度或位置"
-      ]
-    },
-    {
-      "id": "inspector",
-      "name": "EbInspector",
-      "category": "composition",
-      "status": "stable",
-      "purpose": "承载当前项上下文，桌面停靠在内容区右侧，窄屏转为抽屉。",
-      "useWhen": [
-        "列表行或卡片需要查看并处理详情",
-        "不希望跳页丢失列表状态"
-      ],
-      "avoidWhen": [
-        "需要复杂多级页面",
-        "内容与当前项无关"
-      ],
-      "slots": [
-        {
-          "name": "header",
-          "purpose": "标题与关闭按钮区域"
-        },
-        {
-          "name": "default",
-          "purpose": "详情主体"
-        },
-        {
-          "name": "footer",
-          "purpose": "固定操作区"
+          "purpose": "右侧动作"
         }
       ],
       "events": [
         {
           "name": "update:modelValue",
-          "payload": "boolean"
-        },
-        {
-          "name": "close",
-          "payload": "void"
+          "payload": "string"
         }
       ],
       "states": [
-        "open",
-        "closed",
-        "docked"
+        "default",
+        "searchable"
       ],
       "tokens": [
-        "--eb-inspector-w",
-        "--eb-header-h",
-        "--eb-shadow-overlay",
-        "--eb-duration-slow"
+        "--eb-control-h",
+        "--eb-space-3"
       ],
       "a11y": [
-        "Esc 关闭",
-        "桌面返回触发元素焦点",
-        "窄屏圈禁焦点"
+        "搜索框有可访问名称",
+        "筛选与动作的先后顺序符合任务流"
       ],
       "forbidden": [
-        "同时打开多个 Inspector",
-        "在 Inspector 内再嵌套抽屉",
-        "停靠态盖住主内容而不让工作区让位"
+        "工具栏里塞超过三个动作",
+        "把批量操作放进工具栏而不随选择浮现"
       ]
     },
     {
-      "id": "inspector-section",
-      "name": "EbInspectorSection",
+      "id": "aside",
+      "name": "EbAside",
       "category": "composition",
       "status": "stable",
-      "purpose": "上下文面板正文里的一个分区：可选标题与一句说明、一组内容、一组就地动作，分区之间只靠留白分隔。",
+      "purpose": "应用布局的侧边栏区块：宽度可调，通常与顶栏、主内容、底栏搭配。",
       "useWhen": [
-        "面板正文要分成说明、字段、记录、能做什么几段",
-        "同一份详情在不同页面复用，需要一致的段落节奏",
-        "某一段末尾有就地操作（领取、标记、查看证据）"
+        "自行搭建框架时需要侧栏区块"
       ],
       "avoidWhen": [
-        "正文只有一段内容，直接放进面板即可",
-        "需要可折叠的整块内容，用 EbSectionCard",
-        "整块面板的主操作——那属于 EbInspector 的 footer"
+        "标准中后台侧栏，改用 EbAppShell 的侧栏槽位",
+        "详情页的临时侧栏，改用 EbDrawer 或 EbInspector"
       ],
       "slots": [
         {
-          "name": "title",
-          "purpose": "自定义标题行，可放状态标签或图标"
-        },
-        {
-          "name": "meta",
-          "purpose": "标题行右侧的补充信息，如等待时长、更新时间"
-        },
-        {
           "name": "default",
-          "purpose": "分区正文"
-        },
-        {
-          "name": "actions",
-          "purpose": "分区末尾的就地动作，跟读向排在左"
+          "purpose": "侧栏内容"
         }
       ],
       "events": [],
@@ -326,88 +246,55 @@
         "default"
       ],
       "tokens": [
-        "--eb-text",
-        "--eb-text-secondary",
-        "--eb-text-muted",
-        "--eb-font-body",
-        "--eb-font-small",
-        "--eb-space-2",
-        "--eb-space-3"
+        "--eb-sidebar-w",
+        "--eb-surface",
+        "--eb-border"
       ],
       "a11y": [
-        "根节点是 section，标题渲染为 h3，读屏可按区块跳读",
-        "标题为空且未传 title 插槽时不渲染空的标题行",
-        "说明文字保留原有换行，不用 CSS 压缩成一行"
+        "侧栏折叠后仍可通过键盘到达导航"
       ],
       "forbidden": [
-        "分区之间加分隔线或描边——面板本身已经是一个面",
-        "给分区加底色或圆角，做出卡片套卡片",
-        "把对象名放进分区标题——那是面板头的事",
-        "在分区里右对齐一排按钮抢占面板主操作的位置"
+        "用分隔线切分品牌、导航与账户区"
       ]
     },
     {
-      "id": "widget",
-      "name": "EbWidget",
+      "id": "auth",
+      "name": "EbAuth",
       "category": "composition",
       "status": "stable",
-      "purpose": "任务页挂件卡：图标标题、可选说明与右上角工具位，正文由使用方填充。",
+      "purpose": "权限判定的组件形态：按权限码决定渲染默认内容还是回退内容，与权限指令和组合式函数同源。",
       "useWhen": [
-        "页头下方的一行概览挂件",
-        "一个数值配一个微图形"
+        "按钮或操作需要按权限显示",
+        "整块区域需要按权限替换为提示"
       ],
       "avoidWhen": [
-        "三张以上只剩数值的同构指标卡",
-        "挂件内再嵌面板"
+        "需要的是数据级过滤而非显示控制",
+        "权限只是接口返回的字段，直接用条件渲染更直白"
       ],
       "slots": [
         {
-          "name": "actions",
-          "purpose": "整体替换右上角工具位"
-        },
-        {
           "name": "default",
-          "purpose": "挂件正文"
-        }
-      ],
-      "events": [
-        {
-          "name": "expand",
-          "payload": "void"
+          "purpose": "有权限时渲染"
         },
         {
-          "name": "menu-command",
-          "payload": "string"
+          "name": "fallback",
+          "purpose": "无权限时的替代内容"
         }
       ],
+      "events": [],
       "states": [
-        "default",
-        "stacked",
-        "expanded"
+        "granted",
+        "denied"
       ],
       "tokens": [
-        "--eb-widget-h",
-        "--eb-widget-head-pad",
-        "--eb-widget-tool-h",
-        "--eb-widget-body-pad",
-        "--eb-surface",
-        "--eb-surface-subtle",
-        "--eb-border",
-        "--eb-radius-panel",
-        "--eb-radius-small",
-        "--eb-card-pad",
-        "--eb-stack-h",
-        "--eb-font-number"
+        "--eb-text-secondary"
       ],
       "a11y": [
-        "放大与更多按钮有可访问名称",
-        "放大态用 aria-pressed 表达"
+        "无权限时给出原因而不只是消失"
       ],
       "forbidden": [
-        "一个挂件塞三个以上指标",
-        "整行挂件同构（版式相同只换数值）",
-        "放大后只把常驻内容横向拉散",
-        "密度切换时裁掉挂件内容"
+        "用显示控制替代后端鉴权",
+        "无权限时静默移除导致布局跳动"
       ]
     },
     {
@@ -538,6 +425,1521 @@
       ]
     },
     {
+      "id": "border-beam",
+      "name": "EbBorderBeam",
+      "category": "composition",
+      "status": "stable",
+      "purpose": "装饰性流光边框：光带沿边框旋转，纯样式动画，用于告警卡片与大屏聚焦。",
+      "useWhen": [
+        "需要在众多卡片中突出一个正在告警或重点关注的块"
+      ],
+      "avoidWhen": [
+        "普通信息卡片，装饰会稀释层级",
+        "同屏需要突出两个以上目标，重点会失效",
+        "用户开启了减少动效偏好时不应依赖它传达信息"
+      ],
+      "slots": [
+        {
+          "name": "default",
+          "purpose": "被包裹的内容"
+        }
+      ],
+      "events": [],
+      "states": [
+        "default",
+        "active"
+      ],
+      "tokens": [
+        "--eb-primary",
+        "--eb-danger",
+        "--eb-radius-panel"
+      ],
+      "a11y": [
+        "不承载唯一信息",
+        "尊重减少动效偏好"
+      ],
+      "forbidden": [
+        "同屏多处使用",
+        "用它替代真正的状态表达"
+      ]
+    },
+    {
+      "id": "card",
+      "name": "EbCard",
+      "category": "composition",
+      "status": "stable",
+      "purpose": "信息聚合的卡片容器：头部、内容区与底部插入区，悬浮时边框微深并浮现投影，适合仪表盘、列表与详情等信息块。",
+      "useWhen": [
+        "多条相关信息需要聚成一个可扫读单元",
+        "卡片自身可点击、可拖拽或可悬浮反馈"
+      ],
+      "avoidWhen": [
+        "需要标准标题加右侧操作的分组，改用 EbSectionCard",
+        "一屏出现六个以上等大卡片，改用 EbDataTable 或列表",
+        "卡片内再放一层卡片"
+      ],
+      "slots": [
+        {
+          "name": "header",
+          "purpose": "卡片头部"
+        },
+        {
+          "name": "default",
+          "purpose": "卡片内容"
+        },
+        {
+          "name": "footer",
+          "purpose": "底部操作或补充信息"
+        }
+      ],
+      "events": [],
+      "states": [
+        "default",
+        "hoverable",
+        "selected"
+      ],
+      "tokens": [
+        "--eb-surface",
+        "--eb-border",
+        "--eb-radius-panel"
+      ],
+      "a11y": [
+        "整卡可点击时提供单一可聚焦入口",
+        "卡片内的按钮不与整卡点击抢同一区域"
+      ],
+      "forbidden": [
+        "等大卡片阵列",
+        "卡片里再套卡片",
+        "用投影叠加边框表达同一层级的深度"
+      ]
+    },
+    {
+      "id": "col",
+      "name": "EbCol",
+      "category": "composition",
+      "status": "stable",
+      "purpose": "24 栅格的列容器：须配合行使用，控制占比、偏移与断点表现。",
+      "useWhen": [
+        "在 EbRow 内声明一列"
+      ],
+      "avoidWhen": [
+        "脱离 EbRow 单独使用",
+        "需要固定像素宽度，改用布局令牌"
+      ],
+      "slots": [
+        {
+          "name": "default",
+          "purpose": "列内容"
+        }
+      ],
+      "events": [],
+      "states": [
+        "default"
+      ],
+      "tokens": [
+        "--eb-space-4"
+      ],
+      "a11y": [
+        "列在窄屏下换行后仍保持合理顺序"
+      ],
+      "forbidden": [
+        "同一行内各列占比之和超过 24 却不换行"
+      ]
+    },
+    {
+      "id": "config-provider",
+      "name": "EbConfigProvider",
+      "category": "composition",
+      "status": "stable",
+      "purpose": "为组件树提供全局默认配置：尺寸、运行时主题色、语义色、密度、语言包与权限集合。",
+      "useWhen": [
+        "需要整站统一尺寸或密度",
+        "需要注入权限集合供权限指令使用",
+        "需要切换语言包"
+      ],
+      "avoidWhen": [
+        "只在个别组件上调整尺寸，用组件自身的 size",
+        "需要切换明暗外观，改用主题切换能力而非配置"
+      ],
+      "slots": [
+        {
+          "name": "default",
+          "purpose": "被配置的组件树"
+        }
+      ],
+      "events": [],
+      "states": [
+        "default"
+      ],
+      "tokens": [
+        "--eb-primary",
+        "--eb-control-h"
+      ],
+      "a11y": [
+        "语言切换后朗读文本同步更新"
+      ],
+      "forbidden": [
+        "在一个页面里嵌套多个配置源导致取值不可预测",
+        "用配置覆盖单个组件的局部需求"
+      ]
+    },
+    {
+      "id": "container",
+      "name": "EbContainer",
+      "category": "composition",
+      "status": "stable",
+      "purpose": "应用布局的 flex 容器：与顶栏、侧栏、主内容、底栏区块搭配搭建后台框架。",
+      "useWhen": [
+        "需要自定义一套布局骨架",
+        "需要控制主轴的排布方向"
+      ],
+      "avoidWhen": [
+        "标准中后台框架，改用 EbAppShell",
+        "只需要空白侧栏加顶栏的底架，改用 EbAppLayout",
+        "只是页面内的分栏，改用 EbSplitter 或栅格"
+      ],
+      "slots": [
+        {
+          "name": "default",
+          "purpose": "布局区块，放 Header / Aside / Main / Footer"
+        }
+      ],
+      "events": [],
+      "states": [
+        "horizontal",
+        "vertical"
+      ],
+      "tokens": [
+        "--eb-header-h",
+        "--eb-sidebar-w"
+      ],
+      "a11y": [
+        "使用合适的区块元素与顺序保证朗读顺序合理"
+      ],
+      "forbidden": [
+        "用它替代整页框架再手写侧栏与顶栏",
+        "嵌套三层以上布局容器"
+      ]
+    },
+    {
+      "id": "data-workspace",
+      "name": "EbDataWorkspace",
+      "category": "composition",
+      "status": "stable",
+      "purpose": "组织页头、挂件区、视图切换、筛选、选择、主内容和 Inspector，统一任务页结构。桌面宽度下 Inspector 停靠在右侧，页头到主内容整体让位重排。",
+      "useWhen": [
+        "列表、审批、工单等数据任务页",
+        "需要同屏列表与上下文"
+      ],
+      "avoidWhen": [
+        "纯展示页",
+        "单表单流程"
+      ],
+      "slots": [
+        {
+          "name": "aside",
+          "purpose": "页头右侧的成员或状态"
+        },
+        {
+          "name": "actions",
+          "purpose": "页面级操作，强调主操作最多一个"
+        },
+        {
+          "name": "widgets",
+          "purpose": "页头下方的一行定高挂件，带 .is-wide 的占两格"
+        },
+        {
+          "name": "views",
+          "purpose": "视图切换"
+        },
+        {
+          "name": "views-actions",
+          "purpose": "挂件显隐与筛选入口"
+        },
+        {
+          "name": "filters",
+          "purpose": "当前视图内的高频筛选"
+        },
+        {
+          "name": "selection-actions",
+          "purpose": "选择后出现的批量操作"
+        },
+        {
+          "name": "default",
+          "purpose": "主内容"
+        },
+        {
+          "name": "loading",
+          "purpose": "加载状态替换"
+        },
+        {
+          "name": "empty",
+          "purpose": "空状态替换"
+        },
+        {
+          "name": "empty-actions",
+          "purpose": "空状态的下一步"
+        },
+        {
+          "name": "error",
+          "purpose": "异常状态替换"
+        },
+        {
+          "name": "inspector-header",
+          "purpose": "上下文面板标题区，带 close 作用域"
+        },
+        {
+          "name": "inspector",
+          "purpose": "当前项上下文，带 close 作用域"
+        },
+        {
+          "name": "inspector-footer",
+          "purpose": "上下文操作区，带 close 作用域"
+        }
+      ],
+      "events": [
+        {
+          "name": "retry",
+          "payload": "void"
+        },
+        {
+          "name": "clear-selection",
+          "payload": "void"
+        },
+        {
+          "name": "inspector-close",
+          "payload": "void"
+        }
+      ],
+      "states": [
+        "default",
+        "inspected",
+        "loading",
+        "empty",
+        "error"
+      ],
+      "tokens": [
+        "--eb-surface",
+        "--eb-border",
+        "--eb-radius-panel",
+        "--eb-inspector-w",
+        "--eb-content-pad-x",
+        "--eb-workspace-max",
+        "--eb-widget-h",
+        "--eb-stack-h"
+      ],
+      "a11y": [
+        "状态区可被辅助技术识别",
+        "Inspector 关闭后焦点可恢复",
+        "挂件区放大后仅保留当前挂件"
+      ],
+      "forbidden": [
+        "在骨架内硬编码业务请求",
+        "默认态同时出现多个强调主按钮",
+        "省略 loading / empty / error",
+        "页头与挂件区各用一套左右边界",
+        "让面板改变主内容的宽度或位置"
+      ]
+    },
+    {
+      "id": "divider",
+      "name": "EbDivider",
+      "category": "composition",
+      "status": "stable",
+      "purpose": "区隔内容的分割线，渲染为 role=separator 的容器，支持水平与垂直方向及带文案的分割。",
+      "useWhen": [
+        "同组内容之间需要视觉区隔但不换容器",
+        "垂直排列的操作之间需要分隔"
+      ],
+      "avoidWhen": [
+        "两块内容本可以分成两个 EbSectionCard",
+        "用分割线替代间距能解决的问题"
+      ],
+      "slots": [
+        {
+          "name": "default",
+          "purpose": "分割线中的文案"
+        }
+      ],
+      "events": [],
+      "states": [
+        "horizontal",
+        "vertical"
+      ],
+      "tokens": [
+        "--eb-border",
+        "--eb-text-secondary"
+      ],
+      "a11y": [
+        "作为分隔时带 separator 语义",
+        "纯装饰分隔对辅助技术隐藏"
+      ],
+      "forbidden": [
+        "用分割线切分侧栏的品牌、导航与账户区",
+        "一屏出现大量分割线代替留白"
+      ]
+    },
+    {
+      "id": "footer",
+      "name": "EbFooter",
+      "category": "composition",
+      "status": "stable",
+      "purpose": "应用布局的底栏区块：高度可调，通常与顶栏、侧栏、主内容搭配。",
+      "useWhen": [
+        "自行搭建框架时需要底栏区块"
+      ],
+      "avoidWhen": [
+        "页面内的表单吸底操作，改用 EbAppToolbar 或固定操作条"
+      ],
+      "slots": [
+        {
+          "name": "default",
+          "purpose": "底栏内容"
+        }
+      ],
+      "events": [],
+      "states": [
+        "default"
+      ],
+      "tokens": [
+        "--eb-surface",
+        "--eb-border"
+      ],
+      "a11y": [
+        "底栏内容在阅读顺序上位于主内容之后"
+      ],
+      "forbidden": [
+        "把主操作藏在底栏角落"
+      ]
+    },
+    {
+      "id": "header",
+      "name": "EbHeader",
+      "category": "composition",
+      "status": "stable",
+      "purpose": "应用布局的顶栏区块：高度可调，通常与侧栏、主内容、底栏搭配。",
+      "useWhen": [
+        "自行搭建框架时需要顶栏区块"
+      ],
+      "avoidWhen": [
+        "标准中后台顶栏，改用 EbAppShell 的顶栏槽位",
+        "页面级标题区，改用 EbPageHeader"
+      ],
+      "slots": [
+        {
+          "name": "default",
+          "purpose": "顶栏内容"
+        }
+      ],
+      "events": [],
+      "states": [
+        "default"
+      ],
+      "tokens": [
+        "--eb-header-h",
+        "--eb-surface",
+        "--eb-border"
+      ],
+      "a11y": [
+        "顶栏内操作有可访问名称"
+      ],
+      "forbidden": [
+        "在顶栏放一个以上的强调主操作"
+      ]
+    },
+    {
+      "id": "inspector",
+      "name": "EbInspector",
+      "category": "composition",
+      "status": "stable",
+      "purpose": "承载当前项上下文，桌面停靠在内容区右侧，窄屏转为抽屉。",
+      "useWhen": [
+        "列表行或卡片需要查看并处理详情",
+        "不希望跳页丢失列表状态"
+      ],
+      "avoidWhen": [
+        "需要复杂多级页面",
+        "内容与当前项无关"
+      ],
+      "slots": [
+        {
+          "name": "header",
+          "purpose": "标题与关闭按钮区域"
+        },
+        {
+          "name": "default",
+          "purpose": "详情主体"
+        },
+        {
+          "name": "footer",
+          "purpose": "固定操作区"
+        }
+      ],
+      "events": [
+        {
+          "name": "update:modelValue",
+          "payload": "boolean"
+        },
+        {
+          "name": "close",
+          "payload": "void"
+        }
+      ],
+      "states": [
+        "open",
+        "closed",
+        "docked"
+      ],
+      "tokens": [
+        "--eb-inspector-w",
+        "--eb-header-h",
+        "--eb-shadow-overlay",
+        "--eb-duration-slow"
+      ],
+      "a11y": [
+        "Esc 关闭",
+        "桌面返回触发元素焦点",
+        "窄屏圈禁焦点"
+      ],
+      "forbidden": [
+        "同时打开多个 Inspector",
+        "在 Inspector 内再嵌套抽屉",
+        "停靠态盖住主内容而不让工作区让位"
+      ]
+    },
+    {
+      "id": "inspector-section",
+      "name": "EbInspectorSection",
+      "category": "composition",
+      "status": "stable",
+      "purpose": "上下文面板正文里的一个分区：可选标题与一句说明、一组内容、一组就地动作，分区之间只靠留白分隔。",
+      "useWhen": [
+        "面板正文要分成说明、字段、记录、能做什么几段",
+        "同一份详情在不同页面复用，需要一致的段落节奏",
+        "某一段末尾有就地操作（领取、标记、查看证据）"
+      ],
+      "avoidWhen": [
+        "正文只有一段内容，直接放进面板即可",
+        "需要可折叠的整块内容，用 EbSectionCard",
+        "整块面板的主操作——那属于 EbInspector 的 footer"
+      ],
+      "slots": [
+        {
+          "name": "title",
+          "purpose": "自定义标题行，可放状态标签或图标"
+        },
+        {
+          "name": "meta",
+          "purpose": "标题行右侧的补充信息，如等待时长、更新时间"
+        },
+        {
+          "name": "default",
+          "purpose": "分区正文"
+        },
+        {
+          "name": "actions",
+          "purpose": "分区末尾的就地动作，跟读向排在左"
+        }
+      ],
+      "events": [],
+      "states": [
+        "default"
+      ],
+      "tokens": [
+        "--eb-text",
+        "--eb-text-secondary",
+        "--eb-text-muted",
+        "--eb-font-body",
+        "--eb-font-small",
+        "--eb-space-2",
+        "--eb-space-3"
+      ],
+      "a11y": [
+        "根节点是 section，标题渲染为 h3，读屏可按区块跳读",
+        "标题为空且未传 title 插槽时不渲染空的标题行",
+        "说明文字保留原有换行，不用 CSS 压缩成一行"
+      ],
+      "forbidden": [
+        "分区之间加分隔线或描边——面板本身已经是一个面",
+        "给分区加底色或圆角，做出卡片套卡片",
+        "把对象名放进分区标题——那是面板头的事",
+        "在分区里右对齐一排按钮抢占面板主操作的位置"
+      ]
+    },
+    {
+      "id": "main",
+      "name": "EbMain",
+      "category": "composition",
+      "status": "stable",
+      "purpose": "应用布局的主内容区块：自身不限定尺寸，弹性空间交给外层布局分配。",
+      "useWhen": [
+        "自行搭建框架时需要主内容区域"
+      ],
+      "avoidWhen": [
+        "标准中后台内容区，改用 EbAppShell 或 EbDataWorkspace"
+      ],
+      "slots": [
+        {
+          "name": "default",
+          "purpose": "主内容"
+        }
+      ],
+      "events": [],
+      "states": [
+        "default"
+      ],
+      "tokens": [
+        "--eb-content-pad"
+      ],
+      "a11y": [
+        "主内容区带 main 语义"
+      ],
+      "forbidden": [
+        "在主内容区里再手写一层容器内距与页面框架重复"
+      ]
+    },
+    {
+      "id": "page-header",
+      "name": "EbPageHeader",
+      "category": "composition",
+      "status": "stable",
+      "purpose": "页面顶部标准头：返回入口、面包屑、主标题、状态标签、副标题、右侧动作与底部附加区。",
+      "useWhen": [
+        "列表页或详情页需要统一的顶部结构",
+        "需要返回入口与标题同行"
+      ],
+      "avoidWhen": [
+        "整页已经有 EbDataWorkspace 或 EbAppShell 的页头，不要重复",
+        "只需要一个标题，直接写标题元素"
+      ],
+      "slots": [
+        {
+          "name": "breadcrumb",
+          "purpose": "面包屑"
+        },
+        {
+          "name": "title",
+          "purpose": "主标题"
+        },
+        {
+          "name": "tags",
+          "purpose": "标题旁的状态标签"
+        },
+        {
+          "name": "actions",
+          "purpose": "右侧动作"
+        },
+        {
+          "name": "default",
+          "purpose": "底部附加内容，如页签或摘要"
+        }
+      ],
+      "events": [
+        {
+          "name": "back",
+          "payload": "void"
+        }
+      ],
+      "states": [
+        "default",
+        "with-back",
+        "border"
+      ],
+      "tokens": [
+        "--eb-text",
+        "--eb-text-secondary",
+        "--eb-space-4"
+      ],
+      "a11y": [
+        "主标题是页面唯一的一级标题",
+        "返回按钮有可访问名称"
+      ],
+      "forbidden": [
+        "与工作区页头同时出现",
+        "在动作区放一个以上的主操作"
+      ]
+    },
+    {
+      "id": "paragraph",
+      "name": "EbParagraph",
+      "category": "composition",
+      "status": "stable",
+      "purpose": "排版段落：控制行数与省略、行间距与复制，用于成段正文。",
+      "useWhen": [
+        "需要展示大段说明或协议正文",
+        "需要控制展示行数并可展开"
+      ],
+      "avoidWhen": [
+        "一句话说明，改用 EbText",
+        "字段值展示，改用 EbDescriptions"
+      ],
+      "slots": [
+        {
+          "name": "default",
+          "purpose": "段落内容"
+        }
+      ],
+      "events": [
+        {
+          "name": "copy",
+          "payload": "string"
+        }
+      ],
+      "states": [
+        "default",
+        "ellipsis",
+        "copyable"
+      ],
+      "tokens": [
+        "--eb-font-body",
+        "--eb-text",
+        "--eb-text-secondary"
+      ],
+      "a11y": [
+        "省略时提供展开入口或完整内容可达"
+      ],
+      "forbidden": [
+        "用省略隐藏必须阅读的条款",
+        "段落宽度超出阅读舒适区"
+      ]
+    },
+    {
+      "id": "row",
+      "name": "EbRow",
+      "category": "composition",
+      "status": "stable",
+      "purpose": "24 栅格的行容器：与列搭配使用，栏距通过提供值下发给列生成左右内距。",
+      "useWhen": [
+        "表单或看板需要按栅格列宽排布",
+        "需要响应式断点控制列数"
+      ],
+      "avoidWhen": [
+        "只是给一组元素加间距，改用 EbSpace",
+        "两栏固定比例分栏，改用 EbSplitter",
+        "等宽卡片阵列，直接用布局且避免三等分等大卡"
+      ],
+      "slots": [
+        {
+          "name": "default",
+          "purpose": "列，逐个放 EbCol"
+        }
+      ],
+      "events": [],
+      "states": [
+        "default"
+      ],
+      "tokens": [
+        "--eb-space-4"
+      ],
+      "a11y": [
+        "视觉顺序与源码顺序一致"
+      ],
+      "forbidden": [
+        "用栅格微调单个元素的像素位置",
+        "嵌套三层以上栅格"
+      ]
+    },
+    {
+      "id": "scrollbar",
+      "name": "EbScrollbar",
+      "category": "composition",
+      "status": "stable",
+      "purpose": "自绘滚动条容器：细滚动条与页面观感一致，支持横向与纵向，可用 native 退回系统滚动条。",
+      "useWhen": [
+        "内部滚动区域需要与整体观感统一",
+        "需要限制最大高度并在内部滚动"
+      ],
+      "avoidWhen": [
+        "整页滚动，直接用浏览器滚动条",
+        "内容不需要滚动，不要预设高度"
+      ],
+      "slots": [
+        {
+          "name": "default",
+          "purpose": "可滚动内容"
+        }
+      ],
+      "events": [
+        {
+          "name": "scroll",
+          "payload": "{ scrollTop, scrollLeft }"
+        }
+      ],
+      "states": [
+        "default",
+        "native"
+      ],
+      "tokens": [
+        "--eb-border",
+        "--eb-surface-active"
+      ],
+      "a11y": [
+        "内部滚动区可键盘聚焦并滚动",
+        "不隐藏系统滚动条的可访问性"
+      ],
+      "forbidden": [
+        "嵌套三层滚动区域",
+        "用自绘滚动条承载必须整宽阅读的内容"
+      ]
+    },
+    {
+      "id": "section-card",
+      "name": "EbSectionCard",
+      "category": "composition",
+      "status": "stable",
+      "purpose": "带标题头的区块容器：标题加右侧操作区加内容体，用于在页内框定一块内容（图表区、表单组、列表段）。",
+      "useWhen": [
+        "页内需要把一块内容框成有标题的分组",
+        "分组需要标题与其右侧的局部操作",
+        "分组内要放表格并希望表格首末列退进内距"
+      ],
+      "avoidWhen": [
+        "整页骨架，改用 EbDataWorkspace 或 EbAppShell",
+        "独立可点击或可拖拽的信息块，改用 EbCard",
+        "要通栏表格却打算自己把内距清零——用 padding=false 让框架补边缘内距"
+      ],
+      "slots": [
+        {
+          "name": "header",
+          "purpose": "分组标题"
+        },
+        {
+          "name": "extra",
+          "purpose": "标题右侧的局部操作"
+        },
+        {
+          "name": "default",
+          "purpose": "分组内容"
+        }
+      ],
+      "events": [],
+      "states": [
+        "default",
+        "loading"
+      ],
+      "tokens": [
+        "--eb-surface",
+        "--eb-border",
+        "--eb-radius-panel",
+        "--eb-table-edge-pad"
+      ],
+      "a11y": [
+        "分组标题使用真实标题元素而非加粗文本",
+        "分组边界不只靠颜色表达"
+      ],
+      "forbidden": [
+        "用边框加投影同时表达容器层级",
+        "同屏出现三层以上嵌套分区",
+        "在 extra 里放一个以上的主操作"
+      ]
+    },
+    {
+      "id": "space",
+      "name": "EbSpace",
+      "category": "composition",
+      "status": "stable",
+      "purpose": "间距组件：基于 gap 为子元素插入统一间隔，避免逐个写外边距，子节点自动包裹为独立项。",
+      "useWhen": [
+        "一组按钮或标签需要统一间距",
+        "需要横向或纵向排列并控制间隔"
+      ],
+      "avoidWhen": [
+        "需要两端对齐或按比例分配，改用 flex 布局或栅格",
+        "只有两个元素，用一个间距令牌即可"
+      ],
+      "slots": [
+        {
+          "name": "default",
+          "purpose": "子元素，逐个被包裹为独立项"
+        }
+      ],
+      "events": [],
+      "states": [
+        "horizontal",
+        "vertical",
+        "wrap"
+      ],
+      "tokens": [
+        "--eb-space-2",
+        "--eb-space-3",
+        "--eb-space-4"
+      ],
+      "a11y": [
+        "包裹产生的额外元素不破坏原有语义"
+      ],
+      "forbidden": [
+        "用间距组件替代布局容器",
+        "在同一组里混用两套间距"
+      ]
+    },
+    {
+      "id": "splitter",
+      "name": "EbSplitter",
+      "category": "composition",
+      "status": "stable",
+      "purpose": "可拖拽的分栏容器：子面板自渲染拖拽条，尺寸在最小与最大之间互不越界，支持面板折叠。",
+      "useWhen": [
+        "两侧内容需要用户自行调整占比",
+        "需要可折叠的辅助面板"
+      ],
+      "avoidWhen": [
+        "固定比例分栏，直接用布局或栅格",
+        "内容本身需要整宽阅读，不要横向切分",
+        "主从关系明确且主区应占绝对多数，改用 EbDataWorkspace 的详情侧栏"
+      ],
+      "slots": [
+        {
+          "name": "default",
+          "purpose": "子面板，逐个放 EbSplitterPanel"
+        }
+      ],
+      "events": [
+        {
+          "name": "resize",
+          "payload": "{ index, sizes }"
+        }
+      ],
+      "states": [
+        "default",
+        "dragging",
+        "collapsed"
+      ],
+      "tokens": [
+        "--eb-border",
+        "--eb-surface"
+      ],
+      "a11y": [
+        "拖拽条可聚焦并可用方向键调整",
+        "折叠有按钮入口"
+      ],
+      "forbidden": [
+        "分栏超过三块",
+        "不设最小宽度导致内容被压到不可读"
+      ]
+    },
+    {
+      "id": "splitter-panel",
+      "name": "EbSplitterPanel",
+      "category": "composition",
+      "status": "stable",
+      "purpose": "分栏的单面板：声明初始尺寸、最小最大限制与可折叠性。",
+      "useWhen": [
+        "在 EbSplitter 内声明一块面板"
+      ],
+      "avoidWhen": [
+        "脱离 EbSplitter 单独使用"
+      ],
+      "slots": [
+        {
+          "name": "default",
+          "purpose": "面板内容"
+        }
+      ],
+      "events": [],
+      "states": [
+        "default",
+        "collapsed"
+      ],
+      "tokens": [],
+      "a11y": [
+        "面板内容在折叠后对辅助技术隐藏"
+      ],
+      "forbidden": [
+        "不给最小尺寸导致内容不可读"
+      ]
+    },
+    {
+      "id": "table-page",
+      "name": "EbTablePage",
+      "category": "composition",
+      "status": "stable",
+      "purpose": "CRUD 列表页的整页封装：页头、查询区、工具栏、表格与分页四区一体，由 request 数据代理驱动翻页与查询。",
+      "useWhen": [
+        "标准增删改查列表页",
+        "需要请求代理统一处理分页、查询与刷新",
+        "页面结构可以按四区标准落地"
+      ],
+      "avoidWhen": [
+        "需要挂件区、详情侧栏或看板视图，改用 EbDataWorkspace",
+        "页面结构非标准，用 EbTable 自行组装",
+        "数据已在客户端内存中，无请求代理需求"
+      ],
+      "slots": [
+        {
+          "name": "header",
+          "purpose": "页头标题区"
+        },
+        {
+          "name": "extra",
+          "purpose": "页头右侧操作"
+        },
+        {
+          "name": "search",
+          "purpose": "查询区"
+        },
+        {
+          "name": "toolbar",
+          "purpose": "工具栏"
+        },
+        {
+          "name": "operations",
+          "purpose": "批量操作区"
+        },
+        {
+          "name": "empty",
+          "purpose": "无数据占位"
+        },
+        {
+          "name": "default",
+          "purpose": "自定义表格或其替代内容"
+        }
+      ],
+      "events": [
+        {
+          "name": "page-change",
+          "payload": "{ page, pageSize }"
+        },
+        {
+          "name": "selection-change",
+          "payload": "rows"
+        },
+        {
+          "name": "sort-change",
+          "payload": "{ prop, order }"
+        },
+        {
+          "name": "filter-change",
+          "payload": "Record<string, unknown>"
+        }
+      ],
+      "states": [
+        "default",
+        "loading",
+        "empty",
+        "error"
+      ],
+      "tokens": [
+        "--eb-content-pad",
+        "--eb-row-h",
+        "--eb-border"
+      ],
+      "a11y": [
+        "查询区与结果区有明确关联",
+        "翻页后焦点不丢失当前位置"
+      ],
+      "forbidden": [
+        "在一个页面里堆两个 TablePage",
+        "绕开 request 代理自己再写一套分页逻辑"
+      ]
+    },
+    {
+      "id": "text",
+      "name": "EbText",
+      "category": "composition",
+      "status": "stable",
+      "purpose": "基础文本排版组件：type 提供语义配色，size 控制字号，truncated 控制截断，支持复制。",
+      "useWhen": [
+        "一段需要语义色或截断的文本",
+        "需要可复制的标识类文本"
+      ],
+      "avoidWhen": [
+        "整块正文排版，改用 EbTypography",
+        "需要多层级标题结构，改用 EbTitle 与 EbParagraph"
+      ],
+      "slots": [
+        {
+          "name": "default",
+          "purpose": "文本内容"
+        }
+      ],
+      "events": [
+        {
+          "name": "copy",
+          "payload": "string"
+        }
+      ],
+      "states": [
+        "default",
+        "truncated",
+        "copyable"
+      ],
+      "tokens": [
+        "--eb-text",
+        "--eb-text-secondary",
+        "--eb-text-muted"
+      ],
+      "a11y": [
+        "截断时保留完整内容供辅助技术读取"
+      ],
+      "forbidden": [
+        "用文本组件堆整页正文结构",
+        "用颜色表达语义而不给文字说明"
+      ]
+    },
+    {
+      "id": "title",
+      "name": "EbTitle",
+      "category": "composition",
+      "status": "stable",
+      "purpose": "排版标题：按级别渲染对应层级的标题元素，支持可复制文本。",
+      "useWhen": [
+        "正文区块需要结构化标题",
+        "需要保持标题层级与视觉层级一致"
+      ],
+      "avoidWhen": [
+        "页面主标题，改用 EbPageHeader",
+        "只为视觉加粗，直接用文本强调"
+      ],
+      "slots": [
+        {
+          "name": "default",
+          "purpose": "标题文本"
+        }
+      ],
+      "events": [
+        {
+          "name": "copy",
+          "payload": "string"
+        }
+      ],
+      "states": [
+        "default",
+        "copyable"
+      ],
+      "tokens": [
+        "--eb-font-title",
+        "--eb-text"
+      ],
+      "a11y": [
+        "标题级别决定朗读层级，不为视觉效果跳级"
+      ],
+      "forbidden": [
+        "为字号跳级导致文档大纲错乱",
+        "一屏多个同级标题竞争"
+      ]
+    },
+    {
+      "id": "watermark",
+      "name": "EbWatermark",
+      "category": "composition",
+      "status": "stable",
+      "purpose": "内容保护：在容器上平铺文字或图片水印，默认覆盖整个父容器区域，用于防止敏感页面截图外泄。",
+      "useWhen": [
+        "敏感数据页面需要标记来源",
+        "需要标识内部或机密内容"
+      ],
+      "avoidWhen": [
+        "普通页面，水印只会干扰阅读",
+        "需要真正的访问控制，水印不是权限手段"
+      ],
+      "slots": [
+        {
+          "name": "default",
+          "purpose": "被水印覆盖的内容"
+        }
+      ],
+      "events": [],
+      "states": [
+        "default"
+      ],
+      "tokens": [
+        "--eb-text-muted"
+      ],
+      "a11y": [
+        "水印不遮挡正文的可读性与对比度"
+      ],
+      "forbidden": [
+        "把水印当作权限或脱敏手段",
+        "水印浓度高到影响正文阅读"
+      ]
+    },
+    {
+      "id": "widget",
+      "name": "EbWidget",
+      "category": "composition",
+      "status": "stable",
+      "purpose": "任务页挂件卡：图标标题、可选说明与右上角工具位，正文由使用方填充。",
+      "useWhen": [
+        "页头下方的一行概览挂件",
+        "一个数值配一个微图形"
+      ],
+      "avoidWhen": [
+        "三张以上只剩数值的同构指标卡",
+        "挂件内再嵌面板"
+      ],
+      "slots": [
+        {
+          "name": "actions",
+          "purpose": "整体替换右上角工具位"
+        },
+        {
+          "name": "default",
+          "purpose": "挂件正文"
+        }
+      ],
+      "events": [
+        {
+          "name": "expand",
+          "payload": "void"
+        },
+        {
+          "name": "menu-command",
+          "payload": "string"
+        }
+      ],
+      "states": [
+        "default",
+        "stacked",
+        "expanded"
+      ],
+      "tokens": [
+        "--eb-widget-h",
+        "--eb-widget-head-pad",
+        "--eb-widget-tool-h",
+        "--eb-widget-body-pad",
+        "--eb-surface",
+        "--eb-surface-subtle",
+        "--eb-border",
+        "--eb-radius-panel",
+        "--eb-radius-small",
+        "--eb-card-pad",
+        "--eb-stack-h",
+        "--eb-font-number"
+      ],
+      "a11y": [
+        "放大与更多按钮有可访问名称",
+        "放大态用 aria-pressed 表达"
+      ],
+      "forbidden": [
+        "一个挂件塞三个以上指标",
+        "整行挂件同构（版式相同只换数值）",
+        "放大后只把常驻内容横向拉散",
+        "密度切换时裁掉挂件内容"
+      ]
+    },
+    {
+      "id": "affix",
+      "name": "EbAffix",
+      "category": "navigation",
+      "status": "stable",
+      "purpose": "把元素钉在可视区间：滚动越过后固定在指定距顶或距底位置，常用于工具栏与操作条常驻。",
+      "useWhen": [
+        "工具栏需要在长内容中保持可见",
+        "操作条需要常驻"
+      ],
+      "avoidWhen": [
+        "用 sticky 定位一行 CSS 就能解决，不必引入组件",
+        "页面已有固定顶栏，钉住区会与它叠压"
+      ],
+      "slots": [
+        {
+          "name": "default",
+          "purpose": "需要钉住的内容"
+        }
+      ],
+      "events": [
+        {
+          "name": "change",
+          "payload": "boolean"
+        }
+      ],
+      "states": [
+        "default",
+        "affixed"
+      ],
+      "tokens": [
+        "--eb-header-h",
+        "--eb-shadow-overlay"
+      ],
+      "a11y": [
+        "钉住后不遮挡可聚焦元素",
+        "不改变文档流导致焦点跳跃"
+      ],
+      "forbidden": [
+        "在同一视口钉住两层内容",
+        "钉住区高度超过视口三分之一"
+      ]
+    },
+    {
+      "id": "anchor",
+      "name": "EbAnchor",
+      "category": "navigation",
+      "status": "stable",
+      "purpose": "长页面区块导航：滚动时自动高亮当前区块，点击平滑滚动到目标位置，带滑动轴线指示。",
+      "useWhen": [
+        "详情页或文档页区块较多，需要快速定位",
+        "页面有右侧留白可承载导航"
+      ],
+      "avoidWhen": [
+        "区块少于三个，直接顺序阅读",
+        "页面主体是可滚动的表格或列表，锚点会失准"
+      ],
+      "slots": [
+        {
+          "name": "default",
+          "purpose": "锚点项，逐个放 EbAnchorLink"
+        }
+      ],
+      "events": [
+        {
+          "name": "click",
+          "payload": "{ href }"
+        },
+        {
+          "name": "change",
+          "payload": "href"
+        }
+      ],
+      "states": [
+        "default"
+      ],
+      "tokens": [
+        "--eb-primary",
+        "--eb-border",
+        "--eb-text-secondary"
+      ],
+      "a11y": [
+        "锚点链接可聚焦并指向真实目标",
+        "当前区块可被朗读"
+      ],
+      "forbidden": [
+        "把锚点当作页面主导航",
+        "区块标题与锚点文案不一致"
+      ]
+    },
+    {
+      "id": "anchor-link",
+      "name": "EbAnchorLink",
+      "category": "navigation",
+      "status": "stable",
+      "purpose": "锚点的单项：声明目标区块与显示标题。",
+      "useWhen": [
+        "在 EbAnchor 内声明一个区块入口"
+      ],
+      "avoidWhen": [
+        "目标区块不存在或 id 不稳定"
+      ],
+      "slots": [
+        {
+          "name": "default",
+          "purpose": "自定义显示内容"
+        }
+      ],
+      "events": [],
+      "states": [
+        "default",
+        "active"
+      ],
+      "tokens": [],
+      "a11y": [
+        "链接指向的目标元素真实存在"
+      ],
+      "forbidden": [
+        "指向不存在的锚点"
+      ]
+    },
+    {
+      "id": "backtop",
+      "name": "EbBacktop",
+      "category": "navigation",
+      "status": "stable",
+      "purpose": "返回顶部按钮：滚动超过阈值后出现在右下角，可指定滚动容器。",
+      "useWhen": [
+        "长页面滚动后需要快速回到顶部"
+      ],
+      "avoidWhen": [
+        "页面本身不需要滚动",
+        "已有固定在底部的操作条会与它重叠",
+        "移动端任务流，滚动本身很短"
+      ],
+      "slots": [
+        {
+          "name": "default",
+          "purpose": "自定义按钮内容"
+        }
+      ],
+      "events": [
+        {
+          "name": "click",
+          "payload": "void"
+        }
+      ],
+      "states": [
+        "hidden",
+        "visible"
+      ],
+      "tokens": [
+        "--eb-shadow-overlay",
+        "--eb-surface"
+      ],
+      "a11y": [
+        "按钮有可访问名称",
+        "可用键盘触发"
+      ],
+      "forbidden": [
+        "与浮动操作按钮占用同一角落",
+        "在短页面上也常驻"
+      ]
+    },
+    {
+      "id": "breadcrumb",
+      "name": "EbBreadcrumb",
+      "category": "navigation",
+      "status": "stable",
+      "purpose": "层级导航链：展示当前位置到根的路径，支持字符或图标分隔。",
+      "useWhen": [
+        "层级深度超过两层、需要回上级",
+        "详情页需要标明所处位置"
+      ],
+      "avoidWhen": [
+        "层级只有一层，改用 EbPageHeader 的标题即可",
+        "移动端层级链改为返回栏，改用 EbNavBar"
+      ],
+      "slots": [
+        {
+          "name": "default",
+          "purpose": "层级项，逐个放 EbBreadcrumbItem"
+        }
+      ],
+      "events": [],
+      "states": [
+        "default"
+      ],
+      "tokens": [
+        "--eb-text-secondary",
+        "--eb-text-muted"
+      ],
+      "a11y": [
+        "导航带 navigation 语义",
+        "当前页不渲染为链接且带 aria-current"
+      ],
+      "forbidden": [
+        "层级深到需要横向换行",
+        "把操作放进去当按钮"
+      ]
+    },
+    {
+      "id": "breadcrumb-item",
+      "name": "EbBreadcrumbItem",
+      "category": "navigation",
+      "status": "stable",
+      "purpose": "面包屑的单层：承载一层路径的文本与跳转。",
+      "useWhen": [
+        "在 EbBreadcrumb 内声明一层路径"
+      ],
+      "avoidWhen": [
+        "最后一层是当前页，不要给它链接"
+      ],
+      "slots": [
+        {
+          "name": "default",
+          "purpose": "该层显示文本"
+        }
+      ],
+      "events": [],
+      "states": [
+        "default",
+        "current"
+      ],
+      "tokens": [],
+      "a11y": [
+        "非当前层可聚焦并有链接语义"
+      ],
+      "forbidden": [
+        "给当前页也加可点击跳转"
+      ]
+    },
+    {
+      "id": "collapse",
+      "name": "EbCollapse",
+      "category": "navigation",
+      "status": "stable",
+      "purpose": "折叠面板容器：把内容收进可展开的区域，支持手风琴模式与单项禁用，展开状态可受控。",
+      "useWhen": [
+        "页面信息需要分层披露",
+        "次要内容默认收起以缩短首屏",
+        "字段分组需要可折叠"
+      ],
+      "avoidWhen": [
+        "需要并列切换而非叠加，改用 EbTabs",
+        "内容只在浮层短暂出现，改用 EbPopover 或 EbDrawer",
+        "收起后用户几乎不会展开，直接删掉"
+      ],
+      "slots": [
+        {
+          "name": "default",
+          "purpose": "面板区，逐个放 EbCollapseItem"
+        }
+      ],
+      "events": [
+        {
+          "name": "update:modelValue",
+          "payload": "string | string[]"
+        },
+        {
+          "name": "change",
+          "payload": "string | string[]"
+        }
+      ],
+      "states": [
+        "default",
+        "expanded",
+        "accordion"
+      ],
+      "tokens": [
+        "--eb-border",
+        "--eb-surface",
+        "--eb-text"
+      ],
+      "a11y": [
+        "展开按钮带 aria-expanded",
+        "可键盘操作展开与收起"
+      ],
+      "forbidden": [
+        "把它当作隐藏重要内容的收纳箱",
+        "同屏三组以上折叠区"
+      ]
+    },
+    {
+      "id": "collapse-item",
+      "name": "EbCollapseItem",
+      "category": "navigation",
+      "status": "stable",
+      "purpose": "折叠面板的单面板：标题可点击切换，内容位于默认插槽。",
+      "useWhen": [
+        "在 EbCollapse 内声明一个可折叠区块"
+      ],
+      "avoidWhen": [
+        "脱离 EbCollapse 单独使用"
+      ],
+      "slots": [
+        {
+          "name": "title",
+          "purpose": "自定义标题内容"
+        },
+        {
+          "name": "default",
+          "purpose": "展开后的内容"
+        }
+      ],
+      "events": [],
+      "states": [
+        "default",
+        "expanded",
+        "disabled"
+      ],
+      "tokens": [
+        "--eb-border",
+        "--eb-text-secondary"
+      ],
+      "a11y": [
+        "标题区是按钮语义且可聚焦"
+      ],
+      "forbidden": [
+        "标题里塞操作按钮与切换点击抢事件"
+      ]
+    },
+    {
       "id": "command-palette",
       "name": "EbCommandPalette",
       "category": "navigation",
@@ -574,6 +1976,1314 @@
       "forbidden": [
         "无权限命令仍可执行",
         "命令不展示影响对象"
+      ]
+    },
+    {
+      "id": "load-more",
+      "name": "EbLoadMore",
+      "category": "navigation",
+      "status": "stable",
+      "purpose": "移动端加载更多：滚动到底部自动加载或点击加载，管理加载中与没有更多两种文本状态。",
+      "useWhen": [
+        "移动端长列表分页加载",
+        "需要替代页码分页"
+      ],
+      "avoidWhen": [
+        "需要跳转到指定页，改用 EbPagination",
+        "数据总量很小，可一次性展示"
+      ],
+      "slots": [
+        {
+          "name": "loading",
+          "purpose": "自定义加载中内容"
+        },
+        {
+          "name": "default",
+          "purpose": "自定义没有更多时的内容"
+        }
+      ],
+      "events": [
+        {
+          "name": "update:status",
+          "payload": "string"
+        },
+        {
+          "name": "load-more",
+          "payload": "void"
+        }
+      ],
+      "states": [
+        "loading",
+        "no-more",
+        "error"
+      ],
+      "tokens": [
+        "--eb-text-secondary",
+        "--eb-primary"
+      ],
+      "a11y": [
+        "加载状态有文字说明",
+        "可点击触发而非仅依赖滚动"
+      ],
+      "forbidden": [
+        "没有更多时仍显示加载中",
+        "加载失败不给重试入口"
+      ]
+    },
+    {
+      "id": "menu",
+      "name": "EbMenu",
+      "category": "navigation",
+      "status": "stable",
+      "purpose": "导航菜单容器：纵向或横向排布，支持子菜单、分组、折叠与唯一展开，可接管路由跳转。",
+      "useWhen": [
+        "应用主导航或模块内二级导航"
+      ],
+      "avoidWhen": [
+        "整页框架尚未搭建，改用 EbAppShell 的 menu 槽直接注入菜单项",
+        "选项用于切换当前视图而非跳转地址，改用 EbTabs 或 EbSegmented",
+        "在浮层里的动作列表，改用 EbDropdown"
+      ],
+      "slots": [
+        {
+          "name": "default",
+          "purpose": "菜单项，放 EbMenuItem / EbSubMenu / EbMenuItemGroup"
+        }
+      ],
+      "events": [
+        {
+          "name": "select",
+          "payload": "{ index, indexPath }"
+        },
+        {
+          "name": "open",
+          "payload": "index"
+        },
+        {
+          "name": "close",
+          "payload": "index"
+        }
+      ],
+      "states": [
+        "default",
+        "collapsed",
+        "horizontal"
+      ],
+      "tokens": [
+        "--eb-sidebar-w",
+        "--eb-text",
+        "--eb-primary"
+      ],
+      "a11y": [
+        "菜单带 menu 与 menuitem 语义",
+        "上下键在项间移动",
+        "当前项带 aria-current"
+      ],
+      "forbidden": [
+        "在 AppShell 的 menu 槽里再包一层 EbMenu",
+        "同一菜单里混用跳转与就地切换两种语义"
+      ]
+    },
+    {
+      "id": "menu-item",
+      "name": "EbMenuItem",
+      "category": "navigation",
+      "status": "stable",
+      "purpose": "表达应用主导航中的单个入口。",
+      "useWhen": [
+        "全局导航",
+        "当前路径识别"
+      ],
+      "avoidWhen": [
+        "页面内筛选",
+        "临时操作列表"
+      ],
+      "slots": [
+        {
+          "name": "default",
+          "purpose": "图标、名称与可选计数"
+        }
+      ],
+      "events": [
+        {
+          "name": "click",
+          "payload": "MenuItemEvent"
+        }
+      ],
+      "states": [
+        "default",
+        "hover",
+        "active",
+        "disabled"
+      ],
+      "tokens": [
+        "--eb-sidebar-w",
+        "--eb-menu-item-height"
+      ],
+      "a11y": [
+        "当前项有 aria-current",
+        "折叠态保留可访问名称"
+      ],
+      "forbidden": [
+        "菜单项承担页面主操作",
+        "计数只有数字而没有可访问名称"
+      ]
+    },
+    {
+      "id": "menu-item-group",
+      "name": "EbMenuItemGroup",
+      "category": "navigation",
+      "status": "stable",
+      "purpose": "把主导航条目按职能分组，组标题可折叠，长菜单保持可扫读。",
+      "useWhen": [
+        "侧栏条目超过七个",
+        "需要按职能分区"
+      ],
+      "avoidWhen": [
+        "条目少于五个",
+        "分组超过五个"
+      ],
+      "slots": [
+        {
+          "name": "title",
+          "purpose": "组标题，可替换为折叠按钮"
+        },
+        {
+          "name": "default",
+          "purpose": "组内条目"
+        }
+      ],
+      "events": [],
+      "states": [
+        "expanded",
+        "collapsed"
+      ],
+      "tokens": [
+        "--eb-text-muted",
+        "--eb-text-secondary"
+      ],
+      "a11y": [
+        "自定义组标题是按钮时提供 aria-expanded",
+        "折叠后条目移出焦点序列"
+      ],
+      "forbidden": [
+        "用分组替代子菜单层级",
+        "组标题承担跳转"
+      ]
+    },
+    {
+      "id": "nav-bar",
+      "name": "EbNavBar",
+      "category": "navigation",
+      "status": "stable",
+      "purpose": "移动端顶部导航栏：返回入口、标题与右侧动作，替代面包屑承担层级回退。",
+      "useWhen": [
+        "移动端二级页面需要返回入口",
+        "需要固定顶部的标题栏"
+      ],
+      "avoidWhen": [
+        "桌面端，改用 EbPageHeader 与面包屑",
+        "页面是底部标签的一级页，不需要返回"
+      ],
+      "slots": [
+        {
+          "name": "left",
+          "purpose": "左侧区域"
+        },
+        {
+          "name": "title",
+          "purpose": "标题"
+        },
+        {
+          "name": "right",
+          "purpose": "右侧动作"
+        }
+      ],
+      "events": [
+        {
+          "name": "click-left",
+          "payload": "void"
+        },
+        {
+          "name": "click-right",
+          "payload": "void"
+        }
+      ],
+      "states": [
+        "default",
+        "fixed",
+        "bordered"
+      ],
+      "tokens": [
+        "--eb-header-h",
+        "--eb-surface",
+        "--eb-border"
+      ],
+      "a11y": [
+        "返回按钮有可访问名称",
+        "右侧动作不超过两个"
+      ],
+      "forbidden": [
+        "一级页面显示返回箭头",
+        "标题过长挤压右侧动作"
+      ]
+    },
+    {
+      "id": "pagination",
+      "name": "EbPagination",
+      "category": "navigation",
+      "status": "stable",
+      "purpose": "分页器：展示页码与总数，支持每页条数切换与省略折叠。",
+      "useWhen": [
+        "长列表需要分页浏览",
+        "需要让用户切每页条数"
+      ],
+      "avoidWhen": [
+        "数据在客户端且总量不大，改用 EbLoadMore 或全部展示",
+        "移动端主任务，改用 EbLoadMore",
+        "已经使用 EbDataTable 或 EbTablePage 自带的分页"
+      ],
+      "slots": [],
+      "events": [
+        {
+          "name": "update:currentPage",
+          "payload": "number"
+        },
+        {
+          "name": "update:pageSize",
+          "payload": "number"
+        },
+        {
+          "name": "size-change",
+          "payload": "number"
+        }
+      ],
+      "states": [
+        "default",
+        "disabled"
+      ],
+      "tokens": [
+        "--eb-control-h",
+        "--eb-border",
+        "--eb-primary"
+      ],
+      "a11y": [
+        "页码是导航语义",
+        "当前页带 aria-current",
+        "总数变化时给出可读说明"
+      ],
+      "forbidden": [
+        "同一页面出现两个分页器",
+        "翻页后不回到结果区顶部或首行"
+      ]
+    },
+    {
+      "id": "pull-refresh",
+      "name": "EbPullRefresh",
+      "category": "navigation",
+      "status": "stable",
+      "purpose": "移动端下拉刷新：在触屏上向下拖动触发刷新，带拉动与释放两段文案与成功停留。",
+      "useWhen": [
+        "移动端列表需要手动刷新最新数据"
+      ],
+      "avoidWhen": [
+        "桌面端，改用显式的刷新按钮",
+        "数据实时推送，下拉刷新没有必要"
+      ],
+      "slots": [
+        {
+          "name": "head",
+          "purpose": "自定义刷新头"
+        },
+        {
+          "name": "default",
+          "purpose": "被下拉的内容"
+        }
+      ],
+      "events": [
+        {
+          "name": "update:modelValue",
+          "payload": "boolean"
+        },
+        {
+          "name": "refresh",
+          "payload": "void"
+        }
+      ],
+      "states": [
+        "pulling",
+        "loosing",
+        "loading",
+        "success"
+      ],
+      "tokens": [
+        "--eb-text-secondary",
+        "--eb-primary"
+      ],
+      "a11y": [
+        "提供等价的刷新按钮入口",
+        "刷新状态可被朗读"
+      ],
+      "forbidden": [
+        "桌面端启用下拉刷新",
+        "刷新中仍可重复触发"
+      ]
+    },
+    {
+      "id": "segmented",
+      "name": "EbSegmented",
+      "category": "navigation",
+      "status": "stable",
+      "purpose": "在两到五个互斥视图或筛选之间切换。",
+      "useWhen": [
+        "表格与看板等视图切换",
+        "两个到五个高频筛选"
+      ],
+      "avoidWhen": [
+        "选项超过五个",
+        "选项需要说明文字"
+      ],
+      "slots": [],
+      "events": [
+        {
+          "name": "update:modelValue",
+          "payload": "string | number"
+        },
+        {
+          "name": "change",
+          "payload": "string | number"
+        }
+      ],
+      "states": [
+        "default",
+        "disabled"
+      ],
+      "tokens": [
+        "--eb-surface",
+        "--eb-surface-subtle",
+        "--eb-border"
+      ],
+      "a11y": [
+        "当前项用 aria-pressed 或等价语义表达",
+        "键盘方向键可切换"
+      ],
+      "forbidden": [
+        "用它表达提交类动作",
+        "同屏叠放三组以上分段控件"
+      ]
+    },
+    {
+      "id": "step",
+      "name": "EbStep",
+      "category": "navigation",
+      "status": "stable",
+      "purpose": "步骤条的单步：声明标题、描述与图标，状态由父级按当前索引推算。",
+      "useWhen": [
+        "在 EbSteps 内声明一个步骤"
+      ],
+      "avoidWhen": [
+        "脱离 EbSteps 单独使用"
+      ],
+      "slots": [
+        {
+          "name": "icon",
+          "purpose": "自定义图标"
+        },
+        {
+          "name": "title",
+          "purpose": "步骤标题"
+        },
+        {
+          "name": "description",
+          "purpose": "步骤说明"
+        }
+      ],
+      "events": [],
+      "states": [
+        "wait",
+        "process",
+        "finish",
+        "error"
+      ],
+      "tokens": [],
+      "a11y": [
+        "步骤标题与技术状态都需可读"
+      ],
+      "forbidden": [
+        "在步骤标题里塞操作按钮"
+      ]
+    },
+    {
+      "id": "steps",
+      "name": "EbSteps",
+      "category": "navigation",
+      "status": "stable",
+      "purpose": "按步骤完成任务的导航条：由 eb-step 声明各步，容器按当前索引推算每步的完成与进行中状态。",
+      "useWhen": [
+        "有明确先后顺序的多步任务",
+        "需要让用户知道当前处于第几步、还剩几步"
+      ],
+      "avoidWhen": [
+        "只是并列内容分区，改用 EbTabs",
+        "需要展示历史记录，改用 EbTimeline",
+        "步骤之间可回退且无严格顺序，用分区标题即可"
+      ],
+      "slots": [
+        {
+          "name": "default",
+          "purpose": "步骤，逐个放 EbStep"
+        }
+      ],
+      "events": [],
+      "states": [
+        "default",
+        "vertical",
+        "finish",
+        "error"
+      ],
+      "tokens": [
+        "--eb-primary",
+        "--eb-success",
+        "--eb-text-secondary",
+        "--eb-border"
+      ],
+      "a11y": [
+        "当前步骤带 aria-current",
+        "步骤序号与状态可被朗读"
+      ],
+      "forbidden": [
+        "步骤超过七步不做分组",
+        "把可跳转的任意导航做成步骤条"
+      ]
+    },
+    {
+      "id": "sub-menu",
+      "name": "EbSubMenu",
+      "category": "navigation",
+      "status": "stable",
+      "purpose": "承载可展开的二级导航，父级表达分组，子级表达具体页面。",
+      "useWhen": [
+        "同一分组下有二到六个页面",
+        "父级需要显示各级计数"
+      ],
+      "avoidWhen": [
+        "只有单个入口",
+        "层级超过两级"
+      ],
+      "slots": [
+        {
+          "name": "title",
+          "purpose": "父级图标与名称"
+        },
+        {
+          "name": "default",
+          "purpose": "子菜单项"
+        }
+      ],
+      "events": [],
+      "states": [
+        "open",
+        "closed",
+        "current"
+      ],
+      "tokens": [
+        "--eb-surface-active",
+        "--eb-menu-item-height"
+      ],
+      "a11y": [
+        "父级标题带 aria-expanded",
+        "子级在折叠态经弹层可达"
+      ],
+      "forbidden": [
+        "父级本身承担跳转",
+        "用子菜单替代分组标题"
+      ]
+    },
+    {
+      "id": "tab-pane",
+      "name": "EbTabPane",
+      "category": "navigation",
+      "status": "stable",
+      "purpose": "标签页的单页容器：只在 EbTabs 内使用，承载一个标签对应的内容。",
+      "useWhen": [
+        "在 EbTabs 内声明一个标签页"
+      ],
+      "avoidWhen": [
+        "需要并行对照两块内容，不要用标签页把它们藏起来"
+      ],
+      "slots": [
+        {
+          "name": "default",
+          "purpose": "该标签页内容"
+        }
+      ],
+      "events": [],
+      "states": [
+        "default",
+        "active",
+        "lazy"
+      ],
+      "tokens": [],
+      "a11y": [
+        "非当前标签页内容对辅助技术隐藏"
+      ],
+      "forbidden": [
+        "在标签页里再套一层标签页",
+        "标签数量超过七个仍不分组"
+      ]
+    },
+    {
+      "id": "tabbar",
+      "name": "EbTabbar",
+      "category": "navigation",
+      "status": "stable",
+      "purpose": "移动端底部标签栏：固定底部切换几个主要页面，支持徽标与安全区内距。",
+      "useWhen": [
+        "移动端有三到五个平级主页面",
+        "需要常驻可达的一级导航"
+      ],
+      "avoidWhen": [
+        "标签超过五个，改用更多页或抽屉导航",
+        "桌面端，改用 EbMenu",
+        "层级有从属关系，底部标签不表达层级"
+      ],
+      "slots": [
+        {
+          "name": "default",
+          "purpose": "标签项，逐个放 EbTabbarItem"
+        }
+      ],
+      "events": [
+        {
+          "name": "update:modelValue",
+          "payload": "string | number"
+        },
+        {
+          "name": "change",
+          "payload": "name"
+        }
+      ],
+      "states": [
+        "default",
+        "fixed"
+      ],
+      "tokens": [
+        "--eb-surface",
+        "--eb-border",
+        "--eb-primary"
+      ],
+      "a11y": [
+        "带 tablist 语义",
+        "当前项带 aria-selected",
+        "考虑安全区内距"
+      ],
+      "forbidden": [
+        "标签超过五个",
+        "在同一层级里既用底部标签又用二级导航表达同层"
+      ]
+    },
+    {
+      "id": "tabbar-item",
+      "name": "EbTabbarItem",
+      "category": "navigation",
+      "status": "stable",
+      "purpose": "底部标签栏的单项：声明图标、文案、徽标与禁用状态。",
+      "useWhen": [
+        "在 EbTabbar 内声明一个标签"
+      ],
+      "avoidWhen": [
+        "脱离 EbTabbar 单独使用"
+      ],
+      "slots": [
+        {
+          "name": "icon",
+          "purpose": "自定义图标"
+        },
+        {
+          "name": "default",
+          "purpose": "标签文案"
+        }
+      ],
+      "events": [],
+      "states": [
+        "default",
+        "active",
+        "disabled"
+      ],
+      "tokens": [],
+      "a11y": [
+        "图标与文案都需可读",
+        "当前项不只靠颜色区分"
+      ],
+      "forbidden": [
+        "只有图标没有文案"
+      ]
+    },
+    {
+      "id": "tabs",
+      "name": "EbTabs",
+      "category": "navigation",
+      "status": "stable",
+      "purpose": "标签页容器：在同一区域内切换多块并列内容，支持可关闭、可增删与懒加载。",
+      "useWhen": [
+        "同一区域存在多块并列内容，用户一次只看其一",
+        "需要在几块内容间频繁来回切换"
+      ],
+      "avoidWhen": [
+        "内容需要并行对照，不要把其中一块藏进标签页",
+        "整页或模块级导航，改用 EbMenu",
+        "切换的是同一份数据的视图形态（表格与看板），改用 EbSegmented",
+        "有先后顺序的流程步骤，改用 EbSteps",
+        "标签超过七个，改用二级导航或左侧导航"
+      ],
+      "slots": [
+        {
+          "name": "default",
+          "purpose": "标签页内容，逐个放 EbTabPane"
+        }
+      ],
+      "events": [
+        {
+          "name": "update:modelValue",
+          "payload": "string | number"
+        },
+        {
+          "name": "tab-change",
+          "payload": "name"
+        },
+        {
+          "name": "tab-remove",
+          "payload": "name"
+        }
+      ],
+      "states": [
+        "default",
+        "closable",
+        "editable",
+        "lazy"
+      ],
+      "tokens": [
+        "--eb-border",
+        "--eb-primary",
+        "--eb-text-secondary"
+      ],
+      "a11y": [
+        "标签列表带 tablist 语义",
+        "左右键在标签间移动",
+        "当前标签带 aria-selected"
+      ],
+      "forbidden": [
+        "用标签页承载必须对照的数据",
+        "在标签页里再嵌一层标签页"
+      ]
+    },
+    {
+      "id": "audit-timeline",
+      "name": "EbAuditTimeline",
+      "category": "data",
+      "status": "stable",
+      "purpose": "面向操作审计的时间线：操作者头像按名字稳定取色，时间放轴对侧，字段级 diff 可展开查看变更前后值。",
+      "useWhen": [
+        "展示谁在何时改了什么",
+        "需要字段级变更前后对比",
+        "审批、权限、配置变更留痕"
+      ],
+      "avoidWhen": [
+        "只展示过程节点、无变更明细，改用 EbTimeline",
+        "需要完整操作日志检索，改用 EbDataTable"
+      ],
+      "slots": [],
+      "events": [
+        {
+          "name": "update:expandedItems",
+          "payload": "string[]"
+        },
+        {
+          "name": "expand-change",
+          "payload": "{ item, expanded }"
+        }
+      ],
+      "states": [
+        "default",
+        "collapsed",
+        "expanded"
+      ],
+      "tokens": [
+        "--eb-border",
+        "--eb-text-secondary",
+        "--eb-surface-subtle"
+      ],
+      "a11y": [
+        "diff 的增删不只靠颜色，同时带符号或文字",
+        "头像色不作为识别操作者的唯一手段"
+      ],
+      "forbidden": [
+        "把无 diff 的普通动态塞进审计时间线",
+        "默认全部展开导致首屏过长"
+      ]
+    },
+    {
+      "id": "avatar",
+      "name": "EbAvatar",
+      "category": "data",
+      "status": "stable",
+      "purpose": "表达用户或对象身份。",
+      "useWhen": [
+        "账户菜单",
+        "客户或负责人标识",
+        "页头的参与成员"
+      ],
+      "avoidWhen": [
+        "需要区分状态"
+      ],
+      "slots": [
+        {
+          "name": "default",
+          "purpose": "文字或图标"
+        }
+      ],
+      "events": [],
+      "states": [
+        "default",
+        "image",
+        "fallback"
+      ],
+      "tokens": [
+        "--eb-surface-hover",
+        "--eb-text-secondary"
+      ],
+      "a11y": [
+        "有可读名称",
+        "装饰性头像对辅助技术隐藏"
+      ],
+      "forbidden": [
+        "仅靠头像颜色区分用户",
+        "浅底上用白字压浅色头像"
+      ]
+    },
+    {
+      "id": "avatar-group",
+      "name": "EbAvatarGroup",
+      "category": "data",
+      "status": "stable",
+      "purpose": "头像组容器：统一注入尺寸与形状，并把相邻头像叠压排列，超出数量时折叠。",
+      "useWhen": [
+        "需要并列展示多位参与者且空间有限",
+        "需要表达协作成员的存在而非具体身份"
+      ],
+      "avoidWhen": [
+        "成员身份本身是信息，应逐个列出并带姓名",
+        "需要精确展示人数统计，改用文字加计数",
+        "成员与当前内容无关，不要放装饰性头像"
+      ],
+      "slots": [
+        {
+          "name": "default",
+          "purpose": "组内头像，逐个放 EbAvatar"
+        }
+      ],
+      "events": [],
+      "states": [
+        "default",
+        "collapsed"
+      ],
+      "tokens": [
+        "--eb-surface",
+        "--eb-border"
+      ],
+      "a11y": [
+        "整组有可访问名称说明是谁",
+        "叠压不遮挡可聚焦元素",
+        "单个头像带姓名提示"
+      ],
+      "forbidden": [
+        "手写容器类名冒充本组件",
+        "只显示姓氏而不给全名提示",
+        "头像组与页面数据无关"
+      ]
+    },
+    {
+      "id": "badge",
+      "name": "EbBadge",
+      "category": "data",
+      "status": "stable",
+      "purpose": "出现在按钮、图标、头像等元素右上角的徽标：value 展示数字或文本，max 超限显示 max+，可退化为小红点。",
+      "useWhen": [
+        "未读数量或待处理数量需要提示",
+        "需要在图标上叠加轻量状态点"
+      ],
+      "avoidWhen": [
+        "承载文字状态，改用 EbTag 或 EbStatusTag",
+        "需要独立展示一块计数，改用 EbStatistic"
+      ],
+      "slots": [
+        {
+          "name": "default",
+          "purpose": "被徽标标记的元素"
+        }
+      ],
+      "events": [],
+      "states": [
+        "default",
+        "dot",
+        "hidden"
+      ],
+      "tokens": [
+        "--eb-danger"
+      ],
+      "a11y": [
+        "徽标数值有可访问文本，不只靠视觉位置"
+      ],
+      "forbidden": [
+        "在同一图标上叠两个徽标",
+        "用徽标展示非计数的长文本"
+      ]
+    },
+    {
+      "id": "bar-list",
+      "name": "EbBarList",
+      "category": "data",
+      "status": "stable",
+      "purpose": "标签后带占比条的排行形态：排名序号、名称、条与数值，条长以最大值为基准，适合热门页面与来源占比。",
+      "useWhen": [
+        "需要一眼看出量级差异的排行",
+        "条目在五到十条之间"
+      ],
+      "avoidWhen": [
+        "需要精确比较多个维度，改用 EbDataTable",
+        "条目只有两三条，直接用数字加说明"
+      ],
+      "slots": [],
+      "events": [],
+      "states": [
+        "default",
+        "ranked"
+      ],
+      "tokens": [
+        "--eb-primary",
+        "--eb-text-secondary",
+        "--eb-border"
+      ],
+      "a11y": [
+        "条长有对应数值文本",
+        "排序含义明确写出"
+      ],
+      "forbidden": [
+        "条目超过十条不做截断",
+        "条长与数值不同源导致观感不符"
+      ]
+    },
+    {
+      "id": "calendar",
+      "name": "EbCalendar",
+      "category": "data",
+      "status": "stable",
+      "purpose": "月与年双模式日历面板：支持事件标记、禁用日期、周起始日切换与范围限制，可用于日程概览或轻量排期。",
+      "useWhen": [
+        "需要在月视图里看到事件分布",
+        "轻量日程或排期概览"
+      ],
+      "avoidWhen": [
+        "只需要选一个日期，改用 EbDatePicker",
+        "日程需要按小时精确排布，需要专业甘特或日历视图"
+      ],
+      "slots": [
+        {
+          "name": "header",
+          "purpose": "顶部自定义区"
+        },
+        {
+          "name": "date-cell",
+          "purpose": "自定义日期单元格"
+        }
+      ],
+      "events": [
+        {
+          "name": "update:modelValue",
+          "payload": "string"
+        },
+        {
+          "name": "select",
+          "payload": "string"
+        },
+        {
+          "name": "event-click",
+          "payload": "event"
+        }
+      ],
+      "states": [
+        "month",
+        "year"
+      ],
+      "tokens": [
+        "--eb-surface",
+        "--eb-border",
+        "--eb-primary"
+      ],
+      "a11y": [
+        "日期单元格可键盘到达",
+        "当天与选中态可被朗读",
+        "事件数量有文本说明"
+      ],
+      "forbidden": [
+        "在月视图里塞超过三条事件而不聚合",
+        "用它替代日期选择器"
+      ]
+    },
+    {
+      "id": "carousel",
+      "name": "EbCarousel",
+      "category": "data",
+      "status": "stable",
+      "purpose": "轮播容器：自动播放、指示器、悬停箭头、垂直方向与手动控制，子项必须使用 eb-carousel-item。",
+      "useWhen": [
+        "少量视觉内容需要轮播呈现",
+        "首屏需要一屏一主题的介绍"
+      ],
+      "avoidWhen": [
+        "内容需要并行比较，不要藏进轮播",
+        "图片数量很多，改用列表或画廊",
+        "关键信息需要用户一定看到，轮播会漏读"
+      ],
+      "slots": [
+        {
+          "name": "default",
+          "purpose": "轮播项，逐个放 eb-carousel-item"
+        }
+      ],
+      "events": [
+        {
+          "name": "change",
+          "payload": "{ current, prev }"
+        }
+      ],
+      "states": [
+        "default",
+        "autoplay"
+      ],
+      "tokens": [
+        "--eb-surface",
+        "--eb-border"
+      ],
+      "a11y": [
+        "提供暂停自动播放的控制",
+        "指示器可聚焦并有当前项标记",
+        "尊重减少动效偏好"
+      ],
+      "forbidden": [
+        "用轮播承载必须读取的业务信息",
+        "自动播放间隔短于三秒"
+      ]
+    },
+    {
+      "id": "carousel-item",
+      "name": "EbCarouselItem",
+      "category": "data",
+      "status": "stable",
+      "purpose": "轮播的单页容器：只在父级 EbCarousel 内使用，自身承载一屏内容。",
+      "useWhen": [
+        "在 EbCarousel 内声明一屏内容"
+      ],
+      "avoidWhen": [
+        "脱离 EbCarousel 单独使用"
+      ],
+      "slots": [
+        {
+          "name": "default",
+          "purpose": "该屏内容"
+        }
+      ],
+      "events": [],
+      "states": [
+        "default"
+      ],
+      "tokens": [],
+      "a11y": [
+        "非当前页内容对辅助技术隐藏"
+      ],
+      "forbidden": [
+        "在轮播项里放需要滚动才能读完的长内容"
+      ]
+    },
+    {
+      "id": "cell-stack",
+      "name": "EbCellStack",
+      "category": "data",
+      "status": "stable",
+      "purpose": "表格单元格的双行排版：主行加粗、副行浅灰省略，多数场景可直接用 DataTable 列的 stack 函数。",
+      "useWhen": [
+        "单元格需要主副两行信息",
+        "需要插槽控制副行的渲染"
+      ],
+      "avoidWhen": [
+        "只是主副两行文本，直接用 DataTable 列的 stack 函数",
+        "需要三行以上信息，改用独立面板"
+      ],
+      "slots": [
+        {
+          "name": "main",
+          "purpose": "主行内容"
+        },
+        {
+          "name": "sub",
+          "purpose": "副行内容"
+        }
+      ],
+      "events": [],
+      "states": [
+        "default"
+      ],
+      "tokens": [
+        "--eb-text",
+        "--eb-text-secondary"
+      ],
+      "a11y": [
+        "副行作为补充信息，不承载唯一的关键值"
+      ],
+      "forbidden": [
+        "在单元格里堆三行以上",
+        "副行省略掉关键信息"
+      ]
+    },
+    {
+      "id": "chart",
+      "name": "EbChart",
+      "category": "data",
+      "status": "stable",
+      "purpose": "在挂件与面板内呈现趋势、占比和分布，随主题令牌换色。",
+      "useWhen": [
+        "挂件里的趋势或燃尽图",
+        "需要与主题同步换色的数据图形"
+      ],
+      "avoidWhen": [
+        "一个挂件里塞三条以上序列",
+        "数据只有一两个点"
+      ],
+      "slots": [
+        {
+          "name": "default",
+          "purpose": "正文内容"
+        }
+      ],
+      "events": [],
+      "states": [
+        "default"
+      ],
+      "tokens": [
+        "--eb-chart-1",
+        "--eb-chart-2",
+        "--eb-chart-3",
+        "--eb-chart-4",
+        "--eb-chart-5",
+        "--eb-chart-6",
+        "--eb-chart-7",
+        "--eb-chart-8",
+        "--eb-chart-grid",
+        "--eb-text-secondary"
+      ],
+      "a11y": [
+        "图表提供 ariaLabel",
+        "颜色不是唯一的数据编码"
+      ],
+      "forbidden": [
+        "图表色绕过令牌硬编码",
+        "挂件行高被图表撑开"
+      ]
+    },
+    {
+      "id": "column-settings",
+      "name": "EbColumnSettings",
+      "category": "data",
+      "status": "stable",
+      "purpose": "表格列设置触发器：列显隐复选与拖拽排序，提供存储键时自动持久化，列定义变化后自动收敛。",
+      "useWhen": [
+        "表格列较多需要用户自行取舍",
+        "需要记住用户的列偏好"
+      ],
+      "avoidWhen": [
+        "列数很少且都必要，不需要设置",
+        "需要按角色固定列，配置反而让结果不可预期"
+      ],
+      "slots": [],
+      "events": [
+        {
+          "name": "update:modelValue",
+          "payload": "string[]"
+        },
+        {
+          "name": "change",
+          "payload": "string[]"
+        }
+      ],
+      "states": [
+        "default",
+        "open"
+      ],
+      "tokens": [
+        "--eb-control-h",
+        "--eb-surface",
+        "--eb-border"
+      ],
+      "a11y": [
+        "触发器有可访问名称",
+        "拖拽排序提供键盘替代",
+        "显隐状态可被朗读"
+      ],
+      "forbidden": [
+        "允许把所有列都关掉",
+        "持久化键在不同表格间复用"
+      ]
+    },
+    {
+      "id": "comment",
+      "name": "EbComment",
+      "category": "data",
+      "status": "stable",
+      "purpose": "审批意见与工单回复：作者、头像、时间、内容与操作区，回复插槽可嵌套自身形成缩进层级。",
+      "useWhen": [
+        "审批意见与工单沟通记录",
+        "需要保留作者与时间上下文"
+      ],
+      "avoidWhen": [
+        "需要字段级变更对比，改用 EbAuditTimeline",
+        "只是操作日志，改用 EbTimeline",
+        "回复层级需要无限嵌套，改用独立讨论页"
+      ],
+      "slots": [
+        {
+          "name": "avatar",
+          "purpose": "头像"
+        },
+        {
+          "name": "author",
+          "purpose": "作者区"
+        },
+        {
+          "name": "datetime",
+          "purpose": "时间"
+        },
+        {
+          "name": "default",
+          "purpose": "正文"
+        },
+        {
+          "name": "actions",
+          "purpose": "操作区"
+        },
+        {
+          "name": "replies",
+          "purpose": "嵌套回复"
+        }
+      ],
+      "events": [],
+      "states": [
+        "default",
+        "resolved"
+      ],
+      "tokens": [
+        "--eb-text-secondary",
+        "--eb-border",
+        "--eb-surface-subtle"
+      ],
+      "a11y": [
+        "作者与时间与正文在朗读顺序上相邻",
+        "回复层级有嵌套语义"
+      ],
+      "forbidden": [
+        "嵌套超过两层",
+        "把操作按钮塞进正文"
+      ]
+    },
+    {
+      "id": "countdown",
+      "name": "EbCountdown",
+      "category": "data",
+      "status": "stable",
+      "purpose": "目标时刻倒计时：到点停在零值并触发结束事件，与数值展示同族排版，可并排使用。",
+      "useWhen": [
+        "支付剩余时间、活动截止等有时限的任务",
+        "需要在标题旁展示剩余时长"
+      ],
+      "avoidWhen": [
+        "只是展示一个时长而非倒计时，改用 EbStatistic",
+        "需要按天累计的运行时长，用正计时展示"
+      ],
+      "slots": [
+        {
+          "name": "title",
+          "purpose": "标题"
+        },
+        {
+          "name": "prefix",
+          "purpose": "数值前缀"
+        },
+        {
+          "name": "suffix",
+          "purpose": "数值后缀"
+        }
+      ],
+      "events": [
+        {
+          "name": "change",
+          "payload": "{ days, hours, minutes, seconds }"
+        },
+        {
+          "name": "finish",
+          "payload": "void"
+        }
+      ],
+      "states": [
+        "running",
+        "paused",
+        "finished"
+      ],
+      "tokens": [
+        "--eb-text",
+        "--eb-danger",
+        "--eb-font-metric"
+      ],
+      "a11y": [
+        "剩余时间变化以可读文本呈现",
+        "到点后有明确提示"
+      ],
+      "forbidden": [
+        "用倒计时制造紧迫感却无真实截止",
+        "每秒都触发朗读"
+      ]
+    },
+    {
+      "id": "credits-progress",
+      "name": "EbCreditsProgress",
+      "category": "data",
+      "status": "stable",
+      "purpose": "额度条形进度：栅格细条墙按容器宽度自适应根数，配合刷新周期头与用量剩余脚注，适合席位、Credits、存储等配额展示。",
+      "useWhen": [
+        "配额型资源已用与总量展示",
+        "需要标注刷新周期"
+      ],
+      "avoidWhen": [
+        "普通任务进度，改用 EbProgress",
+        "需要历史曲线，改用 EbChart"
+      ],
+      "slots": [],
+      "events": [],
+      "states": [
+        "default",
+        "over",
+        "near-limit"
+      ],
+      "tokens": [
+        "--eb-primary",
+        "--eb-warning",
+        "--eb-danger",
+        "--eb-border"
+      ],
+      "a11y": [
+        "已用与剩余以数值和文字同时表达"
+      ],
+      "forbidden": [
+        "把非配额型数据套进额度进度",
+        "超额只靠转红而不写字"
       ]
     },
     {
@@ -644,945 +3354,159 @@
       ]
     },
     {
-      "id": "chart",
-      "name": "EbChart",
+      "id": "descriptions",
+      "name": "EbDescriptions",
       "category": "data",
       "status": "stable",
-      "purpose": "在挂件与面板内呈现趋势、占比和分布，随主题令牌换色。",
+      "purpose": "以表格化列表展示成组的只读字段，常用于详情页与审计信息等只读场景。",
       "useWhen": [
-        "挂件里的趋势或燃尽图",
-        "需要与主题同步换色的数据图形"
+        "一组字段名与值的只读展示",
+        "详情页的基础信息区",
+        "字段较多、需要用多列压缩纵向长度"
       ],
       "avoidWhen": [
-        "一个挂件里塞三条以上序列",
-        "数据只有一两个点"
+        "只有两三个字段，改用 EbText 内联排版更轻",
+        "字段可编辑，改用 EbForm",
+        "需要按时间顺序的过程记录，改用 EbTimeline",
+        "字段值本身是长段落，改用 EbTypography 或分区正文"
       ],
       "slots": [
         {
-          "name": "default",
-          "purpose": "正文内容"
+          "name": "title",
+          "purpose": "标题区"
+        },
+        {
+          "name": "extra",
+          "purpose": "标题右侧操作"
         }
       ],
       "events": [],
       "states": [
-        "default"
-      ],
-      "tokens": [
-        "--eb-chart-1",
-        "--eb-chart-2",
-        "--eb-chart-3",
-        "--eb-chart-4",
-        "--eb-chart-5",
-        "--eb-chart-6",
-        "--eb-chart-7",
-        "--eb-chart-8",
-        "--eb-chart-grid",
-        "--eb-text-secondary"
-      ],
-      "a11y": [
-        "图表提供 ariaLabel",
-        "颜色不是唯一的数据编码"
-      ],
-      "forbidden": [
-        "图表色绕过令牌硬编码",
-        "挂件行高被图表撑开"
-      ]
-    },
-    {
-      "id": "button",
-      "name": "EbButton",
-      "category": "action",
-      "status": "stable",
-      "purpose": "触发单一动作，表达操作层级。",
-      "useWhen": [
-        "提交、确认、取消或打开下一层"
-      ],
-      "avoidWhen": [
-        "导航优先使用链接",
-        "多个同权重动作并列"
-      ],
-      "slots": [
-        {
-          "name": "default",
-          "purpose": "按钮文案"
-        }
-      ],
-      "events": [
-        {
-          "name": "click",
-          "payload": "MouseEvent"
-        }
-      ],
-      "states": [
         "default",
-        "hover",
-        "active",
-        "focus",
-        "loading",
-        "disabled"
+        "border"
       ],
       "tokens": [
-        "--eb-control-h",
-        "--eb-radius-control",
-        "--eb-action",
-        "--eb-primary"
-      ],
-      "a11y": [
-        "键盘可触发",
-        "loading 时阻止重复提交",
-        "图标按钮必须有可访问名称"
-      ],
-      "forbidden": [
-        "一屏多个强调主操作",
-        "按钮文案使用“点击这里”",
-        "用禁用代替解释"
-      ]
-    },
-    {
-      "id": "input",
-      "name": "EbInput",
-      "category": "form",
-      "status": "stable",
-      "purpose": "录入单行文本或数值。",
-      "useWhen": [
-        "字段值短且可直接输入"
-      ],
-      "avoidWhen": [
-        "选项固定且超过 5 个",
-        "需要多行说明"
-      ],
-      "slots": [],
-      "events": [
-        {
-          "name": "update:modelValue",
-          "payload": "string | number"
-        }
-      ],
-      "states": [
-        "default",
-        "focus",
-        "error",
-        "disabled",
-        "readonly"
-      ],
-      "tokens": [
-        "--eb-control-h",
-        "--eb-border",
-        "--eb-focus-ring"
-      ],
-      "a11y": [
-        "有可见标签",
-        "错误信息与字段关联"
-      ],
-      "forbidden": [
-        "仅用 placeholder 代替标签",
-        "错误只显示在全局提示"
-      ]
-    },
-    {
-      "id": "textarea",
-      "name": "EbTextarea",
-      "category": "form",
-      "status": "stable",
-      "purpose": "录入多行文本。",
-      "useWhen": [
-        "说明、原因或备注可能超过一行"
-      ],
-      "avoidWhen": [
-        "字段值是可枚举短选项"
-      ],
-      "slots": [],
-      "events": [
-        {
-          "name": "update:modelValue",
-          "payload": "string"
-        }
-      ],
-      "states": [
-        "default",
-        "focus",
-        "error",
-        "disabled"
-      ],
-      "tokens": [
-        "--eb-border",
-        "--eb-focus-ring"
-      ],
-      "a11y": [
-        "有可见标签",
-        "字数限制可感知"
-      ],
-      "forbidden": [
-        "默认态展示长帮助段"
-      ]
-    },
-    {
-      "id": "select",
-      "name": "EbSelect",
-      "category": "form",
-      "status": "stable",
-      "purpose": "从固定选项中选择一个或多个值。",
-      "useWhen": [
-        "选项可枚举且多于三个"
-      ],
-      "avoidWhen": [
-        "选项少于三个，用分段控件或单选更直接",
-        "选项需要自由输入"
-      ],
-      "slots": [
-        {
-          "name": "default",
-          "purpose": "自定义选项内容"
-        }
-      ],
-      "events": [
-        {
-          "name": "update:modelValue",
-          "payload": "string | number | array"
-        },
-        {
-          "name": "change",
-          "payload": "string | number | array"
-        },
-        {
-          "name": "visible-change",
-          "payload": "boolean"
-        }
-      ],
-      "states": [
-        "default",
-        "focus",
-        "open",
-        "disabled"
-      ],
-      "tokens": [
-        "--eb-control-h",
-        "--eb-border",
-        "--eb-focus-ring"
-      ],
-      "a11y": [
-        "有可见标签",
-        "展开与收起状态可感知"
-      ],
-      "forbidden": [
-        "仅用 placeholder 代替标签",
-        "选项超过二十个而不提供搜索"
-      ]
-    },
-    {
-      "id": "checkbox",
-      "name": "EbCheckbox",
-      "category": "form",
-      "status": "stable",
-      "purpose": "表达可多选的布尔项。",
-      "useWhen": [
-        "可独立或成组多选",
-        "挂件显隐、列设置等开关集合"
-      ],
-      "avoidWhen": [
-        "选项互斥",
-        "只有一个开关且即时生效"
-      ],
-      "slots": [
-        {
-          "name": "default",
-          "purpose": "选项文案"
-        }
-      ],
-      "events": [
-        {
-          "name": "update:modelValue",
-          "payload": "boolean | array"
-        },
-        {
-          "name": "change",
-          "payload": "boolean | array"
-        }
-      ],
-      "states": [
-        "default",
-        "focus",
-        "checked",
-        "disabled"
-      ],
-      "tokens": [
-        "--eb-primary",
-        "--eb-border-strong"
-      ],
-      "a11y": [
-        "点击文案可切换",
-        "不只靠颜色表达选中"
-      ],
-      "forbidden": [
-        "一行塞下超过六个选项而不分组",
-        "用勾选框表达立即生效的单一开关"
-      ]
-    },
-    {
-      "id": "checkbox-group",
-      "name": "EbCheckboxGroup",
-      "category": "form",
-      "status": "stable",
-      "purpose": "把一组勾选框收成一个值，统一读写与校验。",
-      "useWhen": [
-        "多选集合超过两项",
-        "挂件显隐、权限勾选"
-      ],
-      "avoidWhen": [
-        "选项互斥",
-        "选项之间有层级依赖"
-      ],
-      "slots": [
-        {
-          "name": "default",
-          "purpose": "一组勾选框"
-        }
-      ],
-      "events": [
-        {
-          "name": "update:modelValue",
-          "payload": "array"
-        },
-        {
-          "name": "change",
-          "payload": "array"
-        }
-      ],
-      "states": [
-        "default",
-        "disabled"
-      ],
-      "tokens": [
-        "--eb-primary"
-      ],
-      "a11y": [
-        "组有可访问名称",
-        "禁用态可感知"
-      ],
-      "forbidden": [
-        "组内混放非勾选框内容",
-        "全选与反选没有文字入口"
-      ]
-    },
-    {
-      "id": "radio",
-      "name": "EbRadio",
-      "category": "form",
-      "status": "stable",
-      "purpose": "在一组互斥选项里选一个。",
-      "useWhen": [
-        "选项二到五个且互斥",
-        "筛选气泡里的优先级、范围"
-      ],
-      "avoidWhen": [
-        "选项超过七个",
-        "需要多选"
-      ],
-      "slots": [
-        {
-          "name": "default",
-          "purpose": "选项文案"
-        }
-      ],
-      "events": [
-        {
-          "name": "update:modelValue",
-          "payload": "string | number | boolean"
-        },
-        {
-          "name": "change",
-          "payload": "string | number | boolean"
-        }
-      ],
-      "states": [
-        "default",
-        "focus",
-        "checked",
-        "disabled"
-      ],
-      "tokens": [
-        "--eb-primary",
-        "--eb-border-strong"
-      ],
-      "a11y": [
-        "点击文案可切换",
-        "选中不只靠颜色"
-      ],
-      "forbidden": [
-        "用单选表达可多选的需求",
-        "没有“全部”这类默认项"
-      ]
-    },
-    {
-      "id": "radio-group",
-      "name": "EbRadioGroup",
-      "category": "form",
-      "status": "stable",
-      "purpose": "把一组单选项收成一个值。",
-      "useWhen": [
-        "互斥选项二到五个"
-      ],
-      "avoidWhen": [
-        "选项超过七个",
-        "选项之间有层级依赖"
-      ],
-      "slots": [
-        {
-          "name": "default",
-          "purpose": "一组单选项"
-        }
-      ],
-      "events": [
-        {
-          "name": "update:modelValue",
-          "payload": "string | number | boolean"
-        },
-        {
-          "name": "change",
-          "payload": "string | number | boolean"
-        }
-      ],
-      "states": [
-        "default",
-        "disabled"
-      ],
-      "tokens": [
-        "--eb-primary"
-      ],
-      "a11y": [
-        "组有可访问名称",
-        "禁用态可感知"
-      ],
-      "forbidden": [
-        "组内混放非单选内容",
-        "默认不选中任何一项"
-      ]
-    },
-    {
-      "id": "segmented",
-      "name": "EbSegmented",
-      "category": "navigation",
-      "status": "stable",
-      "purpose": "在两到五个互斥视图或筛选之间切换。",
-      "useWhen": [
-        "表格与看板等视图切换",
-        "两个到五个高频筛选"
-      ],
-      "avoidWhen": [
-        "选项超过五个",
-        "选项需要说明文字"
-      ],
-      "slots": [],
-      "events": [
-        {
-          "name": "update:modelValue",
-          "payload": "string | number"
-        },
-        {
-          "name": "change",
-          "payload": "string | number"
-        }
-      ],
-      "states": [
-        "default",
-        "disabled"
-      ],
-      "tokens": [
-        "--eb-surface",
         "--eb-surface-subtle",
-        "--eb-border"
+        "--eb-border",
+        "--eb-text-secondary"
       ],
       "a11y": [
-        "当前项用 aria-pressed 或等价语义表达",
-        "键盘方向键可切换"
+        "标签与值成对朗读，不拆成两段孤立文本"
       ],
       "forbidden": [
-        "用它表达提交类动作",
-        "同屏叠放三组以上分段控件"
+        "承载可编辑表单",
+        "单个字段值里塞大段正文",
+        "列数与字段数不匹配导致末行大面积空洞"
       ]
     },
     {
-      "id": "dropdown",
-      "name": "EbDropdown",
-      "category": "overlay",
+      "id": "descriptions-item",
+      "name": "EbDescriptionsItem",
+      "category": "data",
       "status": "stable",
-      "purpose": "把低频操作收进点击展开的菜单。",
+      "purpose": "描述列表的字段声明：结构性子件，自身不渲染 DOM，只把标签与值交给父级 EbDescriptions 渲染。",
       "useWhen": [
-        "视图、导出、密度等低频操作",
-        "列级或挂件级的更多操作"
+        "在 EbDescriptions 内声明一个字段"
       ],
       "avoidWhen": [
-        "高频主操作",
-        "选项需要常驻可见"
+        "脱离 EbDescriptions 单独使用",
+        "字段布局需要整体自定义，改用 EbDetailDescriptions 的插槽分发"
       ],
-      "slots": [
-        {
-          "name": "default",
-          "purpose": "触发元素"
-        },
-        {
-          "name": "trigger",
-          "purpose": "自定义触发内容"
-        },
-        {
-          "name": "dropdown",
-          "purpose": "菜单内容，通常放 EbDropdownMenu"
-        }
-      ],
-      "events": [
-        {
-          "name": "command",
-          "payload": "string | number | object"
-        },
-        {
-          "name": "visible-change",
-          "payload": "boolean"
-        },
-        {
-          "name": "click",
-          "payload": "MouseEvent"
-        }
-      ],
-      "states": [
-        "closed",
-        "open",
-        "disabled"
-      ],
-      "tokens": [
-        "--eb-shadow-overlay",
-        "--eb-surface",
-        "--eb-border"
-      ],
-      "a11y": [
-        "触发元素有 aria-haspopup 与 aria-expanded",
-        "Esc 关闭并把焦点还给触发元素"
-      ],
-      "forbidden": [
-        "把主操作藏进下拉",
-        "菜单项只有图标没有文字"
-      ]
-    },
-    {
-      "id": "dropdown-menu",
-      "name": "EbDropdownMenu",
-      "category": "overlay",
-      "status": "stable",
-      "purpose": "下拉菜单的列表容器。",
-      "useWhen": [
-        "作为 EbDropdown 的 dropdown 槽位内容"
-      ],
-      "avoidWhen": [
-        "脱离下拉单独使用"
-      ],
-      "slots": [
-        {
-          "name": "default",
-          "purpose": "一组 EbDropdownItem"
-        }
-      ],
+      "slots": [],
       "events": [],
       "states": [
         "default"
       ],
+      "tokens": [],
+      "a11y": [
+        "标签与值成对朗读"
+      ],
+      "forbidden": [
+        "在子件上写样式期望生效",
+        "用空标签占位凑列"
+      ]
+    },
+    {
+      "id": "detail-descriptions",
+      "name": "EbDetailDescriptions",
+      "category": "data",
+      "status": "stable",
+      "purpose": "items 配置式的详情描述：值从 data 对象按路径自动取，支持 formatter 与按名分发插槽，基于 EbDescriptions 渲染。",
+      "useWhen": [
+        "详情字段以数据驱动、无需手写每个字段标签",
+        "字段值需要按路径从对象取",
+        "少数字段需要自定义渲染"
+      ],
+      "avoidWhen": [
+        "字段少且完全静态，改用 EbDescriptions 直接写 item",
+        "字段需要逐项定制布局，改用 EbDescriptions"
+      ],
+      "slots": [
+        {
+          "name": "title",
+          "purpose": "标题区"
+        },
+        {
+          "name": "extra",
+          "purpose": "标题右侧操作"
+        },
+        {
+          "name": "item.slot",
+          "purpose": "按字段名分发自定义渲染"
+        }
+      ],
+      "events": [],
+      "states": [
+        "default",
+        "border",
+        "vertical"
+      ],
       "tokens": [
-        "--eb-surface",
+        "--eb-surface-subtle",
+        "--eb-border",
+        "--eb-text-secondary"
+      ],
+      "a11y": [
+        "标签与值成对朗读",
+        "自定义插槽内容保留字段名的可访问关联"
+      ],
+      "forbidden": [
+        "用 items 配置去表达逐字段差异极大的布局",
+        "在 formatter 里拼接整段 HTML"
+      ]
+    },
+    {
+      "id": "gantt-progress",
+      "name": "EbGanttProgress",
+      "category": "data",
+      "status": "stable",
+      "purpose": "甘特式阶段进度柱：各阶段按已完成、进行中与待开始呈现不同高度与配色，贯穿连接线表达整体推进比例。",
+      "useWhen": [
+        "多阶段流程的推进情况",
+        "需要同时表达阶段顺序与当前所处阶段"
+      ],
+      "avoidWhen": [
+        "只需要一个总体百分比，改用 EbProgress",
+        "阶段之间有分支或回退，改用 EbSteps 或 EbTimeline"
+      ],
+      "slots": [],
+      "events": [],
+      "states": [
+        "completed",
+        "active",
+        "pending"
+      ],
+      "tokens": [
+        "--eb-success",
+        "--eb-primary",
         "--eb-border"
       ],
       "a11y": [
-        "使用 menu 语义"
+        "每个阶段的状态以文字或标签补充"
       ],
       "forbidden": [
-        "菜单内混放表单控件而不分组"
-      ]
-    },
-    {
-      "id": "dropdown-item",
-      "name": "EbDropdownItem",
-      "category": "overlay",
-      "status": "stable",
-      "purpose": "下拉菜单里的单个命令。",
-      "useWhen": [
-        "下拉菜单的选项"
-      ],
-      "avoidWhen": [
-        "需要二级确认的动作，改用对话框"
-      ],
-      "slots": [
-        {
-          "name": "default",
-          "purpose": "菜单项文案"
-        }
-      ],
-      "events": [],
-      "states": [
-        "default",
-        "hover",
-        "disabled"
-      ],
-      "tokens": [
-        "--eb-surface-hover",
-        "--eb-text"
-      ],
-      "a11y": [
-        "菜单项文字以动词开头",
-        "禁用项说明原因"
-      ],
-      "forbidden": [
-        "用图标代替文字",
-        "危险动作与普通动作之间没有分隔"
-      ]
-    },
-    {
-      "id": "menu-item",
-      "name": "EbMenuItem",
-      "category": "navigation",
-      "status": "stable",
-      "purpose": "表达应用主导航中的单个入口。",
-      "useWhen": [
-        "全局导航",
-        "当前路径识别"
-      ],
-      "avoidWhen": [
-        "页面内筛选",
-        "临时操作列表"
-      ],
-      "slots": [
-        {
-          "name": "default",
-          "purpose": "图标、名称与可选计数"
-        }
-      ],
-      "events": [
-        {
-          "name": "click",
-          "payload": "MenuItemEvent"
-        }
-      ],
-      "states": [
-        "default",
-        "hover",
-        "active",
-        "disabled"
-      ],
-      "tokens": [
-        "--eb-sidebar-w",
-        "--eb-menu-item-height"
-      ],
-      "a11y": [
-        "当前项有 aria-current",
-        "折叠态保留可访问名称"
-      ],
-      "forbidden": [
-        "菜单项承担页面主操作",
-        "计数只有数字而没有可访问名称"
-      ]
-    },
-    {
-      "id": "sub-menu",
-      "name": "EbSubMenu",
-      "category": "navigation",
-      "status": "stable",
-      "purpose": "承载可展开的二级导航，父级表达分组，子级表达具体页面。",
-      "useWhen": [
-        "同一分组下有二到六个页面",
-        "父级需要显示各级计数"
-      ],
-      "avoidWhen": [
-        "只有单个入口",
-        "层级超过两级"
-      ],
-      "slots": [
-        {
-          "name": "title",
-          "purpose": "父级图标与名称"
-        },
-        {
-          "name": "default",
-          "purpose": "子菜单项"
-        }
-      ],
-      "events": [],
-      "states": [
-        "open",
-        "closed",
-        "current"
-      ],
-      "tokens": [
-        "--eb-surface-active",
-        "--eb-menu-item-height"
-      ],
-      "a11y": [
-        "父级标题带 aria-expanded",
-        "子级在折叠态经弹层可达"
-      ],
-      "forbidden": [
-        "父级本身承担跳转",
-        "用子菜单替代分组标题"
-      ]
-    },
-    {
-      "id": "menu-item-group",
-      "name": "EbMenuItemGroup",
-      "category": "navigation",
-      "status": "stable",
-      "purpose": "把主导航条目按职能分组，组标题可折叠，长菜单保持可扫读。",
-      "useWhen": [
-        "侧栏条目超过七个",
-        "需要按职能分区"
-      ],
-      "avoidWhen": [
-        "条目少于五个",
-        "分组超过五个"
-      ],
-      "slots": [
-        {
-          "name": "title",
-          "purpose": "组标题，可替换为折叠按钮"
-        },
-        {
-          "name": "default",
-          "purpose": "组内条目"
-        }
-      ],
-      "events": [],
-      "states": [
-        "expanded",
-        "collapsed"
-      ],
-      "tokens": [
-        "--eb-text-muted",
-        "--eb-text-secondary"
-      ],
-      "a11y": [
-        "自定义组标题是按钮时提供 aria-expanded",
-        "折叠后条目移出焦点序列"
-      ],
-      "forbidden": [
-        "用分组替代子菜单层级",
-        "组标题承担跳转"
-      ]
-    },
-    {
-      "id": "dialog",
-      "name": "EbDialog",
-      "category": "overlay",
-      "status": "stable",
-      "purpose": "承载需要聚焦完成的短任务。",
-      "useWhen": [
-        "新建、确认或少量字段编辑"
-      ],
-      "avoidWhen": [
-        "超过 8 个字段",
-        "需要与页面数据持续对照"
-      ],
-      "slots": [
-        {
-          "name": "default",
-          "purpose": "对话框主体"
-        },
-        {
-          "name": "footer",
-          "purpose": "取消与确认动作"
-        }
-      ],
-      "events": [
-        {
-          "name": "update:modelValue",
-          "payload": "boolean"
-        }
-      ],
-      "states": [
-        "closed",
-        "open"
-      ],
-      "tokens": [
-        "--eb-shadow-overlay",
-        "--eb-radius-panel"
-      ],
-      "a11y": [
-        "打开后聚焦首个字段",
-        "Esc 关闭",
-        "焦点圈禁"
-      ],
-      "forbidden": [
-        "对话框内再开对话框",
-        "用对话框承载完整业务流程"
-      ]
-    },
-    {
-      "id": "popover",
-      "name": "EbPopover",
-      "category": "overlay",
-      "status": "stable",
-      "purpose": "在触发元素旁展开一块轻量面板，承载筛选或勾选。",
-      "useWhen": [
-        "挂件显隐、二到五项筛选",
-        "内容少于一个对话框的信息量"
-      ],
-      "avoidWhen": [
-        "需要填写并提交的表单",
-        "内容需要与页面持续对照"
-      ],
-      "slots": [
-        {
-          "name": "default",
-          "purpose": "触发元素"
-        },
-        {
-          "name": "title",
-          "purpose": "面板标题"
-        },
-        {
-          "name": "content",
-          "purpose": "面板内容"
-        }
-      ],
-      "events": [],
-      "states": [
-        "closed",
-        "open"
-      ],
-      "tokens": [
-        "--eb-surface",
-        "--eb-border",
-        "--eb-shadow-overlay"
-      ],
-      "a11y": [
-        "触发元素带 aria-expanded",
-        "Esc 关闭并把焦点还给触发元素"
-      ],
-      "forbidden": [
-        "把主操作放进气泡",
-        "气泡里塞超过六个控件"
-      ]
-    },
-    {
-      "id": "popconfirm",
-      "name": "EbPopconfirm",
-      "category": "overlay",
-      "status": "stable",
-      "purpose": "对单一动作做轻量二次确认。",
-      "useWhen": [
-        "动作有明确后果但不需要完整表单"
-      ],
-      "avoidWhen": [
-        "不可逆且影响面大",
-        "需要填写原因"
-      ],
-      "slots": [
-        {
-          "name": "default",
-          "purpose": "触发元素"
-        }
-      ],
-      "events": [
-        {
-          "name": "confirm",
-          "payload": "void"
-        },
-        {
-          "name": "cancel",
-          "payload": "void"
-        }
-      ],
-      "states": [
-        "closed",
-        "open"
-      ],
-      "tokens": [
-        "--eb-shadow-overlay"
-      ],
-      "a11y": [
-        "确认文案包含对象",
-        "键盘可取消"
-      ],
-      "forbidden": [
-        "使用泛化“确定吗”",
-        "确认按钮无对象上下文"
-      ]
-    },
-    {
-      "id": "empty-state",
-      "name": "EbEmptyState",
-      "category": "feedback",
-      "status": "stable",
-      "purpose": "说明当前没有内容，并给出下一步。",
-      "useWhen": [
-        "无数据、无结果、异常或权限不足"
-      ],
-      "avoidWhen": [
-        "数据只是加载中"
-      ],
-      "slots": [
-        {
-          "name": "title",
-          "purpose": "状态标题"
-        },
-        {
-          "name": "description",
-          "purpose": "一行原因"
-        },
-        {
-          "name": "actions",
-          "purpose": "下一步操作"
-        }
-      ],
-      "events": [],
-      "states": [
-        "default",
-        "compact"
-      ],
-      "tokens": [
-        "--eb-text-secondary",
-        "--eb-surface-hover"
-      ],
-      "a11y": [
-        "状态文本可读",
-        "图标不是唯一信息"
-      ],
-      "forbidden": [
-        "空态连续三张零值卡",
-        "空态写长段产品介绍",
-        "空态里出现两个以上下一步"
-      ]
-    },
-    {
-      "id": "avatar",
-      "name": "EbAvatar",
-      "category": "data",
-      "status": "stable",
-      "purpose": "表达用户或对象身份。",
-      "useWhen": [
-        "账户菜单",
-        "客户或负责人标识",
-        "页头的参与成员"
-      ],
-      "avoidWhen": [
-        "需要区分状态"
-      ],
-      "slots": [
-        {
-          "name": "default",
-          "purpose": "文字或图标"
-        }
-      ],
-      "events": [],
-      "states": [
-        "default",
-        "image",
-        "fallback"
-      ],
-      "tokens": [
-        "--eb-surface-hover",
-        "--eb-text-secondary"
-      ],
-      "a11y": [
-        "有可读名称",
-        "装饰性头像对辅助技术隐藏"
-      ],
-      "forbidden": [
-        "仅靠头像颜色区分用户",
-        "浅底上用白字压浅色头像"
+        "阶段数超过七个导致柱体不可读",
+        "用颜色区分而无可读状态"
       ]
     },
     {
@@ -1615,80 +3539,121 @@
       ]
     },
     {
-      "id": "message",
-      "name": "EbMessage",
-      "category": "feedback",
+      "id": "image",
+      "name": "EbImage",
+      "category": "data",
       "status": "stable",
-      "purpose": "对动作结果提供非阻塞反馈。",
+      "purpose": "图片容器：填充模式、加载占位、懒加载、加载失败占位与圆角，传入预览列表后点击可全屏预览。",
       "useWhen": [
-        "保存、审批、复制等动作完成"
+        "页面需要展示单张或一组图片",
+        "需要加载失败与占位处理"
       ],
       "avoidWhen": [
-        "需要用户立即决策",
-        "错误需要就地修正"
+        "需要直接操作缩放旋转，改用 EbImageViewer",
+        "图片是纯装饰装饰且无信息，用背景或图标即可"
+      ],
+      "slots": [
+        {
+          "name": "placeholder",
+          "purpose": "加载中的占位"
+        },
+        {
+          "name": "error",
+          "purpose": "加载失败的占位"
+        }
+      ],
+      "events": [
+        {
+          "name": "load",
+          "payload": "void"
+        },
+        {
+          "name": "error",
+          "payload": "Error"
+        }
+      ],
+      "states": [
+        "loading",
+        "loaded",
+        "error"
+      ],
+      "tokens": [
+        "--eb-surface-subtle",
+        "--eb-radius-control"
+      ],
+      "a11y": [
+        "提供 alt 描述图片内容",
+        "装饰性图片的 alt 留空"
+      ],
+      "forbidden": [
+        "拉伸变形代替裁切",
+        "省略加载失败态"
+      ]
+    },
+    {
+      "id": "json-viewer",
+      "name": "EbJsonViewer",
+      "category": "data",
+      "status": "stable",
+      "purpose": "JSON 结构化展示：语法着色、层级折叠与一键复制，适合接口调试面板与配置回显。",
+      "useWhen": [
+        "需要查看原始 JSON 结构",
+        "配置或响应体需要逐层展开"
+      ],
+      "avoidWhen": [
+        "面向业务用户的字段展示，改用 EbDescriptions",
+        "结构化键值需要可编辑，改用 EbForm"
       ],
       "slots": [],
       "events": [],
       "states": [
-        "success",
-        "info",
-        "warning",
-        "error"
+        "default",
+        "collapsed",
+        "expanded"
       ],
       "tokens": [
-        "--eb-success",
-        "--eb-warning",
-        "--eb-danger"
+        "--eb-surface-subtle",
+        "--eb-text"
       ],
       "a11y": [
-        "结果消息可被辅助技术播报",
-        "不只靠颜色表达结果"
+        "折叠状态可被朗读",
+        "复制操作有成功反馈"
       ],
       "forbidden": [
-        "用 Toast 替代字段错误",
-        "连续堆叠多条相同消息"
+        "把 JSON 当作正式的数据展示形态交给业务用户",
+        "默认展开全部层级"
       ]
     },
     {
-      "id": "tag",
-      "name": "EbTag",
+      "id": "qrcode",
+      "name": "EbQrcode",
       "category": "data",
       "status": "stable",
-      "purpose": "标记分类、状态或轻量元信息。",
+      "purpose": "纯前端生成的二维码：字节模式编码与自动版本选择，可指定尺寸与纠错级别。",
       "useWhen": [
-        "表格单元格与详情里的状态",
-        "状态或分类需要快速扫读"
+        "需要展示可扫描的链接或凭证",
+        "移动端与桌面端之间传递内容"
       ],
       "avoidWhen": [
-        "看板卡片的优先级，改用图标加彩色字",
-        "标签数量超过行信息本身"
+        "内容超长导致二维码过密不可扫",
+        "需要可点击跳转，直接用链接"
       ],
-      "slots": [
-        {
-          "name": "default",
-          "purpose": "标签文本"
-        }
-      ],
+      "slots": [],
       "events": [],
       "states": [
         "default",
-        "success",
-        "warning",
-        "danger",
-        "info"
+        "loading"
       ],
       "tokens": [
-        "--eb-success-soft",
-        "--eb-warning-soft",
-        "--eb-danger-soft"
+        "--eb-text",
+        "--eb-surface"
       ],
       "a11y": [
-        "状态有文本",
-        "对比度达到 AA"
+        "二维码旁提供等价的文本或链接"
       ],
       "forbidden": [
-        "同屏滥用五种以上标签色",
-        "一张卡片里叠三个以上标签"
+        "把长文本直接编码进二维码",
+        "省略等价的文本替代"
       ]
     },
     {
@@ -1761,6 +3726,93 @@
       ]
     },
     {
+      "id": "stat-card",
+      "name": "EbStatCard",
+      "category": "data",
+      "status": "stable",
+      "purpose": "单指标数据卡：图标、标签、数值与涨跌趋势，数值按位翻动，适合看板顶部与列表页头部的关键指标。",
+      "useWhen": [
+        "单个关键指标的数值展示",
+        "需要同时表达涨跌方向"
+      ],
+      "avoidWhen": [
+        "一排指标，改用 EbStatRow 批量编排",
+        "指标还需要趋势曲线，改用 EbWidget 图表挂件",
+        "指标只是表格里的一列，不必单独成卡"
+      ],
+      "slots": [
+        {
+          "name": "icon",
+          "purpose": "指标图标"
+        },
+        {
+          "name": "label",
+          "purpose": "指标名称"
+        },
+        {
+          "name": "value",
+          "purpose": "指标数值"
+        },
+        {
+          "name": "trend",
+          "purpose": "涨跌信息"
+        }
+      ],
+      "events": [],
+      "states": [
+        "default",
+        "up",
+        "down",
+        "flat"
+      ],
+      "tokens": [
+        "--eb-surface",
+        "--eb-text",
+        "--eb-text-secondary",
+        "--eb-success",
+        "--eb-danger"
+      ],
+      "a11y": [
+        "涨跌同时用箭头或文字表达，不只靠红绿",
+        "数值变化有可读文本"
+      ],
+      "forbidden": [
+        "一屏铺开八个以上同级指标卡",
+        "在一个指标卡里塞两个不相关数值"
+      ]
+    },
+    {
+      "id": "stat-row",
+      "name": "EbStatRow",
+      "category": "data",
+      "status": "stable",
+      "purpose": "EbStatCard 的批量编排：items 配置式一次渲染一排指标卡，cols 控制栅格列数。",
+      "useWhen": [
+        "一排指标需要统一间距与列数",
+        "指标项由数据驱动而非手写"
+      ],
+      "avoidWhen": [
+        "只有一两个指标，直接用 EbStatCard",
+        "指标需要各自不同结构，逐个写 EbStatCard"
+      ],
+      "slots": [],
+      "events": [],
+      "states": [
+        "default"
+      ],
+      "tokens": [
+        "--eb-surface",
+        "--eb-space-4"
+      ],
+      "a11y": [
+        "每个指标卡仍是独立的可读单元"
+      ],
+      "forbidden": [
+        "一排放超过五个指标",
+        "在 items 里混入非指标型内容"
+      ]
+    },
+    {
       "id": "statistic",
       "name": "EbStatistic",
       "category": "data",
@@ -1794,6 +3846,2999 @@
       ]
     },
     {
+      "id": "status-tag",
+      "name": "EbStatusTag",
+      "category": "data",
+      "status": "stable",
+      "purpose": "语义枚举到预设色的状态标签：statuses 声明值到文本与颜色的映射，未命中自动回退兜底色，基于 EbTag 渲染。",
+      "useWhen": [
+        "状态值来自枚举，需要统一配色",
+        "同一状态在多处出现，需要一致表达"
+      ],
+      "avoidWhen": [
+        "状态只有两三种且不重复，直接用 EbTag",
+        "需要展示数值而非状态，改用 EbBadge"
+      ],
+      "slots": [],
+      "events": [],
+      "states": [
+        "default",
+        "custom"
+      ],
+      "tokens": [
+        "--eb-success-soft",
+        "--eb-warning-soft",
+        "--eb-danger-soft",
+        "--eb-text-secondary"
+      ],
+      "a11y": [
+        "状态以文本表达，颜色只作辅助"
+      ],
+      "forbidden": [
+        "把 statuses 当主题色板使用",
+        "未命中值静默显示为空"
+      ]
+    },
+    {
+      "id": "table",
+      "name": "EbTable",
+      "category": "data",
+      "status": "stable",
+      "purpose": "表格基座：列由 eb-table-column 声明并注册到父表格，内置客户端排序、列筛选、多选、展开行与固定列。",
+      "useWhen": [
+        "需要列级控制与自定义单元格",
+        "数据在客户端已就绪",
+        "需要固定列或展开行"
+      ],
+      "avoidWhen": [
+        "常规业务列表页，改用 EbDataTable（已封装分页与选择）",
+        "整页 CRUD 需要查询区与工具栏，改用 EbTablePage",
+        "每行信息差异极大，改用 EbBoard 或卡片列表",
+        "移动端主任务，改用列表或 EbCellStack"
+      ],
+      "slots": [
+        {
+          "name": "default",
+          "purpose": "列声明，逐个放 eb-table-column"
+        },
+        {
+          "name": "empty",
+          "purpose": "无数据占位"
+        }
+      ],
+      "events": [
+        {
+          "name": "row-click",
+          "payload": "row"
+        },
+        {
+          "name": "selection-change",
+          "payload": "rows"
+        },
+        {
+          "name": "sort-change",
+          "payload": "{ prop, order }"
+        }
+      ],
+      "states": [
+        "default",
+        "stripe",
+        "border",
+        "fixed-header"
+      ],
+      "tokens": [
+        "--eb-row-h",
+        "--eb-cell-pad-x",
+        "--eb-cell-pad-y",
+        "--eb-border",
+        "--eb-surface-subtle"
+      ],
+      "a11y": [
+        "表头与数据单元格语义关联",
+        "排序状态可被朗读",
+        "固定列不遮挡可聚焦元素"
+      ],
+      "forbidden": [
+        "用原生 table 重写",
+        "在一个表格里同时开排序、筛选与展开三套交互图标挤满表头"
+      ]
+    },
+    {
+      "id": "table-column",
+      "name": "EbTableColumn",
+      "category": "data",
+      "status": "stable",
+      "purpose": "表格的列声明：结构性子件，自身不渲染 DOM，只把列配置注册给父级 EbTable。",
+      "useWhen": [
+        "在 EbTable 内声明一列"
+      ],
+      "avoidWhen": [
+        "脱离 EbTable 单独使用",
+        "需要完全自定义表格行布局，改用插槽或 EbBoard"
+      ],
+      "slots": [
+        {
+          "name": "default",
+          "purpose": "自定义该列的单元格渲染"
+        }
+      ],
+      "events": [],
+      "states": [
+        "default"
+      ],
+      "tokens": [],
+      "a11y": [
+        "自定义单元格内容保持可聚焦与可朗读"
+      ],
+      "forbidden": [
+        "在列组件的式样里写死宽度以外的布局",
+        "用列插槽渲染整行而非单格"
+      ]
+    },
+    {
+      "id": "tag",
+      "name": "EbTag",
+      "category": "data",
+      "status": "stable",
+      "purpose": "标记分类、状态或轻量元信息。",
+      "useWhen": [
+        "表格单元格与详情里的状态",
+        "状态或分类需要快速扫读"
+      ],
+      "avoidWhen": [
+        "看板卡片的优先级，改用图标加彩色字",
+        "标签数量超过行信息本身"
+      ],
+      "slots": [
+        {
+          "name": "default",
+          "purpose": "标签文本"
+        }
+      ],
+      "events": [],
+      "states": [
+        "default",
+        "success",
+        "warning",
+        "danger",
+        "info"
+      ],
+      "tokens": [
+        "--eb-success-soft",
+        "--eb-warning-soft",
+        "--eb-danger-soft"
+      ],
+      "a11y": [
+        "状态有文本",
+        "对比度达到 AA"
+      ],
+      "forbidden": [
+        "同屏滥用五种以上标签色",
+        "一张卡片里叠三个以上标签"
+      ]
+    },
+    {
+      "id": "timeline",
+      "name": "EbTimeline",
+      "category": "data",
+      "status": "stable",
+      "purpose": "垂直时间轴，按时间顺序展示一系列节点，支持左右交替、时间戳定位、语义色圆点与自定义节点。",
+      "useWhen": [
+        "按时间顺序展示过程节点",
+        "需要强调先后与当前节点",
+        "节点数量在十余条以内"
+      ],
+      "avoidWhen": [
+        "节点带操作者、字段级变更对比，改用 EbAuditTimeline",
+        "节点超过几十条，改用 EbDataTable 加时间列",
+        "只是并列的步骤而非历史，改用 EbSteps"
+      ],
+      "slots": [
+        {
+          "name": "default",
+          "purpose": "时间轴节点，逐个放 EbTimelineItem"
+        }
+      ],
+      "events": [],
+      "states": [
+        "default",
+        "pending"
+      ],
+      "tokens": [
+        "--eb-border",
+        "--eb-text-secondary"
+      ],
+      "a11y": [
+        "时间信息以文本呈现，不只靠轴线位置"
+      ],
+      "forbidden": [
+        "用时间轴承载可排序的任务列表",
+        "同屏混用两套轴线方向"
+      ]
+    },
+    {
+      "id": "timeline-item",
+      "name": "EbTimelineItem",
+      "category": "data",
+      "status": "stable",
+      "purpose": "时间轴的单个节点：声明时间戳、位置、颜色与自定义圆点。",
+      "useWhen": [
+        "在 EbTimeline 内声明一个节点"
+      ],
+      "avoidWhen": [
+        "脱离 EbTimeline 单独使用"
+      ],
+      "slots": [
+        {
+          "name": "label",
+          "purpose": "时间戳内容"
+        },
+        {
+          "name": "default",
+          "purpose": "节点正文"
+        },
+        {
+          "name": "dot",
+          "purpose": "自定义圆点"
+        }
+      ],
+      "events": [],
+      "states": [
+        "default",
+        "hollow",
+        "pending"
+      ],
+      "tokens": [
+        "--eb-border",
+        "--eb-primary"
+      ],
+      "a11y": [
+        "时间与内容在朗读顺序上相邻"
+      ],
+      "forbidden": [
+        "用自定义圆点承载状态文字"
+      ]
+    },
+    {
+      "id": "tracker",
+      "name": "EbTracker",
+      "category": "data",
+      "status": "stable",
+      "purpose": "状态页的 uptime 形态：一段一格，颜色表示该周期正常、降级、故障或维护，自旧到新排布。",
+      "useWhen": [
+        "服务在线历史的一览",
+        "任务批次成败的逐格呈现"
+      ],
+      "avoidWhen": [
+        "需要精确到时间点的趋势，改用 EbChart",
+        "需要逐条记录详情，改用 EbDataTable"
+      ],
+      "slots": [],
+      "events": [],
+      "states": [
+        "up",
+        "degraded",
+        "down",
+        "maintenance",
+        "unknown"
+      ],
+      "tokens": [
+        "--eb-success",
+        "--eb-warning",
+        "--eb-danger",
+        "--eb-border"
+      ],
+      "a11y": [
+        "各段状态有可读标签与图例",
+        "颜色不是唯一区分手段"
+      ],
+      "forbidden": [
+        "每格数量过少导致误读趋势",
+        "缺少图例直接交给用户猜颜色"
+      ]
+    },
+    {
+      "id": "tree",
+      "name": "EbTree",
+      "category": "data",
+      "status": "stable",
+      "purpose": "层级数据的展示与交互：展开收起、勾选并可选父子联动、选中高亮、搜索过滤与懒加载。",
+      "useWhen": [
+        "层级数据需要常驻展示",
+        "需要勾选多个节点并控制父子联动",
+        "组织架构、目录、权限树"
+      ],
+      "avoidWhen": [
+        "层级选择放在下拉里以省空间，改用 EbTreeSelect",
+        "需要逐级确定路径，改用 EbCascader",
+        "数据是扁平的，改用 EbDataTable 或列表"
+      ],
+      "slots": [
+        {
+          "name": "default",
+          "purpose": "自定义节点渲染"
+        }
+      ],
+      "events": [
+        {
+          "name": "node-click",
+          "payload": "node"
+        },
+        {
+          "name": "check-change",
+          "payload": "{ node, checked }"
+        },
+        {
+          "name": "current-change",
+          "payload": "node"
+        }
+      ],
+      "states": [
+        "default",
+        "checked",
+        "expanded",
+        "loading",
+        "empty"
+      ],
+      "tokens": [
+        "--eb-border",
+        "--eb-surface-active",
+        "--eb-primary"
+      ],
+      "a11y": [
+        "节点树有 tree 语义与层级",
+        "方向键可展开与移动",
+        "勾选状态可被朗读"
+      ],
+      "forbidden": [
+        "层级超过五级仍不做搜索",
+        "父子联动与独立勾选两种语义混在同一棵树"
+      ]
+    },
+    {
+      "id": "virtual-list",
+      "name": "EbVirtualList",
+      "category": "data",
+      "status": "stable",
+      "purpose": "只渲染可视窗口的长列表基元，支撑万级数据浏览，也被 EbSelect 的虚拟化复用。",
+      "useWhen": [
+        "列表条目数达上千",
+        "滚动需要保持流畅"
+      ],
+      "avoidWhen": [
+        "条目数在百条以内，直接用普通列表",
+        "需要表格列对齐，改用 EbTable 的固定高度滚动",
+        "行高不可预估且差异极大，虚拟化会错位"
+      ],
+      "slots": [
+        {
+          "name": "default",
+          "purpose": "单行渲染，作用域内可取到当前 item"
+        }
+      ],
+      "events": [
+        {
+          "name": "scroll",
+          "payload": "Event"
+        },
+        {
+          "name": "scroll-bottom",
+          "payload": "void"
+        }
+      ],
+      "states": [
+        "default",
+        "scrolling"
+      ],
+      "tokens": [
+        "--eb-surface"
+      ],
+      "a11y": [
+        "列表总条数可被获知",
+        "滚动位置变化不丢失焦点"
+      ],
+      "forbidden": [
+        "用虚拟列表承载行高不定的富内容",
+        "不提供总数或已加载范围"
+      ]
+    },
+    {
+      "id": "button",
+      "name": "EbButton",
+      "category": "action",
+      "status": "stable",
+      "purpose": "触发单一动作，表达操作层级。",
+      "useWhen": [
+        "提交、确认、取消或打开下一层"
+      ],
+      "avoidWhen": [
+        "导航优先使用链接",
+        "多个同权重动作并列"
+      ],
+      "slots": [
+        {
+          "name": "default",
+          "purpose": "按钮文案"
+        }
+      ],
+      "events": [
+        {
+          "name": "click",
+          "payload": "MouseEvent"
+        }
+      ],
+      "states": [
+        "default",
+        "hover",
+        "active",
+        "focus",
+        "loading",
+        "disabled"
+      ],
+      "tokens": [
+        "--eb-control-h",
+        "--eb-radius-control",
+        "--eb-action",
+        "--eb-primary"
+      ],
+      "a11y": [
+        "键盘可触发",
+        "loading 时阻止重复提交",
+        "图标按钮必须有可访问名称"
+      ],
+      "forbidden": [
+        "一屏多个强调主操作",
+        "按钮文案使用“点击这里”",
+        "用禁用代替解释"
+      ]
+    },
+    {
+      "id": "button-group",
+      "name": "EbButtonGroup",
+      "category": "action",
+      "status": "stable",
+      "purpose": "按钮组容器：把相邻按钮收成一体，消除组内重复描边与间距。",
+      "useWhen": [
+        "几个按钮语义上属于同一组操作",
+        "需要把主次操作并排呈现"
+      ],
+      "avoidWhen": [
+        "按钮是互斥选项的切换，改用 EbSegmented",
+        "按钮超过三个且含次要操作，收进 EbDropdown"
+      ],
+      "slots": [
+        {
+          "name": "default",
+          "purpose": "组内按钮"
+        }
+      ],
+      "events": [],
+      "states": [
+        "default"
+      ],
+      "tokens": [
+        "--eb-border",
+        "--eb-radius-control"
+      ],
+      "a11y": [
+        "组带 grouping 语义与可访问名称"
+      ],
+      "forbidden": [
+        "组内出现两个强调主操作",
+        "把无关操作凑成一组"
+      ]
+    },
+    {
+      "id": "float-button",
+      "name": "EbFloatButton",
+      "category": "action",
+      "status": "stable",
+      "purpose": "固定悬浮操作按钮：可展开子项、带徽标与提示，支持固定在视口或容器内。",
+      "useWhen": [
+        "页面需要一个始终可达的主动作",
+        "移动端需要拇指可达的主操作"
+      ],
+      "avoidWhen": [
+        "主操作已固定在顶栏，不要重复",
+        "同屏还有其他悬浮层，会互相遮挡",
+        "桌面端页面本身有充足操作位置"
+      ],
+      "slots": [
+        {
+          "name": "default",
+          "purpose": "展开后的子项"
+        }
+      ],
+      "events": [
+        {
+          "name": "click",
+          "payload": "void"
+        }
+      ],
+      "states": [
+        "collapsed",
+        "expanded"
+      ],
+      "tokens": [
+        "--eb-primary",
+        "--eb-shadow-overlay",
+        "--eb-radius-panel"
+      ],
+      "a11y": [
+        "按钮有可访问名称",
+        "展开后子项可键盘到达",
+        "Esc 收起"
+      ],
+      "forbidden": [
+        "与返回顶部按钮占用同一角落",
+        "悬浮按钮遮挡表格操作列"
+      ]
+    },
+    {
+      "id": "float-button-group",
+      "name": "EbFloatButtonGroup",
+      "category": "action",
+      "status": "stable",
+      "purpose": "悬浮按钮组：一个触发器展开一组子按钮，可配置展开方向与位置。",
+      "useWhen": [
+        "需要把多个悬浮动作收在一个入口下",
+        "移动端有多个可选的次要操作"
+      ],
+      "avoidWhen": [
+        "只需一个动作，改用 EbFloatButton",
+        "动作超过五个，改用 EbActionSheet"
+      ],
+      "slots": [
+        {
+          "name": "default",
+          "purpose": "展开后的子按钮"
+        },
+        {
+          "name": "trigger",
+          "purpose": "自定义触发器"
+        }
+      ],
+      "events": [],
+      "states": [
+        "collapsed",
+        "expanded"
+      ],
+      "tokens": [
+        "--eb-primary",
+        "--eb-shadow-overlay"
+      ],
+      "a11y": [
+        "触发器说明展开的内容",
+        "展开状态可被朗读",
+        "子项可键盘到达"
+      ],
+      "forbidden": [
+        "子项超过五个",
+        "展开后遮挡主内容的关键区域"
+      ]
+    },
+    {
+      "id": "link",
+      "name": "EbLink",
+      "category": "action",
+      "status": "stable",
+      "purpose": "文字链接：underlined 与语义色控制呈现，disabled 控制可用性，可承载跳转或点击。",
+      "useWhen": [
+        "行内需要跳转入口",
+        "次级操作需要以文字形式出现"
+      ],
+      "avoidWhen": [
+        "页面主操作，改用 EbButton",
+        "同屏出现大量链接导致层级混乱"
+      ],
+      "slots": [
+        {
+          "name": "default",
+          "purpose": "链接文本"
+        }
+      ],
+      "events": [
+        {
+          "name": "click",
+          "payload": "MouseEvent"
+        }
+      ],
+      "states": [
+        "default",
+        "hover",
+        "visited",
+        "disabled"
+      ],
+      "tokens": [
+        "--eb-primary",
+        "--eb-text-secondary"
+      ],
+      "a11y": [
+        "链接文本独立可读，不使用点击这里",
+        "禁用时保留可识别状态"
+      ],
+      "forbidden": [
+        "用链接样式承载按钮行为却不提供键盘语义",
+        "把链接当主操作"
+      ]
+    },
+    {
+      "id": "auto-complete",
+      "name": "EbAutoComplete",
+      "category": "form",
+      "status": "stable",
+      "purpose": "输入联想：静态候选按前缀过滤，或经异步取数并内置防抖与过期响应丢弃，支持键盘选择。",
+      "useWhen": [
+        "选项数量大且用户知道自己要找什么",
+        "候选需要远程搜索"
+      ],
+      "avoidWhen": [
+        "选项固定且数量少，改用 EbSelect",
+        "用户不需要输入而只需浏览候选，改用 EbSelect 或列表",
+        "需要多选并回显标签，改用 EbSelect 的 multiple"
+      ],
+      "slots": [
+        {
+          "name": "option",
+          "purpose": "自定义候选项渲染"
+        }
+      ],
+      "events": [
+        {
+          "name": "update:modelValue",
+          "payload": "string"
+        },
+        {
+          "name": "select",
+          "payload": "item"
+        },
+        {
+          "name": "suggest",
+          "payload": "{ value, callback }"
+        }
+      ],
+      "states": [
+        "default",
+        "open",
+        "loading",
+        "disabled"
+      ],
+      "tokens": [
+        "--eb-control-h",
+        "--eb-border",
+        "--eb-surface"
+      ],
+      "a11y": [
+        "候选列表带 listbox 语义",
+        "上下键移动、回车选中、Esc 关闭"
+      ],
+      "forbidden": [
+        "异步联想不给加载反馈",
+        "允许自由输入但校验时静默丢弃"
+      ]
+    },
+    {
+      "id": "cascader",
+      "name": "EbCascader",
+      "category": "form",
+      "status": "stable",
+      "purpose": "多级层级数据的逐级选择器：按列展开选择，支持搜索、清空、多选标签与自定义字段映射。",
+      "useWhen": [
+        "选项本身是多层级的，且必须逐级确定",
+        "需要同时看到每一级的当前选择"
+      ],
+      "avoidWhen": [
+        "层级很深但不要求逐级展示，改用 EbTreeSelect",
+        "只有两级且选项少，改用两个联动的 EbSelect",
+        "选项是扁平列表，改用 EbSelect",
+        "需要在面板里勾选父子联动，改用 EbTree"
+      ],
+      "slots": [],
+      "events": [
+        {
+          "name": "update:modelValue",
+          "payload": "string[] | string[][]"
+        },
+        {
+          "name": "change",
+          "payload": "value"
+        },
+        {
+          "name": "expand-change",
+          "payload": "string[]"
+        }
+      ],
+      "states": [
+        "default",
+        "open",
+        "multiple",
+        "disabled",
+        "clearable"
+      ],
+      "tokens": [
+        "--eb-control-h",
+        "--eb-border",
+        "--eb-surface",
+        "--eb-primary"
+      ],
+      "a11y": [
+        "面板内可用方向键逐级移动",
+        "每一级的当前路径可被朗读"
+      ],
+      "forbidden": [
+        "层级超过四级仍用级联而不给搜索",
+        "用级联承载扁平枚举"
+      ]
+    },
+    {
+      "id": "cascader-panel",
+      "name": "EbCascaderPanel",
+      "category": "form",
+      "status": "stable",
+      "purpose": "EbCascader 的面板本体：不带输入框触发器，适合嵌在弹窗、表单空白区或自定义触发器里。",
+      "useWhen": [
+        "需要把级联面板直接摊在页面或弹窗里",
+        "触发器要自定义"
+      ],
+      "avoidWhen": [
+        "常规下拉选择，直接用 EbCascader",
+        "面板需要多选并跨级勾选，改用 EbTree"
+      ],
+      "slots": [],
+      "events": [
+        {
+          "name": "update:modelValue",
+          "payload": "string[]"
+        },
+        {
+          "name": "change",
+          "payload": "value"
+        }
+      ],
+      "states": [
+        "default",
+        "multiple"
+      ],
+      "tokens": [
+        "--eb-surface",
+        "--eb-border"
+      ],
+      "a11y": [
+        "面板聚焦后可用方向键逐级移动"
+      ],
+      "forbidden": [
+        "脱离触发器后不提供明确的确定入口"
+      ]
+    },
+    {
+      "id": "checkbox",
+      "name": "EbCheckbox",
+      "category": "form",
+      "status": "stable",
+      "purpose": "表达可多选的布尔项。",
+      "useWhen": [
+        "可独立或成组多选",
+        "挂件显隐、列设置等开关集合"
+      ],
+      "avoidWhen": [
+        "选项互斥",
+        "只有一个开关且即时生效"
+      ],
+      "slots": [
+        {
+          "name": "default",
+          "purpose": "选项文案"
+        }
+      ],
+      "events": [
+        {
+          "name": "update:modelValue",
+          "payload": "boolean | array"
+        },
+        {
+          "name": "change",
+          "payload": "boolean | array"
+        }
+      ],
+      "states": [
+        "default",
+        "focus",
+        "checked",
+        "disabled"
+      ],
+      "tokens": [
+        "--eb-primary",
+        "--eb-border-strong"
+      ],
+      "a11y": [
+        "点击文案可切换",
+        "不只靠颜色表达选中"
+      ],
+      "forbidden": [
+        "一行塞下超过六个选项而不分组",
+        "用勾选框表达立即生效的单一开关"
+      ]
+    },
+    {
+      "id": "checkbox-button",
+      "name": "EbCheckboxButton",
+      "category": "form",
+      "status": "stable",
+      "purpose": "按钮形态的复选项：与 EbCheckboxGroup 搭配，把多选呈现为分段按钮。",
+      "useWhen": [
+        "多选项很少且需要按钮形态",
+        "并排的多选切换"
+      ],
+      "avoidWhen": [
+        "选项需要逐行说明，改用 EbCheckbox",
+        "选项超过五个，改用 EbSelect 的 multiple"
+      ],
+      "slots": [
+        {
+          "name": "default",
+          "purpose": "选项文案"
+        }
+      ],
+      "events": [
+        {
+          "name": "update:modelValue",
+          "payload": "boolean"
+        },
+        {
+          "name": "change",
+          "payload": "boolean"
+        }
+      ],
+      "states": [
+        "default",
+        "checked",
+        "disabled"
+      ],
+      "tokens": [
+        "--eb-primary",
+        "--eb-border",
+        "--eb-control-h"
+      ],
+      "a11y": [
+        "作为 checkboxgroup 的一项，有可访问名称与勾选状态"
+      ],
+      "forbidden": [
+        "把复选按钮当操作按钮",
+        "与单选按钮在同一组里混用"
+      ]
+    },
+    {
+      "id": "checkbox-group",
+      "name": "EbCheckboxGroup",
+      "category": "form",
+      "status": "stable",
+      "purpose": "把一组勾选框收成一个值，统一读写与校验。",
+      "useWhen": [
+        "多选集合超过两项",
+        "挂件显隐、权限勾选"
+      ],
+      "avoidWhen": [
+        "选项互斥",
+        "选项之间有层级依赖"
+      ],
+      "slots": [
+        {
+          "name": "default",
+          "purpose": "一组勾选框"
+        }
+      ],
+      "events": [
+        {
+          "name": "update:modelValue",
+          "payload": "array"
+        },
+        {
+          "name": "change",
+          "payload": "array"
+        }
+      ],
+      "states": [
+        "default",
+        "disabled"
+      ],
+      "tokens": [
+        "--eb-primary"
+      ],
+      "a11y": [
+        "组有可访问名称",
+        "禁用态可感知"
+      ],
+      "forbidden": [
+        "组内混放非勾选框内容",
+        "全选与反选没有文字入口"
+      ]
+    },
+    {
+      "id": "color-picker",
+      "name": "EbColorPicker",
+      "category": "form",
+      "status": "stable",
+      "purpose": "取色器：饱和度与色相面板加预设色板，支持透明度通道与多种色彩格式。",
+      "useWhen": [
+        "需要精确指定一个颜色",
+        "主题定制或标签配色"
+      ],
+      "avoidWhen": [
+        "只允许从品牌色里选，改用预设色块加 EbRadioGroup",
+        "颜色是系统语义而非用户可调，不要开放取色"
+      ],
+      "slots": [],
+      "events": [
+        {
+          "name": "update:modelValue",
+          "payload": "string"
+        },
+        {
+          "name": "change",
+          "payload": "string"
+        }
+      ],
+      "states": [
+        "default",
+        "open",
+        "disabled"
+      ],
+      "tokens": [
+        "--eb-border",
+        "--eb-surface",
+        "--eb-control-h"
+      ],
+      "a11y": [
+        "可用键盘在面板内移动",
+        "当前颜色值以文本可读可编辑"
+      ],
+      "forbidden": [
+        "让用户自由取色却在校验时限制到白名单",
+        "不提供十六进制文本入口"
+      ]
+    },
+    {
+      "id": "color-picker-panel",
+      "name": "EbColorPickerPanel",
+      "category": "form",
+      "status": "stable",
+      "purpose": "EbColorPicker 的面板本体：不带触发器，用于把取色面板直接摊在页面或弹层里。",
+      "useWhen": [
+        "需要常驻展示取色面板",
+        "触发器样式需要完全自定义"
+      ],
+      "avoidWhen": [
+        "常规下拉取色，直接用 EbColorPicker"
+      ],
+      "slots": [],
+      "events": [
+        {
+          "name": "update:modelValue",
+          "payload": "string"
+        },
+        {
+          "name": "change",
+          "payload": "string"
+        }
+      ],
+      "states": [
+        "default"
+      ],
+      "tokens": [
+        "--eb-border",
+        "--eb-surface"
+      ],
+      "a11y": [
+        "面板聚焦后可用键盘移动"
+      ],
+      "forbidden": [
+        "摊开面板却不给当前值文本"
+      ]
+    },
+    {
+      "id": "date-picker",
+      "name": "EbDatePicker",
+      "category": "form",
+      "status": "stable",
+      "purpose": "日期选择器：按日、周、月、年或区间选择日期，面板基于日历本体，支持格式化与可清空。",
+      "useWhen": [
+        "需要选择具体某一天或日期区间",
+        "日期需要按固定格式回填"
+      ],
+      "avoidWhen": [
+        "只需要选择固定间隔的时间点，改用 EbTimeSelect",
+        "需要选择时刻而非日期，改用 EbTimePicker",
+        "需要在日历上展示事件标记，改用 EbCalendar"
+      ],
+      "slots": [],
+      "events": [
+        {
+          "name": "update:modelValue",
+          "payload": "string | string[]"
+        },
+        {
+          "name": "change",
+          "payload": "string | string[]"
+        },
+        {
+          "name": "visible-change",
+          "payload": "boolean"
+        }
+      ],
+      "states": [
+        "default",
+        "open",
+        "range",
+        "disabled",
+        "clearable"
+      ],
+      "tokens": [
+        "--eb-control-h",
+        "--eb-border",
+        "--eb-primary",
+        "--eb-surface"
+      ],
+      "a11y": [
+        "输入框可直接键入日期",
+        "面板可用键盘逐日移动",
+        "Esc 关闭并还原焦点"
+      ],
+      "forbidden": [
+        "用纯文本输入替代日期选择而不做格式校验",
+        "区间选择两个独立输入框且不联动"
+      ]
+    },
+    {
+      "id": "form",
+      "name": "EbForm",
+      "category": "form",
+      "status": "stable",
+      "purpose": "表单容器：以 model 与 rules 驱动整组校验，统一标签位置、宽度、尺寸与禁用状态。",
+      "useWhen": [
+        "多个字段需要在提交前统一校验",
+        "字段标签需要统一对齐与宽度",
+        "需要整体禁用或整体控制尺寸"
+      ],
+      "avoidWhen": [
+        "只有一两个字段且无校验，直接用 EbInput 加 EbButton",
+        "查询与重置型筛选表单，改用 EbSearchFilter",
+        "字段超过八个且必须连续填写，改用 EbSteps 分步"
+      ],
+      "slots": [
+        {
+          "name": "default",
+          "purpose": "字段区，逐项放 EbFormItem"
+        }
+      ],
+      "events": [
+        {
+          "name": "finish",
+          "payload": "values"
+        },
+        {
+          "name": "finish-failed",
+          "payload": "errors"
+        },
+        {
+          "name": "values-change",
+          "payload": "{ prop, value, values }"
+        }
+      ],
+      "states": [
+        "default",
+        "inline",
+        "disabled",
+        "validating"
+      ],
+      "tokens": [
+        "--eb-space-4",
+        "--eb-control-h",
+        "--eb-danger"
+      ],
+      "a11y": [
+        "每个字段有可见标签并与输入框关联",
+        "错误提示与字段建立描述关系",
+        "提交失败时焦点移到第一个错误字段"
+      ],
+      "forbidden": [
+        "同屏出现两个以上并列表单",
+        "在标签位置与宽度上逐字段手写样式",
+        "把不可编辑信息塞进表单只为对齐"
+      ]
+    },
+    {
+      "id": "form-item",
+      "name": "EbFormItem",
+      "category": "form",
+      "status": "stable",
+      "purpose": "表单字段容器：承载标签、必填标记、校验状态与错误提示，通过 prop 绑定到 model 上的字段。",
+      "useWhen": [
+        "在 EbForm 内声明一个字段",
+        "字段需要标签与错误提示的位置约束"
+      ],
+      "avoidWhen": [
+        "脱离 EbForm 单独使用",
+        "自己手写标签加输入框加错误文案的三段结构"
+      ],
+      "slots": [
+        {
+          "name": "label",
+          "purpose": "自定义标签内容"
+        },
+        {
+          "name": "default",
+          "purpose": "字段输入控件"
+        }
+      ],
+      "events": [],
+      "states": [
+        "default",
+        "error",
+        "validating",
+        "disabled",
+        "required"
+      ],
+      "tokens": [
+        "--eb-danger",
+        "--eb-text-secondary",
+        "--eb-space-2"
+      ],
+      "a11y": [
+        "标签与输入框建立 for 关联",
+        "错误文案以 aria-describedby 关联到输入框"
+      ],
+      "forbidden": [
+        "用占位符替代标签",
+        "错误提示只靠边框变色而不给文案"
+      ]
+    },
+    {
+      "id": "import-export-panel",
+      "name": "EbImportExportPanel",
+      "category": "form",
+      "status": "stable",
+      "purpose": "批量导入与数据导出的双分区面板：组件本身不做网络请求，选择文件与点击导出都交由消费方处理。",
+      "useWhen": [
+        "需要同时提供导入与导出两个入口",
+        "需要下载模板再上传的标准导入流程"
+      ],
+      "avoidWhen": [
+        "只需要上传文件，改用 EbUpload",
+        "只需要下载文件，用一个按钮加链接即可"
+      ],
+      "slots": [
+        {
+          "name": "export-extra",
+          "purpose": "导出区的附加说明或选项"
+        }
+      ],
+      "events": [
+        {
+          "name": "import-file",
+          "payload": "File"
+        },
+        {
+          "name": "export",
+          "payload": "{ format }"
+        },
+        {
+          "name": "download-template",
+          "payload": "void"
+        }
+      ],
+      "states": [
+        "default",
+        "loading"
+      ],
+      "tokens": [
+        "--eb-border",
+        "--eb-surface-subtle",
+        "--eb-primary"
+      ],
+      "a11y": [
+        "导入与导出两个分区各有标题",
+        "文件类型与大小限制写在触发区附近"
+      ],
+      "forbidden": [
+        "不说明导入模板的字段要求",
+        "导入失败不给逐行错误反馈"
+      ]
+    },
+    {
+      "id": "input",
+      "name": "EbInput",
+      "category": "form",
+      "status": "stable",
+      "purpose": "录入单行文本或数值。",
+      "useWhen": [
+        "字段值短且可直接输入"
+      ],
+      "avoidWhen": [
+        "选项固定且超过 5 个",
+        "需要多行说明"
+      ],
+      "slots": [],
+      "events": [
+        {
+          "name": "update:modelValue",
+          "payload": "string | number"
+        }
+      ],
+      "states": [
+        "default",
+        "focus",
+        "error",
+        "disabled",
+        "readonly"
+      ],
+      "tokens": [
+        "--eb-control-h",
+        "--eb-border",
+        "--eb-focus-ring"
+      ],
+      "a11y": [
+        "有可见标签",
+        "错误信息与字段关联"
+      ],
+      "forbidden": [
+        "仅用 placeholder 代替标签",
+        "错误只显示在全局提示"
+      ]
+    },
+    {
+      "id": "input-number",
+      "name": "EbInputNumber",
+      "category": "form",
+      "status": "stable",
+      "purpose": "数值输入：带步进按钮与加减控制，支持精度、范围限制与严格步进。",
+      "useWhen": [
+        "输入的是数值且需要范围或精度约束",
+        "需要加减微调而非自由填写"
+      ],
+      "avoidWhen": [
+        "取值在有限几个档位之间，改用 EbRadioGroup 或 EbSegmented",
+        "需要拖动调整且范围较大，改用 EbSlider",
+        "输入的是金额等需要格式化的长数字，改用 EbInput 加格式化"
+      ],
+      "slots": [
+        {
+          "name": "addon-before",
+          "purpose": "前置单位或符号"
+        },
+        {
+          "name": "addon-after",
+          "purpose": "后置单位或符号"
+        }
+      ],
+      "events": [
+        {
+          "name": "update:modelValue",
+          "payload": "number | null"
+        },
+        {
+          "name": "change",
+          "payload": "{ value, oldValue }"
+        }
+      ],
+      "states": [
+        "default",
+        "focus",
+        "disabled",
+        "readonly",
+        "error"
+      ],
+      "tokens": [
+        "--eb-control-h",
+        "--eb-border",
+        "--eb-focus-ring"
+      ],
+      "a11y": [
+        "增减按钮有可访问名称",
+        "超出范围时给出文字提示"
+      ],
+      "forbidden": [
+        "让用户自由输入超出 min 与 max 的值再静默纠正",
+        "用数值输入承载枚举选择"
+      ]
+    },
+    {
+      "id": "mention",
+      "name": "EbMention",
+      "category": "form",
+      "status": "stable",
+      "purpose": "在文本域中输入前缀唤起候选面板，选中后插入提及标记，支持键盘导航。",
+      "useWhen": [
+        "评论或工单里需要 @ 某人",
+        "需要在正文中插入结构化引用"
+      ],
+      "avoidWhen": [
+        "选择对象与正文无关，改用 EbSelect 单独成字段",
+        "只需要展示已提及的人，改用 EbTag 列表"
+      ],
+      "slots": [],
+      "events": [
+        {
+          "name": "update:modelValue",
+          "payload": "string"
+        },
+        {
+          "name": "search",
+          "payload": "{ prefix, query }"
+        },
+        {
+          "name": "select",
+          "payload": "item"
+        }
+      ],
+      "states": [
+        "default",
+        "open",
+        "disabled"
+      ],
+      "tokens": [
+        "--eb-border",
+        "--eb-surface",
+        "--eb-primary"
+      ],
+      "a11y": [
+        "候选面板带 listbox 语义",
+        "上下键移动、回车插入、Esc 关闭"
+      ],
+      "forbidden": [
+        "候选里不显示可区分的身份信息（同名时）",
+        "不提示可 @ 的范围"
+      ]
+    },
+    {
+      "id": "option",
+      "name": "EbOption",
+      "category": "form",
+      "status": "stable",
+      "purpose": "下拉选项：在 EbSelect 内声明一个可选值，携带标签与禁用状态。",
+      "useWhen": [
+        "在 EbSelect 内声明一个选项"
+      ],
+      "avoidWhen": [
+        "选项由接口返回且数量不定，改用 EbSelect 的 options 配置",
+        "选项需要分组，改用 EbOptionGroup"
+      ],
+      "slots": [
+        {
+          "name": "default",
+          "purpose": "选项显示内容"
+        }
+      ],
+      "events": [],
+      "states": [
+        "default",
+        "selected",
+        "disabled"
+      ],
+      "tokens": [],
+      "a11y": [
+        "作为 listbox 的 option 提供可访问名称与选中状态"
+      ],
+      "forbidden": [
+        "在同一 Select 里混用 option 子件与 options 配置",
+        "用空 label 的选项"
+      ]
+    },
+    {
+      "id": "option-group",
+      "name": "EbOptionGroup",
+      "category": "form",
+      "status": "stable",
+      "purpose": "下拉选项分组：在 EbSelect 内为一组 eb-option 提供分组标题。",
+      "useWhen": [
+        "选项需要按类别分组以加快定位"
+      ],
+      "avoidWhen": [
+        "选项本身有层级从属关系，改用 EbCascader 或 EbTreeSelect"
+      ],
+      "slots": [
+        {
+          "name": "default",
+          "purpose": "组内的 eb-option"
+        }
+      ],
+      "events": [],
+      "states": [
+        "default",
+        "disabled"
+      ],
+      "tokens": [],
+      "a11y": [
+        "分组标题与组内选项建立语义关联"
+      ],
+      "forbidden": [
+        "分组标题与选项文案重复",
+        "分组层数超过一层"
+      ]
+    },
+    {
+      "id": "otp-input",
+      "name": "EbOtpInput",
+      "category": "form",
+      "status": "stable",
+      "purpose": "方框式验证码输入：逐位自动前进与回退，粘贴整段验证码自动分配，支持掩码与数字键盘唤起。",
+      "useWhen": [
+        "短信或邮件的六位验证码输入",
+        "需要逐位明确的短码输入"
+      ],
+      "avoidWhen": [
+        "输入的是密码，改用 EbInput 的 password 形态",
+        "位数可变或较长，改用 EbInput"
+      ],
+      "slots": [],
+      "events": [
+        {
+          "name": "update:modelValue",
+          "payload": "string"
+        },
+        {
+          "name": "change",
+          "payload": "string"
+        },
+        {
+          "name": "complete",
+          "payload": "string"
+        }
+      ],
+      "states": [
+        "default",
+        "focus",
+        "error",
+        "disabled"
+      ],
+      "tokens": [
+        "--eb-control-h",
+        "--eb-border",
+        "--eb-danger"
+      ],
+      "a11y": [
+        "整体有可访问名称",
+        "逐位输入时朗读当前位序",
+        "粘贴可用"
+      ],
+      "forbidden": [
+        "位数与真实验证码不一致",
+        "输入完成后不自动聚焦到提交"
+      ]
+    },
+    {
+      "id": "radio",
+      "name": "EbRadio",
+      "category": "form",
+      "status": "stable",
+      "purpose": "在一组互斥选项里选一个。",
+      "useWhen": [
+        "选项二到五个且互斥",
+        "筛选气泡里的优先级、范围"
+      ],
+      "avoidWhen": [
+        "选项超过七个",
+        "需要多选"
+      ],
+      "slots": [
+        {
+          "name": "default",
+          "purpose": "选项文案"
+        }
+      ],
+      "events": [
+        {
+          "name": "update:modelValue",
+          "payload": "string | number | boolean"
+        },
+        {
+          "name": "change",
+          "payload": "string | number | boolean"
+        }
+      ],
+      "states": [
+        "default",
+        "focus",
+        "checked",
+        "disabled"
+      ],
+      "tokens": [
+        "--eb-primary",
+        "--eb-border-strong"
+      ],
+      "a11y": [
+        "点击文案可切换",
+        "选中不只靠颜色"
+      ],
+      "forbidden": [
+        "用单选表达可多选的需求",
+        "没有“全部”这类默认项"
+      ]
+    },
+    {
+      "id": "radio-button",
+      "name": "EbRadioButton",
+      "category": "form",
+      "status": "stable",
+      "purpose": "按钮形态的单选项：与 EbRadioGroup 搭配，把单选呈现为分段按钮。",
+      "useWhen": [
+        "单选项很少且需要按钮形态表达",
+        "并排的互斥切换"
+      ],
+      "avoidWhen": [
+        "选项没有固定宽度且需要紧凑排列，改用 EbSegmented",
+        "选项超过五个，改用 EbSelect",
+        "需要多选，改用 EbCheckboxButton"
+      ],
+      "slots": [
+        {
+          "name": "default",
+          "purpose": "选项文案"
+        }
+      ],
+      "events": [
+        {
+          "name": "update:modelValue",
+          "payload": "string | number | boolean"
+        },
+        {
+          "name": "change",
+          "payload": "value"
+        }
+      ],
+      "states": [
+        "default",
+        "checked",
+        "disabled"
+      ],
+      "tokens": [
+        "--eb-primary",
+        "--eb-border",
+        "--eb-control-h"
+      ],
+      "a11y": [
+        "作为 radiogroup 的一项，有可访问名称与选中状态"
+      ],
+      "forbidden": [
+        "把按钮单选当主操作按钮用",
+        "选项宽度差异过大导致栅格错位"
+      ]
+    },
+    {
+      "id": "radio-group",
+      "name": "EbRadioGroup",
+      "category": "form",
+      "status": "stable",
+      "purpose": "把一组单选项收成一个值。",
+      "useWhen": [
+        "互斥选项二到五个"
+      ],
+      "avoidWhen": [
+        "选项超过七个",
+        "选项之间有层级依赖"
+      ],
+      "slots": [
+        {
+          "name": "default",
+          "purpose": "一组单选项"
+        }
+      ],
+      "events": [
+        {
+          "name": "update:modelValue",
+          "payload": "string | number | boolean"
+        },
+        {
+          "name": "change",
+          "payload": "string | number | boolean"
+        }
+      ],
+      "states": [
+        "default",
+        "disabled"
+      ],
+      "tokens": [
+        "--eb-primary"
+      ],
+      "a11y": [
+        "组有可访问名称",
+        "禁用态可感知"
+      ],
+      "forbidden": [
+        "组内混放非单选内容",
+        "默认不选中任何一项"
+      ]
+    },
+    {
+      "id": "rate",
+      "name": "EbRate",
+      "category": "form",
+      "status": "stable",
+      "purpose": "评分：以图标表达等级选择，支持半星、阈值变色与只读展示。",
+      "useWhen": [
+        "用户对体验做等级评价",
+        "只读展示已有评分"
+      ],
+      "avoidWhen": [
+        "维度需要文字说明，改用 EbRadioGroup",
+        "评分项超过七档，改用 EbSlider 或 EbSelect"
+      ],
+      "slots": [],
+      "events": [
+        {
+          "name": "update:modelValue",
+          "payload": "number"
+        },
+        {
+          "name": "change",
+          "payload": "number"
+        }
+      ],
+      "states": [
+        "default",
+        "readonly",
+        "disabled",
+        "half"
+      ],
+      "tokens": [
+        "--eb-warning",
+        "--eb-text-muted"
+      ],
+      "a11y": [
+        "评分组有可访问名称",
+        "当前分值以文本可读",
+        "可用键盘调整"
+      ],
+      "forbidden": [
+        "用评分表达非等级含义",
+        "只读评分与可编辑评分的观感无法区分"
+      ]
+    },
+    {
+      "id": "search-filter",
+      "name": "EbSearchFilter",
+      "category": "form",
+      "status": "stable",
+      "purpose": "查询与重置二合一的筛选表单：按配置声明字段，支持输入框与下拉，内置查询与重置并支持回车触发。",
+      "useWhen": [
+        "列表页需要一条紧凑的查询条",
+        "筛选字段固定且以配置描述"
+      ],
+      "avoidWhen": [
+        "筛选条件是高频快筛，改用 EbSegmented 直接常驻",
+        "字段需要复杂联动或高度定制，改用 EbForm 自行组装",
+        "工作台已有 filters 槽，直接用工作区筛选行"
+      ],
+      "slots": [
+        {
+          "name": "actions",
+          "purpose": "右侧附加动作"
+        }
+      ],
+      "events": [
+        {
+          "name": "update:modelValue",
+          "payload": "Record<string, unknown>"
+        },
+        {
+          "name": "search",
+          "payload": "Record<string, unknown>"
+        },
+        {
+          "name": "reset",
+          "payload": "void"
+        }
+      ],
+      "states": [
+        "default",
+        "loading"
+      ],
+      "tokens": [
+        "--eb-control-h",
+        "--eb-space-3",
+        "--eb-border"
+      ],
+      "a11y": [
+        "每个字段有可见标签或可访问名称",
+        "回车触发查询",
+        "重置后焦点位置合理"
+      ],
+      "forbidden": [
+        "筛选字段超过六个仍不折叠",
+        "查询与重置按钮位置在不同页面不一致"
+      ]
+    },
+    {
+      "id": "select",
+      "name": "EbSelect",
+      "category": "form",
+      "status": "stable",
+      "purpose": "从固定选项中选择一个或多个值。",
+      "useWhen": [
+        "选项可枚举且多于三个"
+      ],
+      "avoidWhen": [
+        "选项少于三个，用分段控件或单选更直接",
+        "选项需要自由输入"
+      ],
+      "slots": [
+        {
+          "name": "default",
+          "purpose": "自定义选项内容"
+        }
+      ],
+      "events": [
+        {
+          "name": "update:modelValue",
+          "payload": "string | number | array"
+        },
+        {
+          "name": "change",
+          "payload": "string | number | array"
+        },
+        {
+          "name": "visible-change",
+          "payload": "boolean"
+        }
+      ],
+      "states": [
+        "default",
+        "focus",
+        "open",
+        "disabled"
+      ],
+      "tokens": [
+        "--eb-control-h",
+        "--eb-border",
+        "--eb-focus-ring"
+      ],
+      "a11y": [
+        "有可见标签",
+        "展开与收起状态可感知"
+      ],
+      "forbidden": [
+        "仅用 placeholder 代替标签",
+        "选项超过二十个而不提供搜索"
+      ]
+    },
+    {
+      "id": "slider",
+      "name": "EbSlider",
+      "category": "form",
+      "status": "stable",
+      "purpose": "滑块：拖动选择区间内的数值，支持双端范围、垂直方向与自定义提示格式。",
+      "useWhen": [
+        "数值范围大且允许连续微调",
+        "需要直观表达所处区间位置",
+        "双端范围筛选"
+      ],
+      "avoidWhen": [
+        "需要精确输入具体数值，改用 EbInputNumber",
+        "取值是离散枚举，改用 EbSegmented 或 EbRadioGroup",
+        "可选档位少且每档有名称，改用 EbRate 或分段"
+      ],
+      "slots": [],
+      "events": [
+        {
+          "name": "update:modelValue",
+          "payload": "number | number[]"
+        },
+        {
+          "name": "change",
+          "payload": "number | number[]"
+        }
+      ],
+      "states": [
+        "default",
+        "dragging",
+        "disabled"
+      ],
+      "tokens": [
+        "--eb-primary",
+        "--eb-border",
+        "--eb-surface-active"
+      ],
+      "a11y": [
+        "滑块可用方向键调整",
+        "当前值可被朗读",
+        "有可访问名称"
+      ],
+      "forbidden": [
+        "用滑块承载需要输入精确数值的字段",
+        "不提供当前值文本"
+      ]
+    },
+    {
+      "id": "switch",
+      "name": "EbSwitch",
+      "category": "form",
+      "status": "stable",
+      "purpose": "开关：在两态之间即时切换，支持加载中、激活文案与自定义值。",
+      "useWhen": [
+        "开关状态立即生效且无需确认",
+        "两项互斥且语义是开与关"
+      ],
+      "avoidWhen": [
+        "切换需要提交后才生效，改用 EbCheckbox",
+        "选项超过两个，改用 EbRadioGroup 或 EbSegmented",
+        "改动影响范围大且需要二次确认，改用 EbPopconfirm 包裹"
+      ],
+      "slots": [],
+      "events": [
+        {
+          "name": "update:modelValue",
+          "payload": "boolean | string | number"
+        },
+        {
+          "name": "change",
+          "payload": "boolean | string | number"
+        }
+      ],
+      "states": [
+        "default",
+        "checked",
+        "loading",
+        "disabled"
+      ],
+      "tokens": [
+        "--eb-primary",
+        "--eb-border",
+        "--eb-control-h"
+      ],
+      "a11y": [
+        "开关带 role=switch 与当前状态",
+        "有可访问名称说明控制的是什么"
+      ],
+      "forbidden": [
+        "把开关用在需要点保存才生效的表单里而不说明",
+        "用开关承载三个以上状态"
+      ]
+    },
+    {
+      "id": "textarea",
+      "name": "EbTextarea",
+      "category": "form",
+      "status": "stable",
+      "purpose": "录入多行文本：用于说明、原因或备注等可能超过一行的字段。",
+      "useWhen": [
+        "说明、原因或备注可能超过一行"
+      ],
+      "avoidWhen": [
+        "字段值是可枚举短选项"
+      ],
+      "slots": [],
+      "events": [
+        {
+          "name": "update:modelValue",
+          "payload": "string"
+        }
+      ],
+      "states": [
+        "default",
+        "focus",
+        "error",
+        "disabled"
+      ],
+      "tokens": [
+        "--eb-border",
+        "--eb-focus-ring"
+      ],
+      "a11y": [
+        "有可见标签",
+        "字数限制可感知"
+      ],
+      "forbidden": [
+        "默认态展示长帮助段"
+      ]
+    },
+    {
+      "id": "time-picker",
+      "name": "EbTimePicker",
+      "category": "form",
+      "status": "stable",
+      "purpose": "时间选择器：时、分、秒各为一列滚轮，支持范围选择与任意格式。",
+      "useWhen": [
+        "需要连续时间中的某一时刻",
+        "需要精确到秒"
+      ],
+      "avoidWhen": [
+        "只需要从离散时间点里选，改用 EbTimeSelect",
+        "需要日期加时间，改用 EbDatePicker 的 datetime 形态"
+      ],
+      "slots": [],
+      "events": [
+        {
+          "name": "update:modelValue",
+          "payload": "string | string[]"
+        },
+        {
+          "name": "change",
+          "payload": "string | string[]"
+        }
+      ],
+      "states": [
+        "default",
+        "open",
+        "range",
+        "disabled"
+      ],
+      "tokens": [
+        "--eb-control-h",
+        "--eb-border",
+        "--eb-primary"
+      ],
+      "a11y": [
+        "支持键盘逐列调整",
+        "当前时刻可被朗读"
+      ],
+      "forbidden": [
+        "让用户为固定班次手敲时间",
+        "范围两端格式不一致"
+      ]
+    },
+    {
+      "id": "time-select",
+      "name": "EbTimeSelect",
+      "category": "form",
+      "status": "stable",
+      "purpose": "下拉式固定时间点选择：由起止与步长生成等间隔选项，适合会议安排与班次选择这类离散时间。",
+      "useWhen": [
+        "可选时间点是等间隔的固定集合",
+        "需要快速选半小时或整点"
+      ],
+      "avoidWhen": [
+        "需要任意时刻或精确到秒，改用 EbTimePicker",
+        "时间点数量很多且无规律，改用 EbSelect 配自定义选项"
+      ],
+      "slots": [],
+      "events": [
+        {
+          "name": "update:modelValue",
+          "payload": "string"
+        },
+        {
+          "name": "change",
+          "payload": "string"
+        }
+      ],
+      "states": [
+        "default",
+        "open",
+        "disabled"
+      ],
+      "tokens": [
+        "--eb-control-h",
+        "--eb-border"
+      ],
+      "a11y": [
+        "下拉项可键盘浏览与选择"
+      ],
+      "forbidden": [
+        "用它承载需要自由输入的时间",
+        "步长过小导致选项上百条"
+      ]
+    },
+    {
+      "id": "transfer",
+      "name": "EbTransfer",
+      "category": "form",
+      "status": "stable",
+      "purpose": "双栏数据搬运：勾选左侧候选后移入右侧，支持搜索过滤与单向右移。",
+      "useWhen": [
+        "需要明确表达已选与未选两组",
+        "需要在两组之间反复调整",
+        "权限、成员、字段的分配"
+      ],
+      "avoidWhen": [
+        "选项很少，改用 EbCheckboxGroup",
+        "只需要从一组长列表里多选，改用 EbSelect 的 multiple",
+        "选项超过数百且无搜索，改用带过滤的列表"
+      ],
+      "slots": [
+        {
+          "name": "item",
+          "purpose": "自定义单条候选渲染"
+        }
+      ],
+      "events": [
+        {
+          "name": "update:modelValue",
+          "payload": "string[]"
+        },
+        {
+          "name": "change",
+          "payload": "{ value, direction, movedKeys }"
+        }
+      ],
+      "states": [
+        "default",
+        "filtered",
+        "disabled"
+      ],
+      "tokens": [
+        "--eb-surface",
+        "--eb-border",
+        "--eb-control-h"
+      ],
+      "a11y": [
+        "两侧列表有可访问名称",
+        "移动按钮说明方向与数量",
+        "勾选状态可被朗读"
+      ],
+      "forbidden": [
+        "两侧都不提供搜索",
+        "把搬运结果藏在左右列表之外再汇总一遍"
+      ]
+    },
+    {
+      "id": "tree-select",
+      "name": "EbTreeSelect",
+      "category": "form",
+      "status": "stable",
+      "purpose": "下拉树选择器：Tree 与选择器的组合，支持单选、多选、过滤与懒加载，触发器可显示已选标签。",
+      "useWhen": [
+        "层级数据需要以紧凑的下拉方式选择",
+        "需要多选并回显标签",
+        "层级较深但要省出页面空间"
+      ],
+      "avoidWhen": [
+        "需要同时看到每一级的当前选择路径，改用 EbCascader",
+        "树需要常驻可见以便反复勾选，改用 EbTree",
+        "数据是扁平的，改用 EbSelect",
+        "选项超过上千且需要搜索定位，改用 EbAutoComplete 配远程取数"
+      ],
+      "slots": [
+        {
+          "name": "default",
+          "purpose": "自定义节点渲染"
+        }
+      ],
+      "events": [
+        {
+          "name": "update:modelValue",
+          "payload": "string | string[]"
+        },
+        {
+          "name": "change",
+          "payload": "value"
+        },
+        {
+          "name": "node-click",
+          "payload": "node"
+        }
+      ],
+      "states": [
+        "default",
+        "open",
+        "multiple",
+        "disabled",
+        "clearable"
+      ],
+      "tokens": [
+        "--eb-control-h",
+        "--eb-border",
+        "--eb-surface",
+        "--eb-primary"
+      ],
+      "a11y": [
+        "下拉打开后可用键盘在树中移动",
+        "已选标签可逐个移除且有可访问名称"
+      ],
+      "forbidden": [
+        "用它承载扁平枚举",
+        "多选后不回显已选项"
+      ]
+    },
+    {
+      "id": "upload",
+      "name": "EbUpload",
+      "category": "form",
+      "status": "stable",
+      "purpose": "文件上传：支持点击与拖拽、多选、数量限制、自动或手动上传，并回传进度与结果。",
+      "useWhen": [
+        "用户需要提交本地文件",
+        "需要上传进度与失败重试"
+      ],
+      "avoidWhen": [
+        "批量导入业务数据并需要字段映射，改用 EbImportExportPanel",
+        "只是展示已有附件，改用列表加 EbLink"
+      ],
+      "slots": [
+        {
+          "name": "trigger",
+          "purpose": "自定义触发区"
+        }
+      ],
+      "events": [
+        {
+          "name": "update:fileList",
+          "payload": "file[]"
+        },
+        {
+          "name": "success",
+          "payload": "{ file, response }"
+        },
+        {
+          "name": "error",
+          "payload": "{ file, error }"
+        },
+        {
+          "name": "progress",
+          "payload": "{ file, percent }"
+        }
+      ],
+      "states": [
+        "default",
+        "dragging",
+        "uploading",
+        "success",
+        "error"
+      ],
+      "tokens": [
+        "--eb-border",
+        "--eb-surface-subtle",
+        "--eb-primary",
+        "--eb-danger"
+      ],
+      "a11y": [
+        "触发区可用键盘操作",
+        "上传状态与失败原因有文字",
+        "支持屏幕阅读器获知进度"
+      ],
+      "forbidden": [
+        "拖拽区之外没有可点击入口",
+        "失败后不提供重试",
+        "不给文件类型与大小限制提示"
+      ]
+    },
+    {
+      "id": "action-sheet",
+      "name": "EbActionSheet",
+      "category": "overlay",
+      "status": "stable",
+      "purpose": "移动端底部动作面板：从底部升起一组操作项，带取消入口与点击后自动收起。",
+      "useWhen": [
+        "移动端需要展示一组并列操作",
+        "需要替代右键菜单"
+      ],
+      "avoidWhen": [
+        "桌面端，改用 EbDropdown 或 EbContextMenu",
+        "需要输入内容，改用 EbDialog 或 EbDrawer",
+        "操作项超过七条，改用独立页面"
+      ],
+      "slots": [
+        {
+          "name": "title",
+          "purpose": "面板标题"
+        },
+        {
+          "name": "default",
+          "purpose": "自定义操作项"
+        }
+      ],
+      "events": [
+        {
+          "name": "update:modelValue",
+          "payload": "boolean"
+        },
+        {
+          "name": "select",
+          "payload": "action"
+        },
+        {
+          "name": "cancel",
+          "payload": "void"
+        }
+      ],
+      "states": [
+        "closed",
+        "open"
+      ],
+      "tokens": [
+        "--eb-bg-color-overlay",
+        "--eb-radius-panel",
+        "--eb-danger"
+      ],
+      "a11y": [
+        "面板带 dialog 语义并管理焦点",
+        "取消入口可键盘到达",
+        "危险操作有明确标识"
+      ],
+      "forbidden": [
+        "缺少取消入口",
+        "危险操作与普通操作样式无区分"
+      ]
+    },
+    {
+      "id": "context-menu",
+      "name": "EbContextMenu",
+      "category": "overlay",
+      "status": "stable",
+      "purpose": "在光标处弹出的上下文菜单：区域内右键即弹出并阻止浏览器默认菜单，支持配置驱动或命令式打开。",
+      "useWhen": [
+        "表格行或列表项需要就地操作",
+        "需要降低行内按钮密度的次级操作"
+      ],
+      "avoidWhen": [
+        "操作必须能被发现，右键菜单是隐藏入口",
+        "移动端没有右键，改用 EbActionSheet",
+        "顶部固定位置的菜单，改用 EbDropdown"
+      ],
+      "slots": [
+        {
+          "name": "default",
+          "purpose": "触发区域，区域内右键弹出"
+        }
+      ],
+      "events": [
+        {
+          "name": "visible-change",
+          "payload": "boolean"
+        },
+        {
+          "name": "command",
+          "payload": "command"
+        }
+      ],
+      "states": [
+        "hidden",
+        "visible"
+      ],
+      "tokens": [
+        "--eb-bg-color-overlay",
+        "--eb-shadow-overlay",
+        "--eb-radius-panel"
+      ],
+      "a11y": [
+        "菜单带 menu 语义",
+        "Esc 关闭并把焦点还给触发区域",
+        "关键操作不能只在右键菜单里"
+      ],
+      "forbidden": [
+        "把唯一入口放在右键菜单",
+        "菜单项超过十条不分隔"
+      ]
+    },
+    {
+      "id": "dialog",
+      "name": "EbDialog",
+      "category": "overlay",
+      "status": "stable",
+      "purpose": "承载需要聚焦完成的短任务。",
+      "useWhen": [
+        "新建、确认或少量字段编辑"
+      ],
+      "avoidWhen": [
+        "超过 8 个字段",
+        "需要与页面数据持续对照"
+      ],
+      "slots": [
+        {
+          "name": "default",
+          "purpose": "对话框主体"
+        },
+        {
+          "name": "footer",
+          "purpose": "取消与确认动作"
+        }
+      ],
+      "events": [
+        {
+          "name": "update:modelValue",
+          "payload": "boolean"
+        }
+      ],
+      "states": [
+        "closed",
+        "open"
+      ],
+      "tokens": [
+        "--eb-shadow-overlay",
+        "--eb-radius-panel"
+      ],
+      "a11y": [
+        "打开后聚焦首个字段",
+        "Esc 关闭",
+        "焦点圈禁"
+      ],
+      "forbidden": [
+        "对话框内再开对话框",
+        "用对话框承载完整业务流程"
+      ]
+    },
+    {
+      "id": "drawer",
+      "name": "EbDrawer",
+      "category": "overlay",
+      "status": "stable",
+      "purpose": "侧滑抽屉：从侧边或底部推入的面板，保留背景上下文，适合详情查看与就地编辑。",
+      "useWhen": [
+        "需要在不离开当前页面的前提下查看或编辑一条记录",
+        "表单字段较多但不需要整页跳转",
+        "需要保留背景作为参照"
+      ],
+      "avoidWhen": [
+        "需要用户明确确认且不能同时看别的内容，改用 EbDialog",
+        "只是一句话说明，改用 EbTooltip 或 EbMessage",
+        "移动端的多项操作选择，改用 EbActionSheet",
+        "整页详情本身就是任务目标，改用独立页面"
+      ],
+      "slots": [
+        {
+          "name": "header",
+          "purpose": "抽屉标题区"
+        },
+        {
+          "name": "default",
+          "purpose": "抽屉内容"
+        },
+        {
+          "name": "footer",
+          "purpose": "底部操作区"
+        }
+      ],
+      "events": [
+        {
+          "name": "update:modelValue",
+          "payload": "boolean"
+        },
+        {
+          "name": "open",
+          "payload": "void"
+        },
+        {
+          "name": "close",
+          "payload": "void"
+        },
+        {
+          "name": "closed",
+          "payload": "void"
+        }
+      ],
+      "states": [
+        "closed",
+        "open",
+        "loading"
+      ],
+      "tokens": [
+        "--eb-bg-color-overlay",
+        "--eb-shadow-overlay",
+        "--eb-sidebar-w"
+      ],
+      "a11y": [
+        "抽屉带 dialog 语义并管理焦点",
+        "Esc 关闭",
+        "关闭后焦点回到触发元素",
+        "背景内容不可聚焦"
+      ],
+      "forbidden": [
+        "抽屉里再开抽屉",
+        "底部操作区放两个以上主操作",
+        "打开时不锁定背景滚动"
+      ]
+    },
+    {
+      "id": "dropdown",
+      "name": "EbDropdown",
+      "category": "overlay",
+      "status": "stable",
+      "purpose": "把低频操作收进点击展开的菜单。",
+      "useWhen": [
+        "视图、导出、密度等低频操作",
+        "列级或挂件级的更多操作"
+      ],
+      "avoidWhen": [
+        "高频主操作",
+        "选项需要常驻可见"
+      ],
+      "slots": [
+        {
+          "name": "default",
+          "purpose": "触发元素"
+        },
+        {
+          "name": "trigger",
+          "purpose": "自定义触发内容"
+        },
+        {
+          "name": "dropdown",
+          "purpose": "菜单内容，通常放 EbDropdownMenu"
+        }
+      ],
+      "events": [
+        {
+          "name": "command",
+          "payload": "string | number | object"
+        },
+        {
+          "name": "visible-change",
+          "payload": "boolean"
+        },
+        {
+          "name": "click",
+          "payload": "MouseEvent"
+        }
+      ],
+      "states": [
+        "closed",
+        "open",
+        "disabled"
+      ],
+      "tokens": [
+        "--eb-shadow-overlay",
+        "--eb-surface",
+        "--eb-border"
+      ],
+      "a11y": [
+        "触发元素有 aria-haspopup 与 aria-expanded",
+        "Esc 关闭并把焦点还给触发元素"
+      ],
+      "forbidden": [
+        "把主操作藏进下拉",
+        "菜单项只有图标没有文字"
+      ]
+    },
+    {
+      "id": "dropdown-item",
+      "name": "EbDropdownItem",
+      "category": "overlay",
+      "status": "stable",
+      "purpose": "下拉菜单里的单个命令。",
+      "useWhen": [
+        "下拉菜单的选项"
+      ],
+      "avoidWhen": [
+        "需要二级确认的动作，改用对话框"
+      ],
+      "slots": [
+        {
+          "name": "default",
+          "purpose": "菜单项文案"
+        }
+      ],
+      "events": [],
+      "states": [
+        "default",
+        "hover",
+        "disabled"
+      ],
+      "tokens": [
+        "--eb-surface-hover",
+        "--eb-text"
+      ],
+      "a11y": [
+        "菜单项文字以动词开头",
+        "禁用项说明原因"
+      ],
+      "forbidden": [
+        "用图标代替文字",
+        "危险动作与普通动作之间没有分隔"
+      ]
+    },
+    {
+      "id": "dropdown-menu",
+      "name": "EbDropdownMenu",
+      "category": "overlay",
+      "status": "stable",
+      "purpose": "下拉菜单的列表容器。",
+      "useWhen": [
+        "作为 EbDropdown 的 dropdown 槽位内容"
+      ],
+      "avoidWhen": [
+        "脱离下拉单独使用"
+      ],
+      "slots": [
+        {
+          "name": "default",
+          "purpose": "一组 EbDropdownItem"
+        }
+      ],
+      "events": [],
+      "states": [
+        "default"
+      ],
+      "tokens": [
+        "--eb-surface",
+        "--eb-border"
+      ],
+      "a11y": [
+        "使用 menu 语义"
+      ],
+      "forbidden": [
+        "菜单内混放表单控件而不分组"
+      ]
+    },
+    {
+      "id": "image-viewer",
+      "name": "EbImageViewer",
+      "category": "overlay",
+      "status": "stable",
+      "purpose": "全屏图片预览：多图切换、缩放与旋转，EbImage 的放大预览即由它承载，也可独立挂在自己的触发器上。",
+      "useWhen": [
+        "需要全屏查看图片细节",
+        "多图之间需要切换浏览"
+      ],
+      "avoidWhen": [
+        "只是展示缩略图，用 EbImage 即可",
+        "需要评论或标注图片，改用 EbDrawer 承载"
+      ],
+      "slots": [],
+      "events": [
+        {
+          "name": "update:modelValue",
+          "payload": "boolean"
+        },
+        {
+          "name": "close",
+          "payload": "void"
+        },
+        {
+          "name": "switch",
+          "payload": "number"
+        }
+      ],
+      "states": [
+        "open",
+        "closed"
+      ],
+      "tokens": [
+        "--eb-bg-color-overlay"
+      ],
+      "a11y": [
+        "Esc 关闭",
+        "缩放与切换有键盘入口",
+        "焦点在关闭后回到触发元素"
+      ],
+      "forbidden": [
+        "用预览器承载非图片内容",
+        "打开时不锁定背景滚动"
+      ]
+    },
+    {
+      "id": "popconfirm",
+      "name": "EbPopconfirm",
+      "category": "overlay",
+      "status": "stable",
+      "purpose": "对单一动作做轻量二次确认。",
+      "useWhen": [
+        "动作有明确后果但不需要完整表单"
+      ],
+      "avoidWhen": [
+        "不可逆且影响面大",
+        "需要填写原因"
+      ],
+      "slots": [
+        {
+          "name": "default",
+          "purpose": "触发元素"
+        }
+      ],
+      "events": [
+        {
+          "name": "confirm",
+          "payload": "void"
+        },
+        {
+          "name": "cancel",
+          "payload": "void"
+        }
+      ],
+      "states": [
+        "closed",
+        "open"
+      ],
+      "tokens": [
+        "--eb-shadow-overlay"
+      ],
+      "a11y": [
+        "确认文案包含对象",
+        "键盘可取消"
+      ],
+      "forbidden": [
+        "使用泛化“确定吗”",
+        "确认按钮无对象上下文"
+      ]
+    },
+    {
+      "id": "popover",
+      "name": "EbPopover",
+      "category": "overlay",
+      "status": "stable",
+      "purpose": "在触发元素旁展开一块轻量面板，承载筛选或勾选。",
+      "useWhen": [
+        "挂件显隐、二到五项筛选",
+        "内容少于一个对话框的信息量"
+      ],
+      "avoidWhen": [
+        "需要填写并提交的表单",
+        "内容需要与页面持续对照"
+      ],
+      "slots": [
+        {
+          "name": "default",
+          "purpose": "触发元素"
+        },
+        {
+          "name": "title",
+          "purpose": "面板标题"
+        },
+        {
+          "name": "content",
+          "purpose": "面板内容"
+        }
+      ],
+      "events": [],
+      "states": [
+        "closed",
+        "open"
+      ],
+      "tokens": [
+        "--eb-surface",
+        "--eb-border",
+        "--eb-shadow-overlay"
+      ],
+      "a11y": [
+        "触发元素带 aria-expanded",
+        "Esc 关闭并把焦点还给触发元素"
+      ],
+      "forbidden": [
+        "把主操作放进气泡",
+        "气泡里塞超过六个控件"
+      ]
+    },
+    {
+      "id": "popper",
+      "name": "EbPopper",
+      "category": "overlay",
+      "status": "stable",
+      "purpose": "所有浮层共用的定位底座：floating-ui 定位、多种触发方式、延迟显露与自动翻转，业务一般不直接使用。",
+      "useWhen": [
+        "需要自建一种新的浮层而不想重做定位与关闭逻辑",
+        "浮层内容完全自定义"
+      ],
+      "avoidWhen": [
+        "只需要文字提示，改用 EbTooltip",
+        "点击后弹出小面板，改用 EbPopover",
+        "需要下拉动作列表，改用 EbDropdown",
+        "需要模态确认，改用 EbDialog"
+      ],
+      "slots": [
+        {
+          "name": "trigger",
+          "purpose": "触发元素"
+        },
+        {
+          "name": "default",
+          "purpose": "浮层内容"
+        }
+      ],
+      "events": [
+        {
+          "name": "show",
+          "payload": "void"
+        },
+        {
+          "name": "hide",
+          "payload": "void"
+        }
+      ],
+      "states": [
+        "hidden",
+        "visible"
+      ],
+      "tokens": [
+        "--eb-bg-color-overlay",
+        "--eb-shadow-overlay",
+        "--eb-radius-panel"
+      ],
+      "a11y": [
+        "浮层与触发器建立 aria 关联",
+        "Esc 可关闭",
+        "触发方式支持键盘"
+      ],
+      "forbidden": [
+        "用它替代已封装好的 Tooltip / Popover / Dropdown",
+        "页面切换时未收起打开中的浮层"
+      ]
+    },
+    {
+      "id": "tooltip",
+      "name": "EbTooltip",
+      "category": "overlay",
+      "status": "stable",
+      "purpose": "悬停或聚焦后出现的轻量文字提示：十二个方位自适应、空间不足自动翻转、箭头自动锚定。",
+      "useWhen": [
+        "解释图标按钮的含义",
+        "展示被截断文本的完整内容",
+        "补充简短的操作说明"
+      ],
+      "avoidWhen": [
+        "提示里需要按钮或链接，改用 EbPopover",
+        "信息是必须读到的，直接写在页面上",
+        "移动端没有悬停，改用长按面板或直接展示"
+      ],
+      "slots": [
+        {
+          "name": "default",
+          "purpose": "触发元素"
+        },
+        {
+          "name": "content",
+          "purpose": "自定义提示内容"
+        }
+      ],
+      "events": [],
+      "states": [
+        "hidden",
+        "visible"
+      ],
+      "tokens": [
+        "--eb-bg-color-overlay",
+        "--eb-radius-control"
+      ],
+      "a11y": [
+        "提示内容以 aria-describedby 关联到触发器",
+        "聚焦时同样出现",
+        "内容不承载唯一关键信息"
+      ],
+      "forbidden": [
+        "把必须存在的信息只放进提示",
+        "提示文本长到需要换行阅读"
+      ]
+    },
+    {
+      "id": "tour",
+      "name": "EbTour",
+      "category": "overlay",
+      "status": "stable",
+      "purpose": "分步引导：聚光遮罩高亮目标元素，卡片自动避让定位，滚动与缩放时跟随，支持键盘跳过。",
+      "useWhen": [
+        "新功能首次使用需要逐步说明",
+        "复杂流程需要就地指引"
+      ],
+      "avoidWhen": [
+        "功能本身可以靠布局自解释，引导只会打断",
+        "步骤超过五步，改用文档或帮助中心",
+        "用户会反复进入的页面，每次引导都是干扰"
+      ],
+      "slots": [
+        {
+          "name": "title",
+          "purpose": "步骤标题"
+        },
+        {
+          "name": "default",
+          "purpose": "步骤说明内容"
+        }
+      ],
+      "events": [
+        {
+          "name": "update:modelValue",
+          "payload": "number"
+        },
+        {
+          "name": "change",
+          "payload": "number"
+        },
+        {
+          "name": "finish",
+          "payload": "void"
+        },
+        {
+          "name": "skip",
+          "payload": "void"
+        }
+      ],
+      "states": [
+        "closed",
+        "active",
+        "finished"
+      ],
+      "tokens": [
+        "--eb-bg-color-overlay",
+        "--eb-primary",
+        "--eb-shadow-overlay"
+      ],
+      "a11y": [
+        "每步可键盘前进与跳过",
+        "Esc 可退出",
+        "焦点约束在引导卡内"
+      ],
+      "forbidden": [
+        "目标元素不可见时仍强制展示",
+        "步骤超过五步",
+        "不提供跳过入口"
+      ]
+    },
+    {
+      "id": "alert",
+      "name": "EbAlert",
+      "category": "feedback",
+      "status": "stable",
+      "purpose": "页内提示条：按语义等级展示标题与说明，可带图标与关闭按钮。",
+      "useWhen": [
+        "页面内需要常驻一条需要注意的信息",
+        "操作前后需要就地说明规则或风险"
+      ],
+      "avoidWhen": [
+        "只是一次性操作反馈，改用 EbMessage",
+        "需要用户确认后再继续，改用 EbDialog 或 EbPopconfirm",
+        "信息只与某个字段相关，用字段内提示更准确"
+      ],
+      "slots": [
+        {
+          "name": "icon",
+          "purpose": "自定义图标"
+        },
+        {
+          "name": "title",
+          "purpose": "标题"
+        },
+        {
+          "name": "default",
+          "purpose": "说明内容"
+        },
+        {
+          "name": "close",
+          "purpose": "自定义关闭区"
+        }
+      ],
+      "events": [
+        {
+          "name": "close",
+          "payload": "void"
+        }
+      ],
+      "states": [
+        "info",
+        "success",
+        "warning",
+        "error",
+        "closable"
+      ],
+      "tokens": [
+        "--eb-success-soft",
+        "--eb-warning-soft",
+        "--eb-danger-soft",
+        "--eb-surface-subtle"
+      ],
+      "a11y": [
+        "按等级使用 status 或 alert 角色",
+        "关闭按钮有可访问名称"
+      ],
+      "forbidden": [
+        "同一页面堆三条以上提示条",
+        "把必须确认的操作只写成提示条"
+      ]
+    },
+    {
+      "id": "empty",
+      "name": "EbEmpty",
+      "category": "feedback",
+      "status": "stable",
+      "purpose": "列表、表格与搜索结果无数据时的占位提示，内置主题变量驱动的插画与暂无数据文案，可自定义插画与描述。",
+      "useWhen": [
+        "区域无数据时的占位",
+        "筛选后无结果需要说明",
+        "首屏空态需要给出下一步"
+      ],
+      "avoidWhen": [
+        "加载尚未结束，改用 EbSkeleton 或 EbSpin",
+        "整页错误，改用 EbResult",
+        "数据只是暂时为空且会自动刷新，用轻量一行文案即可"
+      ],
+      "slots": [
+        {
+          "name": "image",
+          "purpose": "自定义插画"
+        },
+        {
+          "name": "description",
+          "purpose": "自定义说明文案"
+        },
+        {
+          "name": "default",
+          "purpose": "补充操作入口"
+        }
+      ],
+      "events": [],
+      "states": [
+        "default",
+        "compact"
+      ],
+      "tokens": [
+        "--eb-text-secondary",
+        "--eb-surface-subtle"
+      ],
+      "a11y": [
+        "空态文案说明原因而不只是暂无数据",
+        "提供的操作入口可聚焦"
+      ],
+      "forbidden": [
+        "空态里不给任何下一步",
+        "用空态承载错误信息"
+      ]
+    },
+    {
+      "id": "empty-state",
+      "name": "EbEmptyState",
+      "category": "feedback",
+      "status": "stable",
+      "purpose": "说明当前没有内容，并给出下一步。",
+      "useWhen": [
+        "无数据、无结果、异常或权限不足"
+      ],
+      "avoidWhen": [
+        "数据只是加载中"
+      ],
+      "slots": [
+        {
+          "name": "title",
+          "purpose": "状态标题"
+        },
+        {
+          "name": "description",
+          "purpose": "一行原因"
+        },
+        {
+          "name": "actions",
+          "purpose": "下一步操作"
+        }
+      ],
+      "events": [],
+      "states": [
+        "default",
+        "compact"
+      ],
+      "tokens": [
+        "--eb-text-secondary",
+        "--eb-surface-hover"
+      ],
+      "a11y": [
+        "状态文本可读",
+        "图标不是唯一信息"
+      ],
+      "forbidden": [
+        "空态连续三张零值卡",
+        "空态写长段产品介绍",
+        "空态里出现两个以上下一步"
+      ]
+    },
+    {
+      "id": "message",
+      "name": "EbMessage",
+      "category": "feedback",
+      "status": "stable",
+      "purpose": "对动作结果提供非阻塞反馈。",
+      "useWhen": [
+        "保存、审批、复制等动作完成"
+      ],
+      "avoidWhen": [
+        "需要用户立即决策",
+        "错误需要就地修正"
+      ],
+      "slots": [],
+      "events": [],
+      "states": [
+        "success",
+        "info",
+        "warning",
+        "error"
+      ],
+      "tokens": [
+        "--eb-success",
+        "--eb-warning",
+        "--eb-danger"
+      ],
+      "a11y": [
+        "结果消息可被辅助技术播报",
+        "不只靠颜色表达结果"
+      ],
+      "forbidden": [
+        "用 Toast 替代字段错误",
+        "连续堆叠多条相同消息"
+      ]
+    },
+    {
       "id": "progress",
       "name": "EbProgress",
       "category": "feedback",
@@ -1824,6 +6869,305 @@
       ],
       "forbidden": [
         "进度色写死不走主题"
+      ]
+    },
+    {
+      "id": "result",
+      "name": "EbResult",
+      "category": "feedback",
+      "status": "stable",
+      "purpose": "流程终态反馈：成功、失败、警告与 403/404/500 等状态，自带图标与默认文案，操作放在额外区。",
+      "useWhen": [
+        "提交完成后的整块结果页",
+        "错误页与无权限页",
+        "异步任务结束后的结论"
+      ],
+      "avoidWhen": [
+        "只需一行操作反馈，改用 EbMessage",
+        "区域无数据而非流程结束，改用 EbEmpty",
+        "用户还在流程中，不要提前给终态"
+      ],
+      "slots": [
+        {
+          "name": "icon",
+          "purpose": "自定义图标"
+        },
+        {
+          "name": "title",
+          "purpose": "标题"
+        },
+        {
+          "name": "subTitle",
+          "purpose": "补充说明"
+        },
+        {
+          "name": "extra",
+          "purpose": "操作按钮"
+        },
+        {
+          "name": "default",
+          "purpose": "附加内容"
+        }
+      ],
+      "events": [],
+      "states": [
+        "success",
+        "error",
+        "warning",
+        "info",
+        "403",
+        "404",
+        "500"
+      ],
+      "tokens": [
+        "--eb-success",
+        "--eb-danger",
+        "--eb-warning",
+        "--eb-text-secondary"
+      ],
+      "a11y": [
+        "标题说明结果而非只说操作失败",
+        "提供明确的下一步入口"
+      ],
+      "forbidden": [
+        "终态页不给任何下一步",
+        "用终态组件承载表单或列表"
+      ]
+    },
+    {
+      "id": "skeleton",
+      "name": "EbSkeleton",
+      "category": "feedback",
+      "status": "stable",
+      "purpose": "骨架屏：在内容到位前用结构占位，支持模板插槽与预设形态，减少加载时的布局跳动。",
+      "useWhen": [
+        "首屏数据结构可预期",
+        "需要避免加载完成后的布局跳动"
+      ],
+      "avoidWhen": [
+        "结构不可预期，改用 EbSpin",
+        "加载在百毫秒内结束，骨架闪烁反而更差",
+        "局部操作反馈，用按钮自身加载态"
+      ],
+      "slots": [
+        {
+          "name": "template",
+          "purpose": "自定义骨架结构"
+        },
+        {
+          "name": "default",
+          "purpose": "加载完成后替换显示的真实内容"
+        }
+      ],
+      "events": [],
+      "states": [
+        "loading",
+        "animated"
+      ],
+      "tokens": [
+        "--eb-surface-active",
+        "--eb-border"
+      ],
+      "a11y": [
+        "骨架对辅助技术隐藏",
+        "加载状态以文字说明"
+      ],
+      "forbidden": [
+        "骨架形状与真实内容结构不一致",
+        "加载完成瞬间整体高度跳变"
+      ]
+    },
+    {
+      "id": "skeleton-avatar",
+      "name": "EbSkeletonAvatar",
+      "category": "feedback",
+      "status": "stable",
+      "purpose": "头像形态的骨架占位：用于自定义骨架里预留头像尺寸。",
+      "useWhen": [
+        "需要为尚未加载的头像占位"
+      ],
+      "avoidWhen": [
+        "直接用 EbSkeletonItem 的 avatar 形态更省事"
+      ],
+      "slots": [],
+      "events": [],
+      "states": [
+        "default",
+        "animated"
+      ],
+      "tokens": [
+        "--eb-surface-active"
+      ],
+      "a11y": [
+        "占位对辅助技术隐藏"
+      ],
+      "forbidden": [
+        "为不会出现的头像占位"
+      ]
+    },
+    {
+      "id": "skeleton-button",
+      "name": "EbSkeletonButton",
+      "category": "feedback",
+      "status": "stable",
+      "purpose": "按钮形态的骨架占位：用于自定义骨架里预留操作区尺寸。",
+      "useWhen": [
+        "需要为尚未加载的操作按钮占位"
+      ],
+      "avoidWhen": [
+        "直接用 EbSkeletonItem 的 button 形态更省事"
+      ],
+      "slots": [],
+      "events": [],
+      "states": [
+        "default",
+        "animated"
+      ],
+      "tokens": [
+        "--eb-surface-active",
+        "--eb-control-h"
+      ],
+      "a11y": [
+        "占位对辅助技术隐藏"
+      ],
+      "forbidden": [
+        "为不会出现的按钮占位"
+      ]
+    },
+    {
+      "id": "skeleton-image",
+      "name": "EbSkeletonImage",
+      "category": "feedback",
+      "status": "stable",
+      "purpose": "图片形态的骨架占位：用于自定义骨架里预留图片区域。",
+      "useWhen": [
+        "需要为尚未加载的图片占位"
+      ],
+      "avoidWhen": [
+        "图片加载失败需要占位，改用 EbImage 的 error 槽"
+      ],
+      "slots": [],
+      "events": [],
+      "states": [
+        "default",
+        "animated"
+      ],
+      "tokens": [
+        "--eb-surface-active"
+      ],
+      "a11y": [
+        "占位对辅助技术隐藏"
+      ],
+      "forbidden": [
+        "占位比例与真实图片比例不一致"
+      ]
+    },
+    {
+      "id": "skeleton-input",
+      "name": "EbSkeletonInput",
+      "category": "feedback",
+      "status": "stable",
+      "purpose": "输入框形态的骨架占位：用于自定义骨架里预留表单控件尺寸。",
+      "useWhen": [
+        "需要为尚未加载的输入框占位"
+      ],
+      "avoidWhen": [
+        "直接用 EbSkeleton 的表格或文本预设更省事"
+      ],
+      "slots": [],
+      "events": [],
+      "states": [
+        "default",
+        "animated"
+      ],
+      "tokens": [
+        "--eb-surface-active",
+        "--eb-control-h"
+      ],
+      "a11y": [
+        "占位对辅助技术隐藏"
+      ],
+      "forbidden": [
+        "在表单骨架里用输入框占位替代标签占位"
+      ]
+    },
+    {
+      "id": "skeleton-item",
+      "name": "EbSkeletonItem",
+      "category": "feedback",
+      "status": "stable",
+      "purpose": "骨架屏的单个占位块：按形态渲染文本行、图片或按钮轮廓。",
+      "useWhen": [
+        "需要在自定义骨架模板里拼出与真实布局对应的结构"
+      ],
+      "avoidWhen": [
+        "不需要精确还原结构，直接用 EbSkeleton 的预设"
+      ],
+      "slots": [],
+      "events": [],
+      "states": [
+        "text",
+        "image",
+        "button",
+        "avatar"
+      ],
+      "tokens": [
+        "--eb-surface-active"
+      ],
+      "a11y": [
+        "占位块对辅助技术隐藏"
+      ],
+      "forbidden": [
+        "占位块数量与真实内容差距过大"
+      ]
+    },
+    {
+      "id": "spin",
+      "name": "EbSpin",
+      "category": "feedback",
+      "status": "stable",
+      "purpose": "加载指示器：独立指示、包裹内容并加半透明遮罩、或全屏遮罩三种形态，支持延迟显示与进度百分比。",
+      "useWhen": [
+        "局部区域正在请求数据",
+        "需要在保留内容结构的同时表达加载"
+      ],
+      "avoidWhen": [
+        "首屏结构未知，改用 EbSkeleton 占位",
+        "加载在百毫秒内结束，延迟显示即可，不必加遮罩",
+        "整页加载且无法交互，用顶栏进度条更轻"
+      ],
+      "slots": [
+        {
+          "name": "indicator",
+          "purpose": "自定义加载图标"
+        },
+        {
+          "name": "description",
+          "purpose": "加载说明文案"
+        },
+        {
+          "name": "default",
+          "purpose": "被遮罩的内容"
+        }
+      ],
+      "events": [],
+      "states": [
+        "default",
+        "wrapped",
+        "fullscreen",
+        "delayed"
+      ],
+      "tokens": [
+        "--eb-primary",
+        "--eb-bg-color-overlay"
+      ],
+      "a11y": [
+        "加载状态以文字或 aria-busy 表达",
+        "遮罩期间阻止焦点进入背后内容"
+      ],
+      "forbidden": [
+        "包裹整页内容导致所有交互失效",
+        "加载无任何文字说明"
       ]
     }
   ]
