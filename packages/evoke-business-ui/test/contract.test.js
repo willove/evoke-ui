@@ -634,16 +634,19 @@ describe('设计契约 — 对旧组件的 NG 映射', () => {
     // 这样「表格是一块」靠外框、行与行靠留白，线不抢内容。
     expect(bodyOf('.eb-table.eb-table')).toMatch(/border:\s*1px solid var\(--eb-border-container\)/)
     expect(bodyOf('.eb-table.eb-table--border.eb-table .eb-table__body .eb-table__cell:not(:last-child)')).toMatch(/border-right-color:\s*var\(--eb-border\)/)
-    // 描述列表的格子线与外框走单独的 --eb-descriptions-line：label 列自带底色，
-    // 用最浅的 --eb-border 会比底色还浅，格子消失（见「label 列分隔线看不清」）
-    expect(bodyOf('.eb-descriptions.eb-descriptions .eb-descriptions__body')).toMatch(/border:\s*1px solid var\(--eb-descriptions-line\)/)
-    expect(bodyOf('.eb-descriptions.eb-descriptions.is-bordered .eb-descriptions__cell')).toMatch(/border-right:\s*1px solid var\(--eb-descriptions-line\)/)
+    // 描述列表的外框与内容格仍是最浅的行线档，只有 label 列换档
+    expect(bodyOf('.eb-descriptions.eb-descriptions .eb-descriptions__body')).toMatch(/border:\s*1px solid var\(--eb-border\)/)
+    expect(bodyOf('.eb-descriptions.eb-descriptions.is-bordered .eb-descriptions__cell')).toMatch(/border-right:\s*1px solid var\(--eb-border\)/)
+    expect(bodyOf('.eb-descriptions.eb-descriptions.is-bordered .eb-descriptions__label')).toMatch(
+      /border-right-color:\s*var\(--eb-descriptions-label-line\)/,
+    )
     expect(bodyOf('.eb-popper')).toMatch(/--eb-arrow-edge:\s*transparent/)
   })
 
-  it('Descriptions 的格子线比 label 列底色深，浅色暗色都成立', () => {
+  it('只有 Descriptions 的 label 列换档，且线比 label 底色深（浅色暗色都成立）', () => {
     // label 列自带 surface-subtle 底色。线若沿用最浅的 --eb-border(#f6f6f9)，比底色 #f4f5f7
-    // 还浅——格子在线本来该出现的位置「消失」，只剩一块灰底（曾经的「分隔线看不清」）。
+    // 还浅——线在它该出现的位置「消失」，只剩一块没有分行的灰底。
+    // 但只有这一列换档：内容格与外框仍是最浅档（上一轮把整张表都加深，浅色下太抢）。
     const hex = (value) => {
       const m = /^#([\da-f]{6})$/i.exec(value.trim())
       if (!m) return null
@@ -668,11 +671,11 @@ describe('设计契约 — 对旧组件的 NG 映射', () => {
     const subtleOf = (css) => tokenOf(css, 'eb-surface-subtle')
 
     const cases = [
-      { theme: '浅色', line: tokenOf(read('styles/variables.css'), 'eb-descriptions-line'), fill: subtleOf(tokensCss.slice(0, darkAt)) },
-      { theme: '暗色', line: tokenOf(read('styles/dark.css'), 'eb-descriptions-line'), fill: subtleOf(tokensCss.slice(darkAt)) },
+      { theme: '浅色', line: tokenOf(read('styles/tokens.css'), 'eb-border-on-fill'), fill: subtleOf(tokensCss.slice(0, darkAt)) },
+      { theme: '暗色', line: tokenOf(tokensCss.slice(darkAt), 'eb-border-on-fill'), fill: subtleOf(tokensCss.slice(darkAt)) },
     ]
     for (const item of cases) {
-      expect(item.line, `${item.theme}未定义 --eb-descriptions-line`).toBeTruthy()
+      expect(item.line, `${item.theme}未定义 --eb-border-on-fill`).toBeTruthy()
       expect(item.fill, `${item.theme}未定义 --eb-surface-subtle`).toBeTruthy()
       // 只认十六进制：间接引用取不到值就直接失败，别静默放过
       const line = hex(item.line)
@@ -680,6 +683,25 @@ describe('设计契约 — 对旧组件的 NG 映射', () => {
       expect(line, `${item.theme}的线不是十六进制色值：${item.line}`).not.toBeNull()
       expect(fill, `${item.theme}的底色不是十六进制色值：${item.fill}`).not.toBeNull()
       expect(contrast(line, fill), `${item.theme}格子线与 label 底色的对比度`).toBeGreaterThan(1.15)
+    }
+  })
+
+  it('线令牌五档齐全，浅色暗色都定义，且行线/外框/底色上/描边四档不塌成同一个值', () => {
+    // 此前 --eb-border 一个值同时被 light / lighter / extra-light 三个旧名引用，
+    // 又兼作「有底色表面上的线」，于是四件事共用一个值：底一换，线就隐形。
+    const tokensCss = read('styles/tokens.css')
+    const darkAt = tokensCss.indexOf('html.dark')
+    const scope = [tokensCss.slice(0, darkAt), tokensCss.slice(darkAt)]
+    const names = ['eb-border', 'eb-border-container', 'eb-border-on-fill', 'eb-border-strong', 'eb-border-hover']
+    for (const [i, css] of scope.entries()) {
+      const theme = i === 0 ? '浅色' : '暗色'
+      const values = names.map((name) => new RegExp(`--${name}:\\s*([^;]+);`).exec(css)?.[1].trim())
+      for (const [j, value] of values.entries()) {
+        expect(value, `${theme}未定义 --${names[j]}`).toBeTruthy()
+      }
+      // 行线、外框、底色上、描边必须互不相同：塌成一个值就意味着其中某个角色会看不见
+      const distinct = new Set(values.slice(0, 4).map((v) => v.toLowerCase()))
+      expect(distinct.size, `${theme}四档线令牌塌成了 ${values.slice(0, 4).join(' / ')}`).toBe(4)
     }
   })
 
@@ -826,19 +848,25 @@ describe('设计契约 — 对旧组件的 NG 映射', () => {
     const dark = tokens.find((rule) => rule.selectors.includes('html.dark') && /--eb-border/.test(rule.body))?.body ?? ''
     expect(light).toMatch(/--eb-border:\s*#f6f6f9/)
     expect(light).toMatch(/--eb-border-container:\s*#eeeef3/)
+    expect(light).toMatch(/--eb-border-on-fill:\s*#dfe2ea/)
     expect(light).toMatch(/--eb-border-strong:\s*#e4e4e9/)
     expect(light).toMatch(/--eb-border-hover:\s*#d2d5df/)
     expect(dark).toMatch(/--eb-border:\s*#262629/)
     expect(dark).toMatch(/--eb-border-container:\s*#2d2d32/)
-    expect(dark).toMatch(/--eb-border-strong:\s*#2d2d32/)
+    expect(dark).toMatch(/--eb-border-on-fill:\s*#36363d/)
+    expect(dark).toMatch(/--eb-border-strong:\s*#33333a/)
     expect(dark).toMatch(/--eb-border-hover:\s*#38383f/)
-    // 四档由浅到深：行线 < 容器外框 < 控件描边 < 悬停。
     // 相邻两档要拉得开，否则「外框比行线沉一点」看不出来，悬停也没有反馈。
+    // 暗色下 container 与 strong 曾经是同一个值（#2d2d32），外框和控件描边分不出层级。
     const luma = (hex) => { const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16)); return (r + g + b) / 3 }
     expect(luma('#f6f6f9')).toBeGreaterThan(luma('#eeeef3'))
     expect(luma('#eeeef3')).toBeGreaterThan(luma('#e4e4e9'))
     expect(luma('#e4e4e9')).toBeGreaterThan(luma('#d2d5df'))
-    expect(luma('#2d2d32')).toBeLessThan(luma('#38383f'))
+    // 暗色是反过来的：数值越大越显眼
+    expect(luma('#262629')).toBeLessThan(luma('#2d2d32'))
+    expect(luma('#2d2d32')).toBeLessThan(luma('#33333a'))
+    expect(luma('#33333a')).toBeLessThan(luma('#36363d'))
+    expect(luma('#36363d')).toBeLessThan(luma('#38383f'))
 
     const base = rules(read('styles/appearance.css'))
     const bodyOf = (selector) => base.find((rule) => rule.selectors.includes(selector))?.body

@@ -18,7 +18,7 @@
   </eb-descriptions>
 </DemoBlock>
 
-边框模式下格子线与外框取 `--eb-descriptions-line`（浅色 `#dfe2ea`、暗色 `#36363d`）。它不沿用最浅的 `--eb-border`：label 列有 `--eb-surface-subtle` 底色，线比底色还浅时格子会整格看不见。需要更重或更轻的网格时覆盖这一个令牌即可。
+带边框时**只有 label 列的线换档**：它自带 `--eb-surface-subtle` 底色，白底行线那一档放上去比底色还浅，整列会变成一块没有分行的灰底。label 列取 `--eb-descriptions-label-line`（默认指向 `--eb-border-on-fill`），内容格与外框仍是 `--eb-border`。线令牌的完整分层见[描边与分隔线](/guide/border)。
 
 ## 垂直排列
 

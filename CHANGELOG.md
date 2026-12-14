@@ -38,10 +38,15 @@
 - `EbDescriptions`：数字 `column` 现在表示「最多几列」，并按**容器宽度**自动降档
   （<480px 单列、<760px 最多 2 列，用 ResizeObserver 量自己而不是视口）；新增 `responsive`
   开关，对象形态不受影响。此前 `column=3` 放进 330px 容器的示例里，标签被挤成竖排
-- `EbDescriptions` 的边框模式改用专门的分隔线令牌 `--eb-descriptions-line`（浅色 `#dfe2ea`、
-  暗色 `#36363d`）。此前格子线沿用最浅的 `--eb-border`（`#f6f6f9`），比 label 列自己的
-  `--eb-surface-subtle`（`#f4f5f7`）还浅——线画在比它更亮的底上，整格直接消失，
-  只剩一块没有分行的灰底。外框同步换到同一档，右缘与下缘不再「缺边」
+- **线令牌补齐第五档 `--eb-border-on-fill`**（浅色 `#dfe2ea`、暗色 `#36363d`）：给「画在有底色
+  表面上的线」用。此前行线、有底色的区域、控件描边共用少数几个值，`--eb-surface-subtle` 上的线
+  比底色还浅，等于没画。档位按**感知对比**排而不是十六进制排，规则见新增的
+  `/guide/border`「描边与分隔线」
+- 暗色下 `--eb-border-container` 与 `--eb-border-strong` 原本都是 `#2d2d32`，容器外框与控件描边
+  分不出层级，前者改为 `#292930`
+- `EbDescriptions`：**只有 label 列换到 `--eb-border-on-fill`**（经 `--eb-descriptions-label-line`
+  可单独覆盖）。此前 label 列的线比它自己的底色还浅，整列是一块没有分行的灰底；
+  内容格与外框仍是 `--eb-border`，不改动整体观感
 
 ### 修复
 

@@ -1,7 +1,11 @@
 /* ============================================
-   Evoke Business UI — 组件外观规则
+   Evoke Business UI — 组件外观规则（默认外观）
    全局唯一一套外观，没有回退开关：旧的 eb-old-theme 层级已下线。
    每条规则都带 html:root 前缀，与它覆盖的组件基础规则同权重，靠顺序取胜。
+
+   命名说明：代码与测试里出现的「NG」是这套外观早期的内部代号（next-gen），
+   自 1.1 起它就是唯一外观，不再有新旧之分。读作「默认外观」即可；
+   新增注释与文档请直接写「默认外观」，别再引入这个缩写。
    ============================================ */
 
 /* ─── 按钮 ─── */
@@ -393,7 +397,7 @@ html:root .eb-calendar__cell {
 
 /* 描述列表：浅淡灰（--eb-border）圆角外框与极轻内部细线，比表格（--eb-border-strong + 深底表头）更轻、区隔数据表 */
 html:root .eb-descriptions.eb-descriptions .eb-descriptions__body {
-  border: 1px solid var(--eb-descriptions-line);
+  border: 1px solid var(--eb-border);
   border-radius: var(--eb-radius-panel);
   background-color: var(--eb-surface);
   overflow: hidden;
@@ -405,15 +409,19 @@ html:root .eb-descriptions.eb-descriptions .eb-descriptions__table {
 }
 html:root .eb-descriptions.eb-descriptions:not(.is-bordered) .eb-descriptions__row:not(:last-child) > .eb-descriptions__cell,
 html:root .eb-descriptions.eb-descriptions:not(.is-bordered) tbody:not(:last-child) .eb-descriptions__cell {
-  border-bottom: 1px solid var(--eb-descriptions-line);
+  border-bottom: 1px solid var(--eb-border);
 }
-/* 格子线单独一档（--eb-descriptions-line）：label 列是 surface-subtle 底色，
-   沿用最浅的 --eb-border 会比底色还浅，格子直接消失——「label 列的分隔线看不清」就是这个 */
 html:root .eb-descriptions.eb-descriptions.is-bordered .eb-descriptions__cell {
   border-top: none;
   border-left: none;
-  border-right: 1px solid var(--eb-descriptions-line);
-  border-bottom: 1px solid var(--eb-descriptions-line);
+  border-right: 1px solid var(--eb-border);
+  border-bottom: 1px solid var(--eb-border);
+}
+/* label 列是唯一有底色的一列，线要跟着底色换档，否则格子整格看不见。
+   只改这一列：内容格与外框仍是上面那档最浅的行线 */
+html:root .eb-descriptions.eb-descriptions.is-bordered .eb-descriptions__label {
+  border-right-color: var(--eb-descriptions-label-line);
+  border-bottom-color: var(--eb-descriptions-label-line);
 }
 html:root .eb-descriptions.eb-descriptions.is-bordered .eb-descriptions__cell:last-child {
   border-right: none;

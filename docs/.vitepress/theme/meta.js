@@ -243,6 +243,7 @@ export const GUIDE_NAV = [
       { name: '组件选型', zh: '', path: '/guide/selection' },
       { name: '设计规范', zh: '', path: '/guide/design' },
       { name: '动效与遮罩', zh: '', path: '/guide/motion' },
+      { name: '描边与分隔线', zh: '', path: '/guide/border' },
       { name: '企业级能力', zh: '', path: '/guide/enterprise' },
       { name: '无障碍与对比度', zh: '', path: '/guide/accessibility' },
       { name: 'SSR 兼容性', zh: '', path: '/guide/ssr' },
