@@ -1,0 +1,668 @@
+{
+  "schemaVersion": 1,
+  "id": "selection",
+  "version": "1.0.0",
+  "updatedAt": "2026-12-14",
+  "intent": "按任务意图横向对比组件，回答「这个场景该用哪个」；components.json 的 avoidWhen 是反向索引，本文件是正向索引。",
+  "howToUse": [
+    "先按 question 找到对应的一组，再按 options 的先后顺序逐条对照 when",
+    "options 的排列即优先级：越靠前越优先，靠前的条件成立就用它",
+    "rule 是该组的一句话判断顺序，条件互相重叠时以 rule 为准",
+    "整页级组合不在这里，看 recipes/ 下的配方；本文件只解决单点选型",
+    "commands 段是命令式 API（函数调用而非标签），不参与组件标签匹配，但在反馈类选型里与组件同等对待"
+  ],
+  "commands": [
+    {
+      "name": "EbMessage",
+      "when": "一次性轻提示，几秒后自动消失",
+      "invoke": "EbMessage.success('已保存')"
+    },
+    {
+      "name": "EbNotify",
+      "when": "需要更强提醒、可带标题与操作、出现在四角并独立堆叠",
+      "invoke": "EbNotify({ title, message })"
+    },
+    {
+      "name": "EbMsgbox",
+      "when": "需要用户确认或输入后才能继续，返回 Promise",
+      "invoke": "EbMsgbox.confirm('确认删除？')"
+    }
+  ],
+  "groups": [
+    {
+      "id": "pick-value",
+      "question": "从一组选项里选值（含层级、多选、数值）",
+      "rule": "先定选项是否有层级：有 → 看是否要逐级看路径；没有 → 看取值是枚举、多选还是数值区间",
+      "misuse": [
+        "用 select 拼两级联动代替 cascader，联动状态要自己维护且无法回显完整路径",
+        "用 checkbox-group 承载二十个以上选项，应改用 transfer 或带搜索的 select"
+      ],
+      "options": [
+        {
+          "component": "tree-select",
+          "when": "选项有层级、需要多选并回显标签，且下拉形态省空间"
+        },
+        {
+          "component": "cascader",
+          "when": "选项有层级，且用户必须逐级确定并看到每一级的当前选择"
+        },
+        {
+          "component": "tree",
+          "when": "层级树需要常驻可见，用户会反复勾选或展开"
+        },
+        {
+          "component": "transfer",
+          "when": "需要同时看清已选与未选两组，并在其间反复调整"
+        },
+        {
+          "component": "auto-complete",
+          "when": "选项多到无法遍历，用户知道自己要找什么，或候选需远程搜索"
+        },
+        {
+          "component": "select",
+          "when": "扁平枚举，选项在十余条以内"
+        },
+        {
+          "component": "radio-group",
+          "when": "互斥且只有两到五个选项，需要全部可见"
+        },
+        {
+          "component": "segmented",
+          "when": "互斥且选项文案很短，用于切换同一份数据的呈现形态"
+        },
+        {
+          "component": "checkbox-group",
+          "when": "可多选且选项在七条以内，需要全部可见"
+        },
+        {
+          "component": "slider",
+          "when": "数值范围大且允许连续微调，位置本身有含义"
+        },
+        {
+          "component": "input-number",
+          "when": "需要精确输入数值，且有范围或精度约束"
+        },
+        {
+          "component": "switch",
+          "when": "两态且改动立即生效，语义就是开与关"
+        },
+        {
+          "component": "rate",
+          "when": "取值是等级评价，档位在三到七之间"
+        }
+      ]
+    },
+    {
+      "id": "pick-time",
+      "question": "让用户选时间",
+      "rule": "先定选的是日期、时刻还是二者：日期 → date-picker；时刻 → 看是离散点还是连续；需要看到事件分布 → calendar",
+      "misuse": [
+        "用两个独立 date-picker 拼区间，联动与校验都要自己写",
+        "用 time-picker 让用户为固定班次选时间，选项其实只有几个等间隔点"
+      ],
+      "options": [
+        {
+          "component": "date-picker",
+          "when": "选某一天或一个日期区间，含日、周、月、年与 datetime"
+        },
+        {
+          "component": "calendar",
+          "when": "需要在月视图里看到事件分布，或做轻量排期"
+        },
+        {
+          "component": "time-select",
+          "when": "可选时刻是等间隔的固定集合，如整点、半小时"
+        },
+        {
+          "component": "time-picker",
+          "when": "需要连续时间中的任意时刻，可能精确到秒"
+        },
+        {
+          "component": "countdown",
+          "when": "不是让用户选，而是展示距目标时刻还剩多久"
+        }
+      ]
+    },
+    {
+      "id": "pick-page-frame",
+      "question": "搭一层页面骨架",
+      "rule": "先定这一层是整页、页面内还是区块：整页 → app-shell；页面内多视图 → data-workspace；标准 CRUD 一屏 → table-page；单块内容 → section-card",
+      "misuse": [
+        "用 app-layout 手写品牌区与顶栏分区，再复刻一遍 app-shell 已有的槽位",
+        "在 data-workspace 页面上再叠一个 page-header，出现两个页头",
+        "用 section-card 拼出整页骨架"
+      ],
+      "options": [
+        {
+          "component": "app-shell",
+          "when": "整页中后台入口，需要品牌区、分组菜单、辅助入口、面包屑与页面主操作分区"
+        },
+        {
+          "component": "app-layout",
+          "when": "只需要空白侧栏加顶栏的底架，侧栏与顶栏内容完全自定"
+        },
+        {
+          "component": "data-workspace",
+          "when": "一屏内要在表格、看板等视图间切换，并带挂件区与详情侧栏"
+        },
+        {
+          "component": "table-page",
+          "when": "标准增删改查列表页，四区结构固定且由请求代理驱动"
+        },
+        {
+          "component": "page-header",
+          "when": "自行组装页面时的顶部头，含返回、面包屑、标题与动作"
+        },
+        {
+          "component": "section-card",
+          "when": "页内一块有标题的内容分组"
+        },
+        {
+          "component": "container",
+          "when": "需要自定义骨架，用布局区块自行拼装"
+        }
+      ]
+    },
+    {
+      "id": "pick-grouping",
+      "question": "把内容框成一块",
+      "rule": "先定这块是分组、独立卡片还是纯间距：有标题分组 → section-card；可点击或可拖拽的独立块 → card；只是要间距 → space",
+      "misuse": [
+        "卡片里再套卡片，层级靠投影叠加表达",
+        "一屏六个以上等大卡片阵列",
+        "用栅格 row/col 只为加间距"
+      ],
+      "options": [
+        {
+          "component": "section-card",
+          "when": "需要标题加右侧局部操作的分组，内部可能放表格"
+        },
+        {
+          "component": "card",
+          "when": "独立信息块，自身可点击、可悬浮或可拖拽"
+        },
+        {
+          "component": "collapse",
+          "when": "分组是次要内容，默认应收起以缩短首屏"
+        },
+        {
+          "component": "tabs",
+          "when": "多块并列内容只需看其一，且需要频繁来回切"
+        },
+        {
+          "component": "divider",
+          "when": "同组内容之间要视觉区隔但不换容器"
+        },
+        {
+          "component": "space",
+          "when": "只是给一组元素统一间距"
+        }
+      ]
+    },
+    {
+      "id": "pick-overlay",
+      "question": "在内容之上叠一层",
+      "rule": "先定这一层是否要打断用户：要确认 → dialog；要保留背景上下文 → drawer；只是补充说明 → tooltip；要点出面板 → popover；要列动作 → dropdown",
+      "misuse": [
+        "用 tooltip 承载必须读到的信息或按钮",
+        "用 popover 做必须确认的危险操作",
+        "抽屉里再开抽屉",
+        "页面切换时不收起已打开的浮层"
+      ],
+      "options": [
+        {
+          "component": "dialog",
+          "when": "需要用户明确确认才能继续，且不应同时看别的内容"
+        },
+        {
+          "component": "drawer",
+          "when": "查看或就地编辑一条记录，需要保留背景作为参照"
+        },
+        {
+          "component": "action-sheet",
+          "when": "移动端需要一组并列操作，替代右键菜单"
+        },
+        {
+          "component": "popover",
+          "when": "点击后弹出的面板，内容含控件或多行说明"
+        },
+        {
+          "component": "tooltip",
+          "when": "悬停或聚焦出现的纯文字提示，一到两行"
+        },
+        {
+          "component": "dropdown",
+          "when": "点击展开一组动作或导航项"
+        },
+        {
+          "component": "context-menu",
+          "when": "在表格行或列表项上就地操作，作为次级入口"
+        },
+        {
+          "component": "popconfirm",
+          "when": "危险操作需要就地二次确认，不必开整个对话框"
+        },
+        {
+          "component": "image-viewer",
+          "when": "全屏查看图片细节并支持多图切换"
+        },
+        {
+          "component": "tour",
+          "when": "新功能首次使用需要逐步引导"
+        },
+        {
+          "component": "popper",
+          "when": "以上都不满足、需要自建一种浮层时，才直接用定位基座"
+        }
+      ]
+    },
+    {
+      "id": "pick-feedback",
+      "question": "把一件事的结果告诉用户",
+      "rule": "先定反馈的强度与位置：一过性轻提示 → message；需要留在页面里 → alert；流程结束 → result；要用户确认 → msgbox 命令式或 popconfirm。通知类需要更强提醒且可带操作 → notify 命令式",
+      "misuse": [
+        "用 message 承载需要用户记住或处理的信息，它几秒后消失",
+        "同一页面堆三条以上 alert",
+        "把必须确认的操作只写成一条提示"
+      ],
+      "options": [
+        {
+          "component": "message",
+          "when": "操作成功或失败的一次性轻提示，不需要用户处理"
+        },
+        {
+          "component": "alert",
+          "when": "页面内需要常驻一条规则、风险或状态说明"
+        },
+        {
+          "component": "result",
+          "when": "流程已结束，需要整块结论与下一步入口"
+        },
+        {
+          "component": "dialog",
+          "when": "需要用户在同一页面内确认且要自定义内容"
+        },
+        {
+          "component": "popconfirm",
+          "when": "单个危险操作的就地确认"
+        }
+      ],
+      "commands": [
+        "EbNotify",
+        "EbMsgbox"
+      ]
+    },
+    {
+      "id": "pick-loading",
+      "question": "表达「正在加载」",
+      "rule": "先定结构是否可知：可知 → skeleton 占位；不可知或局部刷新 → spin；有明确百分比 → progress",
+      "misuse": [
+        "整页套上遮罩导致所有交互失效",
+        "骨架形状与真实内容结构不一致，加载完成时高度跳变",
+        "百毫秒内就结束的请求也上骨架"
+      ],
+      "options": [
+        {
+          "component": "skeleton",
+          "when": "首屏数据结构可预期，需要占住位置避免跳动"
+        },
+        {
+          "component": "spin",
+          "when": "局部区域请求中，或结构不可预期"
+        },
+        {
+          "component": "progress",
+          "when": "有可量化的完成百分比"
+        },
+        {
+          "component": "load-more",
+          "when": "移动端列表翻页时的加载更多"
+        },
+        {
+          "component": "pull-refresh",
+          "when": "移动端需要手动下拉刷新最新数据"
+        }
+      ]
+    },
+    {
+      "id": "pick-list",
+      "question": "展示多条记录",
+      "rule": "先定是否需要列对齐与比较：需要 → 表格；不需要但每条结构一致 → 列表；条目少且需并列视觉 → 卡片",
+      "misuse": [
+        "用卡片阵列做本该用表格比较的数据",
+        "每行信息差异极大却硬塞进表格",
+        "移动端主任务用横向表格"
+      ],
+      "options": [
+        {
+          "component": "data-table",
+          "when": "同构字段超过四个，需要比较与对齐数值，带选择与分页"
+        },
+        {
+          "component": "table-page",
+          "when": "整页 CRUD，需要查询区、工具栏与分页一体"
+        },
+        {
+          "component": "table",
+          "when": "需要列级控制、固定列或展开行，数据已在客户端"
+        },
+        {
+          "component": "board",
+          "when": "按状态分组拖动流转"
+        },
+        {
+          "component": "virtual-list",
+          "when": "条目上千，需要保持滚动流畅"
+        },
+        {
+          "component": "bar-list",
+          "when": "需要一眼看出量级差异的排行"
+        },
+        {
+          "component": "comment",
+          "when": "沟通记录，需要作者与时间上下文"
+        },
+        {
+          "component": "card",
+          "when": "条目少、结构一致但字段不成列，每张需要独立视觉"
+        }
+      ]
+    },
+    {
+      "id": "pick-detail",
+      "question": "展示一条记录的详情字段",
+      "rule": "先定字段是否由数据驱动：是 → detail-descriptions；否 → descriptions 直接写字段；单元格式主副两行 → cell-stack",
+      "misuse": [
+        "用 descriptions 承载可编辑表单",
+        "字段只有两三个却做成描述列表",
+        "把 JSON 当正式展示形态交给业务用户"
+      ],
+      "options": [
+        {
+          "component": "detail-descriptions",
+          "when": "字段多且值从数据对象按路径取，需要 formatter 与少数字段自定义"
+        },
+        {
+          "component": "descriptions",
+          "when": "字段少且静态，逐项手写更直白"
+        },
+        {
+          "component": "inspector",
+          "when": "详情要在列表旁常驻停靠，随选中行切换"
+        },
+        {
+          "component": "cell-stack",
+          "when": "表格单元格内的主副两行排版"
+        },
+        {
+          "component": "json-viewer",
+          "when": "面向开发者的原始结构查看"
+        }
+      ]
+    },
+    {
+      "id": "pick-progress",
+      "question": "表达进度或阶段",
+      "rule": "先定是一条线、多个阶段还是配额：一条线 → progress；有顺序的阶段 → steps；阶段高度与占比 → gantt-progress；配额 → credits-progress",
+      "misuse": [
+        "用 steps 表达历史记录，历史应看 timeline",
+        "用甘特进度表达有分支或可回退的流程",
+        "超额只靠转红而不写数值"
+      ],
+      "options": [
+        {
+          "component": "progress",
+          "when": "单向推进的百分比"
+        },
+        {
+          "component": "steps",
+          "when": "有明确先后顺序的多步任务，需要知道所处位置"
+        },
+        {
+          "component": "gantt-progress",
+          "when": "多阶段推进，需同时表达顺序与比例"
+        },
+        {
+          "component": "credits-progress",
+          "when": "配额型资源的已用与总量"
+        },
+        {
+          "component": "tracker",
+          "when": "逐格表示历史周期的状态"
+        },
+        {
+          "component": "timeline",
+          "when": "按时间顺序的过程节点"
+        },
+        {
+          "component": "audit-timeline",
+          "when": "过程节点还需记录谁在何时改了什么"
+        }
+      ]
+    },
+    {
+      "id": "pick-status",
+      "question": "标记状态或数量",
+      "rule": "先定标的是状态还是计数：状态 → status-tag 或 tag；计数 → badge；关键指标 → stat-card",
+      "misuse": [
+        "用徽标展示非计数的长文本",
+        "同屏滥用五种以上标签色",
+        "状态只用颜色区分而不给文字"
+      ],
+      "options": [
+        {
+          "component": "status-tag",
+          "when": "状态值来自枚举，同一状态在多处出现需要一致配色"
+        },
+        {
+          "component": "tag",
+          "when": "分类或轻量元信息，配色不要求跨页面统一"
+        },
+        {
+          "component": "badge",
+          "when": "未读或待处理的数量提示，叠在图标上"
+        },
+        {
+          "component": "stat-card",
+          "when": "单个关键指标的数值与涨跌"
+        },
+        {
+          "component": "stat-row",
+          "when": "一排指标需要统一列数与间距"
+        }
+      ]
+    },
+    {
+      "id": "pick-empty",
+      "question": "没有内容可展示时",
+      "rule": "先定这是空、错还是未加载：一条都没有 → empty；流程失败或整页错误 → result；还没加载完 → skeleton 或 spin",
+      "misuse": [
+        "用空态承载错误信息",
+        "空态里不给任何下一步",
+        "加载中就用空态"
+      ],
+      "options": [
+        {
+          "component": "empty",
+          "when": "区域确实没有数据，需要说明原因并给出下一步"
+        },
+        {
+          "component": "result",
+          "when": "整页或整个流程的终态与错误页"
+        },
+        {
+          "component": "alert",
+          "when": "页面主体还在，只需在顶部说明情况"
+        },
+        {
+          "component": "skeleton",
+          "when": "数据尚未返回"
+        }
+      ]
+    },
+    {
+      "id": "pick-nav",
+      "question": "切换位置或视图",
+      "rule": "先定切的是地址、视图形态还是内容块：地址 → menu；同一数据的形态 → segmented；不同内容块 → tabs；有顺序的步骤 → steps",
+      "misuse": [
+        "用 tabs 承载必须对照的数据",
+        "用 segmented 做整页导航",
+        "移动端把多级菜单压成 tabs 之外的第三套结构"
+      ],
+      "options": [
+        {
+          "component": "menu",
+          "when": "应用主导航或模块内二级导航，跳转地址"
+        },
+        {
+          "component": "segmented",
+          "when": "同一份数据的视图形态切换，选项文案很短"
+        },
+        {
+          "component": "tabs",
+          "when": "同一区域内多块并列内容，一次只看其一"
+        },
+        {
+          "component": "breadcrumb",
+          "when": "需要标明层级位置并支持回上级"
+        },
+        {
+          "component": "anchor",
+          "when": "长页面内区块定位"
+        },
+        {
+          "component": "pagination",
+          "when": "长列表需要跳页"
+        },
+        {
+          "component": "load-more",
+          "when": "移动端逐步加载，不需要跳页"
+        },
+        {
+          "component": "steps",
+          "when": "有先后顺序的任务流程"
+        },
+        {
+          "component": "tabbar",
+          "when": "移动端三到五个平级主页面"
+        },
+        {
+          "component": "nav-bar",
+          "when": "移动端二级页面需要返回入口"
+        }
+      ]
+    },
+    {
+      "id": "pick-text",
+      "question": "排版一段文字",
+      "rule": "先定量级：整页标题 → page-header；区块标题 → title；成段正文 → paragraph；行内短文本 → text；多级标题与段落组合用 title 与 paragraph 自行编排",
+      "misuse": [
+        "为视觉字号跳级导致文档大纲错乱",
+        "用 text 堆出整页正文结构",
+        "用省略隐藏必须阅读的条款"
+      ],
+      "options": [
+        {
+          "component": "title",
+          "when": "正文区块的结构化标题，层级与视觉一致"
+        },
+        {
+          "component": "paragraph",
+          "when": "成段说明或协议正文，需要控制行数与行距"
+        },
+        {
+          "component": "text",
+          "when": "行内短文本，需要语义色或截断"
+        },
+        {
+          "component": "link",
+          "when": "行内跳转入口"
+        }
+      ]
+    },
+    {
+      "id": "pick-form-input",
+      "question": "选表单输入件",
+      "rule": "先定取值形态：长文本 → textarea；多行富内容 → input 的 textarea 形态；验证码 → otp-input；文件 → upload；颜色 → color-picker；密码 → input",
+      "misuse": [
+        "用占位符替代标签",
+        "让用户自由输入超出范围的数值再静默纠正",
+        "批量导入只给一个上传框，不说明模板字段"
+      ],
+      "options": [
+        {
+          "component": "input",
+          "when": "单行文本、密码或格式化输入"
+        },
+        {
+          "component": "textarea",
+          "when": "说明、原因或备注可能超过一行"
+        },
+        {
+          "component": "otp-input",
+          "when": "短信或邮件的逐位验证码"
+        },
+        {
+          "component": "mention",
+          "when": "正文中需要 @ 某人或插入结构化引用"
+        },
+        {
+          "component": "upload",
+          "when": "提交本地文件，需要进度与失败重试"
+        },
+        {
+          "component": "import-export-panel",
+          "when": "批量导入与导出并存，需模板下载"
+        },
+        {
+          "component": "color-picker",
+          "when": "用户要精确指定颜色"
+        },
+        {
+          "component": "form",
+          "when": "多个字段需要成组校验与统一标签布局"
+        },
+        {
+          "component": "search-filter",
+          "when": "查询与重置二合一的筛选项"
+        }
+      ]
+    },
+    {
+      "id": "pick-layout",
+      "question": "排布一组元素",
+      "rule": "先定是否有约束：固定比例分栏 → splitter；按栅格列宽 → row/col；只是间距 → space；需要滚动 → scrollbar",
+      "misuse": [
+        "用栅格微调单个元素的像素位置",
+        "用 splitter 分超过三块",
+        "嵌套三层以上布局容器"
+      ],
+      "options": [
+        {
+          "component": "row",
+          "when": "需要按栅格列宽与断点排布"
+        },
+        {
+          "component": "space",
+          "when": "只是统一间距，不约束宽度"
+        },
+        {
+          "component": "splitter",
+          "when": "两侧占比需要用户自行拖拽调整"
+        },
+        {
+          "component": "scrollbar",
+          "when": "区域内需要受限高度并在内部滚动"
+        },
+        {
+          "component": "affix",
+          "when": "工具栏需要在滚动中保持可见"
+        },
+        {
+          "component": "stack",
+          "when": "纵向堆叠并按需保持间距"
+        }
+      ]
+    }
+  ]
+}

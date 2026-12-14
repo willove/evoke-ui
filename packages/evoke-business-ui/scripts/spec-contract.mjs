@@ -5,6 +5,7 @@ import {
   loadContract,
   renderRecipeMarkdown,
   renderRegistryMarkdown,
+  renderSelectionMarkdown,
   REPO_ROOT,
   validateContract,
 } from './spec/lib.mjs'
@@ -21,6 +22,9 @@ const expectedDocs = new Map([
     join(outputDir, `${recipe.id}.md`),
     renderRecipeMarkdown(recipe, contract.registry),
   ]),
+  ...(contract.selection
+    ? [[join(outputDir, 'selection.md'), renderSelectionMarkdown(contract.selection, contract.registry)]]
+    : []),
 ])
 
 if (checkDocs) {

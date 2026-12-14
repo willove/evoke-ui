@@ -1,15 +1,32 @@
-# NG Contract
+# Contract
 
-机器可读的 组件注册表、场景配方与刻度表。与 `src/index.js`、`src/styles/*.css` 同步校验，不依赖文档站运行时。
+机器可读的组件注册表、选型表、场景配方与刻度表。与 `src/index.js`、`src/styles/*.css` 同步校验，不依赖文档站运行时。
 
 ## 文件
 
 | 文件 | 用途 |
 | --- | --- |
-| `components.json` | 组件用途、槽位、事件、状态、令牌、可访问性与禁用搭配 |
+| `components.json` | 组件用途、槽位、事件、状态、令牌、可访问性与禁用搭配（正向：这个组件干什么） |
+| `selection.json` | 选型表：按任务意图横向对比候选组件（横向：这类任务该用哪个） |
 | `recipes/*.json` | 场景的结构、数据形状、状态矩阵、键盘与验收 |
+| `selection.json` 的 `commands` | 命令式 API（`EbMessage` / `EbNotify` / `EbMsgbox`），不参与标签匹配 |
 | `scale.json` | 刻度闭合表：受管 CSS 属性允许出现的 px 值，由令牌反推 |
 | `schema.json` | JSON 契约草案 |
+
+## 选型表（selection.json）
+
+`components.json` 回答「这个组件是什么」，但 AI 真正容易错的是「这类任务该用哪一个」——`select` 与 `cascader` 都能选层级数据，`drawer` 与 `dialog` 都能承载详情。单看每个组件的 `useWhen` 仍选不出来，因为没有横向比较。
+
+`selection.json` 补齐这一层：
+
+- **一组一个问题**：`question` 用任务语言提问（如「从一组选项里选值」），不是组件分类
+- **`rule` 是判断顺序**：条件互相重叠时以它为准，可按顺序执行
+- **`options` 按优先级排列**：越靠前越优先，逐条对照 `when`，第一个成立的就是它
+- **`misuse` 记录真实踩过的错配**：如「用 select 拼两级联动代替 cascader」
+
+校验会核对每个 `component` 都已登记、未下线、同组不重复；`commands` 里的名字必须能在 `src/index.js` 找到。这样选型表不会在组件改名后静默失效。
+
+可读版在 `docs/specs/generated/selection.md`，由 `pnpm spec:docs` 生成。
 
 ## 刻度闭合（scale.json）
 

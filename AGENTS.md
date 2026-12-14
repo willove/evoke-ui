@@ -6,6 +6,17 @@
 - 任何"写宣传文案/卖点/界面说明文字"的任务：开工前先读 `.agents/skills/minimal-copy-disclosure/SKILL.md`（卖点提炼 → 说明五档下沉 → 删字测试）。
 - 两套规范共同的硬要求：交付前用浏览器截图逐条自查，没有截图不许报"完成/变好了"。
 
+## evoke-business-ui 中后台页面必走契约
+
+用 `@wil-works/evoke-business-ui` 拼中后台页面（列表、看板、详情、审批、表单页）时，按这个顺序取信息，不要凭印象选组件：
+
+1. **先选型**：`packages/evoke-business-ui/contracts/selection.json`（可读版 `docs/specs/generated/selection.md`）。按任务意图找到对应的一组，按 `options` 的先后顺序逐个对照 `when`，取第一个成立的条件；每个组都带 `rule`（判断顺序）与 `misuse`（常见错配）。
+2. **再看单组件**：同目录 `components.json` 里读该组件的 `useWhen` / `avoidWhen` / `slots` / `forbidden`，确认没有用反。`avoidWhen` 一律写明替代组件。
+3. **整页按配方起步**：`contracts/recipes/*.json` 给出结构顺序、状态矩阵与验收项；骨架代码在 `contracts/skeletons/*.vue`，直接复制改，不要从空白页开始拼。
+4. **都不合适才手写**：在手写处写注释说明为什么既有组件不满足。组件库已有能力却自己重写一遍，视同缺陷。
+
+契约由 `pnpm spec:verify` 把关：用了未登记组件、通栏容器里直接放表格、出现刻度外像素值、卡片套卡片等都会被拦下。改契约后跑 `pnpm spec:docs` 重新生成 `docs/specs/generated/`。
+
 ## evoke-ui 整页组装硬规则
 
 用 evoke-ui 拼整页（官网/落地页/案例页）时，除上述规范外还守：

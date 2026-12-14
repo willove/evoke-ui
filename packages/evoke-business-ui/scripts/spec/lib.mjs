@@ -93,7 +93,9 @@ export function loadContract() {
   const indexSource = readFileSync(join(PKG_ROOT, 'src/index.js'), 'utf8')
   const definedTokens = collectDefinedTokens()
   const scale = loadScale()
-  return { registry, recipes, indexSource, definedTokens, scale }
+  const selectionFile = join(CONTRACT_ROOT, 'selection.json')
+  const selection = existsSync(selectionFile) ? readJson(selectionFile) : null
+  return { registry, recipes, indexSource, definedTokens, scale, selection }
 }
 
 /* ── 刻度闭合 ──
@@ -305,7 +307,7 @@ function validateRecipe(recipe, { componentsById, definedTokens, registry }, err
   }
 }
 
-export function validateContract({ registry, recipes, indexSource, definedTokens, scale }) {
+export function validateContract({ registry, recipes, indexSource, definedTokens, scale, selection }) {
   const errors = []
   if (registry.schemaVersion !== 1) issue(errors, '注册表 schemaVersion 必须为 1')
   const seenIds = new Set()
@@ -318,6 +320,9 @@ export function validateContract({ registry, recipes, indexSource, definedTokens
     validateRecipe(recipe, { componentsById, definedTokens, registry }, errors)
   }
   validateScale(scale, definedTokens, errors)
+  if (selection) {
+    validateSelection(selection, { componentsById, indexSource }, errors)
+  }
 
   return {
     errors,
@@ -326,7 +331,86 @@ export function validateContract({ registry, recipes, indexSource, definedTokens
       recipes: recipes.length,
       tokens: definedTokens.size,
       scaleGroups: Object.keys(scale?.groups || {}).length,
+      selectionGroups: selection?.groups?.length || 0,
     },
+  }
+}
+
+/**
+ * 选型表是 AI 判断「该用哪个」的入口，比单个组件的 avoidWhen 更容易漂移：
+ * 组件改名、下线、或凭印象写一个不存在的 id，都不会有人发现。所以逐个核对引用。
+ */
+const SELECTION_GROUP_FIELDS = new Set(['id', 'question', 'rule', 'misuse', 'options', 'commands'])
+const SELECTION_OPTION_FIELDS = new Set(['component', 'when'])
+
+function validateSelection(selection, { componentsById, indexSource }, errors) {
+  if (selection.schemaVersion !== 1) issue(errors, '选型表 schemaVersion 必须为 1')
+  if (!Array.isArray(selection.groups) || selection.groups.length === 0) {
+    issue(errors, '选型表缺少 groups')
+    return
+  }
+  const declaredCommands = new Set((selection.commands || []).map((c) => c.name))
+  for (const command of selection.commands || []) {
+    if (!/^Eb[A-Z][A-Za-z0-9]+$/.test(command.name || '')) {
+      issue(errors, `命令式 API 命名非法：${command.name}`)
+    } else if (!indexSource.includes(command.name)) {
+      issue(errors, `命令式 API ${command.name} 未在 src/index.js 中导出`)
+    }
+    for (const field of ['when', 'invoke']) {
+      if (typeof command[field] !== 'string' || !command[field].trim()) {
+        issue(errors, `命令式 API ${command.name} 缺少 ${field}`)
+      }
+    }
+  }
+  const seen = new Set()
+  for (const group of selection.groups) {
+    if (!/^[a-z][a-z0-9-]+$/.test(group.id || '')) {
+      issue(errors, `选型组 id 非法：${group.id}`)
+    }
+    if (seen.has(group.id)) issue(errors, `选型组 id 重复：${group.id}`)
+    seen.add(group.id)
+    for (const field of ['question', 'rule']) {
+      if (typeof group[field] !== 'string' || !group[field].trim()) {
+        issue(errors, `选型组 ${group.id} 缺少 ${field}`)
+      }
+    }
+    for (const key of Object.keys(group)) {
+      if (!SELECTION_GROUP_FIELDS.has(key)) issue(errors, `选型组 ${group.id} 含未定义字段 ${key}`)
+    }
+    for (const name of group.commands || []) {
+      if (!declaredCommands.has(name)) {
+        issue(errors, `选型组 ${group.id} 引用了未声明的命令式 API ${name}`)
+      }
+    }
+    if (!Array.isArray(group.options) || group.options.length < 2) {
+      issue(errors, `选型组 ${group.id} 至少要有两个候选，否则不构成选择`)
+      continue
+    }
+    const inGroup = new Set()
+    for (const option of group.options) {
+      if (!option || typeof option.component !== 'string') {
+        issue(errors, `选型组 ${group.id} 的候选缺少 component`)
+        continue
+      }
+      const component = componentsById.get(option.component)
+      if (!component) {
+        issue(errors, `选型组 ${group.id} 引用了未登记组件 ${option.component}`)
+      } else if (component.status === 'deprecated') {
+        issue(errors, `选型组 ${group.id} 推荐了已下线组件 ${option.component}`)
+      }
+      if (inGroup.has(option.component)) {
+        issue(errors, `选型组 ${group.id} 重复列出 ${option.component}`)
+      }
+      inGroup.add(option.component)
+      if (typeof option.when !== 'string' || !option.when.trim()) {
+        issue(errors, `选型组 ${group.id} 的候选 ${option.component} 缺少 when`)
+      }
+      for (const key of Object.keys(option)) {
+        if (!SELECTION_OPTION_FIELDS.has(key)) {
+          issue(errors, `选型组 ${group.id} 的候选 ${option.component} 含未定义字段 ${key}`)
+        }
+      }
+    }
   }
 }
 
@@ -942,7 +1026,7 @@ export function checkPaths(paths, registry) {
 
 export function renderRegistryMarkdown(registry) {
   const lines = [
-    '# NG 组件注册表',
+    '# 组件注册表',
     '',
     `契约版本：\`${registry.contractVersion}\` · 组件：${registry.components.length} 个 · 状态：\`${registry.status}\``,
     '',
@@ -965,6 +1049,46 @@ export function renderRegistryMarkdown(registry) {
     lines.push(`- 令牌：${component.tokens.map((token) => `\`${token}\``).join('、') || '无'}`)
     lines.push(`- 禁止：${component.forbidden.join('；')}`)
     lines.push('')
+  }
+  return `${lines.join('\n').trim()}\n`
+}
+
+export function renderSelectionMarkdown(selection, registry) {
+  const nameOf = new Map(registry.components.map((component) => [component.id, component.name]))
+  const lines = [
+    '# 组件选型表',
+    '',
+    selection.intent,
+    '',
+    '## 怎么用',
+    '',
+    ...selection.howToUse.map((line) => `- ${line}`),
+    '',
+  ]
+  if (selection.commands?.length) {
+    lines.push('## 命令式 API', '', '| API | 何时用 | 调用 |', '| --- | --- | --- |')
+    for (const command of selection.commands) {
+      lines.push(`| \`${command.name}\` | ${command.when} | \`${command.invoke}\` |`)
+    }
+    lines.push('')
+  }
+  for (const group of selection.groups) {
+    lines.push(`## ${group.question}`, '')
+    lines.push(`**判断顺序**：${group.rule}`, '')
+    lines.push('| 优先 | 组件 | 何时选它 |', '| --- | --- | --- |')
+    group.options.forEach((option, index) => {
+      const name = nameOf.get(option.component) || option.component
+      lines.push(`| ${index + 1} | \`${name}\` | ${option.when} |`)
+    })
+    lines.push('')
+    if (group.commands?.length) {
+      lines.push(`命令式入口：${group.commands.map((name) => `\`${name}\``).join('、')}`, '')
+    }
+    if (group.misuse?.length) {
+      lines.push('常见错配：')
+      for (const item of group.misuse) lines.push(`- ${item}`)
+      lines.push('')
+    }
   }
   return `${lines.join('\n').trim()}\n`
 }
