@@ -90,7 +90,7 @@ const props = defineProps({
   destroyOnClose: { type: Boolean, default: false },
   appendToBody: { type: Boolean, default: true },
   modal: { type: Boolean, default: true },
-  /** 遮罩层背景模糊虚化（默认开启）：true 用默认 6px，false 关闭，传数字/字符串可自定义半径 */
+  /** 遮罩层背景模糊虚化（默认开启）：true 跟随 --eb-mask-blur（2px），false 关闭，传数字/字符串可自定义半径 */
   modalBlur: { type: [Boolean, Number, String], default: true },
   /** 浮层外边框与四周留白圆角框架（false 回退贴边抽屉） */
   bordered: { type: Boolean, default: true },

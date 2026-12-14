@@ -84,7 +84,7 @@ const props = defineProps({
   /**
    * 遮罩形态，与 Drawer 的 modal-blur 同一套写法，强度按浮层调轻：
    *   false       只要半透明底色
-   *   true        默认强度的高斯模糊（--eb-popper-mask-blur，2px；抽屉/对话框才是 4px）
+   *   true        默认强度的高斯模糊（--eb-mask-blur，2px）
    *   8 / '8px'   指定强度
    */
   modalBlur: { type: [Boolean, Number, String], default: true },

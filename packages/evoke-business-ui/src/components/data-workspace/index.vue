@@ -151,7 +151,7 @@ const props = defineProps({
   inspectorOpen: { type: Boolean, default: undefined },
   /** Inspector 是否带遮罩（默认开，与 Drawer 同义）；需要开着面板继续点别的行时传 false */
   inspectorModal: { type: Boolean, default: true },
-  /** Inspector 遮罩形态：false 纯色；true 默认 6px 模糊；数字或 '8px' 指定强度 */
+  /** Inspector 遮罩形态：false 纯色；true 走默认强度（令牌 --eb-mask-blur，2px）；数字或 '8px' 指定强度 */
   inspectorModalBlur: { type: [Boolean, Number, String], default: true },
   selectionCount: { type: Number, default: 0 },
 })

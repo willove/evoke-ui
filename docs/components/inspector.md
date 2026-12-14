@@ -48,7 +48,7 @@
 
 ## 右侧停靠与自定义头部
 
-`docked`（默认）在宽屏（≥ 1221px）下以 `position: fixed` 固定在应用壳右缘，高度跟随顶栏与内容区内边距自动对齐（宽度默认 360px，由 `--eb-inspector-w` 控制），**浮在内容之上、不占内容宽度**，开关都不会让主内容重排。面板带遮罩与高斯模糊（强度由 `modal-blur` 给，默认 6px，与抽屉同一档），入场从右缘滑入。需要带状态标签或图标的标题行，可用 `#header` 插槽整体替换。
+`docked`（默认）在宽屏（≥ 1221px）下以 `position: fixed` 固定在应用壳右缘，高度跟随顶栏与内容区内边距自动对齐（宽度默认 360px，由 `--eb-inspector-w` 控制），**浮在内容之上、不占内容宽度**，开关都不会让主内容重排。面板带遮罩与高斯模糊（强度由 `modal-blur` 给，默认跟随令牌 `--eb-mask-blur`，2px），入场从右缘滑入。需要带状态标签或图标的标题行，可用 `#header` 插槽整体替换。
 
 <DemoBlock>
   <div style="position: relative; transform: translateZ(0); min-height: 320px; padding: 16px; overflow: hidden; background: var(--eb-surface-subtle); border-radius: 8px; --eb-shell-gap: 0px; --eb-header-h: 0px; --eb-content-pad: 12px; --eb-content-pad-x: 12px; --eb-inspector-w: 300px">
@@ -111,7 +111,7 @@ function switchModule(mod) {
   { name: 'subtitle', desc: '头部主标题下方的副标题', type: 'string', default: '空字符串' },
   { name: 'docked', desc: '宽屏（≥ 1221px）下固定在应用壳右缘、浮在内容之上，不占用文档流宽度；传 false 得到一个随文档流的 sticky 列（会占位）', type: 'boolean', default: 'true' },
   { name: 'modal', desc: '遮罩：页面压暗、锁定滚动、点遮罩关闭。只对浮起形态（docked 或窄屏）生效，流内并排形态不遮罩', type: 'boolean', default: 'true' },
-  { name: 'modal-blur', desc: '遮罩形态：false 纯色；true 默认 6px 模糊（与抽屉同档）；数字或 8px 字符串指定强度', type: 'boolean / number / string', default: 'true' },
+  { name: 'modal-blur', desc: '遮罩形态：false 纯色；true 默认 2px 模糊（令牌 --eb-mask-blur）；数字或 8px 字符串指定强度', type: 'boolean / number / string', default: 'true' },
   { name: 'lock-scroll', desc: '打开时锁定页面滚动，只在有遮罩时生效', type: 'boolean', default: 'true' },
 ]" />
 

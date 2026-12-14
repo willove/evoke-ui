@@ -53,7 +53,7 @@ const placements = ['top','top-start','top-end','bottom','bottom-start','bottom-
 
 **默认不套遮罩**——筛选、挂件、列设置这类浮层是页面的旁支，隔断背景反而打断操作。只有「查看详情」这种需要在浮层里读完一段信息、并且不希望用户同时操作背后内容的场景，才加 `modal`：打开时锁定页面滚动，点遮罩即关闭。与 [Drawer](/components/drawer)、[Dialog](/components/dialog) 的 `modal` 语义一致，强度按浮层调轻。
 
-`modal-blur` 决定遮罩形态——`false` 只要半透明底色；默认 `true` 走浮层那一档（2px，抽屉/对话框是 4px）；也可以给数字或 `'8px'` 指定强度。有遮罩时浮层自己抬高一档阴影并从触发方向放大入场，避免白卡片落在被糊掉的浅底上没有边界。
+`modal-blur` 决定遮罩形态——`false` 只要半透明底色；默认 `true` 走令牌里的 2px；也可以给数字或 `'8px'` 指定强度。有遮罩时浮层自己抬高一档阴影并从触发方向放大入场，避免白卡片落在被糊掉的浅底上没有边界。
 
 <DemoBlock>
   <eb-space size="middle">
@@ -111,6 +111,6 @@ const placements = ['top','top-start','top-end','bottom','bottom-start','bottom-
 | trigger | String | `click` | click / hover / focus / manual |
 | show-arrow | Boolean | `true` | 显示箭头 |
 | modal | Boolean | `false` | 遮罩：锁定页面滚动、点遮罩关闭。默认关，只有详情面板这类专注场景才开 |
-| modal-blur | Boolean / Number / String | `true` | 遮罩形态：`false` 纯色；`true` 走浮层档 2px；数字或 `'8px'` 指定强度 |
+| modal-blur | Boolean / Number / String | `true` | 遮罩形态：`false` 纯色；`true` 走默认 2px；数字或 `'8px'` 指定强度 |
 
 事件：`show`、`hide`；插槽：`reference` 触发元素、`default` 自定义内容。

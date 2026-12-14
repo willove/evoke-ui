@@ -217,7 +217,7 @@
   { name: 'inspector-subtitle', desc: '内置上下文面板副标题', type: 'string', default: '空字符串' },
   { name: 'inspector-open', desc: '上下文面板开合，支持 v-model:inspector-open；不传为受控与否的分界——不传即非受控，由实例方法控制', type: 'boolean | undefined', default: 'undefined' },
   { name: 'inspector-modal', desc: '内置上下文面板是否带遮罩，默认开（面板压在页面上，与抽屉同义）；需要开着面板继续点别的行时传 false', type: 'boolean', default: 'true' },
-  { name: 'inspector-modal-blur', desc: '内置上下文面板的遮罩形态：false 纯色；true 默认 6px 模糊；数字或字符串指定强度', type: 'boolean | number | string', default: 'true' },
+  { name: 'inspector-modal-blur', desc: '内置上下文面板的遮罩形态：false 纯色；true 默认 2px 模糊；数字或字符串指定强度', type: 'boolean | number | string', default: 'true' },
   { name: 'selection-count', desc: '当前勾选数量，大于 0 时在主内容顶部展示批量选择条', type: 'number', default: '0' },
 ]" />
 

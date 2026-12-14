@@ -171,20 +171,26 @@ describe('遮罩令牌', () => {
 
   it('浅色与暗色都定义了模糊底色与默认强度', () => {
     expect(read('variables.css')).toMatch(/--eb-mask-bg:/)
-    expect(read('variables.css')).toMatch(/--eb-mask-blur:\s*4px/)
+    expect(read('variables.css')).toMatch(/--eb-mask-blur:\s*2px/)
     expect(read('dark.css')).toMatch(/--eb-mask-bg:/)
   })
 
-  it('默认强度是「较少」档，不是 6px 以上', () => {
+  it('默认强度停在「失焦」这一档，不超过 2px——再高正文就糊成色块', () => {
     const value = Number(read('variables.css').match(/--eb-mask-blur:\s*(\d+(?:\.\d+)?)px/)[1])
-    expect(value).toBeLessThanOrEqual(4)
+    expect(value).toBeLessThanOrEqual(2)
   })
 
-  it('浮层遮罩有自己更轻的一档，浅色暗色都覆盖', () => {
+  it('抽屉跟随同一个强度令牌，不再自己写更重的档位', () => {
+    const css = read('variables.css')
+    expect(css).toMatch(/--eb-drawer-modal-blur:\s*var\(--eb-mask-blur\)/)
+    expect(read('../components/drawer/style.css')).not.toMatch(/blur\([^)]*,\s*6px\)/)
+  })
+
+  it('浮层遮罩只另给更浅的底色，强度沿用全局令牌', () => {
     const light = read('variables.css')
     const dark = read('dark.css')
     expect(light).toMatch(/--eb-popper-mask-bg:/)
-    expect(light).toMatch(/--eb-popper-mask-blur:\s*2px/)
+    expect(light).not.toMatch(/--eb-popper-mask-blur:/)
     expect(dark).toMatch(/--eb-popper-mask-bg:/)
   })
 })

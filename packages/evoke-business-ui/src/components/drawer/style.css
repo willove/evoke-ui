@@ -13,8 +13,8 @@
 @supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
   .eb-overlay.eb-overlay.eb-overlay--drawer.is-modal-blur {
     background-color: var(--eb-drawer-modal-bg, var(--eb-mask-bg, rgba(15, 23, 42, 0.18)));
-    -webkit-backdrop-filter: blur(var(--eb-drawer-modal-blur, 6px));
-    backdrop-filter: blur(var(--eb-drawer-modal-blur, 6px));
+    -webkit-backdrop-filter: blur(var(--eb-drawer-modal-blur, var(--eb-mask-blur, 2px)));
+    backdrop-filter: blur(var(--eb-drawer-modal-blur, var(--eb-mask-blur, 2px)));
   }
 }
 

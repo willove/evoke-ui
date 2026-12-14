@@ -79,7 +79,7 @@ const props = defineProps({
    */
   modal: { type: Boolean, default: true },
   /**
-   * 遮罩形态，写法同 Drawer：false 只要半透明底色；true 走默认强度（6px，抽屉同一档）；
+   * 遮罩形态，写法同 Drawer：false 只要半透明底色；true 走默认强度（--eb-mask-blur，2px）；
    * 数字或 '8px' 指定强度。
    */
   modalBlur: { type: [Boolean, Number, String], default: true },
@@ -124,7 +124,7 @@ const blurEnabled = computed(() => {
   return value !== false && value !== 0 && value !== '0' && value !== '0px'
 })
 
-/** 强度可被实例覆盖；未传时落到令牌 --eb-inspector-modal-blur（6px，与抽屉同档） */
+/** 强度可被实例覆盖；未传时落到 --eb-inspector-modal-blur → --eb-mask-blur（2px） */
 const backdropStyle = computed(() => {
   const value = props.modalBlur
   if (typeof value === 'number' && value > 0) {

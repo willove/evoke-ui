@@ -5,7 +5,7 @@
 ## [business-ui 1.4.0] — 待发布
 
 > minor：浮层与对话框可以带遮罩（纯色或高斯模糊）。默认值只有一处可见变化——对话框遮罩
-> 从「0.5 纯黑」变成「0.18 浅底 + 4px 模糊」，类名、令牌、导出名全部保留。
+> 从「0.5 纯黑」变成「0.18 浅底 + 2px 模糊」，类名、令牌、导出名全部保留。
 
 ### 新增
 
@@ -14,12 +14,12 @@
 - `modal-blur` 决定遮罩形态：`false` 纯色；`true` 走默认强度；数字或 `'8px'` 指定强度
 - `EbDialog` / `EbMessageBox` 新增 `modal-blur`，默认开启
 - `EbInspector` 新增 `modal`（默认开）/ `modal-blur` / `lock-scroll`：上下文面板不再只是「浮起」，
-  而是像抽屉一样压暗页面（6px 模糊）、锁滚动、点遮罩关闭、从右缘整块滑入。流内并排形态
+  而是像抽屉一样压暗页面（2px 模糊）、锁滚动、点遮罩关闭、从右缘整块滑入。流内并排形态
   （`:docked="false"`）不遮罩——它本身就是布局的一列。`EbDataWorkspace` 透传为
   `inspector-modal` / `inspector-modal-blur`
-- 令牌 `--eb-mask-bg` / `--eb-mask-blur`（抽屉、对话框），`--eb-popper-mask-bg` /
-  `--eb-popper-mask-blur`（浮层）。浮层 2px、整屏 4px、抽屉与上下文面板 6px：小卡片用 4px
-  会把周围字段一起糊掉
+- 令牌 `--eb-mask-bg` / `--eb-mask-blur`（2px，抽屉、对话框、上下文面板共用），
+  `--eb-popper-mask-bg`（小浮层只把底色调浅一档）。模糊强度不分档：4px 往上正文就糊成色块，
+  遮罩比内容本身更抢眼
 
 ### 修复
 

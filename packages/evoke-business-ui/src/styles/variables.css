@@ -212,15 +212,14 @@
   --eb-overlay-color-lighter: rgba(0, 0, 0, 0.3);
   /* 加载遮罩（表格、数据表格、v-loading 盖在内容上的那一层）：浅色下用白，内容退到后面；暗色重映射成黑 */
   --eb-mask-color:            rgba(255, 255, 255, 0.7);
-  /* 浮层/对话框遮罩做模糊时的底色与强度：底色比纯色遮罩浅，模糊负责把背景压下去；
-     4px 是「较少」档，需要更强时组件传 modal-blur="8" 或 "--8px" */
+  /* 遮罩做模糊时的底色与强度：底色比纯色遮罩浅，模糊负责把背景轻轻推后一层。
+     2px 是「几乎只是失焦」的一档——再往上（4px/6px）正文就糊成色块，遮罩比内容本身更抢眼。
+     需要更强时组件传 modal-blur="6" 或 "8px"，不必改全局 */
   --eb-mask-bg:               rgba(15, 23, 42, 0.18);
-  --eb-mask-blur:             4px;
-  /* 浮层遮罩（Popover 详情面板这类小浮层）：不覆盖整屏内容，只是让页面「退后一层」。
-     抽屉/对话框整屏压在内容上才给 4px；小浮层同强度会把周围的字段、表头一起糊掉，
-     2px + 更浅的底色刚好够分层，也不丢上下文 */
+  --eb-mask-blur:             2px;
+  /* 小浮层（Popover 详情面板）的底色再浅一档：它只盖住页面一角，压暗到整屏的程度会显脏。
+     模糊强度沿用 --eb-mask-blur，不再单独分档 */
   --eb-popper-mask-bg:        rgba(15, 23, 42, 0.1);
-  --eb-popper-mask-blur:      2px;
 
   /* ─── 阴影 — 极简 ─── */
   --eb-box-shadow:            0 1px 2px rgba(0,0,0,.04);
@@ -286,8 +285,9 @@
   /* Table 固定列阴影 — 暗色模式下需要更深的值才能在深色背景上可见 */
   --eb-table-fixed-shadow:    0 0 8px rgba(0, 0, 0, 0.04);
 
-  /* Drawer 浮层外框与虚化遮罩 */
-  --eb-drawer-modal-blur:     6px;
+  /* Drawer 浮层外框与虚化遮罩。强度跟随全局 --eb-mask-blur（2px）——
+     抽屉自己也别糊成一块磨砂玻璃，整页失焦到 6px 时面板再好看也像隔着毛玻璃看 */
+  --eb-drawer-modal-blur:     var(--eb-mask-blur);
   --eb-drawer-modal-bg:       rgba(15, 23, 42, 0.16);
   --eb-drawer-frame-border:   rgba(15, 23, 42, 0.08);
   --eb-drawer-frame-ring:     rgba(255, 255, 255, 0.48);

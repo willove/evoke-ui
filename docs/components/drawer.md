@@ -120,7 +120,7 @@ function guardClose(done) {
 
 ## 外边框与遮罩虚化
 
-默认带圆角浮层外边框（`bordered`）与遮罩层背景虚化（`modal-blur`，默认 `6px`，传数字或 CSS 长度可自定义模糊半径）；均可按需关闭回退为传统贴边抽屉或纯色遮罩。
+默认带圆角浮层外边框（`bordered`）与遮罩层背景虚化（`modal-blur`，强度跟随令牌 `--eb-mask-blur`（2px），传数字或 CSS 长度可自定义模糊半径）；均可按需关闭回退为传统贴边抽屉或纯色遮罩。
 
 <DemoBlock>
   <div style="display: flex; align-items: center; gap: 16px; flex-wrap: wrap;">

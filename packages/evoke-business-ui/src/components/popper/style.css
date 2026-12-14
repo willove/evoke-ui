@@ -116,13 +116,13 @@
   background-color: var(--eb-overlay-color-lighter, rgba(0, 0, 0, 0.3));
 }
 
-/* 模糊态：浮层专用的一档更浅底色 + 更少强度（--eb-popper-mask-*，2px）。
-   整屏模糊留给抽屉/对话框；不支持 backdrop-filter 时退回上面那层半透明底 */
+/* 模糊态：比整屏遮罩更浅的底色（--eb-popper-mask-bg），强度跟随全局 --eb-mask-blur（2px）。
+   不支持 backdrop-filter 时退回上面那层半透明底 */
 @supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
   .eb-popper-mask.is-modal-blur {
     background-color: var(--eb-popper-mask-bg, rgba(15, 23, 42, 0.1));
-    -webkit-backdrop-filter: blur(var(--eb-popper-modal-blur, var(--eb-popper-mask-blur, 2px)));
-    backdrop-filter: blur(var(--eb-popper-modal-blur, var(--eb-popper-mask-blur, 2px)));
+    -webkit-backdrop-filter: blur(var(--eb-popper-modal-blur, var(--eb-mask-blur, 2px)));
+    backdrop-filter: blur(var(--eb-popper-modal-blur, var(--eb-mask-blur, 2px)));
   }
 }
 

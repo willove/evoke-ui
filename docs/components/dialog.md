@@ -129,7 +129,7 @@ function guardClose(done) {
   { name: 'fullscreen', desc: '全屏铺满（忽略 width / top）', type: 'boolean', default: 'false' },
   { name: 'top', desc: '距视口顶部偏移，align-center 时失效', type: 'string', default: '15vh' },
   { name: 'modal', desc: '遮罩模式，false 时点击遮罩不关闭', type: 'boolean', default: 'true' },
-  { name: 'modal-blur', desc: '遮罩背景模糊：默认走令牌的较少强度（4px），false 退回纯色遮罩，数字或 CSS 长度可自定义半径', type: 'boolean | number | string', default: 'true' },
+  { name: 'modal-blur', desc: '遮罩背景模糊：默认走令牌 --eb-mask-blur（2px），false 退回纯色遮罩，数字或 CSS 长度可自定义半径', type: 'boolean | number | string', default: 'true' },
   { name: 'close-on-click-modal', desc: '点击遮罩关闭', type: 'boolean', default: 'true' },
   { name: 'close-on-press-escape', desc: '按 ESC 关闭', type: 'boolean', default: 'true' },
   { name: 'show-close', desc: '右上角关闭按钮', type: 'boolean', default: 'true' },

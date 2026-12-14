@@ -144,7 +144,7 @@ const props = defineProps({
   /**
    * 遮罩高斯模糊，与 Drawer 的 modal-blur 同一套语义：
    *   false       只要半透明底色（旧观感）
-   *   true        默认较少强度（令牌 --eb-mask-blur，4px）
+   *   true        默认强度（令牌 --eb-mask-blur，2px）
    *   8 / '8px'   指定强度
    */
   modalBlur: { type: [Boolean, Number, String], default: true },
