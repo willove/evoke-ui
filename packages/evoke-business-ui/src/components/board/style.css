@@ -1,4 +1,4 @@
-/* EbBoard — NG 看板 */
+/* EbBoard — 默认外观看板 */
 
 .eb-board {
   container-type: inline-size;
@@ -6,7 +6,7 @@
 }
 
 .eb-board__track {
-  /* 列距与卡距上提到 ng-tokens，页面与看板共用一档（v4 17.1） */
+  /* 列距与卡距上提到 tokens.css，页面与看板共用一档（v4 17.1） */
   --eb-board-gap: var(--eb-column-gap);
   /* fit：当前容器宽度下一排放得下的列数，由下方容器查询给出；
      实际每排列数取它与总列数中较小的一个，超出自动折行纵向排布，无需横向拖拽 */

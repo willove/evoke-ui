@@ -312,7 +312,7 @@ describe('设计契约 — 刻度闭合', () => {
   })
 })
 
-describe('设计契约 — 对旧组件的 NG 映射', () => {
+describe('设计契约 — 对旧组件的默认外观映射', () => {
   const read = (file) => readFileSync(resolve(REPO_ROOT, 'packages/evoke-business-ui/src', file), 'utf8')
   // 去注释后按「选择器 { 声明 }」拆开；@media 外壳会被拆成一条空规则，不影响判断
   const rules = (css) =>
@@ -369,7 +369,7 @@ describe('设计契约 — 对旧组件的 NG 映射', () => {
     expect(mappingNames.has('--eb-component-size-small')).toBe(false)
   })
 
-  it('三种密度都有 NG 的控件高度档位', () => {
+  it('三种密度都有默认外观的控件高度档位', () => {
     const css = read('styles/tokens.css')
     expect(css).toMatch(/html\[data-eb-density='compact'\]\s*\{[^}]*--eb-control-h:\s*30px/)
     expect(css).toMatch(/html\:root\[data-eb-density='compact'\]\s*\{[^}]*--eb-component-size-large:\s*32px/)
@@ -403,7 +403,7 @@ describe('设计契约 — 对旧组件的 NG 映射', () => {
     }
   })
 
-  it('第二批的 NG 规则覆盖日历、日期时间编辑器、颜色选择器、上传、穿梭框与滑块', () => {
+  it('第二批的默认外观规则覆盖日历、日期时间编辑器、颜色选择器、上传、穿梭框与滑块', () => {
     const selectors = rules(read('styles/appearance.css')).flatMap((rule) => rule.selectors)
     for (const selector of [
       '.eb-calendar__nav-btn:hover:not(:disabled)',
@@ -430,7 +430,7 @@ describe('设计契约 — 对旧组件的 NG 映射', () => {
     expect(reset?.body).toMatch(/box-shadow:\s*none/)
   })
 
-  it('第三批的 NG 规则覆盖评分、分隔面板、链接、排版复制按钮与 JSON 查看器', () => {
+  it('第三批的默认外观规则覆盖评分、分隔面板、链接、排版复制按钮与 JSON 查看器', () => {
     const ngRules = rules(read('styles/appearance.css'))
     // 同一选择器出现多条时全部拼起来断言，免得后一条把前一条盖掉而测试照样通过
     const bodyOf = (selector) =>
@@ -453,7 +453,7 @@ describe('设计契约 — 对旧组件的 NG 映射', () => {
 
   it('数据展示组件的数值与说明文字走字号令牌，过渡不写 all（两种外观下结果相同的修正）', () => {
     const bodyOf = (file, selector) => rules(read(file)).find((rule) => rule.selectors.includes(selector))?.body
-    // xl 与 md 两档在 NG 下没有重映射，换成别的档位会让数值在 NG 下变小
+    // xl 与 md 两档在默认外观下没有重映射，换成别的档位会让数值在默认外观下变小
     expect(bodyOf('components/statistic/style.css', '.eb-statistic__value')).toMatch(/font-size:\s*var\(--eb-font-size-xl\)/)
     expect(bodyOf('components/countdown/style.css', '.eb-countdown__value')).toMatch(/font-size:\s*var\(--eb-font-size-xl\)/)
     expect(bodyOf('components/spin/style.css', '.eb-spin__spinner--small ~ .eb-spin__description')).toMatch(/font-size:\s*var\(--eb-font-size-xs\)/)
@@ -490,9 +490,9 @@ describe('设计契约 — 对旧组件的 NG 映射', () => {
     )
   })
 
-  it('NG 圆角三档：标签 4、控件 6、面板 8；紧凑档面板收到 6', () => {
+  it('默认外观圆角三档：标签 4、控件 6、面板 8；紧凑档面板收到 6', () => {
     const css = read('styles/tokens.css')
-    // NG 自有变量定义在 :root，基础令牌的映射写在 html:root 上，两处合起来查
+    // 默认外观自有变量定义在 :root，基础令牌的映射写在 html:root 上，两处合起来查
     const roots = rules(css).filter((rule) => rule.selectors.every((s) => s === 'html:root' || s === ':root'))
     const value = (name) => roots.map((rule) => rule.body.match(new RegExp(`${name}:\\s*([^;]+);`))?.[1]).find(Boolean)?.trim()
     expect(value('--eb-radius-mini')).toBe('4px')
@@ -505,7 +505,7 @@ describe('设计契约 — 对旧组件的 NG 映射', () => {
     expect(value('--eb-radius-md')).toBe('var(--eb-radius-control)')
     expect(value('--eb-radius-lg')).toBe('var(--eb-radius-panel)')
     expect(value('--eb-radius-xl')).toBe('var(--eb-radius-panel)')
-    // 紧凑密度下面板再收一档；这条写在密度块里，旧主题不消费 NG 自有变量，不受影响
+    // 紧凑密度下面板再收一档；这条写在密度块里，旧主题不消费默认外观自有变量，不受影响
     const compact = rules(css).find((rule) => rule.selectors.includes("html[data-eb-density='compact']"))?.body ?? ''
     expect(compact).toMatch(/--eb-radius-panel:\s*6px/)
   })
@@ -669,7 +669,7 @@ describe('设计契约 — 对旧组件的 NG 映射', () => {
       return (l1 + 0.05) / (l2 + 0.05)
     }
     const tokenOf = (css, name) => new RegExp(`--${name}:\\s*([^;]+);`).exec(css)?.[1].trim()
-    // label 列底色走 NG 的 --eb-surface-subtle（tokens.css 的 :root 与 html.dark 各一份）
+    // label 列底色走默认外观的 --eb-surface-subtle（tokens.css 的 :root 与 html.dark 各一份）
     const tokensCss = read('styles/tokens.css')
     const darkAt = tokensCss.indexOf('html.dark')
     const subtleOf = (css) => tokenOf(css, 'eb-surface-subtle')
@@ -721,7 +721,7 @@ describe('设计契约 — 对旧组件的 NG 映射', () => {
       '.eb-calendar__cell',
     ]) {
       expect(bodyOf(selector), selector).not.toMatch(/border-(bottom|top)-color:\s*transparent/)
-    }    // 没有任何 NG 规则把下面这些线设成透明：折叠条目之间、级联列与列之间、评论回复的引导线、菜单分组线
+    }    // 没有任何默认外观规则把下面这些线设成透明：折叠条目之间、级联列与列之间、评论回复的引导线、菜单分组线
     const ngRules = rules(read('styles/appearance.css'))
     const removed = ngRules.filter((rule) => /transparent/.test(rule.body)).map((rule) => rule.selectors.join(', ')).join('\n')
     for (const kept of ['.eb-collapse-item', '.eb-cascader-menu:not', '.eb-comment', '.eb-menu-item-group', '.eb-timeline-item__tail']) {
@@ -734,7 +734,7 @@ describe('设计契约 — 对旧组件的 NG 映射', () => {
     expect(bodyOf('.eb-tabs.eb-tabs--left.eb-tabs .eb-tabs__nav-wrap::after')).not.toMatch(/transparent/)
   })
 
-  it('第四批的 NG 规则覆盖应用壳与悬浮按钮', () => {
+  it('第四批的默认外观规则覆盖应用壳与悬浮按钮', () => {
     const ngRules = rules(read('styles/appearance.css'))
     const bodyOf = (selector) =>
       ngRules
@@ -815,7 +815,7 @@ describe('设计契约 — 对旧组件的 NG 映射', () => {
     expect(read('components/page-header/style.css')).toMatch(/@media \(max-width: 720px\)[\s\S]*?\.eb-page-header__actions[\s\S]*?width:\s*100%/)
   })
 
-  it('复合组件的 NG 规则：表格圆角对齐面板、导入导出不画竖线、堆叠只有顶卡投影', () => {
+  it('复合组件的默认外观规则：表格圆角对齐面板、导入导出不画竖线、堆叠只有顶卡投影', () => {
     const bodyOf = (selector) =>
       rules(read('styles/appearance.css'))
         .filter((rule) => rule.selectors.includes(`html:root ${selector}`))

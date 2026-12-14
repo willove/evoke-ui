@@ -13,7 +13,7 @@ import {
 /**
  * 示例双版与介绍页守卫
  *
- * 有 NG 版的示例，页面在两站分别渲染新版与旧版，介绍页也随之分两份、路由相同：
+ * 有默认外观版的示例，页面在两站分别渲染新版与旧版，介绍页也随之分两份、路由相同：
  *   正式主站  docs/examples/app/<key>.md  --rewrites-->  /examples/<key>
  *   旧版存档站 docs/examples/<key>.md
  * 钉住四件事：
@@ -44,11 +44,11 @@ describe('示例双版与介绍页', () => {
 
   it.each(APP_EXAMPLE_KEYS)('%s：主站介绍讲正式版源码，旧版介绍讲旧版源码', (key) => {
     const { legacy, app } = EXAMPLE_EDITIONS[key]
-    const ngIntro = read(`docs/examples/app/${key}.md`)
+    const appIntro = read(`docs/examples/app/${key}.md`)
     const legacyIntro = read(`docs/examples/${key}.md`)
 
-    expect(ngIntro, `${key} 的 NG 版介绍应提到 ${fileName(app)}`).toContain(fileName(app))
-    expect(ngIntro, `${key} 的 NG 版介绍不应讲旧版页面 ${fileName(legacy)}`).not.toContain(fileName(legacy))
+    expect(appIntro, `${key} 的默认外观版介绍应提到 ${fileName(app)}`).toContain(fileName(app))
+    expect(appIntro, `${key} 的默认外观版介绍不应讲旧版页面 ${fileName(legacy)}`).not.toContain(fileName(legacy))
     expect(legacyIntro, `${key} 的旧版介绍应提到 ${fileName(legacy)}`).toContain(fileName(legacy))
     expect(legacyIntro, `${key} 的旧版介绍不应讲 正式版页面 ${fileName(app)}`).not.toContain(fileName(app))
   })

@@ -27,6 +27,3 @@
 
 /* 组件外观规则 */
 @import './appearance.css';
-
-/* 废弃别名：--eb-ng-* → --eb-*，下一个 minor 删除（见文件头） */
-@import './legacy-ng-aliases.css';

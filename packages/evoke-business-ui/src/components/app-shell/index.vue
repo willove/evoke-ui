@@ -111,8 +111,8 @@
 
 <script setup>
 /**
- * EbAppShell — NG 应用壳组合入口
- * 复用 EbAppLayout 的响应式与折叠能力，把 NG 页面收敛到稳定槽位契约：
+ * EbAppShell — 默认外观应用壳组合入口
+ * 复用 EbAppLayout 的响应式与折叠能力，把默认外观页面收敛到稳定槽位契约：
  * 侧栏（品牌 / 导航 / 辅助入口 / 账户）+ 顶栏（返回 / 面包屑 / 搜索 / 页面动作 / 主操作）+ 内容区。
  */
 import { computed, ref } from 'vue'

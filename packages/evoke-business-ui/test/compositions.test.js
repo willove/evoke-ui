@@ -12,7 +12,7 @@ import EbInspectorSection from '../src/components/inspector-section/index.vue'
 import EbWidget from '../src/components/widget/index.vue'
 import { isStacked, setStacked } from '../src/utils/theme'
 
-describe('EbAppShell — NG 应用壳', () => {
+describe('EbAppShell — 默认外观应用壳', () => {
   it('透传侧栏与顶栏槽位，并提供默认品牌与面包屑', () => {
     const wrapper = mount(EbAppShell, {
       props: { title: 'Evoke Business', subtitle: '积云数合', logoText: 'E', activeTitle: '订单审批' },
@@ -94,7 +94,7 @@ describe('EbDataWorkspace — 任务工作区', () => {
       props: { title: '订单审批', description: '今天 11:20 更新' },
       slots: {
         aside: () => h('div', { class: 'ng-aside' }, '成员'),
-        widgets: () => h('div', { class: 'ng-widget' }, '订单状态'),
+        widgets: () => h('div', { class: 'app-widget' }, '订单状态'),
         views: () => h('div', { class: 'ng-views' }, '看板'),
         'views-actions': () => h('button', { class: 'ng-filter' }, '筛选'),
         default: () => h('div', { class: 'ng-content' }, '看板列'),
@@ -104,7 +104,7 @@ describe('EbDataWorkspace — 任务工作区', () => {
     expect(wrapper.find('.eb-workspace__title').text()).toBe('订单审批')
     expect(wrapper.find('.eb-workspace__description').text()).toBe('今天 11:20 更新')
     expect(wrapper.find('.ng-aside').text()).toBe('成员')
-    expect(wrapper.find('.ng-widget').text()).toBe('订单状态')
+    expect(wrapper.find('.app-widget').text()).toBe('订单状态')
     expect(wrapper.find('.ng-views').text()).toBe('看板')
     expect(wrapper.find('.ng-filter').text()).toBe('筛选')
     expect(wrapper.find('.ng-content').text()).toBe('看板列')

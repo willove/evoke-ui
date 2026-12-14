@@ -1,6 +1,6 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
-  "title": "Evoke Business UI NG Contract",
+  "title": "Evoke Business UI Appearance Contract",
   "definitions": {
     "slot": {
       "type": "object",

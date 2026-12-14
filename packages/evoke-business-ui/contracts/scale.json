@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "status": "reference",
-  "description": "NG 页面的刻度闭合表。受管 CSS 属性只允许出现这里列出的 px 值；数值全部由 sources 里的令牌反推，本文件不手写数字，令牌改刻度这里自动跟随。",
+  "description": "默认外观页面的刻度闭合表。受管 CSS 属性只允许出现这里列出的 px 值；数值全部由 sources 里的令牌反推，本文件不手写数字，令牌改刻度这里自动跟随。",
   "sources": [
     "src/styles/variables.css",
     "src/styles/tokens.css"

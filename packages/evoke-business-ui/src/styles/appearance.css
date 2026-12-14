@@ -3,9 +3,8 @@
    全局唯一一套外观，没有回退开关：旧的 eb-old-theme 层级已下线。
    每条规则都带 html:root 前缀，与它覆盖的组件基础规则同权重，靠顺序取胜。
 
-   命名说明：代码与测试里出现的「NG」是这套外观早期的内部代号（next-gen），
-   自 1.1 起它就是唯一外观，不再有新旧之分。读作「默认外观」即可；
-   新增注释与文档请直接写「默认外观」，别再引入这个缩写。
+   命名说明：这套外观的早期内部代号是「NG」（next-gen），1.1 起已是唯一外观。
+   该代号已全部改为「默认外观」，色系 id 同步改为 appearance；代码与文档不再使用它。
    ============================================ */
 
 /* ─── 按钮 ─── */
@@ -36,7 +35,7 @@ html:root .eb-button.eb-button:not(.eb-button--primary):not(.eb-button--success)
   --eb-button-active-text-color: var(--eb-text);
 }
 
-/* 朴素按钮悬停：NG 的浅色档更浅，衬不住白字；悬停时底与字对调，明暗两档都读得清 */
+/* 朴素按钮悬停：默认外观的浅色档更浅，衬不住白字；悬停时底与字对调，明暗两档都读得清 */
 html:root .eb-button.eb-button.is-plain:not(.is-link):not(.is-text) {
   --eb-button-hover-bg-color: var(--eb-button-text-color);
   --eb-button-hover-border-color: var(--eb-button-text-color);
@@ -145,7 +144,7 @@ html:root .eb-calendar__year-month:hover {
   border-color: var(--eb-border-strong);
 }
 
-/* 年视图里的迷你月历：10px 提到 NG 的最小字号档 */
+/* 年视图里的迷你月历：10px 提到默认外观的最小字号档 */
 html:root .eb-calendar__year-mini-weekday,
 html:root .eb-calendar__year-mini-day {
   font-size: var(--eb-font-micro);

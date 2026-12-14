@@ -98,9 +98,9 @@ import { setPrimaryColor } from '@wil-works/evoke-business-ui'
 setPrimaryColor('#175dff')
 ```
 
-0.x 旧版外观（蓝色主按钮与旧刻度）已在 1.1 下线：`--eb-ng-*` 与 `.eb-ng-*` 改为 `--eb-*` / `.eb-*`，不再提供回退开关。
+0.x 旧版外观（蓝色主按钮与旧刻度）已在 1.1 下线：早期 `ng` 前缀的令牌与类名统一改为 `--eb-*` / `.eb-*`，不再提供回退开关。
 
-迁移：把 `--eb-ng-space-4` 这类令牌改成 `--eb-space-4`、`.eb-ng-widget` 改成 `.eb-widget`；令牌的旧名保留为 `var(--eb-*)` 的废弃别名一个 minor 周期，类名没有别名（CSS 无法给选择器起别名），需要同窗口改名。
+迁移：把旧前缀的令牌改成 `--eb-space-4` 这样的现名、`.eb-widget` 这样的现类名。过渡期的令牌别名表（`--eb-ng-*`）已在本版删除，仍在用的地方必须改名；类名从一开始就没有别名（CSS 无法给选择器起别名）。
 
 ## 工作区与组合组件
 

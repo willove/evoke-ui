@@ -50,7 +50,7 @@
 
 <script setup>
 /**
- * EbWidget — NG 挂件卡
+ * EbWidget — 默认外观挂件卡
  * 图标标题 + 可选说明 + 右上角工具位的卡片壳，正文由使用方填充。
  * expandable 提供「放大 / 还原」，menu 提供溢出菜单；actions 槽位可整体替换工具位。
  * stacked 是三态：true 强制带叠纸边，false 强制不带，不传时跟随外层的 data-eb-stack。

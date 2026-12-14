@@ -79,7 +79,7 @@
   "acceptance": [
     "类目按值从大到小排列",
     "图表不写 color/gridColor",
-    "use ngWidgetOptions 包装"
+    "use widgetOptions 包装"
   ],
   "verification": {
     "contract": "pnpm spec:contract",

@@ -333,7 +333,7 @@ export function getDensity(): DensityMode {
   return (document.documentElement.getAttribute('data-eb-density') as DensityMode) || 'default'
 }
 
-/** 全局堆叠卡片开关：html[data-eb-stack]，NG 挂件与看板卡片的叠纸边据此生效 */
+/** 全局堆叠卡片开关：html[data-eb-stack]，默认外观挂件与看板卡片的叠纸边据此生效 */
 export function setStacked(on: boolean): boolean {
   if (typeof document === 'undefined') return false
   if (on) document.documentElement.setAttribute('data-eb-stack', 'on')

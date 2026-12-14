@@ -1,4 +1,4 @@
-// NG 图表令牌与绑定：数据色 8 槽、绑定规则结构与令牌检查放行格式
+// 默认外观图表令牌与绑定：数据色 8 槽、绑定规则结构与令牌检查放行格式
 import { describe, it, expect } from 'vitest'
 import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
@@ -11,7 +11,7 @@ const css = readFileSync(join(pkg, 'src/styles/tokens.css'), 'utf8')
 // 从图表库注册表源码提取 ng 条目的明暗色值（不依赖跨包构建产物）
 function ngEntry() {
   const src = readFileSync(join(pkg, '../evoke-charts/src/palettes.js'), 'utf8')
-  const i = src.indexOf('id: "ng"')
+  const i = src.indexOf('id: "appearance"')
   const seg = src.slice(i, src.indexOf('];', i))
   const grab = (k) => seg.match(new RegExp(k + ': \\[([^\\]]+)\\]'))[1]
     .split(',').map((s) => s.trim().replaceAll('"', ''))
@@ -42,7 +42,7 @@ const seriesRule = cssBody.match(/:where\(html:root\)\s*\{([^}]*)\}/)
 const afterWhere = cssBody.slice(cssBody.indexOf(':where(html:root)'))
 const gridRule = afterWhere.match(/html:root\s*\{([^}]*)\}/)
 
-describe('NG 图表令牌', () => {
+describe('默认外观图表令牌', () => {
   it(':root 段的数据色 8 槽与色系注册表逐槽相等（不分大小写）', () => {
     for (let i = 0; i < 8; i++) {
       expect(tokenValue(rootBlock, '--eb-chart-' + (i + 1)).toLowerCase()).toBe(ng.light[i].toLowerCase())

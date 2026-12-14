@@ -1,4 +1,4 @@
-/* EbDataWorkspace — NG 任务工作区（页头 / 挂件区 / 视图切换 / 主内容 / Inspector） */
+/* EbDataWorkspace — 默认外观任务工作区（页头 / 挂件区 / 视图切换 / 主内容 / Inspector） */
 
 .eb-workspace {
   container: workspace / inline-size;

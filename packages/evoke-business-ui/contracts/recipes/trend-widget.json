@@ -30,7 +30,7 @@
       "slot": "default",
       "component": "chart",
       "required": true,
-      "rule": "line 或 bar ngWidgetOptions 包装"
+      "rule": "line 或 bar widgetOptions 包装"
     }
   ],
   "dataShape": {
@@ -77,7 +77,7 @@
     "带精确数值轴刻度"
   ],
   "acceptance": [
-    "图表通过 ngWidgetOptions 包装",
+    "图表通过 widgetOptions 包装",
     "图例不显示",
     "进场动画关闭"
   ],

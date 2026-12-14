@@ -1,4 +1,4 @@
-/* EbAppShell — NG 应用壳（浮层窗口 / 分组侧栏 / 三段顶栏） */
+/* EbAppShell — 默认外观应用壳（浮层窗口 / 分组侧栏 / 三段顶栏） */
 
 /* 仅当应用壳作为独立顶层应用挂载时接管页面画布与根滚动；嵌入文档站演示块时不干预宿主滚动 */
 html:has(> body > #app > .eb-app-shell),
@@ -12,7 +12,7 @@ body:has(> #app > .eb-app-shell) {
   overflow: hidden;
 }
 
-/* 对基础令牌与基础组件的 NG 映射在 styles/ng-tokens.css 与 styles/ng-base.css；
+/* 对基础令牌与基础组件的映射在 styles/tokens.css 与 styles/appearance.css；
    这里只放窗口自身需要的布局参数 */
 /* ── 窗口 ── */
 .eb-app-shell {

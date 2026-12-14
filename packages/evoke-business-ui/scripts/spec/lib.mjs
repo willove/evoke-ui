@@ -516,7 +516,7 @@ function checkStructure({ file, source, template, templateOffset, styleText, sty
       source,
       styleOffset + match.index,
       `样式使用 ${match[0]}`,
-      'NG 不用渐变；层级靠表面色差、留白与字重',
+      '默认外观不用渐变；层级靠表面色差、留白与字重',
     )
   }
 
@@ -1080,7 +1080,7 @@ export function checkVueSource(file, source, registry) {
         file,
         source,
         templateOffset + index,
-        'NG 工作区直接使用原生 <table>',
+        '默认外观工作区直接使用原生 <table>',
         '使用 EbDataTable 或 EbTable 以保留键盘与列能力',
       )
     }
