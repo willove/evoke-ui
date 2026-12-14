@@ -96,6 +96,70 @@ describe('EbInspector 显示条件', () => {
   })
 })
 
+describe('EbInspector 遮罩', () => {
+  /** 遮罩带 Transition，离开要等一帧才摘掉节点 */
+  const wait = (ms = 60) => new Promise((r) => setTimeout(r, ms))
+  const backdropOf = (wrapper) => wrapper.find('.eb-inspector__backdrop')
+
+  it('浮起形态默认带遮罩（模糊档），打开时锁页面滚动', async () => {
+    const wrapper = mountInspector()
+    await nextTick()
+    expect(backdropOf(wrapper).exists()).toBe(true)
+    expect(backdropOf(wrapper).classes()).toContain('is-modal-blur')
+    expect(document.body.style.overflow).toBe('hidden')
+    wrapper.unmount()
+    expect(document.body.style.overflow).not.toBe('hidden')
+  })
+
+  it('modal=false 不铺遮罩，页面照常可点', async () => {
+    const wrapper = mountInspector({ props: { modelValue: true, title: '订单', modal: false } })
+    await nextTick()
+    expect(backdropOf(wrapper).exists()).toBe(false)
+    expect(document.body.style.overflow).not.toBe('hidden')
+    wrapper.unmount()
+  })
+
+  it('流内并排形态不遮罩——它本身就是布局的一列', async () => {
+    const wrapper = mountInspector({ props: { modelValue: true, title: '订单', docked: false } })
+    await nextTick()
+    expect(backdropOf(wrapper).exists()).toBe(false)
+    wrapper.unmount()
+  })
+
+  it('modal-blur=false 只留纯色底；数字强度写到实例变量', async () => {
+    let wrapper = mountInspector({ props: { modelValue: true, title: '订单', modalBlur: false } })
+    await nextTick()
+    expect(backdropOf(wrapper).classes()).not.toContain('is-modal-blur')
+    wrapper.unmount()
+
+    wrapper = mountInspector({ props: { modelValue: true, title: '订单', modalBlur: 8 } })
+    await nextTick()
+    expect(
+      backdropOf(wrapper).element.style.getPropertyValue('--eb-inspector-modal-blur'),
+    ).toBe('8px')
+    wrapper.unmount()
+  })
+
+  it('点遮罩即关闭（发 update:modelValue=false）', async () => {
+    const wrapper = mountInspector()
+    await nextTick()
+    await backdropOf(wrapper).trigger('click')
+    expect(wrapper.emitted('update:modelValue')?.at(-1)).toEqual([false])
+    wrapper.unmount()
+  })
+
+  it('关闭后遮罩摘掉、滚动锁一起归还', async () => {
+    const wrapper = mountInspector()
+    await nextTick()
+    await wrapper.setProps({ modelValue: false })
+    await nextTick()
+    await wait()
+    expect(backdropOf(wrapper).exists()).toBe(false)
+    expect(document.body.style.overflow).not.toBe('hidden')
+    wrapper.unmount()
+  })
+})
+
 describe('EbInspector 与浮起层栈', () => {
   it('打开时入栈，closeAllPoppers() 能把它收起来', async () => {
     const before = openPopperCount()

@@ -894,12 +894,13 @@
         "--eb-inspector-w",
         "--eb-header-h",
         "--eb-shadow-overlay",
-        "--eb-duration-slow"
+        "--eb-inspector-modal-blur",
+        "--eb-mask-bg"
       ],
       "a11y": [
         "Esc 关闭",
-        "桌面返回触发元素焦点",
-        "窄屏圈禁焦点"
+        "关闭后焦点归还触发元素",
+        "带遮罩时（默认）圈禁焦点，窄屏同样圈禁"
       ],
       "forbidden": [
         "同时打开多个 Inspector",

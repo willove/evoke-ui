@@ -93,6 +93,8 @@
         docked
         :title="inspectorTitle"
         :subtitle="inspectorSubtitle"
+        :modal="inspectorModal"
+        :modal-blur="inspectorModalBlur"
         @update:model-value="setInspectorOpen"
         @close="emit('inspector-close')"
       >
@@ -147,6 +149,10 @@ const props = defineProps({
    * （见 EbInspector），所以空数据不会留下一块空白壳。
    */
   inspectorOpen: { type: Boolean, default: undefined },
+  /** Inspector 是否带遮罩（默认开，与 Drawer 同义）；需要开着面板继续点别的行时传 false */
+  inspectorModal: { type: Boolean, default: true },
+  /** Inspector 遮罩形态：false 纯色；true 默认 6px 模糊；数字或 '8px' 指定强度 */
+  inspectorModalBlur: { type: [Boolean, Number, String], default: true },
   selectionCount: { type: Number, default: 0 },
 })
 

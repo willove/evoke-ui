@@ -13,8 +13,13 @@
   **默认关闭**——筛选、挂件、列设置这类旁支浮层不该隔断页面，只有「查看详情」这类专注面板才开
 - `modal-blur` 决定遮罩形态：`false` 纯色；`true` 走默认强度；数字或 `'8px'` 指定强度
 - `EbDialog` / `EbMessageBox` 新增 `modal-blur`，默认开启
+- `EbInspector` 新增 `modal`（默认开）/ `modal-blur` / `lock-scroll`：上下文面板不再只是「浮起」，
+  而是像抽屉一样压暗页面（6px 模糊）、锁滚动、点遮罩关闭、从右缘整块滑入。流内并排形态
+  （`:docked="false"`）不遮罩——它本身就是布局的一列。`EbDataWorkspace` 透传为
+  `inspector-modal` / `inspector-modal-blur`
 - 令牌 `--eb-mask-bg` / `--eb-mask-blur`（抽屉、对话框），`--eb-popper-mask-bg` /
-  `--eb-popper-mask-blur`（浮层）。浮层 2px、整屏 4px：小卡片用 4px 会把周围字段一起糊掉
+  `--eb-popper-mask-blur`（浮层）。浮层 2px、整屏 4px、抽屉与上下文面板 6px：小卡片用 4px
+  会把周围字段一起糊掉
 
 ### 修复
 

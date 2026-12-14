@@ -331,7 +331,7 @@
 - 不适用：需要复杂多级页面；内容与当前项无关
 - 槽位：`header`、`default`、`footer`
 - 状态：open、closed、docked
-- 令牌：`--eb-inspector-w`、`--eb-header-h`、`--eb-shadow-overlay`、`--eb-duration-slow`
+- 令牌：`--eb-inspector-w`、`--eb-header-h`、`--eb-shadow-overlay`、`--eb-inspector-modal-blur`、`--eb-mask-bg`
 - 禁止：同时打开多个 Inspector；在 Inspector 内再嵌套抽屉；停靠态盖住主内容而不让工作区让位
 
 ### EbInspectorSection

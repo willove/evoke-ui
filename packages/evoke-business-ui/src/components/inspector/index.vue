@@ -1,11 +1,16 @@
 <template>
-  <button
-    v-show="isVisible()"
-    class="eb-inspector__backdrop"
-    type="button"
-    aria-label="关闭详情"
-    @click="close"
-  />
+  <Transition name="eb-inspector-mask">
+    <button
+      v-if="showBackdrop"
+      class="eb-inspector__backdrop"
+      :class="{ 'is-modal-blur': blurEnabled }"
+      :style="backdropStyle"
+      type="button"
+      tabindex="-1"
+      aria-label="关闭详情"
+      @click="close"
+    />
+  </Transition>
   <Transition name="eb-inspector">
     <aside
       v-show="isVisible()"
@@ -13,8 +18,8 @@
       class="eb-inspector"
       :class="{ 'is-docked': docked }"
       tabindex="-1"
-      :role="isMobile ? 'dialog' : 'complementary'"
-      :aria-modal="isMobile ? 'true' : null"
+      :role="isModal ? 'dialog' : 'complementary'"
+      :aria-modal="isModal ? 'true' : null"
       aria-label="详情面板"
     >
       <header class="eb-inspector__header">
@@ -48,11 +53,12 @@
 /**
  * EbInspector — 上下文面板（EbDataWorkspace 的 #inspector 插槽）
  * 桌面端可固定在应用壳右缘（docked，浮起、不挤动主内容）或随文档流同屏；
- * 窄屏一律转为模态抽屉。移动端圈禁焦点，Esc 统一关闭。
+ * 窄屏一律转为模态抽屉。默认带遮罩（与 Drawer 同义），Esc 统一关闭。
  */
-import { nextTick, onBeforeUnmount, onMounted, ref, useSlots, watch } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, useSlots, watch } from 'vue'
 import EbIcon from '../icon/index.vue'
 import { useFocusTrap } from '../../composables/useFocusTrap'
+import { useLockScroll } from '../../composables/useLockScroll'
 import { registerOpenPopper } from '../../composables/usePopperStack'
 import { hasSlotContent } from '../../utils/slots'
 
@@ -66,6 +72,19 @@ const props = defineProps({
    * 传 false 得到一个嵌在自定义 flex 布局里的 sticky 列（会占位），只在宿主自己管理布局时用。
    */
   docked: { type: Boolean, default: true },
+  /**
+   * 遮罩：默认开。上下文面板是「只看这一条」的专注态，与 Drawer 同语义——页面压暗、
+   * 滚动锁定、点遮罩即关闭。需要「面板开着也能继续点别的行」的对照式浏览时传 false，
+   * 面板回到完全不遮挡页面的浮起态。
+   */
+  modal: { type: Boolean, default: true },
+  /**
+   * 遮罩形态，写法同 Drawer：false 只要半透明底色；true 走默认强度（6px，抽屉同一档）；
+   * 数字或 '8px' 指定强度。
+   */
+  modalBlur: { type: [Boolean, Number, String], default: true },
+  /** 打开时锁定页面滚动；只在有遮罩时生效 */
+  lockScroll: { type: Boolean, default: true },
 })
 
 const emit = defineEmits(['update:modelValue', 'close'])
@@ -87,6 +106,39 @@ function isVisible() {
   return props.modelValue && hasSlotContent(slots.default)
 }
 
+/**
+ * 有遮罩才谈得上「模态」：同时决定 role/aria-modal、焦点圈禁与滚动锁。
+ *
+ * 遮罩只属于「浮起形态」（docked 浮在内容之上；窄屏整条贴边）。`docked=false` 的
+ * 流内并排面板本身是布局的一列，给它铺一层盖住整页的灰没有意义，所以那种形态不遮罩。
+ */
+const isModal = computed(
+  () => props.modal && isVisible() && (props.docked || isMobile.value),
+)
+
+/** 遮罩跟着面板走：没有内容时不铺一层挡住页面却没东西看的灰 */
+const showBackdrop = computed(() => isModal.value)
+
+const blurEnabled = computed(() => {
+  const value = props.modalBlur
+  return value !== false && value !== 0 && value !== '0' && value !== '0px'
+})
+
+/** 强度可被实例覆盖；未传时落到令牌 --eb-inspector-modal-blur（6px，与抽屉同档） */
+const backdropStyle = computed(() => {
+  const value = props.modalBlur
+  if (typeof value === 'number' && value > 0) {
+    return { '--eb-inspector-modal-blur': `${value}px` }
+  }
+  if (typeof value === 'string' && value.trim() && !/^0(px)?$/.test(value.trim())) {
+    const trimmed = value.trim()
+    return {
+      '--eb-inspector-modal-blur': /^\d+(\.\d+)?$/.test(trimmed) ? `${trimmed}px` : trimmed,
+    }
+  }
+  return undefined
+})
+
 const rootRef = ref(null)
 const closeRef = ref(null)
 const isMobile = ref(false)
@@ -99,6 +151,17 @@ const { activate, deactivate } = useFocusTrap(rootRef, {
   escapeDeactivates: false,
   onEscape: close,
 })
+
+const { lock, unlock } = useLockScroll()
+/** 滚动锁是计数式的，自己记住持锁状态，避免重复 lock 让计数悬空 */
+let scrollLocked = false
+
+function syncScrollLock() {
+  const need = isModal.value && props.lockScroll
+  if (need === scrollLocked) return
+  scrollLocked = need
+  need ? lock() : unlock()
+}
 
 function syncMobile() {
   isMobile.value = Boolean(mediaQuery?.matches)
@@ -134,8 +197,10 @@ watch(
     if (typeof document === 'undefined') return
     if (open) {
       previouslyFocused = document.activeElement
+      syncScrollLock()
       await nextTick()
-      if (isMobile.value) {
+      // 有遮罩就是模态：整页被压暗，键盘焦点也该留在面板里（窄屏一直如此）
+      if (isMobile.value || isModal.value) {
         usingTrap.value = true
         activate()
         closeRef.value?.focus({ preventScroll: true })
@@ -145,6 +210,7 @@ watch(
       document.addEventListener('keydown', onKeydown)
     } else {
       document.removeEventListener('keydown', onKeydown)
+      syncScrollLock()
       if (usingTrap.value) {
         usingTrap.value = false
         deactivate()
@@ -156,6 +222,9 @@ watch(
   },
   { immediate: true },
 )
+
+// 打开状态下改 modal / lock-scroll：遮罩与滚动锁要立即跟上，不必等下一次开合
+watch([() => props.modal, () => props.lockScroll], syncScrollLock)
 
 onMounted(() => {
   if (typeof window !== 'undefined' && window.matchMedia) {
@@ -169,6 +238,10 @@ onBeforeUnmount(() => {
   if (typeof document !== 'undefined') document.removeEventListener('keydown', onKeydown)
   mediaQuery?.removeEventListener?.('change', syncMobile)
   if (usingTrap.value) deactivate()
+  if (scrollLocked) {
+    scrollLocked = false
+    unlock()
+  }
   if (unregisterFromStack) {
     unregisterFromStack()
     unregisterFromStack = null

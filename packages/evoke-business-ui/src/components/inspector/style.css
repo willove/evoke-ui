@@ -18,8 +18,34 @@
   outline: none;
 }
 
+/* 遮罩：桌面与窄屏同一套。z 比面板低一档（面板 60 / 窄屏 120），点它即关闭。
+   纯色底用于 modal-blur=false；模糊态走抽屉同一档令牌（--eb-inspector-modal-blur 默认 6px） */
 .eb-inspector__backdrop {
-  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 59;
+  padding: 0;
+  border: 0;
+  cursor: default;
+  background-color: var(--eb-overlay-color-lighter, rgba(0, 0, 0, 0.3));
+}
+
+@supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .eb-inspector__backdrop.is-modal-blur {
+    background-color: var(--eb-inspector-modal-bg, var(--eb-mask-bg, rgba(15, 23, 42, 0.18)));
+    -webkit-backdrop-filter: blur(var(--eb-inspector-modal-blur, 6px));
+    backdrop-filter: blur(var(--eb-inspector-modal-blur, 6px));
+  }
+}
+
+.eb-inspector-mask-enter-active,
+.eb-inspector-mask-leave-active {
+  transition: opacity var(--eb-duration-base) var(--eb-ease-out);
+}
+
+.eb-inspector-mask-enter-from,
+.eb-inspector-mask-leave-to {
+  opacity: 0;
 }
 
 .eb-inspector__header {
@@ -99,17 +125,26 @@
   border-top: 1px solid var(--eb-border);
 }
 
+/* 入场/出场与抽屉同一套：从右缘整块滑入（不是位移 16px 的淡入），
+   enter 0.32s 减速曲线收尾、leave 0.22s 加速收回；遮罩单独淡入淡出，两者不同步才不会像同一块板子 */
 .eb-inspector-enter-active,
 .eb-inspector-leave-active {
+  will-change: transform, opacity;
   transition:
-    opacity var(--eb-duration-base) var(--eb-ease),
-    transform var(--eb-duration-slow) var(--eb-ease);
+    opacity 0.24s var(--eb-ease-out),
+    transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.eb-inspector-leave-active {
+  transition:
+    opacity 0.18s ease-in,
+    transform 0.22s cubic-bezier(0.4, 0, 1, 1);
 }
 
 .eb-inspector-enter-from,
 .eb-inspector-leave-to {
   opacity: 0;
-  transform: translateX(16px);
+  transform: translate3d(calc(100% + 28px), 0, 0) scale(0.985);
 }
 
 /* 浮层态（桌面）：贴着应用壳右缘浮在内容之上，不参与布局。
@@ -143,19 +178,8 @@
     border-color: transparent;
   }
 
+  /* 窄屏面板整条贴边，遮罩层跟着上移一档（面板 120 → 遮罩 110） */
   .eb-inspector__backdrop {
-    position: fixed;
-    inset: 0;
     z-index: 110;
-    display: block;
-    padding: 0;
-    background: rgba(11, 18, 30, 0.38);
-    border: 0;
-    cursor: default;
-  }
-
-  .eb-inspector-enter-from,
-  .eb-inspector-leave-to {
-    transform: translateX(24px);
   }
 }
