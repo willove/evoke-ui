@@ -154,13 +154,13 @@ html.dark .ev-button.is-dark:hover:not(.is-disabled) {
   margin-left: calc(var(--ev-space-1) * -1);
 }
 
-/* NG：暗色下石墨 CTA 反白——ink 在 NG 暗色是浅色，旧规则（浅底浅字）不可读；
+/* 默认外观：暗色下石墨 CTA 反白——ink 在默认外观暗色是浅色，旧规则（浅底浅字）不可读；
    只在默认外观下生效的覆盖（旧外观层已下线）。浅底配画布深字。 */
 html.dark:where(html:root) .ev-button.is-dark {
   color: var(--ev-bg-page);
 }
 
-/* NG：石墨 CTA hover 去海军蓝残留——亮色 hover 由 ink 调亮一档（随 mood 的 ink 取值）；
+/* 默认外观：石墨 CTA hover 去海军蓝残留——亮色 hover 由 ink 调亮一档（随 mood 的 ink 取值）；
    暗色 hover 底白不变，文字翻画布深色（浅底浅字不可读，同 b47903b 门控）。 */
 :where(html:root) .ev-button.is-dark:hover:not(.is-disabled) {
   background-color: color-mix(in srgb, var(--ev-color-ink) 88%, #ffffff);

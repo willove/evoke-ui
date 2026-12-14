@@ -9,7 +9,7 @@
 
 /* 默认外观令牌：:root/html.dark 就是唯一取值；
    必须排在 variables.css 之后（加载序决定同特异性胜负） */
-@import './ng-tokens.css';
+@import './tokens.css';
 
 /* 工具类（容器/焦点/滚动条/reveal 浮现） */
 @import './utilities.css';

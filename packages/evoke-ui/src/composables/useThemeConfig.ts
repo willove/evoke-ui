@@ -154,7 +154,7 @@ export function useThemeConfig() {
   }
 
   /**
-   * NG 氛围预设（色系组）：html 挂 data-ev-mood 属性，ng-tokens.css 明暗成对生效。
+   * 默认外观的氛围预设（色系组）：html 挂 data-ev-mood 属性，tokens.css 明暗成对生效。
    * 传 '' 或 null 清除，回到默认（D1 紫灰壳）。
    */
   function setMood(mood?: string | null): void {
