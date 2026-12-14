@@ -18,7 +18,7 @@
         <div class="eb-page-header__main">
           <div class="eb-page-header__heading">
             <slot name="title">
-              <h2>{{ title }}</h2>
+              <h2 class="eb-page-header__title">{{ title }}</h2>
             </slot>
             <div v-if="$slots.tags" class="eb-page-header__tags">
               <slot name="tags" />

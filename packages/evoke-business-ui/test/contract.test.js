@@ -712,10 +712,23 @@ describe('设计契约 — 对旧组件的 NG 映射', () => {
       rule.selectors.includes('.eb-float-button--danger:hover'),
     )
     expect(solid?.body).toMatch(/color:\s*#fff/)
-    // 页头的标题与说明不被宿主的全局标题、段落样式盖掉
-    expect(read('components/page-header/index.vue')).toMatch(/class="eb-page-header__subtitle"/)
-    expect(bodyOf('components/page-header/style.css', '.eb-page-header .eb-page-header__main h2')).toMatch(/font-size:\s*var\(--eb-font-size-lg\)/)
+    // 页头的标题与说明不被宿主的全局标题、段落样式盖掉。
+    // 光靠「容器 + 元素」的选择器不够：文档站那种 html:root .bd-doc h2 是 (0,2,2)，能压过裸 h2 的 (0,2,1)。
+    // 标题必须带 eb- 类名，宿主的 `:where(:not([class*='eb-']))` 才会放过它；再用两级类名重置样式。
+    const pageHeader = read('components/page-header/index.vue')
+    expect(pageHeader).toMatch(/class="eb-page-header__title"/)
+    expect(pageHeader).toMatch(/class="eb-page-header__subtitle"/)
+    const title = bodyOf('components/page-header/style.css', '.eb-page-header .eb-page-header__title') ?? ''
+    expect(title).toMatch(/margin:\s*0/)
+    expect(title).toMatch(/padding:\s*0/)
+    expect(title).toMatch(/border:\s*0/)
+    // font: inherit 先收回宿主写死的字号/字重/行高，再按令牌重设
+    expect(title).toMatch(/font:\s*inherit/)
+    expect(title).toMatch(/font-size:\s*var\(--eb-font-size-lg\)/)
+    expect(title).toMatch(/line-height:\s*28px/)
     expect(bodyOf('components/page-header/style.css', '.eb-page-header .eb-page-header__subtitle')).toMatch(/font-size:\s*var\(--eb-font-size-xs\)/)
+    // 窄屏动作区整行落下去，别和标题抢宽度
+    expect(read('components/page-header/style.css')).toMatch(/@media \(max-width: 720px\)[\s\S]*?\.eb-page-header__actions[\s\S]*?width:\s*100%/)
   })
 
   it('复合组件的 NG 规则：表格圆角对齐面板、导入导出不画竖线、堆叠只有顶卡投影', () => {

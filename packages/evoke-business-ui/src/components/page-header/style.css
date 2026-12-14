@@ -69,15 +69,22 @@
   align-items: center;
   gap: var(--eb-space-1);
 }
-/* 标题与说明用的是 h2 / p，宿主的全局标题、段落样式（文档站的 .bd-doc h2 等）会盖上来：
-   选择器多带一层类名把权重顶回去，外边距、内边距、边框都收回组件自己定 */
-.eb-page-header .eb-page-header__main h2 {
+/* 标题是宿主内容区里的 h2：文档站、Markdown 渲染器、富文本容器的全局 h2 样式
+   （margin、padding-bottom + 下划线、font-size）会直接盖进来，把页头撑成「标题 + 一条线 + 老远一个副标题」。
+   两条一起做才顶得住：
+     1. 标题带 eb- 前缀的类名——文档站 `.bd-doc h2:where(:not([class*='eb-']))` 这类规则会主动放过组件内部元素；
+     2. 用「容器 . 元素」两级类名重置，权重 (0,2,0)，压过常见的 `.markdown-body h2` / `.vp-doc h2`（0,1,1）。
+   font: inherit 先把手写字号、字重、行高全部收回，再按令牌重设，避免宿主只覆盖其中一半。 */
+.eb-page-header .eb-page-header__title {
   margin: 0;
   padding: 0;
   border: 0;
+  font: inherit;
   font-size: var(--eb-font-size-lg);
   font-weight: var(--eb-font-weight-semibold);
   line-height: 28px;
+  letter-spacing: normal;
+  text-decoration: none;
   color: var(--eb-text-color-primary);
 }
 .eb-page-header .eb-page-header__subtitle {
@@ -93,4 +100,19 @@
 }
 .eb-page-header__content {
   margin-top: var(--eb-space-4);
+}
+
+/* 窄屏：动作区不再和标题抢同一行。
+   420px 下标题只剩 98px 宽，「年度框架采购合同」被挤成两行、动作按钮还钉在右边；
+   让动作区整行落到标题下面，标题拿回全宽，才谈得上换行好看。
+   720px 是「两个按钮 + 一个 6 字标题」还能同处一行的下限。 */
+@media (max-width: 720px) {
+  .eb-page-header__row {
+    flex-wrap: wrap;
+    row-gap: var(--eb-space-3);
+  }
+  .eb-page-header__actions {
+    width: 100%;
+    justify-content: flex-end;
+  }
 }
