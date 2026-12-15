@@ -14,6 +14,26 @@ evoke-ui 的版本演进，最新在上。完整的变更明细（含行为变�
 <script setup>
 const releases = [
   {
+    tag: 'v1.1.1',
+    date: '2026-12-15',
+    title: '仓内改名：tokens.css 与 APPEARANCE.md',
+    bullets: [
+      'src/styles/ng-tokens.css 改名 tokens.css、规格文档 NG.md 改名 APPEARANCE.md（都只在仓内流通，不在包导出里，对外 API 零改动）',
+      '注释与文档里的内部代号改称「默认外观」，组件样式与 ConfigProvider 同步跟上',
+      '文档站版本号收口为单一出处：theme/meta.js 直接读 package.json，首页三处与内页页头都取 UI_VERSION，不再手写',
+    ],
+  },
+  {
+    tag: 'v1.1.0',
+    date: '2026-12-14',
+    title: '旧观感恢复机制下线：ev-old-theme 与 /old/ 存档站移除',
+    bullets: [
+      '破坏性：ev-old-theme / ev-old-theme.dark 的逐令牌恢复块删除，ev-old-theme 不再改变任何取值，没有回退到 0.x 观感的开关',
+      '`:root` 换肤不再需要写成 `:root, html.ev-old-theme` 组合选择器；旧版 /old/ 存档站、?old=1 预览与 ui:old:build 脚本一并移除',
+      '`:where(html:not(.ev-old-theme))` 选择器统一改为 `:where(html:root)`，删掉逐令牌相等守卫测试',
+    ],
+  },
+  {
     tag: 'v1.0.0',
     date: '2026-12-11',
     title: '默认外观 · 1.0',

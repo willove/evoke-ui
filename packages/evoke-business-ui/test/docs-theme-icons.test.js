@@ -92,7 +92,8 @@ function docCounts() {
     return Number(m[1])
   }
   return {
-    '首页 hero 统计': pick('docs/index.md', /<strong>(\d+)<\/strong><span>内置图标/),
+    // 首页正文由主题组件 HomePage.vue 渲染（docs/index.md 只剩 frontmatter 占位）
+    '首页 hero 统计': pick('docs/.vitepress/theme/HomePage.vue', /<strong>(\d+)<\/strong>\s*<span>内置图标<\/span>/),
     '图标总览页': pick('docs/components/icon-gallery.md', /全部内置图标（\*\*(\d+) 个\*\*/),
     '图标页 · 正文': pick('docs/components/icon.md', /共 \*\*(\d+) 个单色图标\*\*/),
     '图标页 · 链接': pick('docs/components/icon.md', /全部内置图标（(\d+) 个）/),
@@ -129,7 +130,9 @@ describe('文档站图标：全部来自库内 Remix 集', () => {
 
   it('文档页（.md）用到的每个名转发后都能解析', () => {
     const used = mdUsedNames()
-    expect(used.size).toBeGreaterThan(8)
+    // 首页正文已由主题组件 HomePage.vue 渲染（不再进 docs/index.md，也不在上面的扫描范围），
+    // 余下的 md 用法主要在 mobile/ 两页；有 5 个以上即可保证扫描非空
+    expect(used.size).toBeGreaterThan(5)
     const broken = [...used]
       .filter(([n]) => !lib.has(map[n] || n))
       .map(([n, f]) => `${n} → ${map[n] || n}（${f}）`)

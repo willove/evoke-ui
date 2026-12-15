@@ -83,6 +83,11 @@
 - 组件注释、契约标题、配方描述、测试用例名里的「NG」全部改为「默认外观」
 - 视觉回归删掉已失效的 `NG_OLD` 过渡开关（它挂的 `ev-old-theme` 在 1.1 就下线了）
 
+### @wil-works/evoke-charts — 数值 x 轴与三维无障碍
+
+- **新增**：散点图数值 x 轴支持 `xAxis.min` / `max` / `ticks`——显式 min/max 钉住刻度域对应边界（不留留白）并与点共用同一标度，`ticks` 为建议档数（nice 取档实际输出可能略有出入）。
+- **变更**：三维图表无障碍对齐二维——`role` / `tabindex` / 焦点环 / 键盘事件移到画布，播报区移出画布（`role=img` 后代按规范属展示性内容，读屏此前收不到播报）；`ariaLabel` 不传时自动汇总图型中文名、标题与数据名。三维没有键盘巡历，`Enter` 点选作用于指针悬浮点（文档已同步说明）。
+
 ### 其它（业务库收尾 + 仓内工程）
 
 - `EbDescriptions` 去掉 `is-bordered` 上下文里重复的 label 底色规则：组件样式里同时存在
@@ -300,6 +305,11 @@
 - **文档**：`docs/specs/design.md` 新增 §18（采样校准、密度与容器层数、边框收浅、减法）；`docs/specs/principles.md` 新增「减法的六个默认动作」——默认删，留下任何装饰都要说出它替用户解决了什么。
 - **验证**：`spec:verify` 0 error / 2 warning；单测 1312/1312；视觉基线 181 张重跑，3 张表格页按预期更新。
 
+### @wil-works/evoke-business-ui — 新组件 Tracker / BarList
+
+- **新增**：`EbTracker` 状态历史条（状态页 uptime 形态）——`rows` 自旧到新每段一状态（up / degraded / down / maintenance / empty），语义令牌着色，悬浮 title 提示，aria 汇总播报，`statusLabels` 覆盖文案。
+- **新增**：`EbBarList` 排名条列表——排名序号 + 名称 + 占比条 + 数值，条长以最大值为基准，`format` 数值格式化，`showRank` 控制序号列，长名称省略截断。
+
 ### @wil-works/evoke-ui — 破坏性：旧观感恢复机制下线
 
 - **变更**：删除 `ng-tokens.css` 里 `html.ev-old-theme` / `html.ev-old-theme.dark` 的逐令牌恢复块（486 → 294 行），`:where(html:not(.ev-old-theme))` 统一改为 `:where(html:root)`。`ev-old-theme` 不再改变任何取值，**没有回退到 0.x 观感的开关**。
@@ -325,19 +335,6 @@
 - **测试**：新增 `zindex.test.js` 锁定规则——对话框/抽屉/动作面板/图片查看器/命令面板每次打开层级递增，且后打开的压住此前打开的（含抽屉与对话框的两个方向）；`popper.test.js` 增加两条契约——重复打开层级单调递增；弹层内打开的下拉高于承载它的浮层。
 - **说明**：`EbSpin` 的全屏遮罩（`9999`）与 `EbTour` 的 `zIndex` 属性（默认 `3000`）保持原样——前者是刻意的全屏阻塞态，后者是公开的可配置顶层，不属于「后打开在上」的队列。
 - **发版说明**：原定的 `1.1.1` 被本地发布环节卡在暂存状态（`npm stage list` 查不到可处理的记录，新增发布一律 409），故版本号改用 `1.1.2`。后续排查确认两个版本实际都已发布成功（发布时间相隔 4 秒，dist 内容完全一致）；npm `latest` 指向 `1.1.2`，semver 范围安装（`^1.1.0`）解析到的也是 `1.1.2`，`1.1.1` 不会被命中，无需撤回处理。
-
-## Unreleased
-
-### @wil-works/evoke-business-ui — 新组件 Tracker / BarList
-
-- **新增**：`EbTracker` 状态历史条（状态页 uptime 形态）——`rows` 自旧到新每段一状态（up / degraded / down / maintenance / empty），语义令牌着色，悬浮 title 提示，aria 汇总播报，`statusLabels` 覆盖文案。
-- **新增**：`EbBarList` 排名条列表——排名序号 + 名称 + 占比条 + 数值，条长以最大值为基准，`format` 数值格式化，`showRank` 控制序号列，长名称省略截断。
-
-### @wil-works/evoke-charts — 排期项落地（数值 x 轴与三维无障碍）
-
-- **新增**：散点图数值 x 轴支持 `xAxis.min` / `max` / `ticks`——显式 min/max 钉住刻度域对应边界（不留留白）并与点共用同一标度，`ticks` 为建议档数（nice 取档实际输出可能略有出入）。
-- **变更**：三维图表无障碍对齐二维——`role` / `tabindex` / 焦点环 / 键盘事件移到画布，播报区移出画布（`role=img` 后代按规范属展示性内容，读屏此前收不到播报）；`ariaLabel` 不传时自动汇总图型中文名、标题与数据名。三维没有键盘巡历，`Enter` 点选作用于指针悬浮点（文档已同步说明）。
-
 
 ## [evoke-ui 1.0.0] — 2026-12-11
 
@@ -755,6 +752,22 @@ select 是纯受控组件：显示值全部由 `modelValue` 派生，没有内�
 让菜单跟随侧栏的 transition 一起到位；菜单项 `justify-content: center` 不参与过渡
 而文字 span 在收缩——改 `flex-start` + 固定 `padding-left`（折叠宽减图标宽的一半），
 图标全程不动。
+
+## [evoke-chat 0.5.1] — 2026-10-09
+
+### @wil-works/evoke-chat — 阶段轨迹留作事后证据（keepProgressLog）+ 自研 RAG 后端示例
+
+- **新增**：`keepProgressLog`——`useChatEngine({ keepProgressLog: true })` 收尾（完成 / 中断 / 出错）后保留 `progressLog` 轨迹，时间线折叠钮在答案出来后仍可回看；`clearProgress(id, { keepLog })` 单次显式覆盖。默认行为一字不变，要事后审计的宿主显式开口
+- **新增**：`examples/ebui-example-ai` 的 RagBackend 页 + `cumulus-transport.js`——同一套 `EbAiConsole` 换自研后端 SSE（`POST /v1/qa/stream`），演示阶段进度走时间线、入参分片流式、收尾行内引用锚点联动来源面板
+- 来自 PR #1（已拆除与 0.5.0 `model`/`provider` 透传重复的 setModel 块）；测试 681 项全绿，AI 契约同步
+
+## [evoke-chat 0.5.0] — 2026-10-09
+
+### @wil-works/evoke-chat — 服务端事件流对接补强
+
+- **新增**：`parts` 消息模型（正文与工具按到达顺序交错渲染）、工具入参流式（`appendToolCallArgs`，长参数 JSON 分片逐片可见）、行内引用锚点（`anchorSource`）、流水线时间线 `progressLog`（`appendProgress` / `clearProgress`）
+- **新增**：工具结果非文本默认渲染（`resultType`：image / file）、模型归属（`model` / `provider` 透传并显示在底部读数行）、`ChatThreads` 的 `timeFormat` 时间格式化转义口
+- **事件契约新增**：`tool/args`、`assistant/progress-log`、`tool/result.resultType`、`assistant/message.model/provider`；测试 677 项全绿，文档站补三组 demo
 
 ## [evoke-chat 0.4.1] — 2026-10-01
 

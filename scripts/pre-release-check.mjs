@@ -3,10 +3,12 @@
  * 发布前检查（pre-release check）
  *
  * 一次跑完发布前必须过的机械校验，任一不过即 exit 1，别再进入打 tag 流程。
- * 覆盖面来自 2026-09-25 v0.16.0 那次发布实际踩过的坑：
+ * 覆盖面来自 2026-09-25 v0.16.0 与 2026-12-15 两批发布实际踩过的坑：
  *
  *   1. 包版本号 ↔ 文档站版本展示（hero 徽标 / meta.js / Layout.vue / 首页各处）
- *      ——由 docs-site-version 守卫测试覆盖，这里改为直接调用它们
+ *      ——由 docs-site-version 守卫测试覆盖，这里改为直接调用它们；
+ *        2026-12-15 起三站版本展示都改为直接读包 package.json（单一出处），
+ *        守卫同时盯「更新日志最新一条 = 当前包版本」与「不许手写 vX.Y.Z」
  *   2. 文档宣称的图标数量 ↔ 图标源数据实际数量
  *      ——v0.16.0 时 docs/index.md 被整文件暂存，把未入库图标 WIP 的 438→441
  *        一并带进发布提交，而 npm 包按 tag 构建只有 433 个，文档与包对不上。
@@ -14,6 +16,13 @@
  *   3. 暂存区里没有意外的 hunk
  *      ——同上，整文件 `git add` 会把无关改动捎带进发布提交，此处逐条列出
  *        暂存的增删行供人工过目（只看，不拦截）
+ *   4. CHANGELOG 覆盖：每个包的当前版本都要在根 CHANGELOG 里有一条
+ *      `## [... <pkg> <version> ...]` 标题
+ *      ——evoke-chat 0.5.0/0.5.1 发了两个月没写进 CHANGELOG，页面上找不到
+ *   5. 根 CHANGELOG 不得残留 `## Unreleased`
+ *      ——Tracker/BarList、xAxis min/max 等条目随版发出后仍留在 Unreleased，
+ *        读者找不到功能去向；发版前必须把它们并入本版标题
+ *   6. HEAD 未被打过 tag（发过就别再发）
  *
  * 用法：node scripts/pre-release-check.mjs   （在仓库根目录执行）
  */
@@ -57,7 +66,8 @@ function claimedCounts(rel) {
   const patterns = [
     /(\d+)\s*个单色图标/g,
     /(\d+)\s*个内置图标/g,
-    /<strong>(\d+)<\/strong><span>内置图标/g,
+    /<strong>(\d+)<\/strong>\s*<span>内置图标/g,
+    />(\d+)<\/strong><span>内置图标/g,
     /内置图标（\*\*(\d+)\*\*/g,
     /全部内置图标（\*\*(\d+)\*\*/g,
   ]
@@ -103,10 +113,15 @@ if (guardFiles.length === 0) {
 // ─── 2. 图标数量一致性 ───
 // 每边文档只能和自家包的图标源比：business 站点描述 business-ui 的图标集，
 // ui 站点描述 evoke-ui 的核心集；charts 站不涉及图标。
+// 2026-12-15 起 business 首页正文由主题组件 HomePage.vue 渲染（docs/index.md 只剩 frontmatter）。
 const iconPairs = [
   {
     source: 'packages/evoke-business-ui/src/components/icon/remix-svg-paths.js',
-    claims: ['docs/index.md', 'docs/components/icon.md', 'docs/components/icon-gallery.md'],
+    claims: [
+      'docs/.vitepress/theme/HomePage.vue',
+      'docs/components/icon.md',
+      'docs/components/icon-gallery.md',
+    ],
   },
   {
     source: 'packages/evoke-ui/src/components/icon/svg-paths.js',
@@ -132,6 +147,54 @@ for (const pair of iconPairs) {
     }
   }
 }
+
+// ─── 4. CHANGELOG 覆盖：每个包的当前版本必须在根 CHANGELOG 有对应标题 ───
+// 判据：根 CHANGELOG 的二级标题里出现过 `<pkg 短名> <version>`，短名与标题约定一致
+// （charts / business-ui / ui / chat；历史里也写过 evoke-ui / evoke-business-ui，一并认）。
+const pkgShortNames = {
+  '@wil-works/evoke-charts': ['charts'],
+  '@wil-works/evoke-business-ui': ['business-ui', 'evoke-business-ui'],
+  '@wil-works/evoke-ui': ['ui', 'evoke-ui'],
+  '@wil-works/evoke-chat': ['chat', 'evoke-chat'],
+}
+const changelogSrc = readAtHead('CHANGELOG.md')
+const releaseHeadings = [...changelogSrc.matchAll(/^## \[([^\]]+)\]/gm)].map((m) => m[1])
+for (const [pkgName, shorts] of Object.entries(pkgShortNames)) {
+  let version = null
+  try {
+    version = JSON.parse(readAtHead(`packages/${pkgName.split('/').pop()}/package.json`)).version
+  } catch { /* 包不存在则跳过 */ }
+  if (!version) continue
+  const covered = releaseHeadings.some((h) =>
+    shorts.some((s) => new RegExp(`(^|[^a-z-])${s} ${version}(?![.0-9])`).test(h)),
+  )
+  if (!covered) {
+    failures.push(
+      `CHANGELOG 未记录 ${pkgName}@${version}：根 CHANGELOG 里找不到包含「${shorts[0]} ${version}」的 ` +
+      '## [...] 标题。发版前先把 Unreleased 条目归并到本版标题下（见 scripts/RELEASE.md 第 2 步）',
+    )
+  }
+}
+
+// ─── 5. 根 CHANGELOG 不得残留 Unreleased ───
+if (/^## Unreleased\s*$/m.test(changelogSrc)) {
+  failures.push(
+    '根 CHANGELOG 仍有「## Unreleased」未归并：条目已随版发出就归到本版标题下，' +
+    '未发的条目不该被这次发版一并标成已发布（见 scripts/RELEASE.md 第 2 步）',
+  )
+}
+
+// ─── 6. HEAD 未被打过 tag（别对同一次提交重复发版） ───
+try {
+  const headTags = execSync('git tag --points-at HEAD', { cwd: repoRoot, encoding: 'utf8' })
+    .split('\n').filter(Boolean)
+  if (headTags.length > 0) {
+    failures.push(
+      `HEAD 已经打过 tag（${headTags.join(', ')}）：同一次提交不要发两次版。` +
+      '若确实要再发一版，先带着新改动提交再打新 tag',
+    )
+  }
+} catch { /* 无 git 环境则跳过 */ }
 
 // ─── 3. 暂存区 hunk 供人工过目 ───
 let staged = ''

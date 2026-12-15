@@ -104,3 +104,11 @@ jobs:
         env:
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
           NPM_CONFIG_PROVENANCE: true
+
+      # 发布成功的唯一判据是注册表：没有 2FA 旁路的令牌发布会进「暂存」，
+      # 上一步日志照样打 ✅ Published；注册表还有 1.5–2.5 分钟传播延迟。
+      # 所以这里轮询到 latest 指向本地版本才放过（默认最长 5 分钟），
+      # 超时即让本 job 红掉，提示检查 NPM_TOKEN 类型——别改版本号重发。
+      - name: Verify on npm registry
+        if: steps.gate.outputs.skip == 'false' && steps.published.outputs.skip != 'true'
+        run: node scripts/verify-published.mjs "${{ matrix.pkg }}"

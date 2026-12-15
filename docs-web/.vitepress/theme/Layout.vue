@@ -5,6 +5,7 @@
  */
 import DefaultTheme from 'vitepress/theme'
 import PlatformCompat from './PlatformCompat.vue'
+import { UI_VERSION } from './meta.js'
 
 
 const { Layout } = DefaultTheme
@@ -16,7 +17,7 @@ const { Layout } = DefaultTheme
       <PlatformCompat />
     </template>
     <template #nav-bar-title-after>
-      <EvTag size="small" style="margin-left: 10px;">v1.1.1</EvTag>
+      <EvTag size="small" style="margin-left: 10px;">v{{ UI_VERSION }}</EvTag>
     </template>
     <template #nav-bar-content-after>
       <span class="home-nav-actions">

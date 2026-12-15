@@ -1,6 +1,8 @@
 /**
  * 站点目录 — 侧边栏 / 站内搜索共用
  */
+import chartsPkg from '../../../packages/evoke-charts/package.json'
+
 export const GUIDE_NAV = [
   {
     name: '指南',
@@ -186,5 +188,6 @@ export const ALL_EXAMPLES = EXAMPLES_NAV.flatMap((c) =>
 export const BRAND = {
   name: 'Evoke Charts',
   primary: '#5A5BDC',
-  version: '2.1.0',
+  // 直接读包版本：发版只改 package.json 一处，站点不会停在旧号上
+  version: chartsPkg.version,
 }

@@ -20,10 +20,64 @@ evoke-business-ui 的版本演进，最新在上。完整的变更明细（含�
 <script setup>
 const releases = [
   {
+    version: 'v2.0.0',
+    date: '2026-12-15',
+    title: '代号「NG」全面改名：默认外观与 appearance、契约迁至 contracts',
+    latest: true,
+    bullets: [
+      '破坏性命名：旧代号「NG」从代码、契约与文档退场，统一称「默认外观」、机器标识符为 appearance；--eb-ng-* 过渡别名表删除（1.2.0 立的「一个 minor 后删」到期），类名 eb-* 与令牌 --eb-* 为现名',
+      '路径收敛：ng/ 契约目录改名 contracts/（scale.json / schema / recipes / skeletons），spec:check / spec:contract / spec:verify / spec:docs 取代旧脚本名；页面标记改 <!-- recipe: x -->',
+      '令牌与视觉：浅色边框拆四档（行线 / 容器外框 / 控件描边 / 悬停），减法清掉描边+投影叠用等六类装饰，密度开关合并入 data-eb-density',
+      '浮层与动效：Popper / Dialog / Drawer / Inspector 统一「半透明底 + 高斯模糊」遮罩与一套时长曲线令牌，浮层按打开顺序取 z-index 层级',
+      '新组件 EbTracker 状态历史条 / EbBarList 排名条列表；机器契约组件数扩至 155 条并新增 16 组选型表',
+    ],
+  },
+  {
+    version: 'v1.4.0',
+    date: '2026-12-15',
+    title: '浮层遮罩与动效统一、页面头与描述列表修复、线令牌五档',
+    bullets: [
+      'EbPopover / EbPopper 新增 modal（默认关）与 modal-blur，EbDialog / EbMessageBox 默认带模糊遮罩；EbInspector 支持 modal 压暗、锁滚动与从右滑入',
+      '加载遮罩、图片查看器、操作表、移动端面板统一为「半透明底 + 2px 模糊」，Tour 保持挖洞不模糊',
+      '修复「有些组件没有动效」的根因：--eb-duration-base / -slow 被写成自引用导致过渡静默失效；新增 --eb-motion-* 五令牌与 .eb-fade / .eb-zoom 预设',
+      'EbDescriptions 按容器宽度自动降档、label 列去灰底；线令牌补齐第五档 --eb-border-on-fill；EbPageHeader 标题不再被宿主样式撑开',
+    ],
+  },
+  {
+    version: 'v1.3.1',
+    date: '2026-12-14',
+    title: '契约导出收口：selection.json 与 skeletons 登记进 exports',
+    bullets: [
+      '修复 1.3.0 的打包遗漏：selection.json 进了包但 exports 未登记，按包路径导入报 MODULE_NOT_FOUND',
+      'exports 补 ./contracts/selection.json 与 ./contracts/skeletons/*；新增 contracts-exports.test.js 15 项逐个解析包内契约路径',
+    ],
+  },
+  {
+    version: 'v1.3.0',
+    date: '2026-12-14',
+    title: '契约全量 155 与选型表、浮起层生命周期、布局收口',
+    bullets: [
+      '机器契约组件可见范围 36 → 155，与 src/index.js 导出双向零差；新增 contracts/selection.json 16 组选型表（rule + misuse）',
+      '新增 closeAllOverlays() / openOverlayCount() 统一收起浮起层；EbInspector 无内容不显示，新增 v-model:inspector-open',
+      '布局修复：空插槽不再占位、新增 #filters-actions 槽、通栏表格补 --eb-table-edge-pad、操作列宽度按操作数量推算（默认 auto）',
+      '检查器新增 flush-table / hand-rolled 两条规则（共 25 条）；文档站版本号改为直接读 package.json',
+    ],
+  },
+  {
+    version: 'v1.2.0',
+    date: '2026-12-14',
+    title: '令牌契约化：去 ng 层级、路径收敛 contracts、密度与边框四档',
+    bullets: [
+      '破坏性：类名 eb-ng-* → eb-*（无别名，CSS 无法给选择器起别名），eb-old-theme 回退开关删除；令牌旧名保留 --eb-ng-* 别名一个 minor（2.0.0 删除）',
+      'ng/ 契约目录改名 contracts/，脚本改名 spec:check / spec:contract / spec:verify / spec:docs，页面标记改 <!-- recipe: x -->',
+      '新增 EbInspectorSection 正文排版组件；刻度闭合表 contracts/scale.json、三份页面骨架与 7 条结构断言',
+      '边框拆四档并统一表格行高走 --eb-row-h；清掉浮层描边+投影叠用、卡片阴影、Rate 悬停缩放等六类装饰',
+    ],
+  },
+  {
     version: 'v1.1.2',
     date: '2026-12-14',
     title: '浮层层级统一：一套队列，后打开的在上',
-    latest: true,
     bullets: [
       'EbPopper（Popover/Tooltip 基座）打开时改走全局层级队列取号，不再用随机号——浮层里打开的下拉约八成概率被浮层自身压住的问题修复',
       'EbDrawer / EbDialog / EbActionSheet / EbImageViewer 改为每次打开取号，此前层级由挂载顺序决定，先开着的抽屉会压住随后打开的对话框',

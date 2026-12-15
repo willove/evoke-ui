@@ -42,6 +42,8 @@
     "spec:contract": "node packages/evoke-business-ui/scripts/spec-contract.mjs",
     "spec:check": "node packages/evoke-business-ui/scripts/spec-check.mjs",
     "spec:verify": "node packages/evoke-business-ui/scripts/spec-contract.mjs --check-docs && pnpm spec:check",
+    "release:check": "node scripts/pre-release-check.mjs",
+    "verify:npm": "node scripts/verify-published.mjs",
     "spec:docs": "node packages/evoke-business-ui/scripts/spec-contract.mjs --write-docs",
     "visual": "pnpm docs-web:build && pnpm docs:build && pnpm docs-charts:build && playwright test",
     "visual:only": "playwright test",

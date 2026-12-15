@@ -14,7 +14,7 @@ evoke-charts 的版本演进，最新在上。完整的变更明细（含行为�
 <script setup>
 const releases = [
   {
-    tag: 'v1.9.0',
+    tag: 'v2.1.0',
     date: '2026-12-15',
     title: '移除旧色系 id 兼容层 · 饼族与三维饼/漏斗交互修复',
     bullets: [
@@ -28,7 +28,7 @@ const releases = [
     ],
   },
   {
-    tag: 'v1.8.0',
+    tag: 'v2.0.0',
     date: '2026-12-15',
     title: '代号「NG」全面改名：widgetOptions 与色系 appearance',
     bullets: [
@@ -38,7 +38,7 @@ const releases = [
     ],
   },
   {
-    tag: 'v1.3.0',
+    tag: 'v1.2.0',
     date: '2026-12-11',
     title: '堆叠面积缝隙 · gantt / sankey 悬浮命中 · 无障碍收尾',
     bullets: [
@@ -51,7 +51,7 @@ const releases = [
     ],
   },
   {
-    tag: 'v1.2.0',
+    tag: 'v1.1.0',
     date: '2026-12-11',
     title: 'TypeScript 类型声明 · 开发期纠错 · sankey 悬浮修复',
     bullets: [
@@ -63,7 +63,7 @@ const releases = [
     ],
   },
   {
-    tag: 'v1.1.0',
+    tag: 'v1.0.0',
     date: '2026-12-10',
     title: '首发：32 种二维 + 6 种三维图型，8 套色系',
     bullets: [
