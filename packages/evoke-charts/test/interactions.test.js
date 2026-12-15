@@ -17,6 +17,7 @@ describe('交互常量单一事实源（DESIGN.md 交互规范）', () => {
           'left 0.25s cubic-bezier(0.22, 1, 0.36, 1), top 0.25s cubic-bezier(0.22, 1, 0.36, 1)',
         fadeTransition: 'opacity 0.18s ease',
       },
+      motion: { hover: 220, focus: 180, legend: 240 },
       animation: { duration: 1200, easing: 'easeOut' },
     })
   })

@@ -1,4 +1,4 @@
-import { estimateTextWidth, mixColor, getContrastText, drawLabelWithBg, calculateTimeTicks, formatTimeTick, truncateLabel } from "./core";
+import { estimateTextWidth, mixColor, getContrastText, drawLabelWithBg, calculateTimeTicks, formatTimeTick, truncateLabel, hoverAmountAt } from "./core";
 import { maxOf, minOf } from "../extent";
 
 // ─── 甘特图（DESIGN §3.8）───
@@ -95,7 +95,7 @@ function computeGanttLayout(plotArea, options, theme, hiddenSeries, valueFormatt
 }
 
 function renderGanttChart(ctx) {
-  const { ctx: canvasCtx, theme, plotArea, options, progress, hoverIndex, hoverAnimProgress = 1, hiddenSeries } = ctx;
+  const { ctx: canvasCtx, theme, plotArea, options, progress, hiddenSeries } = ctx;
   const layout = computeGanttLayout(plotArea, options, theme, hiddenSeries);
   if (!layout) return;
   const { rows, deps, chartX, chartW, rowH, barH } = layout;
@@ -109,14 +109,16 @@ function renderGanttChart(ctx) {
       canvasCtx.restore();
     }
   });
-  if (hoverIndex >= 0 && hoverIndex < rows.length) {
-    // 行悬浮高亮随 hoverAnimProgress 缓动淡入
+  // 逐行悬浮量：切换行时旧行高亮缓退、新行缓进
+  rows.forEach((_, i) => {
+    const h = hoverAmountAt(ctx, i);
+    if (h <= 0.01) return;
     canvasCtx.save();
-    canvasCtx.globalAlpha = hoverAnimProgress;
+    canvasCtx.globalAlpha = h;
     canvasCtx.fillStyle = theme.highlightColor;
-    canvasCtx.fillRect(chartX, plotArea.y + hoverIndex * rowH, chartW, rowH);
+    canvasCtx.fillRect(chartX, plotArea.y + i * rowH, chartW, rowH);
     canvasCtx.restore();
-  }
+  });
   // 时间刻度（底部，自动抽稀）+ 轴线
   canvasCtx.save();
   canvasCtx.strokeStyle = theme.gridColor;
@@ -161,12 +163,13 @@ function renderGanttChart(ctx) {
   }
   // 依赖箭头：正交折线（完成缘中点 → 下游条左缘中点）
   deps.forEach(({ from, to }) => {
-    const emphasized = hoverIndex >= 0 && (rows[hoverIndex] === from || rows[hoverIndex] === to);
+    // 依赖线强调量取两端行的悬浮量较大者：切换行时缓进缓退
+    const emp = Math.max(hoverAmountAt(ctx, rows.indexOf(from)), hoverAmountAt(ctx, rows.indexOf(to)));
     canvasCtx.save();
-    canvasCtx.strokeStyle = emphasized ? theme.textColor : theme.textColorSecondary;
+    canvasCtx.strokeStyle = emp > 0.01 ? mixColor(theme.textColorSecondary, emp, theme.textColor) : theme.textColorSecondary;
     canvasCtx.fillStyle = canvasCtx.strokeStyle;
-    canvasCtx.globalAlpha = emphasized ? 1 : 0.55;
-    canvasCtx.lineWidth = 1;
+    canvasCtx.globalAlpha = 0.55 + 0.45 * emp;
+    canvasCtx.lineWidth = 1 + 0.5 * emp;
     const x1 = from.x + from.w + 2;
     const y1 = from.cy;
     const x2 = to.x - 5;
@@ -189,14 +192,14 @@ function renderGanttChart(ctx) {
   // 任务条 / 里程碑
   const grow = Math.min(1, progress * 1.2);
   rows.forEach((r, i) => {
-    const isHover = i === hoverIndex;
+    const hoverAmt = hoverAmountAt(ctx, i);
     canvasCtx.save();
     if (r.isMilestone) {
       const s = 10 * grow;
       const cxp = r.x + 2;
       canvasCtx.translate(cxp, r.cy);
       canvasCtx.rotate(Math.PI / 4);
-      canvasCtx.fillStyle = isHover ? mixColor(r.color, 0.1, "#000000") : r.color;
+      canvasCtx.fillStyle = hoverAmt > 0.01 ? mixColor(r.color, 0.1 * hoverAmt, "#000000") : r.color;
       canvasCtx.fillRect(-s / 2, -s / 2, s, s);
       canvasCtx.restore();
       return;
@@ -224,7 +227,7 @@ function renderGanttChart(ctx) {
       canvasCtx.rect(r.x, r.y, w, r.h);
       canvasCtx.clip();
       canvasCtx.globalAlpha = 1;
-      canvasCtx.fillStyle = isHover ? mixColor(r.color, 0.1, "#000000") : r.color;
+      canvasCtx.fillStyle = hoverAmt > 0.01 ? mixColor(r.color, 0.1 * hoverAmt, "#000000") : r.color;
       canvasCtx.fillRect(r.x, r.y, w, r.h);
       canvasCtx.restore();
     }
@@ -248,9 +251,10 @@ function renderGanttChart(ctx) {
   // 左侧任务名
   rows.forEach((r, i) => {
     if (progress < 0.9) return;
+    const labelHover = hoverAmountAt(ctx, i);
     canvasCtx.save();
     canvasCtx.font = "12px Inter, sans-serif";
-    canvasCtx.fillStyle = i === hoverIndex ? theme.textColor : theme.textColorSecondary;
+    canvasCtx.fillStyle = labelHover > 0.01 ? mixColor(theme.textColorSecondary, labelHover, theme.textColor) : theme.textColorSecondary;
     canvasCtx.textAlign = "right";
     canvasCtx.textBaseline = "middle";
     let label = r.name || "";

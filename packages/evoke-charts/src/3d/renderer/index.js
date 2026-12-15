@@ -206,7 +206,7 @@ export function render3d(canvas, params) {
     depth: { ...resolveDepth(options), hazeColor: theme.backdropColor },
   })
 
-  drawScene(ctx, projected, { hoverKey, theme })
+  drawScene(ctx, projected, { hoverKey, hoverAmounts, theme })
   drawTitle(ctx, options, theme, width)
   drawLegend(ctx, chrome.legend, theme)
   const scaleRect = built.colorScale

@@ -56,8 +56,8 @@ function fontString(item, theme) {
 }
 
 /** 面填充色：实体面带面内渐变（顶亮底暗的假 AO），其余纯色 */
-function faceFill(ctx, item, emphasized) {
-  const base = emphasized ? lighten(item.fill, 0.08) : item.fill
+function faceFill(ctx, item, amount) {
+  const base = amount > 0.001 ? lighten(item.fill, 0.08 * amount) : item.fill
   const g = Number.isFinite(item.gradient) ? item.gradient : 0
   if (!(g > 0) || !item.screen || item.screen.length < 3) return base
   let top = Infinity
@@ -73,7 +73,7 @@ function faceFill(ctx, item, emphasized) {
   return grad
 }
 
-function drawFace(ctx, item, emphasized) {
+function drawFace(ctx, item, amount) {
   if (!item.screen || item.screen.length < 3) return
   ctx.beginPath()
   ctx.moveTo(item.screen[0][0], item.screen[0][1])
@@ -81,12 +81,13 @@ function drawFace(ctx, item, emphasized) {
     ctx.lineTo(item.screen[i][0], item.screen[i][1])
   }
   ctx.closePath()
-  ctx.fillStyle = faceFill(ctx, item, emphasized)
+  ctx.fillStyle = faceFill(ctx, item, amount)
   applyAlpha(ctx, item, 1)
   ctx.fill()
-  if (item.stroke || emphasized) {
+  if (item.stroke || amount > 0.001) {
     ctx.strokeStyle = item.stroke || lighten(item.fill, -0.02)
-    ctx.lineWidth = emphasized ? 1.6 : Number.isFinite(item.strokeWidth) ? item.strokeWidth : 1
+    const baseWidth = Number.isFinite(item.strokeWidth) ? item.strokeWidth : 1
+    ctx.lineWidth = baseWidth + (1.6 - baseWidth) * amount
     ctx.setLineDash([])
     ctx.stroke()
   } else if (item.curved) {
@@ -99,7 +100,7 @@ function drawFace(ctx, item, emphasized) {
   resetAlpha(ctx)
 }
 
-function drawLine(ctx, item, emphasized) {
+function drawLine(ctx, item, amount) {
   if (!item.screen || item.screen.length < 2) return
   ctx.beginPath()
   ctx.moveTo(item.screen[0][0], item.screen[0][1])
@@ -108,7 +109,7 @@ function drawLine(ctx, item, emphasized) {
   }
   if (item.closed) ctx.closePath()
   ctx.strokeStyle = item.color
-  ctx.lineWidth = emphasized ? item.lineWidth * 1.4 : item.lineWidth
+  ctx.lineWidth = item.lineWidth * (1 + 0.4 * amount)
   ctx.lineJoin = 'round'
   ctx.lineCap = 'round'
   ctx.setLineDash(Array.isArray(item.dash) ? item.dash : [])
@@ -118,9 +119,9 @@ function drawLine(ctx, item, emphasized) {
   resetAlpha(ctx)
 }
 
-function drawPoint(ctx, item, emphasized) {
+function drawPoint(ctx, item, amount) {
   if (!item.screen) return
-  const r = emphasized ? item.radius * 1.25 : item.radius
+  const r = item.radius * (1 + 0.25 * amount)
   const { x, y } = item.screen
   ctx.beginPath()
   if (item.symbol === 'rect') {
@@ -142,16 +143,17 @@ function drawPoint(ctx, item, emphasized) {
   ctx.fillStyle = item.color
   applyAlpha(ctx, item, 1)
   ctx.fill()
-  if (item.stroke || emphasized) {
+  if (item.stroke || amount > 0.001) {
     ctx.strokeStyle = item.stroke || '#ffffff'
-    ctx.lineWidth = emphasized ? 2 : Number.isFinite(item.strokeWidth) ? item.strokeWidth : 1
+    const baseWidth = Number.isFinite(item.strokeWidth) ? item.strokeWidth : 1
+    ctx.lineWidth = baseWidth + (2 - baseWidth) * amount
     ctx.setLineDash([])
     ctx.stroke()
   }
   resetAlpha(ctx)
 }
 
-function drawText(ctx, item, theme, emphasized) {
+function drawText(ctx, item, theme, amount) {
   if (!item.screen) return
   const x = item.screen.x + (item.offset ? item.offset[0] : 0)
   const y = item.screen.y + (item.offset ? item.offset[1] : 0)
@@ -170,37 +172,47 @@ function drawText(ctx, item, theme, emphasized) {
     resetAlpha(ctx)
   }
 
-  ctx.fillStyle = emphasized ? lighten(item.color, 0.25) : item.color
+  ctx.fillStyle = amount > 0.001 ? lighten(item.color, 0.25 * amount) : item.color
   applyAlpha(ctx, item, 1)
   ctx.fillText(item.text, x, y)
   resetAlpha(ctx)
 }
 
-function drawItem(ctx, item, emphasized, theme) {
+function drawItem(ctx, item, amount, theme) {
   if (item.visible === false) return
-  if (item.kind === 'face') drawFace(ctx, item, emphasized)
-  else if (item.kind === 'line') drawLine(ctx, item, emphasized)
-  else if (item.kind === 'point') drawPoint(ctx, item, emphasized)
-  else if (item.kind === 'text') drawText(ctx, item, theme, emphasized)
+  if (item.kind === 'face') drawFace(ctx, item, amount)
+  else if (item.kind === 'line') drawLine(ctx, item, amount)
+  else if (item.kind === 'point') drawPoint(ctx, item, amount)
+  else if (item.kind === 'text') drawText(ctx, item, theme, amount)
 }
 
 /**
  * 绘制整个投影结果
  * @param {CanvasRenderingContext2D} ctx
  * @param {object} projected projectScene 的返回值
- * @param {{hoverKey?:string|null, theme?:object}} options
+ * @param {{hoverKey?:string|null, hoverAmounts?:Map<string,number>|null, theme?:object}} options
  */
 export function drawScene(ctx, projected, options = {}) {
   const theme = options.theme || {}
   const hoverKey = options.hoverKey || null
+  const amounts = options.hoverAmounts instanceof Map ? options.hoverAmounts : null
   const { back, data, front } = partitionByLayer(projected.items)
 
-  for (const item of back) drawItem(ctx, item, false, theme)
+  for (const item of back) drawItem(ctx, item, 0, theme)
   for (const item of data) {
     const key = item.meta && item.meta.key
-    drawItem(ctx, item, !!key && key === hoverKey, theme)
+    let amount = 0
+    if (key) {
+      if (amounts) {
+        const v = amounts.get(key)
+        amount = Number.isFinite(v) ? Math.max(0, Math.min(1, v)) : 0
+      } else if (key === hoverKey) {
+        amount = 1
+      }
+    }
+    drawItem(ctx, item, amount, theme)
   }
-  for (const item of front) drawItem(ctx, item, false, theme)
+  for (const item of front) drawItem(ctx, item, 0, theme)
 }
 
 /** 背景清屏 — 画布复用帧间必须显式擦除，否则残影叠在半透明面上 */

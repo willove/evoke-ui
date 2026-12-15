@@ -8,6 +8,7 @@ import {
   isMissingValue,
   resolveConnectNulls,
   focusAlpha,
+  hoverAmountAt,
   drawSymbol,
   resolveLineDash,
   layoutLabelsAvoidOverlap,
@@ -265,33 +266,47 @@ function renderLineChart(ctx, yRange, side = "left") {
       const baseR = series.symbolSize ?? 4;
       drawPoints.forEach((p, k) => {
         if (!p) return;
-        const isHover = drawIdxs[k] === hoverIndex;
-        const radius = isHover ? baseR + 2 : baseR;
+        // 逐点悬浮量：进入/离开按 220ms 缓动，放大与外环随量淡入（不再瞬间出现/消失）
+        const h = hoverAmountAt(ctx, drawIdxs[k]);
+        const radius = baseR + 2 * h;
         canvasCtx.beginPath();
         drawSymbol(canvasCtx, series.symbol, p[0], p[1], radius);
-        canvasCtx.fillStyle = isHover ? color : theme.backgroundColor;
+        canvasCtx.fillStyle = h > 0.01 ? mixColor(theme.backgroundColor, h, color) : theme.backgroundColor;
         canvasCtx.fill();
         canvasCtx.strokeStyle = color;
         canvasCtx.lineWidth = 2;
         canvasCtx.stroke();
-        if (isHover) {
+        if (h > 0.01) {
+          canvasCtx.save();
+          canvasCtx.globalAlpha *= h;
           canvasCtx.beginPath();
-          canvasCtx.arc(p[0], p[1], radius + 6, 0, Math.PI * 2);
+          canvasCtx.arc(p[0], p[1], radius + 2 + 4 * h, 0, Math.PI * 2);
           canvasCtx.strokeStyle = color + "40";
           canvasCtx.lineWidth = 2;
           canvasCtx.stroke();
+          canvasCtx.restore();
         }
       });
-    } else if (hoverIndex >= 0 && points[hoverIndex]) {
+    } else {
       // showSymbol 关闭时不画常驻圆点，悬浮点仍以空心圆环标注位置（实时监控小图依赖此反馈）
-      const p = points[hoverIndex];
-      canvasCtx.beginPath();
-      canvasCtx.arc(p[0], p[1], 4.5, 0, Math.PI * 2);
-      canvasCtx.fillStyle = theme.backgroundColor;
-      canvasCtx.fill();
-      canvasCtx.strokeStyle = color;
-      canvasCtx.lineWidth = 2;
-      canvasCtx.stroke();
+      // 逐点悬浮量：环半径与透明度随量缓动，切换类目时旧环缓退、新环缓进
+      const maxIdx = Math.min(points.length, 1024);
+      for (let hi = 0; hi < maxIdx; hi++) {
+        if (!points[hi]) continue;
+        const h = hoverAmountAt(ctx, hi);
+        if (h <= 0.01) continue;
+        const p = points[hi];
+        canvasCtx.save();
+        canvasCtx.globalAlpha *= h;
+        canvasCtx.beginPath();
+        canvasCtx.arc(p[0], p[1], 2.5 + 2 * h, 0, Math.PI * 2);
+        canvasCtx.fillStyle = theme.backgroundColor;
+        canvasCtx.fill();
+        canvasCtx.strokeStyle = color;
+        canvasCtx.lineWidth = 2;
+        canvasCtx.stroke();
+        canvasCtx.restore();
+      }
     }
     const showValues = series.showValues !== void 0 ? series.showValues : options.showValues;
     if (showValues && progress > 0.9) {
@@ -324,8 +339,7 @@ function renderLineChart(ctx, yRange, side = "left") {
   return allPoints;
 }
 function renderBarChart(ctx, yRange, stacked = false) {
-  const { ctx: canvasCtx, theme, plotArea, options, progress, hoverIndex, hoverAnimProgress = 1, hiddenSeries, valueFormatter } = ctx;
-  const hovT = hoverAnimProgress;
+  const { ctx: canvasCtx, theme, plotArea, options, progress, hiddenSeries, valueFormatter } = ctx;
   const visibleSeries = (options.series || []).filter((s) => !hiddenSeries.has(s.name));
   if (visibleSeries.length === 0) return;
   const labels = options.labels || [];
@@ -343,7 +357,9 @@ function renderBarChart(ctx, yRange, stacked = false) {
       const groupOffset = (categoryWidth - groupWidth) / 2;
       const seriesOffset = groupIndex * (groupWidth / groups.length) + (groupWidth / groups.length - barWidth) / 2;
       labels.forEach((_, labelIndex) => {
-        const isHover = labelIndex === hoverIndex;
+        // 逐类目悬浮量：切换柱时旧柱缓退、新柱缓进（不再瞬间弹回 / 从 0.35 起跳）
+        const labelHover = hoverAmountAt(ctx, labelIndex);
+        const isHover = labelHover > 0.01;
         const barX = plotArea.x + labelIndex * categoryWidth + groupOffset + seriesOffset;
         const br = options.borderRadius || 2;
         let positiveCursor = zeroY;
@@ -391,11 +407,11 @@ function renderBarChart(ctx, yRange, stacked = false) {
             canvasCtx.beginPath();
             canvasCtx.rect(barX, seg.y, barWidth, seg.height);
           }
-          // 悬浮强调随 hoverAnimProgress 缓动（同色加深一档，不位移）
-          canvasCtx.fillStyle = isHover ? mixColor(seg.color, 0.12 * hovT, "#000000") : seg.color;
+          // 悬浮强调随该柱的悬浮量缓动（同色加深一档，不位移）
+          canvasCtx.fillStyle = isHover ? mixColor(seg.color, 0.12 * labelHover, "#000000") : seg.color;
           canvasCtx.fill();
-          if (isHover && hovT > 0.01 && (seg.isTopPositive || seg.isBottomNegative)) {
-            canvasCtx.globalAlpha = seg.alpha * 0.3 * hovT;
+          if (isHover && (seg.isTopPositive || seg.isBottomNegative)) {
+            canvasCtx.globalAlpha = seg.alpha * 0.3 * labelHover;
             canvasCtx.fillStyle = "#ffffff";
             const stripY = seg.value >= 0 ? seg.y : seg.y + seg.height - Math.min(6, seg.height);
             canvasCtx.fillRect(barX, stripY, barWidth, Math.min(6, seg.height));
@@ -432,17 +448,19 @@ function renderBarChart(ctx, yRange, stacked = false) {
         const valueY = plotArea.y + plotArea.height - (value - yRange.min) / (yRange.max - yRange.min) * plotArea.height * progress;
         const barTop = Math.min(zeroY, valueY);
         const barHeight = Math.abs(zeroY - valueY);
-        const isHover = i === hoverIndex;
+        // 逐类目悬浮量：切换柱时旧柱缓退、新柱缓进
+        const barHover = hoverAmountAt(ctx, i);
+        const isHover = barHover > 0.01;
         const borderRadius = options.borderRadius || 4;
         canvasCtx.save();
         canvasCtx.globalAlpha = alpha;
         if (barHeight > 0.5) {
           drawRoundedBarEnd(canvasCtx, x, barTop, barWidth, barHeight, borderRadius, value >= 0 ? "top" : "bottom");
-          // 悬浮强调随 hoverAnimProgress 缓动（同色加深一档，不位移）
-          canvasCtx.fillStyle = isHover ? mixColor(color, 0.12 * hovT, "#000000") : color;
+          // 悬浮强调随该柱的悬浮量缓动（同色加深一档，不位移）
+          canvasCtx.fillStyle = isHover ? mixColor(color, 0.12 * barHover, "#000000") : color;
           canvasCtx.fill();
-          if (isHover && hovT > 0.01) {
-            canvasCtx.globalAlpha = 0.3 * hovT;
+          if (isHover) {
+            canvasCtx.globalAlpha = 0.3 * barHover;
             canvasCtx.fillStyle = "#ffffff";
             const stripY = value >= 0 ? barTop : barTop + barHeight - Math.min(10, barHeight);
             canvasCtx.fillRect(x, stripY, barWidth, Math.min(10, barHeight));
@@ -499,7 +517,6 @@ function drawRoundedBarEnd(canvasCtx, x, y, width, height, radius, end) {
 }
 function renderHorizontalBarChart(ctx, xRange) {
   const { ctx: canvasCtx, theme, plotArea, options, progress, hoverIndex, hoverAnimProgress = 1, hiddenSeries, valueFormatter } = ctx;
-  const hovT = hoverAnimProgress;
   const visibleSeries = (options.series || []).filter((s) => !hiddenSeries.has(s.name));
   if (visibleSeries.length === 0) return;
   const seriesCount = visibleSeries.length;
@@ -522,7 +539,9 @@ function renderHorizontalBarChart(ctx, xRange) {
       const valueX = zeroX + value / (xRange.max - xRange.min) * plotArea.width * progress;
       const barLeft = Math.min(zeroX, valueX);
       const barWidth = Math.abs(valueX - zeroX);
-      const isHover = i === hoverIndex;
+      // 逐类目悬浮量：切换条时旧条缓退、新条缓进
+      const barHover = hoverAmountAt(ctx, i);
+      const isHover = barHover > 0.01;
       const br = options.borderRadius || 4;
       canvasCtx.save();
       canvasCtx.globalAlpha = alpha;
@@ -545,11 +564,11 @@ function renderHorizontalBarChart(ctx, xRange) {
           canvasCtx.lineTo(barLeft + barWidth, y + barHeight);
         }
         canvasCtx.closePath();
-        // 悬浮强调随 hoverAnimProgress 缓动（同色加深一档，不位移）
-        canvasCtx.fillStyle = isHover ? mixColor(color, 0.12 * hovT, "#000000") : color;
+        // 悬浮强调随该条的悬浮量缓动（同色加深一档，不位移）
+        canvasCtx.fillStyle = isHover ? mixColor(color, 0.12 * barHover, "#000000") : color;
         canvasCtx.fill();
-        if (isHover && hovT > 0.01) {
-          canvasCtx.globalAlpha = 0.3 * hovT;
+        if (isHover) {
+          canvasCtx.globalAlpha = 0.3 * barHover;
           canvasCtx.fillStyle = "#ffffff";
           const stripX = value >= 0 ? barLeft + barWidth - Math.min(10, barWidth) : barLeft;
           canvasCtx.fillRect(stripX, y, Math.min(10, barWidth), barHeight);
@@ -910,22 +929,27 @@ function renderScatterChart(ctx, yRange) {
     points.push([x, animatedY]);
     const size = (point.size || 6) * Math.min(yFactor * 1.5, 1);
     const color = scatterPointColor(point, i, groupColors, theme);
-    const isHover = i === hoverIndex;
+    // 逐点悬浮量：进入/离开按 220ms 缓动，半径/描边/外环随量渐变（不再瞬间跳大）
+    const h = hoverAmountAt(ctx, i);
+    const isHover = h > 0.01;
     canvasCtx.save();
     canvasCtx.globalAlpha = focusAlpha(ctx, point.group || point.label || "");
     canvasCtx.beginPath();
-    canvasCtx.arc(x, animatedY, isHover ? size + 2 : size, 0, Math.PI * 2);
-    canvasCtx.fillStyle = color + (isHover ? "cc" : "80");
+    canvasCtx.arc(x, animatedY, size + 2 * h, 0, Math.PI * 2);
+    canvasCtx.fillStyle = color + alphaHex(0.5 + 0.3 * h);
     canvasCtx.fill();
     canvasCtx.strokeStyle = color;
-    canvasCtx.lineWidth = isHover ? 2 : 1.5;
+    canvasCtx.lineWidth = 1.5 + 0.5 * h;
     canvasCtx.stroke();
     if (isHover) {
+      canvasCtx.save();
+      canvasCtx.globalAlpha *= h;
       canvasCtx.beginPath();
-      canvasCtx.arc(x, animatedY, size + 6, 0, Math.PI * 2);
+      canvasCtx.arc(x, animatedY, size + 2 + 4 * h, 0, Math.PI * 2);
       canvasCtx.strokeStyle = color + "40";
       canvasCtx.lineWidth = 2;
       canvasCtx.stroke();
+      canvasCtx.restore();
     }
     canvasCtx.restore();
   });
@@ -1040,10 +1064,11 @@ function renderScatterFacetChart(ctx, yRange) {
       const size = (point.size || 5) * Math.min(yFactor * 1.5, 1);
       // 取色与命中侧同一口径（全量索引）：tooltip 色块与渲染 fill 一致，同格内颜色仍多样
       const color = point.color || theme.colors[globalIdx % theme.colors.length];
-      const isHover = globalIdx === hoverIndex;
+      // 分面散点同样走逐点悬浮量（同分面/换分面切换都缓动）
+      const h = hoverAmountAt(ctx, globalIdx);
       canvasCtx.beginPath();
-      canvasCtx.arc(x, y, isHover ? size + 2 : size, 0, Math.PI * 2);
-      canvasCtx.fillStyle = color + (isHover ? "cc" : "99");
+      canvasCtx.arc(x, y, size + 2 * h, 0, Math.PI * 2);
+      canvasCtx.fillStyle = color + alphaHex(0.6 + 0.2 * h);
       canvasCtx.fill();
       canvasCtx.strokeStyle = color;
       canvasCtx.lineWidth = 1;
@@ -1105,9 +1130,11 @@ function renderScatterMatrixChart(ctx) {
   const extents = /* @__PURE__ */ new Map();
   fields.forEach((f) => extents.set(f, matrixFieldExtent(records, f)));
   cells.forEach((cell, ci) => {
+    // 逐格悬浮量：格子边框变深与点放大都随量缓动（切换格不再瞬切）
+    const cellHover = hoverAmountAt(ctx, ci);
     canvasCtx.save();
-    canvasCtx.strokeStyle = ci === hoverIndex ? theme.textColorSecondary : theme.gridColor;
-    canvasCtx.lineWidth = 1;
+    canvasCtx.strokeStyle = cellHover > 0.01 ? mixColor(theme.gridColor, cellHover, theme.textColorSecondary) : theme.gridColor;
+    canvasCtx.lineWidth = 1 + 0.5 * cellHover;
     roundRectPath(canvasCtx, cell.x, cell.y, cell.width, cell.height, 3);
     canvasCtx.stroke();
     if (cell.row === cell.col) {
@@ -1128,7 +1155,7 @@ function renderScatterMatrixChart(ctx) {
       const yv = record[cell.yField];
       if (typeof xv !== "number" || typeof yv !== "number") return;
       canvasCtx.beginPath();
-      canvasCtx.arc(px(xv), py(yv), ci === hoverIndex ? 3.5 : 2.5, 0, Math.PI * 2);
+      canvasCtx.arc(px(xv), py(yv), 2.5 + cellHover, 0, Math.PI * 2);
       canvasCtx.fillStyle = record.color || theme.colors[0];
       canvasCtx.globalAlpha = Math.min(1, progress + 0.2) * 0.8;
       canvasCtx.fill();
@@ -1313,7 +1340,7 @@ function renderScatterTrendline(ctx, yRange) {
   canvasCtx.restore();
 }
 function renderRadarChart(ctx) {
-  const { ctx: canvasCtx, theme, plotArea, options, progress, hoverIndex, hoverAnimProgress = 1 } = ctx;
+  const { ctx: canvasCtx, theme, plotArea, options, progress } = ctx;
   const indicators = options.radarIndicators || [];
   const series = options.radarSeries || [];
   if (indicators.length === 0 || series.length === 0) return;
@@ -1358,13 +1385,15 @@ function renderRadarChart(ctx) {
     canvasCtx.lineTo(x, y);
     canvasCtx.stroke();
   }
-  // 轴线悬浮高亮（DESIGN §3.1）：被悬浮的维度轴升至主文字色，随 hoverAnimProgress 缓动
-  if (hoverIndex >= 0 && hoverIndex < indicators.length) {
-    const angle = hoverIndex * angleStep - Math.PI / 2;
+  // 轴线悬浮高亮（DESIGN §3.1）：被悬浮的维度轴升至主文字色，逐维度量缓动
+  indicators.forEach((_, i) => {
+    const h = hoverAmountAt(ctx, i);
+    if (h <= 0.01) return;
+    const angle = i * angleStep - Math.PI / 2;
     const x = centerX + Math.cos(angle) * radius;
     const y = centerY + Math.sin(angle) * radius;
     canvasCtx.save();
-    canvasCtx.globalAlpha = 0.4 + 0.6 * hoverAnimProgress;
+    canvasCtx.globalAlpha = 0.4 + 0.6 * h;
     canvasCtx.strokeStyle = theme.textColor;
     canvasCtx.lineWidth = 1.5;
     canvasCtx.beginPath();
@@ -1372,6 +1401,12 @@ function renderRadarChart(ctx) {
     canvasCtx.lineTo(x, y);
     canvasCtx.stroke();
     canvasCtx.restore();
+  });
+  // 任一维度的悬浮量峰值：驱动面积渐变浓度与轮廓线宽平滑变化
+  let radarHoverAny = 0;
+  for (let i = 0; i < indicators.length; i++) {
+    const h = hoverAmountAt(ctx, i);
+    if (h > radarHoverAny) radarHoverAny = h;
   }
   canvasCtx.restore();
   // 所有维度同 max 时在最上轴旁标环刻度（各维度各自定 max 则省略，避免歧义）
@@ -1399,8 +1434,10 @@ function renderRadarChart(ctx) {
     const labelRadius = radius + labelOffset;
     const x = centerX + Math.cos(angle) * labelRadius;
     const y = centerY + Math.sin(angle) * labelRadius;
-    const isAxisHover = i === hoverIndex;
-    canvasCtx.fillStyle = isAxisHover ? theme.textColor : theme.textColorSecondary;
+    // 逐维度悬浮量：标签转主色/加粗随量缓动（切换维度时旧标签缓退、新标签缓进）
+    const axisHover = hoverAmountAt(ctx, i);
+    const isAxisHover = axisHover > 0.5;
+    canvasCtx.fillStyle = axisHover > 0.01 ? mixColor(theme.textColorSecondary, axisHover, theme.textColor) : theme.textColorSecondary;
     canvasCtx.font = isAxisHover ? "600 12px Inter, sans-serif" : "12px Inter, sans-serif";
     canvasCtx.textAlign = Math.cos(angle) > 0.1 ? "left" : Math.cos(angle) < -0.1 ? "right" : "center";
     canvasCtx.textBaseline = Math.sin(angle) > 0.1 ? "top" : Math.sin(angle) < -0.1 ? "bottom" : "middle";
@@ -1455,7 +1492,7 @@ function renderRadarChart(ctx) {
       // 与面积图同标准：纵向渐变 @25% → @3%，多系列叠加不糊
       if (/^#[0-9a-fA-F]{6}$/.test(color)) {
         const grad = canvasCtx.createLinearGradient(0, centerY - radius, 0, centerY + radius);
-        grad.addColorStop(0, color + (hoverIndex >= 0 ? "59" : "40"));
+        grad.addColorStop(0, color + alphaHex(0.25 + 0.1 * radarHoverAny));
         grad.addColorStop(1, color + "08");
         canvasCtx.fillStyle = grad;
       } else {
@@ -1475,51 +1512,49 @@ function renderRadarChart(ctx) {
     });
     canvasCtx.closePath();
     canvasCtx.strokeStyle = color;
-    canvasCtx.lineWidth = hoverIndex >= 0 || isFocus ? 2.5 : 1.5;
+    canvasCtx.lineWidth = isFocus ? 2.5 : 1.5 + radarHoverAny;
     canvasCtx.stroke();
     canvasCtx.restore();
     canvasCtx.save();
     canvasCtx.globalAlpha = alpha;
     const showSymbol = s.showSymbol === true;
     points.forEach((p, i) => {
-      const isHover = i === hoverIndex;
+      // 逐点悬浮量：外环淡入、实心点放大随量缓动（切换维度时旧点缓退、新点缓进）
+      const h = hoverAmountAt(ctx, i);
+      const isHover = h > 0.01;
       if (!showSymbol && !isHover) return;
       canvasCtx.beginPath();
-      canvasCtx.arc(p[0], p[1], isHover ? 6 : 3, 0, Math.PI * 2);
-      canvasCtx.fillStyle = isHover ? theme.backgroundColor : color;
+      canvasCtx.arc(p[0], p[1], 3 + 3 * h, 0, Math.PI * 2);
+      canvasCtx.fillStyle = isHover ? mixColor(color, h, theme.backgroundColor) : theme.backgroundColor;
       canvasCtx.fill();
       canvasCtx.strokeStyle = color;
       canvasCtx.lineWidth = 2;
       if (isHover) {
+        canvasCtx.save();
+        canvasCtx.globalAlpha *= h;
         canvasCtx.beginPath();
-        canvasCtx.arc(p[0], p[1], 10, 0, Math.PI * 2);
+        canvasCtx.arc(p[0], p[1], 6 + 4 * h, 0, Math.PI * 2);
         canvasCtx.strokeStyle = color + "40";
         canvasCtx.lineWidth = 2;
         canvasCtx.stroke();
-        canvasCtx.beginPath();
-        canvasCtx.arc(p[0], p[1], 6, 0, Math.PI * 2);
-        canvasCtx.fillStyle = theme.backgroundColor;
-        canvasCtx.fill();
-        canvasCtx.strokeStyle = color;
-        canvasCtx.lineWidth = 2;
-        canvasCtx.stroke();
+        canvasCtx.restore();
       }
     });
     canvasCtx.restore();
   });
   // 轴悬浮时的顶点强调（DESIGN §3.1）：各可见系列在该维度的顶点画实心点
-  if (hoverIndex >= 0 && hoverIndex < indicators.length) {
-    const t = hoverAnimProgress;
+  // 逐个已悬浮维度画（逐维度量 0..1）：切换维度时旧维度顶点缓退、新维度缓进
+  indicators.forEach((indicator, hoverIdx) => {
+    const t = hoverAmountAt(ctx, hoverIdx);
     if (t > 0.01) {
       series.forEach((s, seriesIndex) => {
         if (ctx.hiddenSeries.has(s.name)) return;
         const color = s.color || theme.colors[seriesIndex % theme.colors.length];
-        const indicator = indicators[hoverIndex];
         const min = indicator.min || 0;
         const span = (indicator.max ?? 0) - min;
-        const value = s.data[hoverIndex] || 0;
+        const value = s.data[hoverIdx] || 0;
         const r = radius * Math.min(1, Math.max(0, span > 0 ? (value - min) / span : 0)) * progress;
-        const angle = hoverIndex * angleStep - Math.PI / 2;
+        const angle = hoverIdx * angleStep - Math.PI / 2;
         const x = centerX + Math.cos(angle) * r;
         const y = centerY + Math.sin(angle) * r;
         canvasCtx.save();
@@ -1534,7 +1569,7 @@ function renderRadarChart(ctx) {
         canvasCtx.restore();
       });
     }
-  }
+  });
 }
 export {
   buildPieSlices,

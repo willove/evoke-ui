@@ -452,7 +452,9 @@
 
 - 首渲/数据变更补间：时长 1200ms、easeOut（五次缓出），数值插值而非闪屏重绘。
 - **实时流场景必须关闭**：`animation: { enabled: false }`——每秒推进数据点时补间会让整线反复变形。
-- 悬浮反馈（十字准线、圆环、tooltip 显隐）即时响应，不做动画。
+- 悬浮反馈分层：十字准线、tooltip 显隐保持即时；元素悬浮强调统一走「逐元素悬浮量」（`hoverAmounts`，
+  220ms easeOutCubic 同帧插值，旧元素缓退、新元素缓进，见 §13.2）——全图型同一通道，不出现瞬间弹回或硬切。
+- 图例点选显隐：饼族与系列图型统一走值补间（240ms easeOutCubic），不重放整图入场动画。
 - **分幕编排（scenes）**：每幕一个 options 浅合并补丁；`duration` 为该幕过渡时长
   （覆盖全局动画），`hold` 为过渡后停留；`autoplay` 自动推进、`loop` 回卷；
   初始停在第一幕（静态首帧）。手动推进 `nextScene / prevScene / gotoScene`，
@@ -473,8 +475,9 @@
 
 三条总纲，与全库设计纪律一脉相承：
 
-1. **悬浮即时**：悬浮反馈（准线、圆环、tooltip 显隐、柱体高亮）零动画；
-   动画只属于数据（首渲 / 变更补间）；
+1. **悬浮分层**：准线与 tooltip 显隐即时；元素悬浮强调（高亮、圆环、描边、聚焦淡化、抽出、3D 上浮）
+   按 `INTERACTION.motion.hover`（220ms easeOutCubic）逐元素缓动，切换元素时旧元素缓退、新元素缓进同帧共存；
+   动效时长统一收在 `INTERACTION.motion`（hover 220 / focus 180 / legend 240 毫秒）；
 2. **反馈走既有通道**：焦点淡化只有一档（22%），图例悬浮与 `emphasis` 共用同一
    通道同一数值；不因新交互发明新视觉语言；
 3. **克制**：图表不弹层、不抢焦点、不替使用方做动效。
@@ -495,25 +498,31 @@
 
 | 图型 | 悬浮反馈 |
 | --- | --- |
-| line / area / mixed | 竖向准线 + 数据点空心圆环（底色填充 + 系列色描边）+ tooltip |
-| scatter | 命中点半径外扩一档（+2）转实心 + 外圈光环 + tooltip |
-| bar / stacked-bar / horizontal-bar / waterfall | 柱体高亮（轻度蒙灰 + 顶部高光条）+ tooltip |
-| sunburst / treemap | 聚焦子树：本枝原色、其余段与标签淡至 25%（220ms 缓动），被悬浮节点加深一档 |
-| sankey / chord / arc / venn / radar | **聚焦缓动族**：强调自身 / 相连、淡化其余的透明度档位随 220ms 缓动进出（进：基准→目标；出场：保留命中索引播完回落再清） |
-| 柱族 / 箱线 / K 线 / 漏斗 / 热力 / 日历 / 甘特 | 命中元素强调（同色加深一档 / 高亮带 / 描边）随 220ms 缓动淡入淡出，不位移 |
+| line / area / mixed | 竖向准线（即时）+ 数据点空心圆环（底色填充 + 系列色描边，逐点缓动）+ tooltip（即时） |
+| scatter / scatter-facet / scatter-matrix / sparkline | 命中点半径外扩（+2）转实心 + 外圈光环（逐点缓动）；矩阵格描边加深；迷你图准线与圆点缓动 |
+| bar / stacked-bar / horizontal-bar / waterfall | 柱体高亮（同色加深一档 + 顶部高光条，逐类目缓动）+ tooltip |
+| sunburst / treemap | 聚焦子树：本枝原色、其余段与标签淡至 25%（逐段悬浮量缓动；切换焦点时旧子树缓退、新子树缓进，加深一档） |
+| sankey / chord / arc / venn / radar | **聚焦缓动族**：强调自身 / 相连、淡化其余（逐节点 / 逐连接数量表，切换焦点时交叉过渡）；雷达轴标签、顶点、轮廓与面积渐变同步缓动 |
+| 柱族 / 箱线 / K 线 / 漏斗 / 热力 / 日历 / 甘特 | 命中元素强调（同色加深一档 / 高亮带 / 描边，逐元素缓动，不位移）；甘特依赖线随两端行强调量插值 |
+| gauge / bin / bullet / bump / streamgraph / violin | 单元素或逐类目强调（光晕 / 柱体高亮 / 行强调 / 圆环 / 层级淡化 / 轮廓线宽）同样走逐元素悬浮量缓动 |
 | 饼类 | 命中扇区抽出 +12px（**逐扇区 220ms 缓动**：切换扇区时旧扇区从当前抽出量缓退、新扇区缓进，两者同时插值，不出现瞬间弹回 / 从 0.35 起跳）；命中几何与渲染同源（抽出后的扇区判其抽出位置，且对当前悬浮项与未抽出位置取并集防抖，不再向外多算 12px 容差）；引线标签随扇区圆心平移；焦点淡化 / `emphasis` 与其它图型同一通道（22%，饼族 `series` 取 pieData 名称） |
+| 3D（pie3d / funnel3d / bar3d / line3d / scatter3d / surface3d） | 悬浮强调量逐键 220ms 缓动（上浮 / 描边 / 提亮 / 放大按量插值，切换目标时从当前中间值改向）；`hoverAmounts` 逐键表由组件维护 |
 
-**全图型悬浮强调一律缓动**（用户定则），仅十字准线、tooltip 显隐与高亮带
-（line/area 的竖向反馈）保持即时；图例悬浮 / `emphasis` 的 22% 焦点淡化全局
-随 180ms 缓动，**逐系列档位交叉过渡**（`focusDim`：从 A 切到 B 时 A 缓退、B 缓进，
-不再硬切；`focusAnimProgress` 保留为最大档位兼容读法）。hover 离开绘图区或按 Esc，
-透明度档缓动回落，其余即时清除。悬浮引发的全量重绘合帧到动画帧调度——
+**全图型悬浮强调一律缓动**（用户定则）：统一走渲染上下文 `hoverAmounts`（索引 → 0..1），
+组件层 `animateHoverAmounts` 按 `INTERACTION.motion.hover`（220ms easeOutCubic）逐键插值——
+切换元素时旧元素缓退、新元素缓进可同帧共存；`hoverAmountAt(ctx, index)` 是唯一读口
+（无表时回落 `hoverIndex + hoverAnimProgress` 兼容直接调用）。仅十字准线、tooltip 显隐保持即时。
+图例悬浮 / `emphasis` 的 22% 焦点淡化全局随 `INTERACTION.motion.focus`（180ms）缓动，
+**逐系列档位交叉过渡**（`focusDim`：从 A 切到 B 时 A 缓退、B 缓进，不再硬切；
+`focusAnimProgress` 保留为最大档位兼容读法）。hover 离开绘图区或按 Esc，
+悬浮量缓动回落到 0（准线即时收起）。悬浮引发的全量重绘合帧到动画帧调度——
 同一帧至多一次全绘，指针高速扫过不逐事件重绘。
 
 ### 13.3 点选与焦点
 
 - 图例点选显隐，隐去残影图标 0.4 / 文字 0.6；`legend.interactive: false` 关闭点选；
-- **饼族点选补间**：点图例后隐藏项缓缩到 0、显示项缓长回原位（240ms），不重放整图入场动画；
+- **图例点选补间**：饼族与系列图型（`options.series` 驱动）点图例后隐藏项缓缩到 0、显示项缓长回原位
+  （`INTERACTION.motion.legend` = 240ms），不重放整图入场动画；其余图型无动画重绘，同样不重播入场；
   悬浮在已隐藏的图例项上不设焦点（焦点项本身不画，否则其余全被淡化、整盘发灰）；
 - 焦点单一通道：图例悬浮与 `emphasis` 同档 22%，显式 `emphasis` 优先，移除即恢复；
 - 数据点单击派发 `click`；`tooltip.trigger: 'click'` 时单击兼作 tooltip 出牌；

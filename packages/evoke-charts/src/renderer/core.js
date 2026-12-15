@@ -147,6 +147,22 @@ function focusAlpha(ctx, seriesName) {
   const degree = Math.max(0, Math.min(1, Number.isFinite(t) ? t : 0));
   return 1 - (1 - dim) * degree;
 }
+/**
+ * 悬浮强调量（0..1，逐元素）—— 全图型统一的缓动通道（DESIGN §13.2）。
+ *
+ * 有 `hoverAmounts` 表（组件层按 220ms 缓动维护）时按索引取：切换元素时旧元素
+ * 缓退、新元素缓进可以同帧共存；无表时回落旧口径（hoverIndex + hoverAnimProgress），
+ * 兼容直接调用渲染函数的测试与外部渲染调用。
+ */
+function hoverAmountAt(ctx, index) {
+  if (ctx && ctx.hoverAmounts instanceof Map) {
+    const v = ctx.hoverAmounts.get(index);
+    return v === undefined ? 0 : Math.max(0, Math.min(1, Number.isFinite(v) ? v : 0));
+  }
+  if (!ctx || index !== ctx.hoverIndex) return 0;
+  const t = ctx.hoverAnimProgress === undefined ? 1 : ctx.hoverAnimProgress;
+  return Math.max(0, Math.min(1, Number.isFinite(t) ? t : 0));
+}
 function drawSymbol(canvasCtx, symbol, x, y, r) {
   canvasCtx.beginPath();
   switch (symbol) {
@@ -819,6 +835,7 @@ export {
   easings,
   estimateTextWidth,
   focusAlpha,
+  hoverAmountAt,
   formatLogTick,
   formatTimeTick,
   getContrastText,

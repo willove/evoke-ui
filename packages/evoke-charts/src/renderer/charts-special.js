@@ -5,7 +5,8 @@ import {
   getContrastText,
   mixColor,
   buildSeriesColorIndex,
-  isMissingValue
+  isMissingValue,
+  hoverAmountAt
 } from "./core";
 import { INTERACTION } from "../interactions";
 import { maxOf, minOf } from "../extent";
@@ -50,7 +51,7 @@ function computeBins(options, hiddenSeries) {
   return { bins, frequencies, displayValues };
 }
 function renderBinChart(ctx) {
-  const { ctx: canvasCtx, theme, plotArea, options, progress, hoverIndex, valueFormatter } = ctx;
+  const { ctx: canvasCtx, theme, plotArea, options, progress, valueFormatter } = ctx;
   const result = computeBins(options, ctx.hiddenSeries);
   if (!result) return;
   const { bins, frequencies, displayValues } = result;
@@ -87,14 +88,17 @@ function renderBinChart(ctx) {
     const x = plotArea.x + i * (barWidth + barGap);
     const barHeight = freq / maxFreq * plotArea.height * progress;
     const y = plotArea.y + plotArea.height - barHeight;
-    const isHover = i === hoverIndex;
+    // 逐柱悬浮量：切换柱时旧柱缓退、新柱缓进
+    const hoverAmt = hoverAmountAt(ctx, i);
     const color = theme.colors[0];
     canvasCtx.save();
     roundRect(canvasCtx, x, y, barWidth, Math.max(0, barHeight), 2);
-    canvasCtx.fillStyle = isHover ? color + "dd" : color;
+    canvasCtx.fillStyle = color;
+    canvasCtx.globalAlpha = 0.87 + 0.13 * hoverAmt;
     canvasCtx.fill();
-    if (isHover) {
-      canvasCtx.fillStyle = "rgba(255,255,255,0.3)";
+    if (hoverAmt > 0.01) {
+      canvasCtx.globalAlpha = 0.3 * hoverAmt;
+      canvasCtx.fillStyle = "#ffffff";
       canvasCtx.fillRect(x, y, barWidth, Math.min(6, barHeight));
     }
     canvasCtx.restore();
@@ -111,13 +115,16 @@ function renderBinChart(ctx) {
       }
       canvasCtx.restore();
     }
-    if (isHover && progress > 0.9) {
+    if (hoverAmt > 0.01 && progress > 0.9) {
+      canvasCtx.save();
+      canvasCtx.globalAlpha = hoverAmt;
       drawLabelWithBg(canvasCtx, valueFormatter(frequencies[i]), x + barWidth / 2, y, theme);
+      canvasCtx.restore();
     }
   });
 }
 function renderBulletChart(ctx) {
-  const { ctx: canvasCtx, theme, plotArea, options, progress, hoverIndex, valueFormatter } = ctx;
+  const { ctx: canvasCtx, theme, plotArea, options, progress, valueFormatter } = ctx;
   const bulletData = options.bulletData || [];
   if (bulletData.length === 0) return;
   const allValues = [];
@@ -138,7 +145,9 @@ function renderBulletChart(ctx) {
   const labelWidth = 80;
   bulletData.forEach((bullet, idx) => {
     const yCenter = plotArea.y + (idx + 0.5) * rowHeight;
-    const isHover = idx === hoverIndex;
+    // 逐行悬浮量：切换行时旧行缓退、新行缓进
+    const hoverAmt = hoverAmountAt(ctx, idx);
+    const isHover = hoverAmt > 0.5;
     const drawLeft = plotArea.x + labelWidth;
     const drawWidth = plotArea.width - labelWidth - 20;
     if (bullet.ranges && bullet.ranges.length > 0) {
@@ -163,7 +172,8 @@ function renderBulletChart(ctx) {
     const barH = bulletHeight * 0.4;
     canvasCtx.save();
     const valueColor = bullet.color || theme.colors[0];
-    canvasCtx.fillStyle = isHover ? valueColor : valueColor + "dd";
+    canvasCtx.fillStyle = valueColor;
+    canvasCtx.globalAlpha = 0.87 + 0.13 * hoverAmt;
     roundRect(canvasCtx, drawLeft, yCenter - barH / 2, Math.max(0, valueWidth), barH, 2);
     canvasCtx.fill();
     canvasCtx.restore();
@@ -179,7 +189,7 @@ function renderBulletChart(ctx) {
       canvasCtx.restore();
     }
     canvasCtx.save();
-    canvasCtx.fillStyle = isHover ? theme.textColor : theme.textColorSecondary;
+    canvasCtx.fillStyle = hoverAmt > 0.01 ? mixColor(theme.textColorSecondary, hoverAmt, theme.textColor) : theme.textColorSecondary;
     canvasCtx.font = isHover ? "bold 12px Inter, sans-serif" : "12px Inter, sans-serif";
     canvasCtx.textAlign = "right";
     canvasCtx.textBaseline = "middle";
@@ -267,16 +277,30 @@ function isRectWithinFocus(rect, focus) {
   );
 }
 function renderTreemapChart(ctx) {
-  const { ctx: canvasCtx, theme, plotArea, options, progress, hoverIndex, valueFormatter, hoverAnimProgress = 1 } = ctx;
+  const { ctx: canvasCtx, theme, plotArea, options, progress, valueFormatter } = ctx;
   const rootData = options.treemapData || [];
   if (rootData.length === 0) return;
   const rects = [];
   squarifyTreemap(rootData, plotArea.x, plotArea.y, plotArea.width, plotArea.height, 0, rects);
   const totalValue = rootData.reduce((s, n) => s + treemapValueOf(n), 0);
   const scale = progress;
-  const focus = hoverIndex >= 0 && hoverIndex < rects.length ? rects[hoverIndex] : null;
-  const dimAlpha = 1 - (1 - TREEMAP_DIM_ALPHA) * hoverAnimProgress;
-  function drawRect(rect, isFocusRoot) {
+  // 逐块悬浮量：聚焦子树原色、其余淡出；切换焦点时交叉过渡
+  const activeRects = [];
+  rects.forEach((rect, i) => {
+    const a = hoverAmountAt(ctx, i);
+    if (a > 0.001) activeRects.push([rect, a]);
+  });
+  const dimAt = (rect) => {
+    let inFocus = 0;
+    let outFocus = 0;
+    for (const [focusRect, a] of activeRects) {
+      if (isRectWithinFocus(rect, focusRect)) {
+        if (a > inFocus) inFocus = a;
+      } else if (a > outFocus) outFocus = a;
+    }
+    return 1 - (1 - TREEMAP_DIM_ALPHA) * outFocus * (1 - inFocus);
+  };
+  function drawRect(rect, selfAmount) {
     const cx = rect.x + rect.w / 2;
     const cy = rect.y + rect.h / 2;
     const aw = rect.w * scale;
@@ -285,9 +309,10 @@ function renderTreemapChart(ctx) {
     const ay = cy - ah / 2;
     const base = rect.node.color || theme.colors[(rect.colorSeed + rect.depth) % theme.colors.length];
     // 被悬浮块加深一档；非焦块淡出——不画阴影、不加描边
-    const color = isFocusRoot ? mixColor(base, 0.08, "#000000") : base;
+    const isFocusRoot = selfAmount > 0.01;
+    const color = isFocusRoot ? mixColor(base, 0.08 * selfAmount, "#000000") : base;
     canvasCtx.save();
-    canvasCtx.globalAlpha = !focus || isRectWithinFocus(rect, focus) ? 1 : dimAlpha;
+    canvasCtx.globalAlpha = dimAt(rect);
     canvasCtx.fillStyle = isFocusRoot ? color : color + (rect.depth === 0 ? "" : "cc");
     roundRect(canvasCtx, ax, ay, Math.max(0, aw), Math.max(0, ah), 3);
     canvasCtx.fill();
@@ -297,7 +322,7 @@ function renderTreemapChart(ctx) {
     canvasCtx.restore();
     if (progress > 0.8 && aw > 50 && ah > 24) {
       canvasCtx.save();
-      canvasCtx.globalAlpha = !focus || isRectWithinFocus(rect, focus) ? 1 : dimAlpha;
+      canvasCtx.globalAlpha = dimAt(rect);
       canvasCtx.fillStyle = getContrastText(color);
       if (rect.node.children && rect.node.children.length > 0) {
         canvasCtx.font = "bold 11px Inter, sans-serif";
@@ -318,10 +343,10 @@ function renderTreemapChart(ctx) {
       canvasCtx.restore();
     }
   }
-  rects.forEach((rect) => drawRect(rect, focus === rect));
+  rects.forEach((rect, i) => drawRect(rect, hoverAmountAt(ctx, i)));
 }
 function renderSparklineChart(ctx) {
-  const { ctx: canvasCtx, theme, plotArea, options, progress, hoverIndex } = ctx;
+  const { ctx: canvasCtx, theme, plotArea, options, progress } = ctx;
   const visibleSeries = (options.series || []).filter((s) => !ctx.hiddenSeries.has(s.name));
   if (visibleSeries.length === 0) return [];
   const allPoints = [];
@@ -413,8 +438,13 @@ function renderSparklineChart(ctx) {
       canvasCtx.arc(last[0], last[1], 3, 0, Math.PI * 2);
       canvasCtx.fillStyle = color;
       canvasCtx.fill();
-      if (hoverIndex >= 0 && hoverIndex < pointByIndex.length && pointByIndex[hoverIndex]) {
-        const hp = pointByIndex[hoverIndex];
+      // 逐点悬浮量：切换指针点时旧准线/圆点缓退、新点缓进
+      for (let hi = 0; hi < Math.min(pointByIndex.length, 512); hi++) {
+        const h = hoverAmountAt(ctx, hi);
+        if (h <= 0.01 || !pointByIndex[hi]) continue;
+        const hp = pointByIndex[hi];
+        canvasCtx.save();
+        canvasCtx.globalAlpha = h;
         canvasCtx.beginPath();
         canvasCtx.strokeStyle = color + "60";
         canvasCtx.lineWidth = 1;
@@ -424,12 +454,13 @@ function renderSparklineChart(ctx) {
         canvasCtx.stroke();
         canvasCtx.setLineDash([]);
         canvasCtx.beginPath();
-        canvasCtx.arc(hp[0], hp[1], 4, 0, Math.PI * 2);
+        canvasCtx.arc(hp[0], hp[1], 2.5 + 1.5 * h, 0, Math.PI * 2);
         canvasCtx.fillStyle = theme.backgroundColor;
         canvasCtx.strokeStyle = color;
         canvasCtx.lineWidth = 2;
         canvasCtx.fill();
         canvasCtx.stroke();
+        canvasCtx.restore();
       }
       canvasCtx.restore();
     }

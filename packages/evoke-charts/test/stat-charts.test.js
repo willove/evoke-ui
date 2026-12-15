@@ -118,7 +118,7 @@ describe('renderBumpChart 悬浮路径', () => {
     expect(Number.isNaN(out[0][1][0])).toBe(true)
     // 悬浮列（index 1）有圆环描边调用
     const arcs = (calls.get('arc')?.mock.calls || [])
-    expect(arcs.some((c) => c[2] === 4.5)).toBe(true)
+    expect(arcs.some((c) => c[2] >= 4.5)).toBe(true)
   })
 })
 

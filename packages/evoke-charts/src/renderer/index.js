@@ -104,6 +104,8 @@ function renderChart(canvas, params) {
     hiddenSeries = /* @__PURE__ */ new Set(),
     legendHiddenSeries = null,
     pieHoverAmounts = null,
+    hoverAmounts = null,
+    toolboxHoverAmounts = null,
     focusDim = null,
     mouseX = -1,
     mouseY = -1,
@@ -152,6 +154,10 @@ function renderChart(canvas, params) {
     hiddenSeries,
     legendHiddenSeries,
     pieHoverAmounts,
+    // 逐元素悬浮强调量（索引 → 0..1）：与 pieHoverAmounts 同一套逐键插值机制，
+    // 推广到全部图型，切换元素时旧元素缓退、新元素缓进可同帧共存（DESIGN §13.2）
+    hoverAmounts,
+    toolboxHoverAmounts,
     focusDim,
     valueFormatter,
     mouseX,

@@ -1,4 +1,4 @@
-import { roundRect, estimateTextWidth } from "./core";
+import { roundRect, estimateTextWidth, mixColor } from "./core";
 import { VOLUME_SERIES_NAME } from "../types";
 import { funnelStepColor } from "./charts-advanced";
 import { INTERACTION } from "../interactions";
@@ -294,15 +294,20 @@ function renderToolbox(ctx, hoveredFeature) {
   const buttons = getToolboxBounds(options, width);
   if (buttons.length === 0) return;
   const color = options.toolbox?.iconColor || theme.textColorSecondary;
+  const amounts = ctx.toolboxHoverAmounts instanceof Map ? ctx.toolboxHoverAmounts : null;
   buttons.forEach((b) => {
-    const isHover = hoveredFeature === b.feature;
+    // 逐按钮悬浮量：底色与图标色随量缓动（无表时回落命中态便于直接调用）
+    const amt = amounts ? Math.max(0, Math.min(1, amounts.get(b.feature) ?? 0)) : hoveredFeature === b.feature ? 1 : 0;
     canvasCtx.save();
-    if (isHover) {
+    if (amt > 0.01) {
+      canvasCtx.save();
+      canvasCtx.globalAlpha = amt;
       canvasCtx.fillStyle = theme.highlightColor;
       roundRect(canvasCtx, b.x, b.y, b.width, b.height, 4);
       canvasCtx.fill();
+      canvasCtx.restore();
     }
-    drawToolboxIcon(canvasCtx, b.feature, b.x, b.y, b.width, isHover ? theme.textColor : color);
+    drawToolboxIcon(canvasCtx, b.feature, b.x, b.y, b.width, amt > 0.01 ? mixColor(color, amt, theme.textColor) : color);
     canvasCtx.restore();
   });
 }

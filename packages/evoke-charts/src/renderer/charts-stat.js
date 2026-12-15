@@ -3,7 +3,7 @@
 // 恰好两个时期时两端标系列名。名次矩阵按系列数 × 时期数线性扫描。
 
 import { categoryToX, renderXAxis, renderYAxis } from "./axes";
-import { focusAlpha } from "./core";
+import { focusAlpha, hoverAmountAt } from "./core";
 import { traceSmoothSegment } from "./charts-basic";
 
 /** 竞赛排名：每期按值从大到小，并列同名次（1、2、2、4），缺失值该期无名次（NaN） */
@@ -116,15 +116,21 @@ export function renderBumpChart(renderCtx) {
       ctx.fill();
     });
     // 悬浮列：该列各系列画空心圆环（底色填充 + 系列色描边，同折线图）
-    if (hoverIndex >= 0 && hoverIndex < labels.length && Number.isFinite(pts[hoverIndex]?.[0])) {
-      const p = pts[hoverIndex];
+    // 逐列悬浮量：切换列时旧列圆环缓退、新列圆环缓进
+    for (let hi = 0; hi < Math.min(labels.length, 256); hi++) {
+      const h = hoverAmountAt(renderCtx, hi);
+      if (h <= 0.01 || !Number.isFinite(pts[hi]?.[0])) continue;
+      const p = pts[hi];
+      ctx.save();
+      ctx.globalAlpha = alpha * h;
       ctx.beginPath();
-      ctx.arc(p[0], p[1], 4.5, 0, Math.PI * 2);
+      ctx.arc(p[0], p[1], 3.5 + 1.5 * h, 0, Math.PI * 2);
       ctx.fillStyle = theme.backgroundColor;
       ctx.fill();
       ctx.strokeStyle = color;
       ctx.lineWidth = 2;
       ctx.stroke();
+      ctx.restore();
     }
     ctx.restore();
     allPoints.push(pts);
@@ -218,23 +224,22 @@ export function renderStreamChart(renderCtx) {
 
   renderXAxis(renderCtx);
 
-  // 指针所在层：悬浮列上 mouseY 落进谁的竖向区间
-  let hoverLayer = -1;
-  if (hoverIndex >= 0 && Number.isFinite(mouseY)) {
-    let best = -1;
-    visible.forEach((s, si) => {
-      const l = layers[si][hoverIndex];
-      if (!l) return;
-      if (mouseY >= Math.min(l.y0, l.y1) - 0.5 && mouseY <= Math.max(l.y0, l.y1) + 0.5) best = si;
-    });
-    hoverLayer = best;
-  }
-
   const baseAlpha = isDark ? 0.85 : 0.8;
   const allPoints = [];
   visible.forEach((s, si) => {
     const color = s.color || theme.colors[s.gi % theme.colors.length];
     const alpha = focusAlpha(renderCtx, s.name || "") * (progress === undefined ? 1 : progress);
+    // 逐列悬浮量：指针所在层保持原样、其余层降到 22%；换层/换列时交叉过渡
+    let dimAmt = 0;
+    for (let ci = 0; ci < Math.min(labels.length, 512); ci++) {
+      const a = hoverAmountAt(renderCtx, ci);
+      if (a <= 0.01) continue;
+      const l = layers[si][ci];
+      if (!l) continue;
+      const hovered = ci === hoverIndex && Number.isFinite(mouseY) &&
+        mouseY >= Math.min(l.y0, l.y1) - 0.5 && mouseY <= Math.max(l.y0, l.y1) + 0.5;
+      if (!hovered && a > dimAmt) dimAmt = a;
+    }
     // 连续段（缺失/负值断开）
     const segs = [];
     let cur = [];
@@ -251,7 +256,7 @@ export function renderStreamChart(renderCtx) {
 
     ctx.save();
     // 指针所在层保持原样，其余层降到 22%（DESIGN §13.2 焦点淡化档）
-    const layerAlpha = hoverLayer >= 0 ? (si === hoverLayer ? 1 : 0.22) : 1;
+    const layerAlpha = 1 - 0.78 * dimAmt;
     ctx.globalAlpha = alpha * layerAlpha * baseAlpha;
     ctx.fillStyle = color;
     segs.forEach((seg) => {
@@ -337,7 +342,7 @@ export function computeViolinStats(values) {
 }
 
 export function renderViolinChart(renderCtx) {
-  const { ctx, theme, plotArea, options, hoverIndex, progress } = renderCtx
+  const { ctx, theme, plotArea, options, progress } = renderCtx
   const data = Array.isArray(options.violinData) ? options.violinData : []
   const cfg = options.violin && typeof options.violin === 'object' ? options.violin : {}
   const showBox = cfg.box !== false
@@ -366,6 +371,8 @@ export function renderViolinChart(renderCtx) {
     const color = theme.colors[di % theme.colors.length]
     const cx = plotArea.x + slot * (di + 0.5)
     const canDrawDensity = values.length >= 3 && computeViolinBandwidth(values) > 0
+    // 逐类目悬浮量：切换小提琴时轮廓线宽与填充透明度缓动
+    const hoverAmt = hoverAmountAt(renderCtx, di)
 
     ctx.save()
     ctx.globalAlpha = progress
@@ -382,9 +389,9 @@ export function renderViolinChart(renderCtx) {
       }))
       // 闭合路径：右半从下到上 + 左半从上到下
       ctx.beginPath()
-      ctx.fillStyle = color + '40'  // 25% 透明
+      ctx.fillStyle = color + Math.round((0.25 + 0.15 * hoverAmt) * 255).toString(16).padStart(2, '0')
       ctx.strokeStyle = color
-      ctx.lineWidth = hoverIndex === di ? 2 : 1
+      ctx.lineWidth = 1 + hoverAmt
       ctx.moveTo(rightHalf[0].x, rightHalf[0].y)
       for (const p of rightHalf) ctx.lineTo(p.x, p.y)
       for (let i = rightHalf.length - 1; i >= 0; i--) {

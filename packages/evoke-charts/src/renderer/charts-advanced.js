@@ -1,5 +1,5 @@
 import { CHART_COLORS, UP_COLOR, DOWN_COLOR, VOLUME_SERIES_NAME } from "../types";
-import { roundRect, getContrastText, isLightColor, mixColor } from "./core";
+import { roundRect, getContrastText, isLightColor, mixColor, hoverAmountAt } from "./core";
 import { maxOf, minOf } from "../extent";
 
 // 漏斗是同一个流程的逐层收窄（不是并列类目）：段色按层序向背景方向混合，
@@ -68,7 +68,7 @@ function funnelPercent(value, maxValue) {
 }
 
 function renderFunnelChart(ctx) {
-  const { ctx: canvasCtx, theme, plotArea, options, progress, hoverIndex, hoverAnimProgress = 1, hiddenSeries } = ctx;
+  const { ctx: canvasCtx, theme, plotArea, options, progress, hiddenSeries } = ctx;
   const allData = options.funnelData || [];
   const funnelData = allData.filter((d) => !hiddenSeries.has(d.label || ""));
   if (funnelData.length === 0) return;
@@ -89,8 +89,9 @@ function renderFunnelChart(ctx) {
     canvasCtx.lineTo(centerX + bottomW / 2, y + stepHeight);
     canvasCtx.lineTo(centerX - bottomW / 2, y + stepHeight);
     canvasCtx.closePath();
-    // 悬浮加深一档随 hoverAnimProgress 缓动（同色向黑 8%）：不位移、不引强调色
-    canvasCtx.fillStyle = i === hoverIndex ? mixColor(step.color, 0.08 * hoverAnimProgress, "#000000") : step.color;
+    // 逐层悬浮量（同色向黑 8%，不位移、不引强调色）：切换层时旧层缓退、新层缓进
+    const hoverAmt = hoverAmountAt(ctx, i);
+    canvasCtx.fillStyle = hoverAmt > 0.01 ? mixColor(step.color, 0.08 * hoverAmt, "#000000") : step.color;
     canvasCtx.fill();
     canvasCtx.strokeStyle = theme.backgroundColor;
     canvasCtx.lineWidth = 2;
@@ -169,7 +170,7 @@ function renderFunnelChart(ctx) {
  * 「进度弧走上方、开口朝下」形态——canvas y 轴朝下，取负号换算。
  */
 function renderGaugeChart(ctx) {
-  const { ctx: canvasCtx, theme, plotArea, options, progress, hoverIndex } = ctx;
+  const { ctx: canvasCtx, theme, plotArea, options, progress } = ctx;
   const rawGauge = options.gauge;
   // schema 允许 number 简写（gauge: 75 即值为 75 的默认表盘）
   const gauge = typeof rawGauge === "number" ? { value: rawGauge } : rawGauge;
@@ -186,7 +187,8 @@ function renderGaugeChart(ctx) {
   const centerX = plotArea.x + plotArea.width / 2;
   const centerY = plotArea.y + plotArea.height / 2 + 20;
   const radius = Math.max(40, Math.min(plotArea.width, plotArea.height) / 2 - 20);
-  const isHover = hoverIndex === 0;
+  // 仪表盘整体单元素：悬浮量 0..1 驱动光晕与中心数值强调（缓动不再瞬切）
+  const hoverAmt = hoverAmountAt(ctx, 0);
   const pointer = gauge.pointer;
   const pointerOn = !!(pointer && pointer.show);
   const axisWidth = Math.max(4, Math.min(60, gauge.axisWidth ?? 20));
@@ -224,9 +226,9 @@ function renderGaugeChart(ctx) {
     canvasCtx.lineWidth = axisWidth;
     canvasCtx.lineCap = gauge.cornerRadius === "butt" ? "butt" : "round";
     canvasCtx.stroke();
-    if (isHover) {
+    if (hoverAmt > 0.01) {
       canvasCtx.shadowColor = progressColor;
-      canvasCtx.shadowBlur = 12;
+      canvasCtx.shadowBlur = 12 * hoverAmt;
       canvasCtx.stroke();
     }
     canvasCtx.restore();
@@ -243,8 +245,8 @@ function renderGaugeChart(ctx) {
   }
   const valueFont = Math.max(12, Math.min(72, gauge.valueFontSize ?? 32));
   canvasCtx.save();
-  canvasCtx.fillStyle = isHover ? progressColor : theme.textColor;
-  canvasCtx.font = `bold ${isHover ? valueFont + 4 : valueFont}px Inter, sans-serif`;
+  canvasCtx.fillStyle = hoverAmt > 0.01 ? mixColor(theme.textColor, progressColor, hoverAmt) : theme.textColor;
+  canvasCtx.font = `bold ${Math.round(valueFont + 4 * hoverAmt)}px Inter, sans-serif`;
   canvasCtx.textAlign = "center";
   canvasCtx.textBaseline = "middle";
   const animatedValue = min + (value - min) * progress;
@@ -511,7 +513,7 @@ function computeCalendarLayout(plotArea, options, theme) {
 }
 
 function renderCalendarHeatmapChart(ctx) {
-  const { ctx: canvasCtx, theme, plotArea, options, progress, hoverIndex } = ctx;
+  const { ctx: canvasCtx, theme, plotArea, options, progress } = ctx;
   const layout = computeCalendarLayout(plotArea, options, theme);
   if (!layout) return;
   const cal = options.calendar || {};
@@ -520,10 +522,11 @@ function renderCalendarHeatmapChart(ctx) {
     const colT = Math.max(0, Math.min(1, progress * 1.8 - (c.col / Math.max(1, layout.cols)) * 0.8));
     const w = c.w * colT;
     const h = c.h * colT;
-    const isHover = i === hoverIndex;
+    // 逐格悬浮量：切换日期时旧格缓退、新格缓进
+    const hoverAmt = hoverAmountAt(ctx, i);
     canvasCtx.save();
     roundRect(canvasCtx, c.x + (c.w - w) / 2, c.y + (c.h - h) / 2, w, h, Math.min(3, w / 4, h / 4));
-    canvasCtx.fillStyle = isHover ? mixColor(c.color, 0.18 * hoverAnimProgressOf(ctx), "#000000") : c.color;
+    canvasCtx.fillStyle = hoverAmt > 0.01 ? mixColor(c.color, 0.18 * hoverAmt, "#000000") : c.color;
     canvasCtx.fill();
     if (c.today) {
       canvasCtx.strokeStyle = theme.colors[0];
@@ -566,10 +569,6 @@ function renderCalendarHeatmapChart(ctx) {
   }
 }
 
-function hoverAnimProgressOf(ctx) {
-  return ctx.hoverAnimProgress === undefined ? 1 : ctx.hoverAnimProgress;
-}
-
 function calendarHitTest(canvasX, canvasY, plotArea, options, theme) {
   const layout = computeCalendarLayout(plotArea, options, theme);
   if (!layout) return null;
@@ -607,8 +606,7 @@ function getHeatmapCategories(options) {
   return { xCategories, yCategories };
 }
 function renderHeatmapChart(ctx) {
-  const { ctx: canvasCtx, theme, plotArea, options, progress, hoverIndex, hoverAnimProgress = 1 } = ctx;
-  const hovT = hoverAnimProgress;
+  const { ctx: canvasCtx, theme, plotArea, options, progress } = ctx;
   const heatmapData = options.heatmapData || [];
   if (heatmapData.length === 0) return;
   const heatmapConfig = options.heatmap || {};
@@ -635,15 +633,16 @@ function renderHeatmapChart(ctx) {
     if (xIndex < 0 || yIndex < 0) return;
     const x = plotArea.x + xIndex * cellWidth;
     const y = plotArea.y + yIndex * cellHeight;
-    const isHover = i === hoverIndex;
+    // 逐格悬浮量：切换格子时旧格描边缓退、新格缓进
+    const hoverAmt = hoverAmountAt(ctx, i);
     canvasCtx.save();
     const color = getColor(point.value, point.color);
     canvasCtx.fillStyle = color;
     const padding = 1;
     roundRect(canvasCtx, x + padding, y + padding, cellWidth - padding * 2, cellHeight - padding * 2, 3);
     canvasCtx.fill();
-    if (isHover && hovT > 0.01) {
-      canvasCtx.globalAlpha = hovT;
+    if (hoverAmt > 0.01) {
+      canvasCtx.globalAlpha = hoverAmt;
       canvasCtx.strokeStyle = theme.textColor;
       canvasCtx.lineWidth = 2;
       canvasCtx.stroke();
@@ -719,7 +718,7 @@ function candleVolumeLayout(plotArea, options, hiddenSeries) {
  * 量带绘制（K 线 / 折线分时共用）：flags 为每根的涨跌布尔（决定颜色），
  * baseY 为量带底、bandTop 为量带顶；不画轴（量纲从属），最高柱顶标 compact max。
  */
-function renderVolumeBand(ctx, volumeData, flags, baseY, bandTop, barWidth, slotWidth, plotWidth, plotX, theme, progress, hoverIndex, upColor = UP_COLOR, downColor = DOWN_COLOR) {
+function renderVolumeBand(ctx, volumeData, flags, baseY, bandTop, barWidth, slotWidth, plotWidth, plotX, theme, progress, upColor = UP_COLOR, downColor = DOWN_COLOR) {
   const { ctx: canvasCtx, hiddenSeries } = ctx;
   if (hiddenSeries && hiddenSeries.has(VOLUME_SERIES_NAME)) return;
   const volMax = maxOf(volumeData.filter((v) => Number.isFinite(v)), 1);
@@ -730,7 +729,8 @@ function renderVolumeBand(ctx, volumeData, flags, baseY, bandTop, barWidth, slot
     const h = Math.max(1, vol / volMax * bandHeight * 0.92 * progress);
     const x = plotX + (i + 0.5) * slotWidth;
     canvasCtx.save();
-    canvasCtx.globalAlpha = i === hoverIndex ? 0.85 : 0.55;
+    // 逐量柱悬浮量：0.55 基准 → 0.85 强调，随量缓动
+    canvasCtx.globalAlpha = 0.55 + 0.3 * hoverAmountAt(ctx, i);
     canvasCtx.fillStyle = color;
     canvasCtx.fillRect(x - barWidth / 2, baseY - 1 - h, barWidth, h);
     canvasCtx.restore();
@@ -759,8 +759,7 @@ function renderVolumeBand(ctx, volumeData, flags, baseY, bandTop, barWidth, slot
  * 带不画轴（量纲从属）。图例「成交量」点选后量带隐去、K 线回铺全高。
  */
 function renderCandleChart(ctx, yRange) {
-  const { ctx: canvasCtx, theme, plotArea, options, progress, hoverIndex, hoverAnimProgress = 1, hiddenSeries } = ctx;
-  const hovT = hoverAnimProgress;
+  const { ctx: canvasCtx, theme, plotArea, options, progress, hiddenSeries } = ctx;
   const candleData = options.candleData || [];
   if (candleData.length === 0) return;
   const upColor = options.candleUpColor || UP_COLOR;
@@ -774,7 +773,8 @@ function renderCandleChart(ctx, yRange) {
   const yFor = (v) => priceArea.y + priceArea.height - (v - yRange.min) / (yRange.max - yRange.min) * priceArea.height * progress;
   candleData.forEach((candle, i) => {
     const x = plotArea.x + (i + 0.5) * categoryWidth;
-    const isHover = i === hoverIndex;
+    // 逐根悬浮量：切换 K 线时旧根缓退、新根缓进
+    const hoverAmt = hoverAmountAt(ctx, i);
     const isUp = candle.close >= candle.open;
     const color = isUp ? upColor : downColor;
     const highY = yFor(candle.high);
@@ -790,11 +790,11 @@ function renderCandleChart(ctx, yRange) {
     const closeY = yFor(candle.close);
     const bodyTop = Math.min(openY, closeY);
     const bodyHeight = Math.max(1, Math.abs(closeY - openY));
-    // 悬浮强调随 hoverAnimProgress 缓动（同色加深一档 + 描边淡入，不位移）
-    canvasCtx.fillStyle = isHover ? mixColor(color, 0.12 * hovT, "#000000") : color;
+    // 悬浮强调随该根悬浮量缓动（同色加深一档 + 描边淡入，不位移）
+    canvasCtx.fillStyle = hoverAmt > 0.01 ? mixColor(color, 0.12 * hoverAmt, "#000000") : color;
     canvasCtx.fillRect(x - candleWidth / 2, bodyTop, candleWidth, bodyHeight);
-    if (isHover && hovT > 0.01) {
-      canvasCtx.globalAlpha = hovT;
+    if (hoverAmt > 0.01) {
+      canvasCtx.globalAlpha = hoverAmt;
       canvasCtx.strokeStyle = theme.textColor;
       canvasCtx.lineWidth = 1.5;
       canvasCtx.strokeRect(x - candleWidth / 2, bodyTop, candleWidth, bodyHeight);
@@ -808,7 +808,7 @@ function renderCandleChart(ctx, yRange) {
       candleData.map((c) => c.close >= c.open),
       plotArea.y + plotArea.height, vol.bandTop,
       candleWidth, categoryWidth, plotArea.width, plotArea.x,
-      theme, progress, hoverIndex, upColor, downColor
+      theme, progress, upColor, downColor
     );
   }
   // MA 均线（candleMa: [5, 10, …] 收盘价简单移动平均），图例可点选显隐

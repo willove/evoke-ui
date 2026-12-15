@@ -93,6 +93,7 @@ import {
 import { DEFAULT_CAMERA, autoRotateBy, cameraPayload, orbitBy, panBy, resolveCamera, wheelZoomFactor, zoomBy } from './core/camera.js'
 import { captureChart3dData, interpolateChart3dOptions, sameChart3dShape } from './core/tween.js'
 import { prefersReducedMotion } from '../motion.js'
+import { INTERACTION } from '../interactions.js'
 import { render3d } from './renderer/index.js'
 import { hitLegend } from './renderer/legend3d.js'
 import { resolveStagger } from './renderer/shared.js'
@@ -585,17 +586,21 @@ function positionTooltip(cx, cy) {
 
 const tooltipStyle = computed(() => ({ left: `${tooltipX.value}px`, top: `${tooltipY.value}px` }))
 
-function stopHoverAmount() {
+function cancelHoverAmountRaf() {
   if (hoverAmountRafId) {
     cancelAnimationFrame(hoverAmountRafId)
     hoverAmountRafId = 0
   }
+}
+function stopHoverAmount() {
+  cancelHoverAmountRaf()
   hoverAmounts = new Map()
   hoverAmountKeys = []
 }
 /**
  * 把悬浮强调量缓动到目标键（key 为命中键，null 表示全部收回）：
- * 旧键从当前值缓退、目标键缓进，两者同时插值。animation 关闭 / 减弱动效时瞬切。
+ * 旧键从当前值缓退、目标键缓进，两者同时插值；中途换目标时从当前中间值转向，
+ * 不丢帧也不跳变。animation 关闭 / 减弱动效时瞬切。
  */
 function animateHoverAmount(key) {
   const cfg = animationConfig()
@@ -620,20 +625,15 @@ function animateHoverAmount(key) {
     hoverAmountKeys = []
     render()
   }
+  // 已有循环在跑：先取消，下一段从当前中间值重新起步（改向平滑）
+  cancelHoverAmountRaf()
   if (cfg.enabled === false || prefersReducedMotion() || !changed) {
-    stopHoverAmount()
-    const final = new Map()
-    keys.forEach((k) => {
-      if (to.get(k) > 0) final.set(k, to.get(k))
-    })
-    hoverAmounts = final
-    render()
+    snap()
     return
   }
-  if (hoverAmountRafId) return // 已有循环在跑：目标表已更新，下一帧自动改向
   hoverAmountKeys = [...keys]
   const startTime = Date.now()
-  const duration = 220
+  const duration = INTERACTION.motion.hover
   const step = () => {
     hoverAmountRafId = 0
     const t = Math.min(1, (Date.now() - startTime) / duration)

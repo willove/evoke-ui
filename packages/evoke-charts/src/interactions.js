@@ -19,6 +19,12 @@ export const INTERACTION = {
       "left 0.25s cubic-bezier(0.22, 1, 0.36, 1), top 0.25s cubic-bezier(0.22, 1, 0.36, 1)",
     fadeTransition: "opacity 0.18s ease",
   },
+  // 交互动效时长（毫秒）：全库唯一出处，改时长先改这里与 DESIGN §13.2
+  //   hover  — 元素悬浮强调（加深 / 抽出 / 描边 / 放大）逐元素缓动
+  //   focus  — 图例悬浮 / emphasis 的 22% 焦点淡化交叉过渡
+  //   legend — 图例点选显隐（饼族值补间 / 其余淡出淡入）
+  // 曲线统一 easeOutCubic（1-(1-t)^3）：末段细腻减速，不弹跳
+  motion: { hover: 220, focus: 180, legend: 240 },
   // 首渲 / 数据变更补间默认值（实时流场景应显式关闭动画）
   animation: { duration: 1200, easing: "easeOut" },
 };

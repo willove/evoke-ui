@@ -1,4 +1,4 @@
-import { estimateTextWidth, getContrastText, isLightColor, mixColor, truncateLabel } from "./core";
+import { estimateTextWidth, getContrastText, isLightColor, mixColor, truncateLabel, hoverAmountAt } from "./core";
 import { maxOf } from "../extent";
 
 // ─── 关系图族（桑基 / 韦恩 / 弦图 / 弧长连接图）───
@@ -146,32 +146,46 @@ function computeSankeyLayout(plotArea, options, theme, hiddenSeries) {
 }
 
 function renderSankeyChart(ctx) {
-  const { ctx: canvasCtx, theme, plotArea, options, progress, hoverIndex, hoverAnimProgress = 1, hiddenSeries } = ctx;
+  const { ctx: canvasCtx, theme, plotArea, options, progress, hiddenSeries } = ctx;
   const layout = computeSankeyLayout(plotArea, options, theme, hiddenSeries);
   if (!layout) return;
   const { nodes, ribbons } = layout;
-  // hoverIndex ≥ nodes.length 时命中的是流带（index = nodes.length + ribbonIndex）
-  const hoverNode = hoverIndex >= 0 && hoverIndex < nodes.length ? nodes[hoverIndex] : null;
-  const hoverRibbon = hoverIndex >= nodes.length ? ribbons[hoverIndex - nodes.length] : null;
-  // 悬浮/出场统一按 hoverAnimProgress 在基准透明度与目标档之间缓动（DESIGN §13.2）
-  const t = hoverAnimProgress;
-  const lerp = (base, target) => base + (target - base) * t;
+  // 逐节点 / 逐流带悬浮量（同一通道）：切换焦点时旧焦点缓退、新焦点缓进（DESIGN §13.2）
+  const activeNodes = [];
+  const activeRibbons = [];
+  nodes.forEach((n, i) => {
+    const a = hoverAmountAt(ctx, i);
+    if (a > 0.001) activeNodes.push([n, a]);
+  });
+  ribbons.forEach((r, j) => {
+    const a = hoverAmountAt(ctx, nodes.length + j);
+    if (a > 0.001) activeRibbons.push([r, a]);
+  });
+  const blend = (base, target, amt) => base + (target - base) * amt;
   const ribbonAlphaAt = (r) => {
-    if (hoverRibbon) {
-      const emphasized = r === hoverRibbon || r.source === hoverRibbon.source || r.target === hoverRibbon.target;
-      return lerp(SANKEY_LINK_ALPHA, emphasized ? SANKEY_LINK_HOVER : SANKEY_LINK_DIM);
+    let emp = 0;
+    let dim = 0;
+    for (const [n, a] of activeNodes) {
+      if (r.source === n || r.target === n) { if (a > emp) emp = a; }
+      else if (a > dim) dim = a;
     }
-    if (hoverNode) {
-      const connected = r.source === hoverNode || r.target === hoverNode;
-      return lerp(SANKEY_LINK_ALPHA, connected ? SANKEY_LINK_HOVER : SANKEY_LINK_DIM);
+    for (const [hr, a] of activeRibbons) {
+      if (r === hr || r.source === hr.source || r.target === hr.target) { if (a > emp) emp = a; }
+      else if (a > dim) dim = a;
     }
-    return SANKEY_LINK_ALPHA;
+    let out = SANKEY_LINK_ALPHA;
+    if (emp > 0) out = blend(out, SANKEY_LINK_HOVER, emp);
+    if (dim > 0) out = blend(out, SANKEY_LINK_DIM, dim);
+    return out;
   };
   const nodeAlphaAt = (n) => {
-    if (!hoverNode) return 1;
-    const isHover = n === hoverNode;
-    const connected = ribbons.some((r) => (r.source === hoverNode || r.target === hoverNode) && (r.source === n || r.target === n));
-    return lerp(1, isHover || connected ? 1 : 0.55);
+    let dim = 0;
+    for (const [hn, a] of activeNodes) {
+      if (hn === n) continue;
+      const connected = ribbons.some((r) => (r.source === hn || r.target === hn) && (r.source === n || r.target === n));
+      if (!connected && a > dim) dim = a;
+    }
+    return blend(1, 0.55, dim);
   };
   // 流带：水平三次贝塞尔带，宽度随 progress 展开
   const grow = progress;
@@ -191,9 +205,9 @@ function renderSankeyChart(ctx) {
     canvasCtx.restore();
   });
   // 节点：圆角短柱 + 标签（首列右侧对齐节点右缘、末列左侧对齐、中间列居中节点上方）
-  nodes.forEach((n) => {
+  nodes.forEach((n, ni) => {
     const h = n.height * grow;
-    const isHover = n === hoverNode;
+    const nodeHover = hoverAmountAt(ctx, ni);
     canvasCtx.save();
     canvasCtx.globalAlpha = nodeAlphaAt(n);
     canvasCtx.beginPath();
@@ -210,7 +224,7 @@ function renderSankeyChart(ctx) {
       canvasCtx.quadraticCurveTo(n.x, n.y, n.x + r, n.y);
     }
     canvasCtx.closePath();
-    canvasCtx.fillStyle = isHover ? mixColor(n.color, 0.1, "#000000") : n.color;
+    canvasCtx.fillStyle = nodeHover > 0.01 ? mixColor(n.color, 0.1 * nodeHover, "#000000") : n.color;
     canvasCtx.fill();
     canvasCtx.restore();
     if (progress < 0.9) return;
@@ -376,28 +390,36 @@ function computeVennLayout(plotArea, options, theme) {
 }
 
 function renderVennChart(ctx) {
-  const { ctx: canvasCtx, theme, plotArea, options, progress, hoverIndex, hoverAnimProgress = 1, hiddenSeries } = ctx;
+  const { ctx: canvasCtx, theme, plotArea, options, progress, hiddenSeries } = ctx;
   const layout = computeVennLayout(plotArea, options, theme);
   if (!layout) return;
   const visible = layout.circles.filter((c) => !isHidden(hiddenSeries, c.name));
   const grow = 0.6 + 0.4 * progress;
-  // hoverIndex < visible.length 命中圆；否则命中交集（两圆同时保持强调）
-  const isIntersectionHover = hoverIndex >= visible.length;
-  const hoverPair = isIntersectionHover ? layout.intersections[hoverIndex - visible.length] : null;
+  // 逐圆 / 逐交集悬浮量：切换焦点时旧焦点缓退、新焦点缓进（DESIGN §13.2）
+  const circleAmts = visible.map((_, i) => hoverAmountAt(ctx, i));
+  const pairAmts = layout.intersections.map((_, j) => hoverAmountAt(ctx, visible.length + j));
   visible.forEach((c, i) => {
-    const isHover = i === hoverIndex;
-    const inPair = hoverPair && (c.name === hoverPair.sets[0] || c.name === hoverPair.sets[1]);
-    const dim = hoverIndex >= 0 && !isHover && !inPair;
+    let emp = circleAmts[i];
+    let dim = 0;
+    layout.intersections.forEach((it, j) => {
+      if (it.sets.includes(c.name)) { if (pairAmts[j] > emp) emp = pairAmts[j]; }
+      else if (pairAmts[j] > dim) dim = pairAmts[j];
+    });
+    visible.forEach((o, k) => {
+      if (k !== i && circleAmts[k] > dim) dim = circleAmts[k];
+    });
+    if (emp > 1) emp = 1;
+    if (dim > 1) dim = 1;
     canvasCtx.save();
     canvasCtx.beginPath();
     canvasCtx.arc(c.x, c.y, c.r * grow, 0, Math.PI * 2);
     if (layout.hollow) {
-      canvasCtx.globalAlpha = dim ? 1 - 0.55 * hoverAnimProgress : 1;
+      canvasCtx.globalAlpha = 1 - 0.55 * dim;
       canvasCtx.strokeStyle = c.color;
-      canvasCtx.lineWidth = isHover || inPair ? 3 : 2;
+      canvasCtx.lineWidth = 2 + emp;
       canvasCtx.stroke();
     } else {
-      canvasCtx.globalAlpha = (isHover || inPair ? VENN_FILL_ALPHA + 0.15 : VENN_FILL_ALPHA) * (dim ? 1 - 0.55 * hoverAnimProgress : 1);
+      canvasCtx.globalAlpha = (VENN_FILL_ALPHA + 0.15 * emp) * (1 - 0.55 * dim);
       canvasCtx.fillStyle = c.color;
       canvasCtx.fill();
       canvasCtx.globalAlpha = 1;
@@ -574,25 +596,47 @@ function computeChordLayout(plotArea, options, theme, hiddenSeries) {
 }
 
 function renderChordChart(ctx) {
-  const { ctx: canvasCtx, theme, plotArea, options, progress, hoverIndex, hoverAnimProgress = 1, hiddenSeries } = ctx;
+  const { ctx: canvasCtx, theme, plotArea, options, progress, hiddenSeries } = ctx;
   const layout = computeChordLayout(plotArea, options, theme, hiddenSeries);
   if (!layout) return;
   const { cx, cy, R, nodeArcs, ribbons, mode } = layout;
-  const hoverRibbon = hoverIndex >= nodeArcs.length ? ribbons[hoverIndex - nodeArcs.length] : null;
-  const hoverNode = hoverIndex >= 0 && hoverIndex < nodeArcs.length ? nodeArcs[hoverIndex] : null;
   const sweep = Math.PI * 2 * progress;
-  // 悬浮/出场按 hoverAnimProgress 缓动（DESIGN §13.2 关系图族统一）
-  const t = hoverAnimProgress;
-  const lerp = (base, target) => base + (target - base) * t;
+  // 逐节点 / 逐连接带悬浮量：切换焦点时旧焦点缓退、新焦点缓进（DESIGN §13.2）
+  const activeNodes = [];
+  const activeRibbons = [];
+  nodeArcs.forEach((n, i) => {
+    const a = hoverAmountAt(ctx, i);
+    if (a > 0.001) activeNodes.push([n, a]);
+  });
+  ribbons.forEach((r, j) => {
+    const a = hoverAmountAt(ctx, nodeArcs.length + j);
+    if (a > 0.001) activeRibbons.push([r, a]);
+  });
+  const blend = (base, target, amt) => base + (target - base) * amt;
   const ribbonAlphaAt = (r) => {
-    if (hoverRibbon) return lerp(CHORD_RIBBON_ALPHA, r === hoverRibbon ? CHORD_RIBBON_HOVER : CHORD_RIBBON_DIM);
-    if (hoverNode) return lerp(CHORD_RIBBON_ALPHA, r.source === hoverNode || r.target === hoverNode ? CHORD_RIBBON_HOVER : CHORD_RIBBON_DIM);
-    return CHORD_RIBBON_ALPHA;
+    let emp = 0;
+    let dim = 0;
+    for (const [hn, a] of activeNodes) {
+      if (r.source === hn || r.target === hn) { if (a > emp) emp = a; }
+      else if (a > dim) dim = a;
+    }
+    for (const [hr, a] of activeRibbons) {
+      if (r === hr) { if (a > emp) emp = a; }
+      else if (a > dim) dim = a;
+    }
+    let out = CHORD_RIBBON_ALPHA;
+    if (emp > 0) out = blend(out, CHORD_RIBBON_HOVER, emp);
+    if (dim > 0) out = blend(out, CHORD_RIBBON_DIM, dim);
+    return out;
   };
   const nodeAlphaAt = (n) => {
-    if (!hoverNode) return 1;
-    const connected = ribbons.some((r) => (r.source === hoverNode || r.target === hoverNode) && (r.source === n || r.target === n));
-    return lerp(1, n === hoverNode || connected ? 1 : 0.35);
+    let dim = 0;
+    for (const [hn, a] of activeNodes) {
+      if (hn === n) continue;
+      const connected = ribbons.some((r) => (r.source === hn || r.target === hn) && (r.source === n || r.target === n));
+      if (!connected && a > dim) dim = a;
+    }
+    return blend(1, 0.35, dim);
   };
   if (mode === "curve") {
     // 弧形环状：节点圆点 + 过圆心弧线（描边，宽按关系值）
@@ -609,15 +653,15 @@ function renderChordChart(ctx) {
       canvasCtx.stroke();
       canvasCtx.restore();
     });
-    nodeArcs.forEach((n) => {
+    nodeArcs.forEach((n, ni) => {
       if (n.startAngle > sweep) return;
       const [x, y] = [cx + Math.cos(n.midAngle) * R, cy + Math.sin(n.midAngle) * R];
-      const isHover = n === hoverNode;
+      const nodeHover = hoverAmountAt(ctx, ni);
       canvasCtx.save();
       canvasCtx.globalAlpha = nodeAlphaAt(n);
       canvasCtx.beginPath();
-      canvasCtx.arc(x, y, isHover ? 7.5 : 6, 0, Math.PI * 2);
-      canvasCtx.fillStyle = isHover ? mixColor(n.color, 0.1, "#000000") : n.color;
+      canvasCtx.arc(x, y, 6 + 1.5 * nodeHover, 0, Math.PI * 2);
+      canvasCtx.fillStyle = nodeHover > 0.01 ? mixColor(n.color, 0.1 * nodeHover, "#000000") : n.color;
       canvasCtx.fill();
       canvasCtx.strokeStyle = theme.backgroundColor;
       canvasCtx.lineWidth = 2;
@@ -643,15 +687,15 @@ function renderChordChart(ctx) {
       canvasCtx.fill();
       canvasCtx.restore();
     });
-    nodeArcs.forEach((n) => {
+    nodeArcs.forEach((n, ni) => {
       if (n.startAngle > sweep) return;
       const end = Math.min(n.endAngle, -Math.PI / 2 + sweep);
-      const isHover = n === hoverNode;
+      const nodeHover = hoverAmountAt(ctx, ni);
       canvasCtx.save();
       canvasCtx.globalAlpha = nodeAlphaAt(n);
       canvasCtx.beginPath();
       canvasCtx.arc(cx, cy, R, n.startAngle, end);
-      canvasCtx.strokeStyle = isHover ? mixColor(n.color, 0.1, "#000000") : n.color;
+      canvasCtx.strokeStyle = nodeHover > 0.01 ? mixColor(n.color, 0.1 * nodeHover, "#000000") : n.color;
       canvasCtx.lineWidth = 10;
       canvasCtx.lineCap = "round";
       canvasCtx.stroke();
@@ -781,19 +825,46 @@ function computeArcLayout(plotArea, options, theme, hiddenSeries) {
 }
 
 function renderArcChart(ctx) {
-  const { ctx: canvasCtx, theme, plotArea, options, progress, hoverIndex, hoverAnimProgress = 1, hiddenSeries } = ctx;
+  const { ctx: canvasCtx, theme, plotArea, options, progress, hiddenSeries } = ctx;
   const layout = computeArcLayout(plotArea, options, theme, hiddenSeries);
   if (!layout) return;
   const { nodes, arcs, axisY } = layout;
-  const hoverArc = hoverIndex >= nodes.length ? arcs[hoverIndex - nodes.length] : null;
-  const hoverNode = hoverIndex >= 0 && hoverIndex < nodes.length ? nodes[hoverIndex] : null;
-  // 悬浮/出场按 hoverAnimProgress 缓动（DESIGN §13.2 关系图族统一）
-  const t = hoverAnimProgress;
-  const lerp = (base, target) => base + (target - base) * t;
+  // 逐节点 / 逐弧线悬浮量：切换焦点时旧焦点缓退、新焦点缓进（DESIGN §13.2）
+  const activeNodes = [];
+  const activeArcs = [];
+  nodes.forEach((n, i) => {
+    const a = hoverAmountAt(ctx, i);
+    if (a > 0.001) activeNodes.push([n, a]);
+  });
+  arcs.forEach((a, j) => {
+    const v = hoverAmountAt(ctx, nodes.length + j);
+    if (v > 0.001) activeArcs.push([a, v]);
+  });
+  const blend = (base, target, amt) => base + (target - base) * amt;
   const alphaAt = (a) => {
-    if (hoverArc) return lerp(ARC_LINK_ALPHA, a === hoverArc ? ARC_LINK_HOVER : ARC_LINK_DIM);
-    if (hoverNode) return lerp(ARC_LINK_ALPHA, a.source === hoverNode || a.target === hoverNode ? ARC_LINK_HOVER : ARC_LINK_DIM);
-    return ARC_LINK_ALPHA;
+    let emp = 0;
+    let dim = 0;
+    for (const [n, v] of activeNodes) {
+      if (a.source === n || a.target === n) { if (v > emp) emp = v; }
+      else if (v > dim) dim = v;
+    }
+    for (const [ha, v] of activeArcs) {
+      if (a === ha) { if (v > emp) emp = v; }
+      else if (v > dim) dim = v;
+    }
+    let out = ARC_LINK_ALPHA;
+    if (emp > 0) out = blend(out, ARC_LINK_HOVER, emp);
+    if (dim > 0) out = blend(out, ARC_LINK_DIM, dim);
+    return out;
+  };
+  const nodeAlphaAt = (n) => {
+    let dim = 0;
+    for (const [hn, v] of activeNodes) {
+      if (hn === n) continue;
+      const connected = arcs.some((a) => (a.source === hn || a.target === hn) && (a.source === n || a.target === n));
+      if (!connected && v > dim) dim = v;
+    }
+    return blend(1, 0.35, dim);
   };
   arcs.forEach((a) => {
     canvasCtx.save();
@@ -808,14 +879,12 @@ function renderArcChart(ctx) {
     canvasCtx.restore();
   });
   // 节点圆点 + 竖刻度 + 名称
-  nodes.forEach((n) => {
-    const isHover = n === hoverNode;
-    const connected = hoverNode && arcs.some((a) => (a.source === hoverNode || a.target === hoverNode) && (a.source === n || a.target === n));
-    const nodeTarget = isHover || connected ? 1 : 0.35;
+  nodes.forEach((n, ni) => {
+    const nodeHover = hoverAmountAt(ctx, ni);
     canvasCtx.save();
-    canvasCtx.globalAlpha = hoverNode ? lerp(1, nodeTarget) : 1;
+    canvasCtx.globalAlpha = nodeAlphaAt(n);
     canvasCtx.beginPath();
-    canvasCtx.arc(n.x, axisY, isHover ? 7.5 : 6, 0, Math.PI * 2);
+    canvasCtx.arc(n.x, axisY, 6 + 1.5 * nodeHover, 0, Math.PI * 2);
     canvasCtx.fillStyle = n.color;
     canvasCtx.fill();
     canvasCtx.strokeStyle = theme.backgroundColor;

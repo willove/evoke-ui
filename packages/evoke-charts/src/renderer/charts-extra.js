@@ -1,10 +1,9 @@
-import { estimateTextWidth, getContrastText, isLightColor, mixColor, buildSeriesColorIndex, isMissingValue, focusAlpha, truncateLabel, waterfallSteps } from "./core";
+import { estimateTextWidth, getContrastText, isLightColor, mixColor, buildSeriesColorIndex, isMissingValue, focusAlpha, truncateLabel, waterfallSteps, hoverAmountAt } from "./core";
 import { UP_COLOR, DOWN_COLOR } from "../types";
 import { INTERACTION } from "../interactions";
 import { renderLineChart } from "./charts-basic";
 function renderWaterfallChart(ctx, yRange) {
-  const { ctx: canvasCtx, theme, plotArea, options, progress, hoverIndex, hoverAnimProgress = 1, valueFormatter, hiddenSeries } = ctx;
-  const hovT = hoverAnimProgress;
+  const { ctx: canvasCtx, theme, plotArea, options, progress, valueFormatter, hiddenSeries } = ctx;
   const wf = options.waterfall || {};
   const labels = options.labels || [];
   const deltas = (options.series || []).filter((s) => !hiddenSeries.has(s.name))[0]?.data || [];
@@ -26,7 +25,8 @@ function renderWaterfallChart(ctx, yRange) {
     const color = isTotal ? totalColor : step.value >= 0 ? increaseColor : decreaseColor;
     const cx = plotArea.x + (i + 0.5) * categoryWidth;
     const x = cx - barWidth / 2;
-    const isHover = i === hoverIndex;
+    // 逐柱悬浮量：切换柱时旧柱缓退、新柱缓进
+    const hoverAmt = hoverAmountAt(ctx, i);
     if (wf.showConnector !== false && prevEdgeX !== null && prevExitY !== null) {
       canvasCtx.save();
       canvasCtx.strokeStyle = theme.borderColor;
@@ -54,11 +54,11 @@ function renderWaterfallChart(ctx, yRange) {
       canvasCtx.quadraticCurveTo(x + barWidth, top, x + barWidth, top + r);
       canvasCtx.lineTo(x + barWidth, top + height);
       canvasCtx.closePath();
-      // 悬浮强调随 hoverAnimProgress 缓动（同色加深一档，不位移）
-      canvasCtx.fillStyle = isHover ? mixColor(color, 0.12 * hovT, "#000000") : color;
+      // 悬浮强调随该柱悬浮量缓动（同色加深一档，不位移）
+      canvasCtx.fillStyle = hoverAmt > 0.01 ? mixColor(color, 0.12 * hoverAmt, "#000000") : color;
       canvasCtx.fill();
-      if (isHover && hovT > 0.01) {
-        canvasCtx.globalAlpha = 0.3 * hovT;
+      if (hoverAmt > 0.01) {
+        canvasCtx.globalAlpha = 0.3 * hoverAmt;
         canvasCtx.fillStyle = "#ffffff";
         canvasCtx.fillRect(x, top, barWidth, Math.min(6, height));
       }
@@ -157,18 +157,17 @@ function computeBoxplotGeometry(plotArea, options, theme, hiddenSeries, valueRan
 }
 
 function renderBoxplotChart(ctx, yRange) {
-  const { ctx: canvasCtx, theme, plotArea, options, progress, hoverIndex, hoverAnimProgress = 1, hiddenSeries } = ctx;
-  const hovT = hoverAnimProgress;
+  const { ctx: canvasCtx, theme, plotArea, options, progress, hiddenSeries } = ctx;
   const geo = computeBoxplotGeometry(plotArea, options, theme, hiddenSeries, yRange);
   if (!geo) return;
   const { boxes, horizontal } = geo;
   boxes.forEach((box) => {
     const b = box.b;
-    const isHover = box.index === hoverIndex;
+    // 逐箱悬浮量：切换箱体时旧箱缓退、新箱缓进；线宽/填充透明度插值（不位移）
+    const hoverAmt = box.index === undefined ? 0 : hoverAmountAt(ctx, box.index);
     const color = box.color;
-    // 悬浮强调随 hoverAnimProgress 缓动：线宽/填充透明度插值（不位移）
-    const lineWidth = 1.5 + 0.5 * (isHover ? hovT : 0);
-    const fillAlpha = 0.2 + 0.13 * (isHover ? hovT : 0);
+    const lineWidth = 1.5 + 0.5 * hoverAmt;
+    const fillAlpha = 0.2 + 0.13 * hoverAmt;
     const fillHex = Math.round(fillAlpha * 255).toString(16).padStart(2, "0");
     // 生长动画：min/max/q1/q3 从 median 向外展开
     const grow = (v) => b.median + (v - b.median) * progress;
@@ -197,7 +196,7 @@ function renderBoxplotChart(ctx, yRange) {
       canvasCtx.fillStyle = color + fillHex;
       canvasCtx.fillRect(qLo, yLo, Math.max(1, qHi - qLo), box.thickness);
       canvasCtx.strokeRect(qLo, yLo, Math.max(1, qHi - qLo), box.thickness);
-      canvasCtx.lineWidth = 2 + 0.5 * (isHover ? hovT : 0);
+      canvasCtx.lineWidth = 2 + 0.5 * hoverAmt;
       canvasCtx.beginPath();
       canvasCtx.moveTo(box.cx + (box.med - box.cx) * progress, yLo);
       canvasCtx.lineTo(box.cx + (box.med - box.cx) * progress, yLo + box.thickness);
@@ -205,16 +204,19 @@ function renderBoxplotChart(ctx, yRange) {
       box.outliers.forEach((o) => {
         const ox = box.cx + (o - box.cx) * progress;
         canvasCtx.beginPath();
-        canvasCtx.arc(ox, yMed, 2.5 + (isHover ? hovT : 0), 0, Math.PI * 2);
+        canvasCtx.arc(ox, yMed, 2.5 + hoverAmt, 0, Math.PI * 2);
         canvasCtx.fillStyle = color;
         canvasCtx.fill();
       });
-      if (isHover) {
+      if (hoverAmt > 0.01) {
+        canvasCtx.save();
+        canvasCtx.globalAlpha = hoverAmt;
         canvasCtx.strokeStyle = theme.textColor;
         canvasCtx.lineWidth = 1;
         canvasCtx.setLineDash([3, 3]);
         canvasCtx.strokeRect(qLo - 6, yLo - 6, Math.max(1, qHi - qLo) + 12, box.thickness + 12);
         canvasCtx.setLineDash([]);
+        canvasCtx.restore();
       }
     } else {
       const xLo = box.cx - box.thickness / 2;
@@ -238,7 +240,7 @@ function renderBoxplotChart(ctx, yRange) {
       canvasCtx.fillStyle = color + fillHex;
       canvasCtx.fillRect(xLo, yQ3, box.thickness, Math.max(1, yQ1 - yQ3));
       canvasCtx.strokeRect(xLo, yQ3, box.thickness, Math.max(1, yQ1 - yQ3));
-      canvasCtx.lineWidth = 2 + 0.5 * (isHover ? hovT : 0);
+      canvasCtx.lineWidth = 2 + 0.5 * hoverAmt;
       canvasCtx.beginPath();
       canvasCtx.moveTo(xLo, yMed);
       canvasCtx.lineTo(xLo + box.thickness, yMed);
@@ -246,16 +248,19 @@ function renderBoxplotChart(ctx, yRange) {
       box.outliers.forEach((o) => {
         const oy = box.cy + (o - box.cy) * progress;
         canvasCtx.beginPath();
-        canvasCtx.arc(box.cx, oy, 2.5 + (isHover ? hovT : 0), 0, Math.PI * 2);
+        canvasCtx.arc(box.cx, oy, 2.5 + hoverAmt, 0, Math.PI * 2);
         canvasCtx.fillStyle = color;
         canvasCtx.fill();
       });
-      if (isHover) {
+      if (hoverAmt > 0.01) {
+        canvasCtx.save();
+        canvasCtx.globalAlpha = hoverAmt;
         canvasCtx.strokeStyle = theme.textColor;
         canvasCtx.lineWidth = 1;
         canvasCtx.setLineDash([3, 3]);
         canvasCtx.strokeRect(xLo - 6, yMin - 6, box.thickness + 12, yMax - yMin + 12);
         canvasCtx.setLineDash([]);
+        canvasCtx.restore();
       }
     }
     canvasCtx.restore();
@@ -437,17 +442,29 @@ function sunburstLabelColor(bg, theme) {
 }
 
 function renderSunburstChart(ctx) {
-  const { ctx: canvasCtx, theme, plotArea, options, progress, hoverIndex, valueFormatter, hoverAnimProgress = 1 } = ctx;
+  const { ctx: canvasCtx, theme, plotArea, options, progress, valueFormatter } = ctx;
   const geo = computeSunburstGeometry(plotArea, options, theme, valueFormatter);
   if (!geo) return;
   const { centerX, centerY, maxR, ringWidth, depthCount, segments, showValues } = geo;
   const sweep = -Math.PI / 2 + Math.PI * 2 * progress;
   // 入场：角度按 progress 扫开 + 半径轻微生长，终态即静态形态
   const grow = 0.94 + 0.06 * progress;
-  const focusIndex = hoverIndex >= 0 && hoverIndex < segments.length ? hoverIndex : -1;
-  // 悬浮聚焦子树：焦段原色、其余淡出（随 hoverAnimProgress 缓动）
-  const dimAlpha = 1 - (1 - SUNBURST_DIM_ALPHA) * hoverAnimProgress;
-  const alphaAt = (i) => (focusIndex < 0 || isSunburstDescendant(segments, i, focusIndex) ? 1 : dimAlpha);
+  // 逐段悬浮量：聚焦子树原色、其余淡出；切换焦点时旧子树与其余段交叉过渡
+  const active = [];
+  segments.forEach((_, i) => {
+    const a = hoverAmountAt(ctx, i);
+    if (a > 0.001) active.push([i, a]);
+  });
+  const dimAt = (i) => {
+    let inFocus = 0;
+    let outFocus = 0;
+    for (const [k, a] of active) {
+      if (isSunburstDescendant(segments, i, k)) {
+        if (a > inFocus) inFocus = a;
+      } else if (a > outFocus) outFocus = a;
+    }
+    return 1 - (1 - SUNBURST_DIM_ALPHA) * outFocus * (1 - inFocus);
+  };
   const labels = [];
   canvasCtx.save();
   canvasCtx.beginPath();
@@ -457,9 +474,10 @@ function renderSunburstChart(ctx) {
   canvasCtx.clip();
   segments.forEach((seg, i) => {
     // 被悬浮节点再加深一档：同色不引强调色，也不位移
-    const color = i === focusIndex ? mixColor(seg.color, 0.08, "#000000") : seg.color;
+    const selfAmount = hoverAmountAt(ctx, i);
+    const color = selfAmount > 0.01 ? mixColor(seg.color, 0.08 * selfAmount, "#000000") : seg.color;
     canvasCtx.save();
-    canvasCtx.globalAlpha = alphaAt(i);
+    canvasCtx.globalAlpha = dimAt(i);
     canvasCtx.beginPath();
     canvasCtx.arc(centerX, centerY, seg.r1 * grow, seg.startAngle, seg.endAngle);
     canvasCtx.arc(centerX, centerY, seg.r0 * grow, seg.endAngle, seg.startAngle, true);
@@ -489,7 +507,7 @@ function renderSunburstChart(ctx) {
       value,
       bold: seg.depth === 0,
       fill: sunburstLabelColor(color, theme),
-      alpha: alphaAt(i),
+      alpha: dimAt(i),
     });
   });
   canvasCtx.restore();
@@ -514,8 +532,7 @@ function renderSunburstChart(ctx) {
   });
 }
 function renderMixedChart(ctx, leftRange, rightRange) {
-  const { ctx: canvasCtx, theme, plotArea, options, progress, hoverIndex, hoverAnimProgress = 1, hiddenSeries } = ctx;
-  const hovT = hoverAnimProgress;
+  const { ctx: canvasCtx, theme, plotArea, options, progress, hiddenSeries } = ctx;
   const labels = options.labels || [];
   const visibleSeries = (options.series || []).filter((s) => !hiddenSeries.has(s.name));
   const barSeries = visibleSeries.filter((s) => (s.chartType || "line") === "bar");
@@ -539,7 +556,8 @@ function renderMixedChart(ctx, leftRange, rightRange) {
         const valueY = plotArea.y + plotArea.height - (value - range.min) / (range.max - range.min) * plotArea.height * progress;
         const barTop = Math.min(zeroY, valueY);
         const barHeight = Math.abs(zeroY - valueY);
-        const isHover = i === hoverIndex;
+        // 逐类目悬浮量：切换柱时旧柱缓退、新柱缓进
+        const hoverAmt = hoverAmountAt(ctx, i);
         if (barHeight > 0.5) {
           const r = Math.min(3, barWidth / 2, barHeight / 2);
           canvasCtx.save();
@@ -552,8 +570,8 @@ function renderMixedChart(ctx, leftRange, rightRange) {
           canvasCtx.quadraticCurveTo(x + barWidth, barTop, x + barWidth, barTop + r);
           canvasCtx.lineTo(x + barWidth, barTop + barHeight);
           canvasCtx.closePath();
-          // 悬浮强调随 hoverAnimProgress 缓动（同色加深一档，不位移）
-          canvasCtx.fillStyle = isHover ? mixColor(color, 0.12 * hovT, "#000000") + "cc" : color + "cc";
+          // 悬浮强调随该柱悬浮量缓动（同色加深一档，不位移）
+          canvasCtx.fillStyle = (hoverAmt > 0.01 ? mixColor(color, 0.12 * hoverAmt, "#000000") : color) + "cc";
           canvasCtx.fill();
           canvasCtx.restore();
         }
