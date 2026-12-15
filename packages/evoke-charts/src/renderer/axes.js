@@ -318,23 +318,66 @@ function renderTimeXAxis(ctx) {
   }
   canvasCtx.restore();
 }
+// 时间轴刻度标度缓存：解析 labels / 求极值只做一次，渲染逐点取 x 与悬浮每个
+// pointermove 命中不再反复 Date.parse + filter（此前 timeToX 每次全量重算，
+// xToTimeIndex 内层再逐点调用 → O(n²) 解析；渲染逐点调用同样是 O(n²)）。
+let timeAxisCache = null;
+/** options 就地变更 / setSpec / update 时由 chart.vue 统一失效 */
+function resetTimeAxisCache() {
+  timeAxisCache = null;
+}
+function getTimeScale(options, plotArea) {
+  const labels = options.labels || [];
+  const xAxis = options.xAxis || {};
+  const c = timeAxisCache;
+  if (
+    c && c.labels === labels && c.length === labels.length &&
+    c.min === xAxis.min && c.max === xAxis.max &&
+    c.px === plotArea.x && c.py === plotArea.y && c.pw === plotArea.width && c.ph === plotArea.height
+  ) {
+    return c;
+  }
+  const timestamps = parseTimeLabels(labels);
+  let dmin = Infinity;
+  let dmax = -Infinity;
+  for (let i = 0; i < timestamps.length; i++) {
+    const t = timestamps[i];
+    if (!Number.isNaN(t)) {
+      if (t < dmin) dmin = t;
+      if (t > dmax) dmax = t;
+    }
+  }
+  const hasData = dmin !== Infinity;
+  const lo = xAxis.min ?? (hasData ? dmin : 0);
+  const hi = xAxis.max ?? (hasData ? dmax : 1);
+  const span = hi - lo || 1;
+  const scale = {
+    labels, length: labels.length, min: xAxis.min, max: xAxis.max,
+    px: plotArea.x, py: plotArea.y, pw: plotArea.width, ph: plotArea.height,
+    timestamps, hasData, lo, span,
+  };
+  timeAxisCache = scale;
+  return scale;
+}
+function xAtTime(scale, index) {
+  const ts = scale.timestamps[index];
+  if (Number.isNaN(ts)) {
+    return scale.px + index / ((scale.length || 1) - 1 || 1) * scale.pw;
+  }
+  return scale.px + (ts - scale.lo) / scale.span * scale.pw;
+}
 function timeToX(options, plotArea, index) {
-  const timestamps = parseTimeLabels(options.labels || []);
-  const valid = timestamps.filter((t) => !Number.isNaN(t));
-  if (valid.length === 0) return plotArea.x;
-  const min = options.xAxis?.min ?? minOf(valid);
-  const max = options.xAxis?.max ?? maxOf(valid);
-  const span = max - min || 1;
-  const ts = timestamps[index];
-  if (Number.isNaN(ts)) return plotArea.x + index / ((options.labels?.length || 1) - 1 || 1) * plotArea.width;
-  return plotArea.x + (ts - min) / span * plotArea.width;
+  const scale = getTimeScale(options, plotArea);
+  if (!scale.hasData) return plotArea.x;
+  return xAtTime(scale, index);
 }
 function xToTimeIndex(options, plotArea, x) {
-  const labels = options.labels || [];
+  const scale = getTimeScale(options, plotArea);
+  if (!scale.hasData || scale.length === 0) return -1;
   let nearest = -1;
   let minDist = Infinity;
-  for (let i = 0; i < labels.length; i++) {
-    const dist = Math.abs(timeToX(options, plotArea, i) - x);
+  for (let i = 0; i < scale.length; i++) {
+    const dist = Math.abs(xAtTime(scale, i) - x);
     if (dist < minDist) {
       minDist = dist;
       nearest = i;
@@ -782,6 +825,7 @@ export {
   renderMarkLines,
   renderXAxis,
   renderYAxis,
+  resetTimeAxisCache,
   thinTickValues,
   timeToX,
   xToCategoryIndex,

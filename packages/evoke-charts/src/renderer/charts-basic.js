@@ -603,37 +603,67 @@ function renderHorizontalBarChart(ctx, xRange) {
   });
   canvasCtx.restore();
 }
-function buildPieSlices(options, hiddenSeries) {
+function buildPieSlices(options, hiddenSeries, includeHidden = false, theme = null) {
   const rawData = options.pieData || [];
+  const hidden = hiddenSeries || new Set();
   // pieData 支持 { label, value } 与 { name, value } 两种写法，统一归一为 label
-  const visible = rawData
-    .map((d, i) => ({ ...d, label: d.label ?? d.name, sourceIndex: i }))
-    .filter((d) => !hiddenSeries.has(d.label || ""));
-  if (visible.length === 0) return [];
+  const entries = rawData.map((d, i) => ({
+    label: d.label ?? d.name,
+    value: d.value,
+    color: d.color,
+    sourceIndex: i,
+    members: [{ label: d.label ?? d.name, value: d.value, color: d.color, sourceIndex: i }],
+  }));
+  if (entries.length === 0) return [];
   const threshold = options.pieHideThreshold;
+  let groups;
   if (threshold && threshold > 0) {
-    const total = visible.reduce((s, d) => s + d.value, 0);
-    const big = visible.filter((d) => d.value / total * 100 >= threshold);
-    const small = visible.filter((d) => d.value / total * 100 < threshold);
-    const result = big.map((d) => ({
-      label: d.label,
-      value: d.value,
-      color: d.color,
-      sourceIndex: d.sourceIndex
-    }));
+    // 长尾归并分组以完整数据为口径（不受隐藏项影响，避免显隐切换改变阈值边界）；
+    // 归并后的「其他」是一等扇区：有自己的 sourceIndex 键、聚合 members 与主题色
+    const total = entries.reduce((s, d) => s + d.value, 0);
+    const big = entries.filter((d) => d.value / total * 100 >= threshold);
+    const small = entries.filter((d) => d.value / total * 100 < threshold);
+    groups = big.map((d) => ({ ...d, isAggregated: false }));
     if (small.length > 0) {
-      const aggVal = small.reduce((s, d) => s + d.value, 0);
-      result.push({
+      const palette = theme?.colors || getSeriesColors(CHART_COLORS.primary);
+      groups.push({
         label: "\u5176\u4ED6",
-        value: aggVal,
-        color: getSeriesColors(CHART_COLORS.primary)[big.length % CHART_COLORS.primary.length],
+        value: small.reduce((s, d) => s + d.value, 0),
+        color: palette[big.length % palette.length],
+        sourceIndex: small[0].sourceIndex,
         isAggregated: true,
-        sourceIndex: small[0].sourceIndex
+        members: small,
       });
     }
-    return result;
+  } else {
+    groups = entries.map((d) => ({ ...d, isAggregated: false }));
   }
-  return visible.map((d) => ({ label: d.label, value: d.value, color: d.color, sourceIndex: d.sourceIndex }));
+  const result = [];
+  for (const g of groups) {
+    const activeMembers = g.members.filter((m) => !hidden.has(m.label || ""));
+    const groupHidden = hidden.has(g.label || "") || activeMembers.length === 0;
+    if (groupHidden && !includeHidden) continue;
+    if (g.isAggregated) {
+      const visibleValue = activeMembers.reduce((s, m) => s + m.value, 0);
+      result.push({
+        label: g.label,
+        value: visibleValue,
+        color: g.color,
+        sourceIndex: g.sourceIndex,
+        isAggregated: true,
+        ...(includeHidden ? { hidden: groupHidden } : {}),
+      });
+    } else {
+      result.push({
+        label: g.label,
+        value: g.value,
+        color: g.color,
+        sourceIndex: g.sourceIndex,
+        ...(includeHidden ? { hidden: groupHidden } : {}),
+      });
+    }
+  }
+  return result;
 }
 /**
  * 饼族色槽：隐藏某项后其余扇区保持自己的颜色，不因下标前移而整盘换色。
@@ -653,7 +683,7 @@ function pieSliceColor(slice, index, theme) {
  *   否则扇区抽出 12px 后指针落在哪儿都可能判成别的扇区。
  */
 function pieGeometry(options, hiddenSeries, theme, plotArea, progress = 1, hoverIndex = -1, hoverAnimProgress = 1, hoverAmounts = null) {
-  const pieData = buildPieSlices(options, hiddenSeries);
+  const pieData = buildPieSlices(options, hiddenSeries, false, theme);
   if (pieData.length === 0) return null;
   const total = pieData.reduce((sum, d) => sum + d.value, 0);
   if (!(total > 0)) return null;
@@ -1200,7 +1230,7 @@ function linearFit(xs, ys) {
 }
 
 function renderScatterTrendline(ctx, yRange) {
-  const { ctx: canvasCtx, plotArea, options } = ctx;
+  const { ctx: canvasCtx, plotArea, options, theme } = ctx;
   const trendType = options.scatterTrendline;
   if (!trendType) return;
   const scatterData = options.scatterData || [];
@@ -1295,7 +1325,8 @@ function renderScatterTrendline(ctx, yRange) {
       const a = Math.exp((sumY - b * sumX) / m);
       fitted = (x) => a * Math.exp(b * x);
     }
-    if (fitted) lines.push({ predict: fitted, r2, color: "#8b5cf6" });
+    const trendColor = theme?.colors?.[5] || theme?.colors?.[0] || "#8b5cf6";
+    if (fitted) lines.push({ predict: fitted, r2, color: trendColor });
   }
   if (lines.length === 0) return;
   const xStart = scale.xMin;

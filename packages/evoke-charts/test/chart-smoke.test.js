@@ -510,6 +510,30 @@ describe('Spec 契约（getSpec / setSpec / validateOptions / exportSVG）', () 
     wrapper.unmount()
   })
 
+  it('getSpec 保留 Date / Map / Set 字段（深拷贝不变成空对象）', async () => {
+    const when = new Date(2026, 0, 15)
+    const options = {
+      ...LINE_OPTIONS(),
+      meta: { when, tags: new Set(['a', 'b']), bag: new Map([['k', when]]) },
+    }
+    const wrapper = mount(EvChart, { props: { options }, attachTo: document.body })
+    await nextTick()
+    const spec = wrapper.vm.getSpec()
+    expect(spec.meta.when).toBeInstanceOf(Date)
+    expect(spec.meta.when.getTime()).toBe(when.getTime())
+    expect(spec.meta.when).not.toBe(when)
+    expect(spec.meta.tags).toBeInstanceOf(Set)
+    expect([...spec.meta.tags]).toEqual(['a', 'b'])
+    expect(spec.meta.bag).toBeInstanceOf(Map)
+    expect(spec.meta.bag.get('k')).toBeInstanceOf(Date)
+    // 改副本不反噬原 Date / Set
+    spec.meta.when.setFullYear(2030)
+    spec.meta.tags.add('c')
+    expect(when.getFullYear()).toBe(2026)
+    expect(options.meta.tags.has('c')).toBe(false)
+    wrapper.unmount()
+  })
+
   it('setSpec 整体替换：旧键清除、新键生效并重绘', async () => {
     const wrapper = mount(EvChart, {
       props: { options: { ...LINE_OPTIONS(), title: '旧标题' } },

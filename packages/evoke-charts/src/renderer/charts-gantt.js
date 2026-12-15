@@ -1,5 +1,6 @@
 import { estimateTextWidth, mixColor, getContrastText, drawLabelWithBg, calculateTimeTicks, formatTimeTick, truncateLabel, hoverAmountAt } from "./core";
 import { maxOf, minOf } from "../extent";
+import { parseDateLike } from "../dates";
 
 // ─── 甘特图（DESIGN §3.8）───
 // 行带 + 时间轴：条高 = 行高 × 0.52 圆角 4；进度实心、剩余 @25%；里程碑菱形；
@@ -12,9 +13,7 @@ const LABEL_MAX = 180;
 const AXIS_BAND = 30;
 
 function toTs(v) {
-  if (v instanceof Date) return v.getTime();
-  const t = Date.parse(v);
-  return Number.isNaN(t) ? null : t;
+  return parseDateLike(v);
 }
 
 /**

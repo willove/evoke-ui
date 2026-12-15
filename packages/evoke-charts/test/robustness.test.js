@@ -207,6 +207,51 @@ describe('缺 data 系列的命中链路不抛 TypeError', () => {
   })
 })
 
+describe('highlightSeries 健壮性', () => {
+  it('无 series 的图型（饼图）调用不抛错、不改隐藏集', async () => {
+    const wrapper = mount(EvChart, {
+      props: {
+        options: {
+          type: 'pie',
+          animation: { enabled: false },
+          pieData: [{ name: '甲', value: 3 }, { name: '乙', value: 5 }],
+        },
+      },
+      attachTo: document.body,
+    })
+    await nextTick()
+    await flushRender()
+    expect(() => wrapper.vm.highlightSeries('不存在')).not.toThrow()
+    expect(wrapper.vm.getHiddenSeries()).toEqual([])
+    wrapper.unmount()
+  })
+
+  it('未命中 / 空名不隐藏任何系列；命中后只保留目标系列可见', async () => {
+    const wrapper = mount(EvChart, {
+      props: {
+        options: {
+          type: 'line',
+          animation: { enabled: false },
+          labels: ['一', '二'],
+          series: [{ name: 'A', data: [1, 2] }, { name: 'B', data: [2, 1] }],
+        },
+      },
+      attachTo: document.body,
+    })
+    await nextTick()
+    await flushRender()
+    wrapper.vm.highlightSeries('不存在')
+    expect(wrapper.vm.getHiddenSeries()).toEqual([])
+    wrapper.vm.highlightSeries('')
+    expect(wrapper.vm.getHiddenSeries()).toEqual([])
+    wrapper.vm.highlightSeries('A')
+    expect(wrapper.vm.getHiddenSeries()).toEqual(['B'])
+    wrapper.vm.clearHighlight()
+    expect(wrapper.vm.getHiddenSeries()).toEqual([])
+    wrapper.unmount()
+  })
+})
+
 describe('实例 destroy() 清理面', () => {
   it('重复调用与销毁后交互均不抛错', async () => {
     const wrapper = mount(EvChart, {
@@ -229,6 +274,31 @@ describe('实例 destroy() 清理面', () => {
       new MouseEvent('pointermove', { clientX: 10, clientY: 10, bubbles: true })
     )).not.toThrow()
     window.dispatchEvent(new Event('pointerup'))
+    wrapper.unmount()
+  })
+
+  it('销毁后清空画布；再改 options / 指针移动均不再重绘或弹 tooltip', async () => {
+    const options = {
+      type: 'line',
+      animation: { enabled: false },
+      labels: ['一', '二'],
+      series: [{ name: 'A', data: [1, 2] }],
+      tooltip: { show: true },
+    }
+    const wrapper = mount(EvChart, { props: { options }, attachTo: document.body })
+    await nextTick()
+    await flushRender()
+    const canvas = wrapper.find('canvas').element
+    expect(drawCount()).toBeGreaterThan(0)
+    const before = drawCount()
+    wrapper.vm.destroy()
+    expect(canvas.width).toBe(0)
+    expect(canvas.height).toBe(0)
+    await wrapper.setProps({ options: { ...options, title: '销毁后改标题' } })
+    await flushRender()
+    expect(drawCount()).toBe(before)
+    expect(() => fireMove(wrapper, 20, 20)).not.toThrow()
+    expect(wrapper.find('.ev-chart__tooltip').exists()).toBe(false)
     wrapper.unmount()
   })
 })

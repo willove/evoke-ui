@@ -8,11 +8,13 @@
 // ⑥ 3D 饼图图例隐藏项保留为半透明项，可点回。
 import { describe, it, expect } from 'vitest'
 import {
+  buildPieSlices,
   pieGeometry,
   pieHitTest,
   pieSliceColor,
   renderPieChart,
 } from '../src/renderer/charts-basic.js'
+import { collectLegendItems } from '../src/renderer/legend.js'
 import { validateOptions } from '../src/schema.js'
 import { render3d } from '../src/3d/renderer/index.js'
 import { computeLegendItems } from '../src/3d/renderer/legend3d.js'
@@ -123,6 +125,51 @@ describe('2D 饼族：隐藏后颜色槽不漂移', () => {
   it('pieSliceColor 对聚合项按给定色，对普通项按 sourceIndex 槽', () => {
     expect(pieSliceColor({ sourceIndex: 2 }, 0, THEME)).toBe(THEME.colors[2])
     expect(pieSliceColor({ sourceIndex: 0, color: '#123456' }, 0, THEME)).toBe('#123456')
+  })
+})
+
+describe('2D 饼族：长尾归并与图例同源', () => {
+  const LONG_TAIL = [
+    { name: '旗舰 A 系列', value: 4820 },
+    { name: '旗舰 Pro 系列', value: 2510 },
+    { name: '中端 X 系列', value: 1130 },
+    { name: '入门 E1', value: 260 },
+    { name: '入门 E2', value: 140 },
+    { name: '运营商定制', value: 95 },
+    { name: '海外特供', value: 60 },
+  ]
+  const OPTS = { type: 'pie', pieData: LONG_TAIL, pieHideThreshold: 6 }
+
+  it('图例只列真实扇区（大项 + 其他），颜色与渲染同源', () => {
+    const items = collectLegendItems(OPTS, THEME, new Set())
+    expect(items.map((i) => i.name)).toEqual(['旗舰 A 系列', '旗舰 Pro 系列', '中端 X 系列', '其他'])
+    expect(items.every((i) => i.hidden === false)).toBe(true)
+    const geo = pieGeometry(OPTS, new Set(), THEME, PLOT, 1, -1, 1)
+    expect(geo.slices.map((s) => s.data.label)).toEqual(items.map((i) => i.name))
+    expect(items.map((i) => i.color)).toEqual(geo.slices.map((s) => s.color))
+    // 「其他」聚合值 = 四个长尾项之和
+    expect(geo.slices[3].data.value).toBe(555)
+    expect(geo.slices[3].data.isAggregated).toBe(true)
+  })
+
+  it('隐藏「其他」后聚合扇区整体消失；其余扇区保持自己的色槽', () => {
+    const hidden = new Set(['其他'])
+    const slices = buildPieSlices(OPTS, hidden)
+    expect(slices.map((s) => s.label)).toEqual(['旗舰 A 系列', '旗舰 Pro 系列', '中端 X 系列'])
+    const items = collectLegendItems(OPTS, THEME, hidden)
+    expect(items.map((i) => i.name)).toEqual(['旗舰 A 系列', '旗舰 Pro 系列', '中端 X 系列', '其他'])
+    expect(items[3].hidden).toBe(true)
+    // 图例颜色与「隐藏其他」后的渲染颜色一致
+    const geo = pieGeometry(OPTS, hidden, THEME, PLOT, 1, -1, 1)
+    expect(geo.slices.map((s) => s.color)).toEqual(items.slice(0, 3).map((i) => i.color))
+  })
+
+  it('隐藏大项后阈值分组不变，颜色仍按原 sourceIndex 槽位', () => {
+    const hidden = new Set(['旗舰 Pro 系列'])
+    const geo = pieGeometry(OPTS, hidden, THEME, PLOT, 1, -1, 1)
+    expect(geo.slices.map((s) => s.data.label)).toEqual(['旗舰 A 系列', '中端 X 系列', '其他'])
+    expect(geo.slices.map((s) => s.color)).toEqual([THEME.colors[0], THEME.colors[2], THEME.colors[3]])
+    expect(geo.slices[2].data.value).toBe(555)
   })
 })
 

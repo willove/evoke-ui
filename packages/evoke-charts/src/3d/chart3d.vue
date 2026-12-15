@@ -81,7 +81,6 @@
 <script setup>
 import {
   computed,
-  getCurrentInstance,
   nextTick,
   onBeforeUnmount,
   onMounted,
@@ -1081,9 +1080,6 @@ defineExpose({
   exportSVG,
 })
 
-// 供测试与调试：非响应式访问内部实例
-const instance = getCurrentInstance()
-if (instance) instance.appContext.config.globalProperties.$evChart3dVersion = '0.1.0'
 void DEFAULT_CAMERA
 </script>
 

@@ -124,6 +124,17 @@ describe('甘特渲染与命中同口径', () => {
     expect(geo.todayX).toBeLessThan(geo.chartX + geo.chartW)
   })
 
+  it('ganttToday 支持日期字符串 / 毫秒时间戳 / Date 三种输入', () => {
+    const base = computeGanttLayout(PLOT, OPTS(PROJECT(), { ganttToday: '2026-01-15' }), THEME, new Set())
+    const date = new Date(2026, 0, 15)
+    const byNumber = computeGanttLayout(PLOT, OPTS(PROJECT(), { ganttToday: date.getTime() }), THEME, new Set())
+    const byDate = computeGanttLayout(PLOT, OPTS(PROJECT(), { ganttToday: date }), THEME, new Set())
+    expect(byNumber.todayX).toBeCloseTo(base.todayX, 3)
+    expect(byDate.todayX).toBeCloseTo(base.todayX, 3)
+    // 数值时间戳不再被 Date.parse 判成 NaN 丢线
+    expect(Number.isFinite(byNumber.todayX)).toBe(true)
+  })
+
   it('里程碑：milestone 后画旋转 45° 菱形（translate+rotate）', () => {
     const data = [{ name: '评审', start: '2026-01-10', end: '2026-01-10', milestone: true }]
     const { proxy, calls } = recorder()

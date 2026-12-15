@@ -153,12 +153,14 @@ function renderBulletChart(ctx) {
     const drawLeft = plotArea.x + labelWidth;
     const drawWidth = plotArea.width - labelWidth - 20;
     if (bullet.ranges && bullet.ranges.length > 0) {
-      const rangeColors = ["#e8f0ff", "#d0e1ff", "#b9d2ff"];
+      // 分段底色跟随主题主色向画布底色混合（浅/暗/自定义 palette 同源，不再写死浅蓝）
+      const baseColor = theme.colors[0] || "#175DFF";
+      const rangeTints = [0.86, 0.76, 0.66];
       bullet.ranges.forEach((r, ri) => {
         const x1 = drawLeft + (r.from - padMin) / (padMax - padMin) * drawWidth;
         const x2 = drawLeft + (r.to - padMin) / (padMax - padMin) * drawWidth;
         canvasCtx.save();
-        canvasCtx.fillStyle = r.color || rangeColors[ri % rangeColors.length];
+        canvasCtx.fillStyle = r.color || mixColor(baseColor, rangeTints[ri % rangeTints.length], theme.backgroundColor);
         roundRect(canvasCtx, x1, yCenter - bulletHeight / 2, Math.max(0, x2 - x1), bulletHeight, 3);
         canvasCtx.fill();
         canvasCtx.restore();
@@ -182,7 +184,7 @@ function renderBulletChart(ctx) {
     if (bullet.target !== void 0) {
       const targetX = drawLeft + (bullet.target - padMin) / (padMax - padMin) * drawWidth * Math.min(progress * 1.5, 1);
       canvasCtx.save();
-      canvasCtx.strokeStyle = "#dc2626";
+      canvasCtx.strokeStyle = theme.colors[4] || theme.colors[0] || "#dc2626";
       canvasCtx.lineWidth = 2;
       canvasCtx.beginPath();
       canvasCtx.moveTo(targetX, yCenter - bulletHeight / 2 - 4);

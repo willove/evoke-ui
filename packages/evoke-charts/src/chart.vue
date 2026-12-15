@@ -125,7 +125,12 @@ import {
   scatterPointPositions,
   scatterGroupColors,
   calendarHitTest,
-  computeBumpRanks
+  computeCalendarLayout,
+  computeChordLayout,
+  computeArcLayout,
+  computeVennLayout,
+  computeBumpRanks,
+  resetTimeAxisCache
 } from "./renderer";
 import { DEFAULT_I18N_ZH, UP_COLOR, DOWN_COLOR } from "./types";
 import { waterfallSteps } from "./renderer/core";
@@ -178,6 +183,11 @@ function collectAltNames(o, acc) {
     });
   });
   if (Array.isArray(o.radarIndicators)) o.radarIndicators.forEach((r) => r && r.name && acc.add(String(r.name)));
+  // 桑基 / 弦 / 弧长的节点藏在对象节点的 nodes 数组里（不是顶层数组），单独收集
+  ["sankeyData", "chordData", "arcData"].forEach((key) => {
+    const nodes = o[key]?.nodes;
+    if (Array.isArray(nodes)) nodes.forEach((n) => n && n.name && acc.add(String(n.name)));
+  });
   (o.labels || []).forEach((l) => l != null && acc.add(String(l)));
 }
 const ariaLabelText = computed(() => {
@@ -266,6 +276,7 @@ const tooltipX = ref(0);
 const tooltipY = ref(0);
 const tooltipPlacement = ref("top");
 let tooltipRafId = null;
+let destroyed = false;
 let lastMouseClientX = 0;
 let lastMouseClientY = 0;
 let lastWidth = 0;
@@ -573,6 +584,7 @@ function drawHierarchySwitchFade(canvas, progress) {
   }
 }
 function render(animate = true, animOverride = null) {
+  if (destroyed) return;
   const canvas = canvasRef.value;
   if (!canvas) return;
   const container = containerRef.value;
@@ -1233,11 +1245,11 @@ function pieHoverKeyForSlice(targetIndex) {
 }
 function pieHoverKeyForLegendName(name) {
   if (!name) return null;
-  const data = effectiveOptions.value.pieData || [];
-  const rawIdx = data.findIndex((d) => d && (d.name ?? d.label) === name);
-  if (rawIdx < 0) return null;
-  const slices = buildPieSlices(effectiveOptions.value, hiddenSeries.value);
-  return slices.some((s) => s.sourceIndex === rawIdx) ? rawIdx : null;
+  // 图例名与扇区同源（含长尾归并后的「其他」）：直接按图例名找扇区键，
+  // 不再只查原始 pieData 名称（聚合项在原始数据里不存在）
+  const slices = buildPieSlices(effectiveOptions.value, hiddenSeries.value, true);
+  const s = slices.find((d) => d.label === name);
+  return s && s.sourceIndex !== undefined ? s.sourceIndex : null;
 }
 function animatePieHover(targetIndex, onDone) {
   pieHoverTween.setTarget(pieHoverKeyForSlice(targetIndex), { onDone });
@@ -1300,7 +1312,7 @@ function startLegendTween(prevHidden, nextHidden) {
   const tween = { values: from, nextHidden };
   legendTweenState = tween;
   const startTime = performance.now();
-  const duration = 240;
+  const duration = INTERACTION.motion.legend;
   function frame(now) {
     const tRaw = Math.min((now - startTime) / duration, 1);
     const eased = 1 - Math.pow(1 - tRaw, 3);
@@ -1461,8 +1473,12 @@ function applyHiddenToggle(newSet, animate = true) {
 }
 let renderTimer = null;
 function debouncedRender(animate = true) {
+  if (destroyed) return;
   if (renderTimer) clearTimeout(renderTimer);
-  renderTimer = setTimeout(() => render(animate), 16);
+  renderTimer = setTimeout(() => {
+    renderTimer = null;
+    render(animate);
+  }, 16);
 }
 const LEGEND_INTERACTIVE_TYPES = [
   "line",
@@ -1652,29 +1668,37 @@ function getHoveredData(x, y) {
       axisCfg.max ?? (allValues.length ? maxOf(allValues) : 1),
       axisCfg.ticks || 5
     );
-    return boxplotHitTest(canvasX, canvasY, plotArea, options, theme, hiddenSeries.value, { min: ext.min, max: ext.max });
+    const valueRange = { min: ext.min, max: ext.max };
+    const geo = boxplotGeoFor(plotArea, options, theme, hiddenSeries.value, valueRange, isDark);
+    return boxplotHitTest(canvasX, canvasY, plotArea, options, theme, hiddenSeries.value, valueRange, geo);
   }
   if (options.type === "calendar-heatmap") {
-    return calendarHitTest(canvasX, canvasY, plotArea, options, theme);
+    const layout = calendarLayoutFor(plotArea, options, theme, isDark);
+    return calendarHitTest(canvasX, canvasY, plotArea, options, theme, layout);
   }
   if (options.type === "sankey") {
     return sankeyHitTest(canvasX, canvasY, plotArea, options, theme, hiddenSeries.value, sankeyLayoutFor(plotArea, options, theme, hiddenSeries.value, isDark));
   }
   if (options.type === "venn") {
-    return vennHitTest(canvasX, canvasY, plotArea, options, theme, hiddenSeries.value);
+    const layout = vennLayoutFor(plotArea, options, theme, isDark);
+    return vennHitTest(canvasX, canvasY, plotArea, options, theme, hiddenSeries.value, layout);
   }
   if (options.type === "chord") {
-    return chordHitTest(canvasX, canvasY, plotArea, options, theme, hiddenSeries.value);
+    const layout = chordLayoutFor(plotArea, options, theme, hiddenSeries.value, isDark);
+    return chordHitTest(canvasX, canvasY, plotArea, options, theme, hiddenSeries.value, layout);
   }
   if (options.type === "arc") {
     if (options.arcCircular === true) {
+      const mapped = chordMappedOptionsFor(options);
+      const layout = chordLayoutFor(plotArea, mapped, theme, hiddenSeries.value, isDark);
       return chordHitTest(
         canvasX, canvasY, plotArea,
-        { ...options, chordData: options.arcData, chordMode: "curve" },
-        theme, hiddenSeries.value
+        mapped,
+        theme, hiddenSeries.value, layout
       );
     }
-    return arcHitTest(canvasX, canvasY, plotArea, options, theme, hiddenSeries.value);
+    const layout = arcLayoutFor(plotArea, options, theme, hiddenSeries.value, isDark);
+    return arcHitTest(canvasX, canvasY, plotArea, options, theme, hiddenSeries.value, layout);
   }
   if (options.type === "gantt") {
     return ganttHitTest(canvasX, canvasY, plotArea, options, theme, hiddenSeries.value, ganttLayoutFor(plotArea, options, theme, hiddenSeries.value, isDark));
@@ -1720,8 +1744,8 @@ function getHoveredData(x, y) {
     };
   }
   if (options.type === "sunburst") {
-    // 命中共用渲染口径的几何（环厚/留白一致），否则外环会点不中
-    const geo = computeSunburstGeometry(plotArea, options, theme, formatTooltipValue);
+    // 命中共用渲染口径的几何（环厚/留白一致），否则外环会点不中；缓存后悬浮不重算布局
+    const geo = sunburstGeoFor(plotArea, options, theme, isDark);
     if (!geo) return null;
     const { centerX, centerY, segments } = geo;
     const dx = canvasX - centerX;
@@ -1932,7 +1956,7 @@ function getHoveredData(x, y) {
   if (options.type === "treemap") {
     const treemapData = options.treemapData || [];
     if (treemapData.length === 0) return null;
-    const rects = squarifyTreemap(treemapData, plotArea.x, plotArea.y, plotArea.width, plotArea.height, 0, []);
+    const rects = treemapRectsFor(plotArea, options);
     for (let i = rects.length - 1; i >= 0; i--) {
       const r = rects[i];
       if (canvasX >= r.x && canvasX <= r.x + r.w && canvasY >= r.y && canvasY <= r.y + r.h) {
@@ -2137,6 +2161,7 @@ let touchPanStartX = 0;
 let touchPanStartRange = { start: 0, end: 100 };
 let touchPanning = false;
 function handleClickCore(clientX, clientY) {
+  if (destroyed) return;
   const feature = checkToolboxHit(clientX, clientY);
   if (feature) {
     runToolboxFeature(feature);
@@ -2179,6 +2204,7 @@ function handleClickCore(clientX, clientY) {
   }
 }
 function handlePointerDown(e) {
+  if (destroyed) return;
   pointerDownTime = performance.now();
   pointerDownX = e.clientX;
   pointerDownY = e.clientY;
@@ -2284,6 +2310,7 @@ function handleMouseMoveDrag(x, y) {
   }
 }
 function handlePointerUp(e) {
+  if (destroyed) return;
   const moved = Math.abs(e.clientX - pointerDownX) > 8 || Math.abs(e.clientY - pointerDownY) > 8;
   const longPress = performance.now() - pointerDownTime > 500;
   if (touchPanning) {
@@ -2325,11 +2352,13 @@ function handlePointerUp(e) {
   }
 }
 function handleDblClick() {
+  if (destroyed) return;
   if (isZoomEnabled()) {
     setZoomRange({ start: 0, end: 100 });
   }
 }
 function handleWheel(e) {
+  if (destroyed) return;
   const zoom = getDataZoomConfig(props.options);
   if (!zoom || zoom.mouseWheel === false) return;
   const canvas = canvasRef.value;
@@ -2350,6 +2379,7 @@ function handleWheel(e) {
   setZoomRange(applyWheelZoom(zoomRange.value, anchor, e.deltaY));
 }
 function showTooltipAt(clientX, clientY) {
+  if (destroyed) return;
   tooltipVisible.value = false;
   if (props.options.tooltip?.show === false) return;
   const result = getHoveredData(clientX, clientY);
@@ -2374,6 +2404,7 @@ function showTooltipAt(clientX, clientY) {
   redraw();
 }
 function handlePointerMove(e, fromKeyboard = false) {
+  if (destroyed) return;
   const canvas = canvasRef.value;
   if (canvas) {
     const rect = canvas.getBoundingClientRect();
@@ -2661,6 +2692,7 @@ function clearTransientState() {
   return clearHover();
 }
 function handlePointerLeave() {
+  if (destroyed) return;
   if (clearTransientState()) {
     emit("unhover");
     ariaLiveText.value = "";
@@ -2682,6 +2714,7 @@ const KEYNAV_TYPES = /* @__PURE__ */ new Set(["line", "area", "bar", "stacked-ba
 let keyboardClientX = -1;
 let keyboardClientY = -1;
 function handleChartKeydown(e) {
+  if (destroyed) return;
   const options = props.options;
   if (!KEYNAV_TYPES.has(options.type)) return;
   // dataZoom 缩窗时悬浮命中共用切片后的 effectiveOptions，hoverIndex 是切片内索引：
@@ -2733,6 +2766,7 @@ function handleChartKeydown(e) {
 }
 // 焦点离开即清态：不留键盘悬浮残留（与指针离开画布同一出口）
 function handleFocusOut() {
+  if (destroyed) return;
   if (clearTransientState()) {
     emit("unhover");
     ariaLiveText.value = "";
@@ -2790,6 +2824,10 @@ function cloneOptionsSnapshot(opt) {
 }
 function cloneSpec(value) {
   if (value === null || typeof value !== "object") return value;
+  if (value instanceof Date) return new Date(value.getTime());
+  if (value instanceof RegExp) return new RegExp(value.source, value.flags);
+  if (value instanceof Map) return new Map([...value.entries()].map(([k, v]) => [cloneSpec(k), cloneSpec(v)]));
+  if (value instanceof Set) return new Set([...value].map(cloneSpec));
   if (Array.isArray(value)) return value.map(cloneSpec);
   const out = {};
   Object.keys(value).forEach((k) => {
@@ -2825,6 +2863,7 @@ let prevOptionsSnapshot = null;
 watch(
   () => props.options,
   (next) => {
+    if (destroyed) return;
     invalidateHitCaches();
     internalError.value = null;
     runDevValidation();
@@ -2860,6 +2899,7 @@ watch(
 watch(
   () => [props.width, props.height],
   () => {
+    if (destroyed) return;
     cachedPlotArea = null;
     nextTick(() => debouncedRender(false));
   }
@@ -2867,6 +2907,7 @@ watch(
 watch(
   () => props.options.loading,
   () => {
+    if (destroyed) return;
     internalError.value = null;
     if (!props.options.loading) {
       debouncedRender(false);
@@ -2874,6 +2915,7 @@ watch(
   }
 );
 function onWindowPointerUp(e) {
+  if (destroyed) return;
   if (dragMode !== "none" || touchPanning) handlePointerUp(e);
 }
 const connectorSelf = {
@@ -2893,6 +2935,7 @@ const connectorSelf = {
 };
 let unregisterConnector = null;
 onMounted(() => {
+  destroyed = false;
   // options.emphasis 挂载即生效（watch 非 immediate，首帧前手动对齐一次）
   focusSeries.value = emphasisSeriesName.value;
   snapFocusDim(emphasisSeriesName.value);
@@ -2909,6 +2952,7 @@ onMounted(() => {
   if (group) unregisterConnector = registerConnector(group, connectorSelf);
 });
 onUnmounted(() => {
+  destroyed = true;
   cleanupResizeObserver();
   cleanupDarkModeObserver();
   window.removeEventListener("pointerup", onWindowPointerUp);
@@ -3016,6 +3060,96 @@ function sankeyLayoutFor(plotArea, options, theme, hiddenSeries, isDark) {
   sankeyLayoutCache = { options, dark: isDark, hidden: hiddenSeries, px: plotArea.x, py: plotArea.y, pw: plotArea.width, ph: plotArea.height, layout };
   return layout;
 }
+// 其余重布局图型的命中几何缓存：日历 / 矩形树图 / 旭日 / 箱线 / 韦恩 / 弦 / 弧长。
+// 与甘特 / 桑基同一套键控口径（options 引用 + 明暗 + 隐藏集 + 绘图区），
+// 悬浮期间复用，不再每次 pointermove 重建整棵布局（日历 365+ 格、树图递归切分、旭日/关系环形几何）
+let calendarLayoutCache = null;
+function calendarLayoutFor(plotArea, options, theme, isDark) {
+  const c = calendarLayoutCache;
+  if (c && c.options === options && c.dark === isDark &&
+    c.px === plotArea.x && c.py === plotArea.y && c.pw === plotArea.width && c.ph === plotArea.height) {
+    return c.layout;
+  }
+  const layout = computeCalendarLayout(plotArea, options, theme);
+  calendarLayoutCache = { options, dark: isDark, px: plotArea.x, py: plotArea.y, pw: plotArea.width, ph: plotArea.height, layout };
+  return layout;
+}
+let treemapRectsCache = null;
+function treemapRectsFor(plotArea, options) {
+  const c = treemapRectsCache;
+  if (c && c.options === options &&
+    c.px === plotArea.x && c.py === plotArea.y && c.pw === plotArea.width && c.ph === plotArea.height) {
+    return c.rects;
+  }
+  const rects = squarifyTreemap(options.treemapData || [], plotArea.x, plotArea.y, plotArea.width, plotArea.height, 0, []);
+  treemapRectsCache = { options, px: plotArea.x, py: plotArea.y, pw: plotArea.width, ph: plotArea.height, rects };
+  return rects;
+}
+let sunburstGeoCache = null;
+function sunburstGeoFor(plotArea, options, theme, isDark) {
+  const c = sunburstGeoCache;
+  if (c && c.options === options && c.dark === isDark &&
+    c.px === plotArea.x && c.py === plotArea.y && c.pw === plotArea.width && c.ph === plotArea.height) {
+    return c.geo;
+  }
+  const geo = computeSunburstGeometry(plotArea, options, theme, formatTooltipValue);
+  sunburstGeoCache = { options, dark: isDark, px: plotArea.x, py: plotArea.y, pw: plotArea.width, ph: plotArea.height, geo };
+  return geo;
+}
+let boxplotGeoCache = null;
+function boxplotGeoFor(plotArea, options, theme, hiddenSeries, valueRange, isDark) {
+  const c = boxplotGeoCache;
+  if (c && c.options === options && c.dark === isDark && c.hidden === hiddenSeries &&
+    c.min === valueRange.min && c.max === valueRange.max &&
+    c.px === plotArea.x && c.py === plotArea.y && c.pw === plotArea.width && c.ph === plotArea.height) {
+    return c.geo;
+  }
+  const geo = computeBoxplotGeometry(plotArea, options, theme, hiddenSeries, valueRange);
+  boxplotGeoCache = { options, dark: isDark, hidden: hiddenSeries, min: valueRange.min, max: valueRange.max, px: plotArea.x, py: plotArea.y, pw: plotArea.width, ph: plotArea.height, geo };
+  return geo;
+}
+let vennLayoutCache = null;
+function vennLayoutFor(plotArea, options, theme, isDark) {
+  const c = vennLayoutCache;
+  if (c && c.options === options && c.dark === isDark &&
+    c.px === plotArea.x && c.py === plotArea.y && c.pw === plotArea.width && c.ph === plotArea.height) {
+    return c.layout;
+  }
+  const layout = computeVennLayout(plotArea, options, theme);
+  vennLayoutCache = { options, dark: isDark, px: plotArea.x, py: plotArea.y, pw: plotArea.width, ph: plotArea.height, layout };
+  return layout;
+}
+let chordLayoutCache = null;
+function chordLayoutFor(plotArea, options, theme, hiddenSeries, isDark) {
+  const c = chordLayoutCache;
+  if (c && c.options === options && c.dark === isDark && c.hidden === hiddenSeries &&
+    c.px === plotArea.x && c.py === plotArea.y && c.pw === plotArea.width && c.ph === plotArea.height) {
+    return c.layout;
+  }
+  const layout = computeChordLayout(plotArea, options, theme, hiddenSeries);
+  chordLayoutCache = { options, dark: isDark, hidden: hiddenSeries, px: plotArea.x, py: plotArea.y, pw: plotArea.width, ph: plotArea.height, layout };
+  return layout;
+}
+let arcLayoutCache = null;
+function arcLayoutFor(plotArea, options, theme, hiddenSeries, isDark) {
+  const c = arcLayoutCache;
+  if (c && c.options === options && c.dark === isDark && c.hidden === hiddenSeries &&
+    c.px === plotArea.x && c.py === plotArea.y && c.pw === plotArea.width && c.ph === plotArea.height) {
+    return c.layout;
+  }
+  const layout = computeArcLayout(plotArea, options, theme, hiddenSeries);
+  arcLayoutCache = { options, dark: isDark, hidden: hiddenSeries, px: plotArea.x, py: plotArea.y, pw: plotArea.width, ph: plotArea.height, layout };
+  return layout;
+}
+// 弧长图环形形态复用弦图布局：把 arcData 映射为 chordData 的临时 options 引用保持稳定，
+// 否则每次悬浮新建对象会让 chord 布局缓存的引用键永远失效
+let chordMappedCache = null;
+function chordMappedOptionsFor(options) {
+  if (chordMappedCache && chordMappedCache.source === options) return chordMappedCache.mapped;
+  const mapped = { ...options, chordData: options.arcData, chordMode: "curve" };
+  chordMappedCache = { source: options, mapped };
+  return mapped;
+}
 // 命中 / 布局缓存统一失效：update 就地合并、setSpec 整体替换都不换 options 引用，
 // 引用键缓存（padding / 图例命中区 / 甘特 / 桑基布局等）会继续服务旧数据，必须显式清空
 function invalidateHitCaches() {
@@ -3026,6 +3160,15 @@ function invalidateHitCaches() {
   legendBoundsCache = null;
   ganttLayoutCache = null;
   sankeyLayoutCache = null;
+  calendarLayoutCache = null;
+  treemapRectsCache = null;
+  sunburstGeoCache = null;
+  boxplotGeoCache = null;
+  vennLayoutCache = null;
+  chordLayoutCache = null;
+  arcLayoutCache = null;
+  chordMappedCache = null;
+  resetTimeAxisCache();
 }
 defineExpose({
   refresh: () => render(true),
@@ -3039,6 +3182,8 @@ defineExpose({
     return canvasRef.value?.toDataURL(type, quality) || "";
   },
   destroy() {
+    if (destroyed) return;
+    destroyed = true;
     // 清理面与 onUnmounted 保持一致：window 监听、连接组、全部 rAF/timer
     cleanupResizeObserver();
     cleanupDarkModeObserver();
@@ -3063,7 +3208,19 @@ defineExpose({
       cancelAnimationFrame(tooltipRafId);
       tooltipRafId = null;
     }
-    if (renderTimer) clearTimeout(renderTimer);
+    if (renderTimer) {
+      clearTimeout(renderTimer);
+      renderTimer = null;
+    }
+    tooltipVisible.value = false;
+    tooltipContent.value = "";
+    hoveredToolbox.value = null;
+    ariaLiveText.value = "";
+    const canvas = canvasRef.value;
+    if (canvas) {
+      canvas.width = 0;
+      canvas.height = 0;
+    }
   },
   getCanvas() {
     return canvasRef.value;
@@ -3089,13 +3246,15 @@ defineExpose({
   // @since v0.1 — 高亮某个系列（通过给该系列添加特殊样式）
   highlightSeries(name) {
     const opt = props.options;
-    if (opt.series.length > 0) {
-      const newSet = /* @__PURE__ */ new Set();
-      opt.series.forEach((s) => {
-        if (s.name !== name) newSet.add(s.name);
-      });
-      applyHiddenToggle(newSet);
-    }
+    const series = opt.series;
+    // 仅系列驱动图型支持：无 series 的图型（饼族/漏斗等）安全返回；空名/未命中不隐藏任何系列
+    if (!Array.isArray(series) || series.length === 0) return;
+    if (!name || !series.some((s) => s.name === name)) return;
+    const newSet = /* @__PURE__ */ new Set();
+    series.forEach((s) => {
+      if (s.name !== name) newSet.add(s.name);
+    });
+    applyHiddenToggle(newSet);
   },
   // @since v0.1 — 清除系列高亮
   clearHighlight() {

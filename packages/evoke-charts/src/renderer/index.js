@@ -75,7 +75,7 @@ import {
   layoutLabelsAvoidOverlap
 } from "./core";
 import { collectLegendItems, getLegendBounds, computeLegendLayout, getToolboxBounds } from "./legend";
-import { xToCategoryIndex, categoryToX, isCategoryCentered, timeToX, xToTimeIndex } from "./axes";
+import { xToCategoryIndex, categoryToX, isCategoryCentered, timeToX, xToTimeIndex, resetTimeAxisCache } from "./axes";
 import { buildPieSlices, renderScatterTrendline as renderScatterTrendline2, computePieMaxRadius, pieHitTest, pieGeometry, pieSliceColor } from "./charts-basic";
 import { getHeatmapCategories } from "./charts-advanced";
 import { computeBins, squarifyTreemap } from "./charts-special";
@@ -508,6 +508,7 @@ export {
   resolveLineDash,
   resolveStackGroups,
   resolveTickExtendedRange,
+  resetTimeAxisCache,
   sankeyHitTest,
   scatterGroupColors,
   scatterPointPositions,

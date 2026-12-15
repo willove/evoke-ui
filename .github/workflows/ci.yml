@@ -46,6 +46,10 @@ jobs:
       - name: Unit tests (coverage)
         run: pnpm test:coverage
 
+      # 时区回归：日期解析 / 日历热力 / 甘特 / 时间轴在 UTC 负偏移时区不偏一天
+      - name: Timezone regression (America/New_York)
+        run: TZ=America/New_York npx vitest run packages/evoke-charts/test/calendar.test.js packages/evoke-charts/test/dates-time.test.js packages/evoke-charts/test/gantt.test.js
+
       # 文档站从本地脚本部署上线（scripts/deploy-docs.sh），部署前先在 CI 验证三站构建（含 SSR）可通过
       - name: Build docs (business)
         run: pnpm docs:build

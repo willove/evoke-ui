@@ -303,8 +303,8 @@ function renderBoxplotChart(ctx, yRange) {
   }
 }
 
-function boxplotHitTest(canvasX, canvasY, plotArea, options, theme, hiddenSeries, valueRange) {
-  const geo = computeBoxplotGeometry(plotArea, options, theme, hiddenSeries, valueRange);
+function boxplotHitTest(canvasX, canvasY, plotArea, options, theme, hiddenSeries, valueRange, geoOverride = null) {
+  const geo = geoOverride || computeBoxplotGeometry(plotArea, options, theme, hiddenSeries, valueRange);
   if (!geo) return null;
   const { boxes, horizontal } = geo;
   // 分组箱体并排时顺序扫描会让先声明的箱吃掉邻箱的命中带——按类目轴取最近箱

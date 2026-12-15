@@ -107,7 +107,7 @@ const options = {
 
 ### 实例方法（ref）
 
-`refresh` / `update` / `resize` / `toDataURL` / `exportSVG` / `toggleSeries` / `highlightSeries` / `clearHighlight` / `getDataExtent` / `getPlotArea` / `setTheme` / `getOption` / `setDataZoomRange` / `getDataZoomRange` / `getCanvas` / `destroy`
+`refresh` / `update` / `resize` / `toDataURL` / `exportSVG` / `toggleSeries` / `getHiddenSeries` / `highlightSeries` / `clearHighlight` / `getDataExtent` / `getPlotArea` / `setTheme` / `getOption` / `getSpec` / `setSpec` / `nextScene` / `prevScene` / `gotoScene` / `getSceneIndex` / `getEffectiveSpec` / `setDataZoomRange` / `getDataZoomRange` / `getCanvas` / `destroy`
 
 ### Composable
 

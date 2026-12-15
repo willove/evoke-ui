@@ -1,6 +1,7 @@
 import { roundRect, estimateTextWidth, mixColor } from "./core";
 import { VOLUME_SERIES_NAME } from "../types";
 import { funnelStepColor } from "./charts-advanced";
+import { buildPieSlices, pieSliceColor } from "./charts-basic";
 import { INTERACTION } from "../interactions";
 const LEGEND_ROW_HEIGHT = 20;
 const LEGEND_GAP = 12;
@@ -24,11 +25,13 @@ function collectLegendItems(options, theme, hiddenSeries) {
   const formatter = options.legend?.formatter;
   const fmt = (name) => formatter ? formatter(name) : name;
   if (options.type === "pie" || options.type === "doughnut" || options.type === "rose") {
-    return (options.pieData || []).map((d, i) => ({
-      name: d.name || d.label || "",
-      label: fmt(d.name || d.label || ""),
-      color: d.color || theme.colors[i % theme.colors.length],
-      hidden: hiddenSeries.has(d.name || d.label || "")
+    // 与渲染同源：长尾归并（pieHideThreshold）后图例只列真实扇区（含「其他」），
+    // 颜色走 pieSliceColor 同一口径；includeHidden 保留被隐藏项供再次点选
+    return buildPieSlices(options, hiddenSeries || new Set(), true, theme).map((s, i) => ({
+      name: s.label || "",
+      label: fmt(s.label || ""),
+      color: pieSliceColor(s, i, theme),
+      hidden: s.hidden === true,
     }));
   }
   if (options.type === "radar") {

@@ -2,6 +2,7 @@ import { CHART_COLORS, formatValue, getSeriesColors, readChartToken } from "../t
 import { resolveChartPalette } from "../palettes";
 import { INTERACTION } from "../interactions";
 import { maxOf } from "../extent";
+import { parseDateLike } from "../dates";
 function estimateTextWidth(text, fontSize = 12) {
   let width = 0;
   for (const ch of text) {
@@ -230,8 +231,8 @@ const TIME_UNITS = [
 ];
 function parseTimeLabels(labels) {
   return labels.map((l) => {
-    const t = Date.parse(l);
-    return Number.isNaN(t) ? NaN : t;
+    const t = parseDateLike(l);
+    return t === null ? NaN : t;
   });
 }
 function calculateTimeTicks(min, max, targetCount = 6) {

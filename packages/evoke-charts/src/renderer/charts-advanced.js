@@ -1,6 +1,7 @@
 import { CHART_COLORS, UP_COLOR, DOWN_COLOR, VOLUME_SERIES_NAME } from "../types";
 import { roundRect, getContrastText, isLightColor, mixColor, hoverAmountAt } from "./core";
 import { maxOf, minOf } from "../extent";
+import { parseDateLike } from "../dates";
 
 // 漏斗是同一个流程的逐层收窄（不是并列类目）：段色按层序向背景方向混合，
 // 与旭日图「分支同色系」同一机制（旭日按深度、漏斗按层序）
@@ -361,9 +362,8 @@ function computeCalendarLayout(plotArea, options, theme) {
   if (data.length === 0) return null;
   const cal = options.calendar || {};
   const toTs = (v) => {
-    if (v instanceof Date) return calendarNoon(v.getTime());
-    const t = Date.parse(v);
-    return Number.isNaN(t) ? null : calendarNoon(t);
+    const t = parseDateLike(v);
+    return t === null ? null : calendarNoon(t);
   };
   const gran = cal.granularity === "week" || cal.granularity === "month" ? cal.granularity : "day";
   const weekStart = cal.weekStart ?? 1;
@@ -654,8 +654,8 @@ function renderCalendarHeatmapChart(ctx) {
   }
 }
 
-function calendarHitTest(canvasX, canvasY, plotArea, options, theme) {
-  const layout = computeCalendarLayout(plotArea, options, theme);
+function calendarHitTest(canvasX, canvasY, plotArea, options, theme, layoutOverride = null) {
+  const layout = layoutOverride || computeCalendarLayout(plotArea, options, theme);
   if (!layout) return null;
   for (const c of layout.cells) {
     if (c.placeholder) continue;

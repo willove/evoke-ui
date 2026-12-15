@@ -10,7 +10,7 @@
 
 ## 示例
 
-专属数据字段 `ganttData`（`{ name, start, end, progress?, milestone?, dependsOn?, color? }`）。日期接受 `YYYY-MM-DD` 等可解析格式；`ganttToday` 画今日线（不传不画）。
+专属数据字段 `ganttData`（`{ name, start, end, progress?, milestone?, dependsOn?, color? }`）。日期接受 `YYYY-MM-DD` 等可解析格式、毫秒时间戳或 `Date`（纯日期字符串按本地日历日解析，跨时区不偏日）；`ganttToday` 画今日线（不传不画），同样接受日期字符串 / 时间戳 / `Date`。
 
 ### 产品发布排期
 

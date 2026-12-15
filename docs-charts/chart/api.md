@@ -67,7 +67,7 @@ EvChart 全部能力的字段与方法速查。示例与场景见左侧其余章
   { name: 'sankeyData', desc: 'sankey 桑基：nodes 与 links（source / target / value）；节点 value 缺省按链接自动汇总，流带颜色继承源节点色；图例点选节点隐去相连流带；sankey: { nodeAlign }（justify 末端节点贴右缘，默认 / left 按拓扑深度）', type: '{ nodes, links }', default: '—' },
   { name: 'vennData', desc: 'venn 韦恩：单集合 { name, value } + 交集 { sets: [A, B], value }；半径等面积映射、圆距按交集反解；vennHollow: true 切空心形态', type: 'array', default: '—' },
   { name: 'chordData / arcData', desc: 'chord 弦图（环形）/ arc 弧长连接图（线性）：{ nodes, links } 与桑基同构；连接带宽度即关系值，颜色继承源节点色；chordByValue: true 时弦图节点弧长按值占比', type: '{ nodes, links }', default: '—' },
-  { name: 'ganttData / ganttToday', desc: 'gantt 甘特：{ name, start, end, progress?, milestone?, dependsOn?, color? }；ganttToday（日期）画今日线；悬浮行高亮并在 tooltip 给出起止与进度', type: 'array / string', default: '—' },
+  { name: 'ganttData / ganttToday', desc: 'gantt 甘特：{ name, start, end, progress?, milestone?, dependsOn?, color? }；ganttToday（日期字符串 / 毫秒时间戳 / Date）画今日线；纯日期字符串按本地日历日解析；悬浮行高亮并在 tooltip 给出起止与进度', type: 'array / string | number | Date', default: '—' },
 ]" />
 
 ## Chart Slots

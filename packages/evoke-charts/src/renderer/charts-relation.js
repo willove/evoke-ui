@@ -454,8 +454,8 @@ function renderVennChart(ctx) {
   });
 }
 
-function vennHitTest(canvasX, canvasY, plotArea, options, theme, hiddenSeries) {
-  const layout = computeVennLayout(plotArea, options, theme);
+function vennHitTest(canvasX, canvasY, plotArea, options, theme, hiddenSeries, layoutOverride = null) {
+  const layout = layoutOverride || computeVennLayout(plotArea, options, theme);
   if (!layout) return null;
   const visible = layout.circles.filter((c) => !isHidden(hiddenSeries, c.name));
   // 命中交集：两圆都含该点的最小圆对
@@ -716,8 +716,8 @@ function renderChordChart(ctx) {
   });
 }
 
-function chordHitTest(canvasX, canvasY, plotArea, options, theme, hiddenSeries) {
-  const layout = computeChordLayout(plotArea, options, theme, hiddenSeries);
+function chordHitTest(canvasX, canvasY, plotArea, options, theme, hiddenSeries, layoutOverride = null) {
+  const layout = layoutOverride || computeChordLayout(plotArea, options, theme, hiddenSeries);
   if (!layout) return null;
   const { cx, cy, R, nodeArcs, ribbons } = layout;
   for (let i = 0; i < nodeArcs.length; i++) {
@@ -909,8 +909,8 @@ function renderArcChart(ctx) {
   });
 }
 
-function arcHitTest(canvasX, canvasY, plotArea, options, theme, hiddenSeries) {
-  const layout = computeArcLayout(plotArea, options, theme, hiddenSeries);
+function arcHitTest(canvasX, canvasY, plotArea, options, theme, hiddenSeries, layoutOverride = null) {
+  const layout = layoutOverride || computeArcLayout(plotArea, options, theme, hiddenSeries);
   if (!layout) return null;
   const { nodes, arcs } = layout;
   for (let i = 0; i < nodes.length; i++) {

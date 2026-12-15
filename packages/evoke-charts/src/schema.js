@@ -292,10 +292,10 @@ export const chartOptionsSchema = {
     calendar: {
       type: "object",
       properties: {
-        start: { type: "string" },
-        end: { type: "string" },
+        start: { type: ["string", "number"] },
+        end: { type: ["string", "number"] },
         weekStart: { type: "integer" },
-        today: { type: "string" },
+        today: { type: ["string", "number"] },
         granularity: { type: "string", enum: ["day", "week", "month"] },
         colors: { type: "array" },
         cellGap: { type: "number" },
@@ -383,8 +383,8 @@ export const chartOptionsSchema = {
     // 韦恩：空心圆形态（只描边不填充）
     vennHollow: { type: "boolean" },
     ganttData: { type: "array" },
-    // 甘特今日线（日期字符串或时间戳）
-    ganttToday: { type: "string" },
+    // 甘特今日线（日期字符串 / 毫秒时间戳 / Date）
+    ganttToday: { type: ["string", "number"] },
     // arc 环形弧长形态：复用弦图弧形环状渲染（节点圆点 + 过圆心弧线），数据仍走 arcData
     arcCircular: { type: "boolean" },
     matrixFields: { type: "array" },

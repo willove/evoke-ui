@@ -48,6 +48,35 @@ describe('a11y 收尾', () => {
     w2.unmount()
   })
 
+  it('关系图节点名进入 aria-label（桑基 / 弦 / 弧长的 nodes 对象不再漏读）', async () => {
+    const cases = [
+      {
+        type: 'sankey',
+        title: '流量转化',
+        sankeyData: { nodes: [{ name: '搜索' }, { name: '直访' }, { name: '成交' }], links: [{ source: '搜索', target: '成交', value: 3 }, { source: '直访', target: '成交', value: 2 }] },
+        expect: ['搜索', '直访', '成交'],
+      },
+      {
+        type: 'chord',
+        chordData: { nodes: [{ name: '华东' }, { name: '华南' }], links: [{ source: '华东', target: '华南', value: 4 }] },
+        expect: ['华东', '华南'],
+      },
+      {
+        type: 'arc',
+        arcData: { nodes: [{ name: '入口' }, { name: '注册' }, { name: '下单' }], links: [{ source: '入口', target: '注册', value: 5 }, { source: '注册', target: '下单', value: 3 }] },
+        expect: ['入口', '注册', '下单'],
+      },
+    ]
+    for (const c of cases) {
+      const { expect: expected, ...options } = c
+      const wrapper = mount(EvChart, { props: { options }, attachTo: document.body })
+      await flush()
+      const label = wrapper.find('canvas').attributes('aria-label')
+      expected.forEach((name) => expect(label).toContain(name))
+      wrapper.unmount()
+    }
+  })
+
   it('空态/错误态画布不可聚焦', async () => {
     const wrapper = mount(EvChart, { props: { options: { labels: [], series: [] } }, attachTo: document.body })
     await flush()
