@@ -1,6 +1,7 @@
 import { existsSync, readdirSync, readFileSync, statSync, mkdirSync, writeFileSync } from 'node:fs'
 import { dirname, extname, join, relative, resolve } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
+import { createRequire } from 'node:module'
 
 const HERE = dirname(fileURLToPath(import.meta.url))
 export const REPO_ROOT = resolve(HERE, '../../..')
@@ -24,6 +25,79 @@ const RECIPE_REQUIRED_FIELDS = [
   'acceptance',
   'verification',
 ]
+
+let vueCompilerCache
+function loadVueCompiler() {
+  if (vueCompilerCache !== undefined) return vueCompilerCache
+  try {
+    const requireFromCharts = createRequire(resolve(REPO_ROOT, 'packages/evoke-charts/package.json'))
+    vueCompilerCache = requireFromCharts('@vue/compiler-sfc')
+  } catch {
+    vueCompilerCache = null
+  }
+  return vueCompilerCache
+}
+
+export function checkVueCompile(source, { file = '', displayFile = file } = {}) {
+  const compiler = loadVueCompiler()
+  if (!compiler) return []
+  const diagnostics = []
+  const { parse, compileScript, compileTemplate } = compiler
+  let descriptor
+  try {
+    const parsed = parse(source, { filename: file || 'component.vue' })
+    descriptor = parsed.descriptor
+    for (const error of parsed.errors || []) {
+      diagnostics.push(makeDiagnostic({
+        rule: 'sfc-compile',
+        file: displayFile,
+        line: error.loc?.start?.line || 1,
+        message: `Vue SFC 解析失败：${error.message || error}`,
+        fix: '修复模板标签闭合或结构后重试；页面必须能通过 Vue SFC 编译',
+      }))
+    }
+  } catch (error) {
+    diagnostics.push(makeDiagnostic({
+      rule: 'sfc-compile',
+      file: displayFile,
+      line: error.loc?.start?.line || 1,
+      message: `Vue SFC 解析异常：${error.message}`,
+      fix: '按骨架结构恢复模板与脚本，不要留下半截标签',
+    }))
+    return diagnostics
+  }
+  if (diagnostics.length) return diagnostics
+  try {
+    const hasScript = descriptor.script || descriptor.scriptSetup
+    const script = hasScript ? compileScript(descriptor, { id: displayFile || 'component' }) : null
+    if (descriptor.template) {
+      const compiled = compileTemplate({
+        source: descriptor.template.content,
+        filename: file || 'component.vue',
+        id: displayFile || 'component',
+        compilerOptions: { bindingMetadata: script?.bindings },
+      })
+      for (const error of compiled.errors || []) {
+        diagnostics.push(makeDiagnostic({
+          rule: 'sfc-compile',
+          file: displayFile,
+          line: error.loc?.start?.line || 1,
+          message: `模板编译失败：${error.message || error}`,
+          fix: '按 Vue 模板语法修正表达式或指令，再运行 verify',
+        }))
+      }
+    }
+  } catch (error) {
+    diagnostics.push(makeDiagnostic({
+      rule: 'sfc-compile',
+      file: displayFile,
+      line: error.loc?.start?.line || 1,
+      message: `Vue 脚本无法编译：${error.message}`,
+      fix: '检查 <script setup> 的语法与绑定；骨架必须可编译通过',
+    }))
+  }
+  return diagnostics
+}
 
 export function readJson(file) {
   return JSON.parse(readFileSync(file, 'utf8'))
@@ -213,6 +287,7 @@ export function validateRecipeContract(entry, root = REPO_ROOT, catalog = null) 
       }))
     } else {
       const skeletonSource = readFileSync(skeletonFile, 'utf8')
+      diagnostics.push(...checkVueCompile(skeletonSource, { file: skeletonFile, displayFile: recipe.skeleton }))
       const declaredMarker = /<!--\s*recipe:\s*([a-z0-9-]+)\s*-->/.exec(skeletonSource)
       if (!declaredMarker) {
         diagnostics.push(makeDiagnostic({
@@ -644,6 +719,7 @@ export async function verifyRecipeFiles(catalog, paths, { plan = null } = {}) {
   for (const absFile of files) {
     const display = relative(root, absFile)
     const source = readFileSync(absFile, 'utf8')
+    diagnostics.push(...checkVueCompile(source, { file: absFile, displayFile: display }))
     const declared = /<!--\s*recipe:\s*([a-z0-9-]+)\s*-->/.exec(source)
     if (!declared) {
       diagnostics.push(makeDiagnostic({

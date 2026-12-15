@@ -1,0 +1,95 @@
+{
+  "schemaVersion": 1,
+  "id": "histogram-panel",
+  "version": "1.0.0",
+  "title": "直方分布图卡",
+  "status": "reference",
+  "intent": "看连续数值样本的分布形态、集中区间与偏态。",
+  "primaryTask": "看分布形状 → 找集中区间/长尾 → 悬停读分箱频数",
+  "reference": "docs-charts/chart/bin.md",
+  "skeleton": "packages/evoke-charts/contracts/skeletons/histogram-panel.vue",
+  "components": [
+    {
+      "id": "chart",
+      "role": "直方分布图卡主图"
+    }
+  ],
+  "structure": [
+    {
+      "order": 1,
+      "slot": "default",
+      "component": "chart",
+      "required": true,
+      "rule": "主图只放一个匹配图型的图表，数据字段与配方 dataShape 对齐"
+    }
+  ],
+  "dataShape": {
+    "samples": "Array<number>（原始连续数值样本）"
+  },
+  "chartSelection": {
+    "dataShape": "single-distribution",
+    "defaultType": "bin",
+    "allowedTypes": [
+      "bin"
+    ]
+  },
+  "stateMatrix": [
+    {
+      "state": "default",
+      "behavior": "渲染主图，支持悬浮与键盘查看"
+    },
+    {
+      "state": "loading",
+      "behavior": "标题保留，图表区域替换为加载提示并标记 aria-busy"
+    },
+    {
+      "state": "empty",
+      "behavior": "无数据时显示空态文案与操作槽位，不画空坐标轴"
+    },
+    {
+      "state": "error",
+      "behavior": "显示失败说明与重新加载按钮，触发 retry 事件"
+    }
+  ],
+  "keyboard": [
+    {
+      "keys": "Tab",
+      "behavior": "聚焦图表画布"
+    },
+    {
+      "keys": "← / →",
+      "behavior": "逐项巡历数据项并播报名称与数值"
+    },
+    {
+      "keys": "Esc",
+      "behavior": "清除当前巡历焦点"
+    }
+  ],
+  "tokens": [
+    "--ev-bg-color",
+    "--ev-text-color-primary",
+    "--ev-text-color-secondary",
+    "--ev-border-color",
+    "--ev-fill-color-light",
+    "--ev-color-series-1"
+  ],
+  "forbidden": [
+    "把离散类目或分类汇总值传入直方图",
+    "样本量过少仍画分布（少于 10 个需说明）",
+    "缺失值当 0 参与分箱制造假峰值",
+    "在页面里写死颜色值或绕过 EvChart 手绘 Canvas"
+  ],
+  "acceptance": [
+    "samples 为原始连续数值，measureLabel 写清指标与单位",
+    "分箱数量与样本量匹配（可用 binConfig 覆盖），不制造空柱假象",
+    "悬浮可读区间与频数/密度",
+    "空态与错误态不绘制空坐标轴",
+    "颜色只走 --ev-* 令牌或 EvChart 内置主题"
+  ],
+  "verification": {
+    "contract": "node tools/agent/cli.mjs recipes verify",
+    "plan": "node tools/agent/cli.mjs verify --plan plan.json",
+    "page": "node tools/agent/cli.mjs verify <页面.vue> --json",
+    "tests": "pnpm test"
+  }
+}

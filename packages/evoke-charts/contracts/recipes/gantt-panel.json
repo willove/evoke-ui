@@ -1,0 +1,95 @@
+{
+  "schemaVersion": 1,
+  "id": "gantt-panel",
+  "version": "1.0.0",
+  "title": "任务排期甘特图卡",
+  "status": "reference",
+  "intent": "看任务起止排期、进度与依赖，快速发现排期冲突。",
+  "primaryTask": "看时间轴 → 找延期/关键任务 → 悬停读起止与进度",
+  "reference": "docs-charts/chart/gantt.md",
+  "skeleton": "packages/evoke-charts/contracts/skeletons/gantt-panel.vue",
+  "components": [
+    {
+      "id": "chart",
+      "role": "任务排期甘特图卡主图"
+    }
+  ],
+  "structure": [
+    {
+      "order": 1,
+      "slot": "default",
+      "component": "chart",
+      "required": true,
+      "rule": "主图只放一个匹配图型的图表，数据字段与配方 dataShape 对齐"
+    }
+  ],
+  "dataShape": {
+    "tasks": "Array<{ name: string, start: string | number | Date, end: string | number | Date, progress?: number, milestone?: boolean, dependsOn?: string }>"
+  },
+  "chartSelection": {
+    "dataShape": "schedule",
+    "defaultType": "gantt",
+    "allowedTypes": [
+      "gantt"
+    ]
+  },
+  "stateMatrix": [
+    {
+      "state": "default",
+      "behavior": "渲染主图，支持悬浮与键盘查看"
+    },
+    {
+      "state": "loading",
+      "behavior": "标题保留，图表区域替换为加载提示并标记 aria-busy"
+    },
+    {
+      "state": "empty",
+      "behavior": "无数据时显示空态文案与操作槽位，不画空坐标轴"
+    },
+    {
+      "state": "error",
+      "behavior": "显示失败说明与重新加载按钮，触发 retry 事件"
+    }
+  ],
+  "keyboard": [
+    {
+      "keys": "Tab",
+      "behavior": "聚焦图表画布"
+    },
+    {
+      "keys": "← / →",
+      "behavior": "逐项巡历数据项并播报名称与数值"
+    },
+    {
+      "keys": "Esc",
+      "behavior": "清除当前巡历焦点"
+    }
+  ],
+  "tokens": [
+    "--ev-bg-color",
+    "--ev-text-color-primary",
+    "--ev-text-color-secondary",
+    "--ev-border-color",
+    "--ev-fill-color-light",
+    "--ev-color-series-1"
+  ],
+  "forbidden": [
+    "任务没有起止日期仍画甘特图",
+    "日期字符串格式不可解析或跨时区偏日",
+    "用甘特图展示没有时间维度的分类占比",
+    "在页面里写死颜色值或绕过 EvChart 手绘 Canvas"
+  ],
+  "acceptance": [
+    "每个任务 start ≤ end，日期可解析并按本地日历日对齐",
+    "progress 归一化在 0–100 或 0–1，口径写清",
+    "今日线可选且只在有业务意义时传入",
+    "空态与错误态不绘制空时间轴",
+    "颜色只走 --ev-* 令牌或 EvChart 内置主题"
+  ],
+  "verification": {
+    "contract": "node tools/agent/cli.mjs recipes verify",
+    "plan": "node tools/agent/cli.mjs verify --plan plan.json",
+    "page": "node tools/agent/cli.mjs verify <页面.vue> --json",
+    "tests": "pnpm test"
+  }
+}

@@ -291,10 +291,53 @@
       "selection": "selection.json",
       "counts": {
         "registryItems": 32,
-        "recipes": 6,
+        "recipes": 18,
         "selectionGroups": 10
       },
       "recipes": [
+        {
+          "id": "bump-panel",
+          "version": "1.0.0",
+          "title": "排名变化图卡",
+          "status": "reference",
+          "intent": "看多个对象在不同时期的排名升降与交叉变化。",
+          "primaryTask": "看期初排名 → 追名次起落 → 找逆袭/下滑对象",
+          "components": [
+            "chart"
+          ],
+          "states": [
+            "default",
+            "loading",
+            "empty",
+            "error"
+          ],
+          "dataShape": [
+            "labels",
+            "series"
+          ],
+          "skeleton": "packages/evoke-charts/contracts/skeletons/bump-panel.vue"
+        },
+        {
+          "id": "calendar-heatmap-panel",
+          "version": "1.0.0",
+          "title": "日历热力图卡",
+          "status": "reference",
+          "intent": "看一年内按日指标的活动节律、连续空档与周期性。",
+          "primaryTask": "看全年密度 → 找连续空档/高峰 → 悬停读日期与数值",
+          "components": [
+            "chart"
+          ],
+          "states": [
+            "default",
+            "loading",
+            "empty",
+            "error"
+          ],
+          "dataShape": [
+            "days"
+          ],
+          "skeleton": "packages/evoke-charts/contracts/skeletons/calendar-heatmap-panel.vue"
+        },
         {
           "id": "comparison-panel",
           "version": "1.0.0",
@@ -340,6 +383,27 @@
           "skeleton": "packages/evoke-charts/contracts/skeletons/composition-panel.vue"
         },
         {
+          "id": "distribution-panel",
+          "version": "1.0.0",
+          "title": "分组分布图卡",
+          "status": "reference",
+          "intent": "比较多个类目的分布形状、中位数、四分位距与离群点。",
+          "primaryTask": "看类目分布 → 比较中位数/离散度 → 找离群 → 悬停读统计值",
+          "components": [
+            "chart"
+          ],
+          "states": [
+            "default",
+            "loading",
+            "empty",
+            "error"
+          ],
+          "dataShape": [
+            "groups"
+          ],
+          "skeleton": "packages/evoke-charts/contracts/skeletons/distribution-panel.vue"
+        },
+        {
           "id": "funnel-panel",
           "version": "1.0.0",
           "title": "转化漏斗图卡",
@@ -359,6 +423,48 @@
             "stages"
           ],
           "skeleton": "packages/evoke-charts/contracts/skeletons/funnel-panel.vue"
+        },
+        {
+          "id": "gantt-panel",
+          "version": "1.0.0",
+          "title": "任务排期甘特图卡",
+          "status": "reference",
+          "intent": "看任务起止排期、进度与依赖，快速发现排期冲突。",
+          "primaryTask": "看时间轴 → 找延期/关键任务 → 悬停读起止与进度",
+          "components": [
+            "chart"
+          ],
+          "states": [
+            "default",
+            "loading",
+            "empty",
+            "error"
+          ],
+          "dataShape": [
+            "tasks"
+          ],
+          "skeleton": "packages/evoke-charts/contracts/skeletons/gantt-panel.vue"
+        },
+        {
+          "id": "heatmap-panel",
+          "version": "1.0.0",
+          "title": "矩阵热力图卡",
+          "status": "reference",
+          "intent": "看行 × 列交叉的数值强度、时段分布与热区模式。",
+          "primaryTask": "看热区 → 横向/纵向比较 → 悬停读格子值",
+          "components": [
+            "chart"
+          ],
+          "states": [
+            "default",
+            "loading",
+            "empty",
+            "error"
+          ],
+          "dataShape": [
+            "points"
+          ],
+          "skeleton": "packages/evoke-charts/contracts/skeletons/heatmap-panel.vue"
         },
         {
           "id": "hierarchy-panel",
@@ -382,6 +488,27 @@
           "skeleton": "packages/evoke-charts/contracts/skeletons/hierarchy-panel.vue"
         },
         {
+          "id": "histogram-panel",
+          "version": "1.0.0",
+          "title": "直方分布图卡",
+          "status": "reference",
+          "intent": "看连续数值样本的分布形态、集中区间与偏态。",
+          "primaryTask": "看分布形状 → 找集中区间/长尾 → 悬停读分箱频数",
+          "components": [
+            "chart"
+          ],
+          "states": [
+            "default",
+            "loading",
+            "empty",
+            "error"
+          ],
+          "dataShape": [
+            "samples"
+          ],
+          "skeleton": "packages/evoke-charts/contracts/skeletons/histogram-panel.vue"
+        },
+        {
           "id": "kpi-status-panel",
           "version": "1.0.0",
           "title": "KPI 达成状态图卡",
@@ -401,6 +528,93 @@
             "metrics"
           ],
           "skeleton": "packages/evoke-charts/contracts/skeletons/kpi-status-panel.vue"
+        },
+        {
+          "id": "mixed-panel",
+          "version": "1.0.0",
+          "title": "双轴混合图卡",
+          "status": "reference",
+          "intent": "看同一时间轴上数量规模与比率等不同量纲指标的走势关系。",
+          "primaryTask": "看柱形规模 → 看折线比率 → 悬浮读双轴值",
+          "components": [
+            "chart"
+          ],
+          "states": [
+            "default",
+            "loading",
+            "empty",
+            "error"
+          ],
+          "dataShape": [
+            "labels",
+            "series"
+          ],
+          "skeleton": "packages/evoke-charts/contracts/skeletons/mixed-panel.vue"
+        },
+        {
+          "id": "relation-panel",
+          "version": "1.0.0",
+          "title": "流向与关系图卡",
+          "status": "reference",
+          "intent": "看多节点流向/连接结构与权重，识别主要来源去向或关联。",
+          "primaryTask": "看结构 → 找主要流向/关联 → 悬停读权重",
+          "components": [
+            "chart"
+          ],
+          "states": [
+            "default",
+            "loading",
+            "empty",
+            "error"
+          ],
+          "dataShape": [
+            "nodes",
+            "links"
+          ],
+          "skeleton": "packages/evoke-charts/contracts/skeletons/relation-panel.vue"
+        },
+        {
+          "id": "scatter-matrix-panel",
+          "version": "1.0.0",
+          "title": "散点矩阵图卡",
+          "status": "reference",
+          "intent": "一次查看多个连续数值维度之间的两两关系与离群样本。",
+          "primaryTask": "看两两相关带 → 找离群样本 → 悬停读字段与样本",
+          "components": [
+            "chart"
+          ],
+          "states": [
+            "default",
+            "loading",
+            "empty",
+            "error"
+          ],
+          "dataShape": [
+            "fields",
+            "rows"
+          ],
+          "skeleton": "packages/evoke-charts/contracts/skeletons/scatter-matrix-panel.vue"
+        },
+        {
+          "id": "scatter-panel",
+          "version": "1.0.0",
+          "title": "散点相关图卡",
+          "status": "reference",
+          "intent": "看两个连续数值变量的相关性、聚类与离群点。",
+          "primaryTask": "看分布 → 找相关趋势/离群点 → 悬停读坐标 → 按组筛选",
+          "components": [
+            "chart"
+          ],
+          "states": [
+            "default",
+            "loading",
+            "empty",
+            "error"
+          ],
+          "dataShape": [
+            "points"
+          ],
+          "skeleton": "packages/evoke-charts/contracts/skeletons/scatter-panel.vue"
         },
         {
           "id": "trend-panel",
@@ -423,6 +637,49 @@
             "series"
           ],
           "skeleton": "packages/evoke-charts/contracts/skeletons/trend-panel.vue"
+        },
+        {
+          "id": "venn-panel",
+          "version": "1.0.0",
+          "title": "集合重叠图卡",
+          "status": "reference",
+          "intent": "看 2–3 个集合的独有与交集规模，识别重叠关系。",
+          "primaryTask": "看集合大小 → 看交集重叠 → 悬停读交集值",
+          "components": [
+            "chart"
+          ],
+          "states": [
+            "default",
+            "loading",
+            "empty",
+            "error"
+          ],
+          "dataShape": [
+            "items"
+          ],
+          "skeleton": "packages/evoke-charts/contracts/skeletons/venn-panel.vue"
+        },
+        {
+          "id": "waterfall-panel",
+          "version": "1.0.0",
+          "title": "增减拆解瀑布图卡",
+          "status": "reference",
+          "intent": "解释从期初到期末的增减构成，定位主要贡献项。",
+          "primaryTask": "看期初 → 逐项变化 → 看期末结果 → 悬停读增减值",
+          "components": [
+            "chart"
+          ],
+          "states": [
+            "default",
+            "loading",
+            "empty",
+            "error"
+          ],
+          "dataShape": [
+            "labels",
+            "series"
+          ],
+          "skeleton": "packages/evoke-charts/contracts/skeletons/waterfall-panel.vue"
         }
       ]
     }

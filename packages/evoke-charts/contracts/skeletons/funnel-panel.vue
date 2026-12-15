@@ -71,8 +71,10 @@ const options = computed(() => ({
 }))
 
 
-const ariaLabel = computed(() =>   const names = props.stages.map((item) => item.label).filter(Boolean).join(' → ')
-  return `${props.title}，${props.stages.length} 个阶段${names ? `：${names}` : ''}`)
+const ariaLabel = computed(() => {
+  const names = props.stages.map((item) => item.label).filter(Boolean).join(' → ')
+  return `${props.title}，${props.stages.length} 个阶段${names ? `：${names}` : ''}`
+})
 </script>
 
 <style scoped>

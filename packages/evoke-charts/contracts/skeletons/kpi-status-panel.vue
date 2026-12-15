@@ -90,8 +90,10 @@ const options = computed(() => {
 })
 
 
-const ariaLabel = computed(() =>   const names = props.metrics.map((item) => item.name).filter(Boolean).join('、')
-  return `${props.title}，${props.metrics.length} 个指标${names ? `：${names}` : ''}`)
+const ariaLabel = computed(() => {
+  const names = props.metrics.map((item) => item.name).filter(Boolean).join('、')
+  return `${props.title}，${props.metrics.length} 个指标${names ? `：${names}` : ''}`
+})
 </script>
 
 <style scoped>

@@ -1,0 +1,96 @@
+{
+  "schemaVersion": 1,
+  "id": "bump-panel",
+  "version": "1.0.0",
+  "title": "排名变化图卡",
+  "status": "reference",
+  "intent": "看多个对象在不同时期的排名升降与交叉变化。",
+  "primaryTask": "看期初排名 → 追名次起落 → 找逆袭/下滑对象",
+  "reference": "docs-charts/chart/bump.md",
+  "skeleton": "packages/evoke-charts/contracts/skeletons/bump-panel.vue",
+  "components": [
+    {
+      "id": "chart",
+      "role": "排名变化图卡主图"
+    }
+  ],
+  "structure": [
+    {
+      "order": 1,
+      "slot": "default",
+      "component": "chart",
+      "required": true,
+      "rule": "主图只放一个匹配图型的图表，数据字段与配方 dataShape 对齐"
+    }
+  ],
+  "dataShape": {
+    "labels": "Array<string>（至少 3 个时期）",
+    "series": "Array<{ name: string, data: number[] }>（每期数值用于自动排位）"
+  },
+  "chartSelection": {
+    "dataShape": "rank-over-periods",
+    "defaultType": "bump",
+    "allowedTypes": [
+      "bump"
+    ]
+  },
+  "stateMatrix": [
+    {
+      "state": "default",
+      "behavior": "渲染主图，支持悬浮与键盘查看"
+    },
+    {
+      "state": "loading",
+      "behavior": "标题保留，图表区域替换为加载提示并标记 aria-busy"
+    },
+    {
+      "state": "empty",
+      "behavior": "无数据时显示空态文案与操作槽位，不画空坐标轴"
+    },
+    {
+      "state": "error",
+      "behavior": "显示失败说明与重新加载按钮，触发 retry 事件"
+    }
+  ],
+  "keyboard": [
+    {
+      "keys": "Tab",
+      "behavior": "聚焦图表画布"
+    },
+    {
+      "keys": "← / →",
+      "behavior": "逐项巡历数据项并播报名称与数值"
+    },
+    {
+      "keys": "Esc",
+      "behavior": "清除当前巡历焦点"
+    }
+  ],
+  "tokens": [
+    "--ev-bg-color",
+    "--ev-text-color-primary",
+    "--ev-text-color-secondary",
+    "--ev-border-color",
+    "--ev-fill-color-light",
+    "--ev-color-series-1"
+  ],
+  "forbidden": [
+    "只有两期数据仍使用排名变化图",
+    "用 bump 比较没有排位意义的单期绝对值",
+    "系列过多不限制 maxRank 导致线团拥挤",
+    "在页面里写死颜色值或绕过 EvChart 手绘 Canvas"
+  ],
+  "acceptance": [
+    "labels 至少 3 期，按时间先后排列",
+    "并列值同名次，缺失值断线不伪造名次",
+    "对象较多时设置 bump.maxRank 只画头部竞争",
+    "空态与错误态不绘制空图",
+    "颜色只走 --ev-* 令牌或 EvChart 内置主题"
+  ],
+  "verification": {
+    "contract": "node tools/agent/cli.mjs recipes verify",
+    "plan": "node tools/agent/cli.mjs verify --plan plan.json",
+    "page": "node tools/agent/cli.mjs verify <页面.vue> --json",
+    "tests": "pnpm test"
+  }
+}

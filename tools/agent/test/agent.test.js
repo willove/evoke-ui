@@ -54,7 +54,7 @@ const trendTask = {
 describe('agent 契约目录', () => {
   it('发现 business-ui 与 charts 两个包的配方', () => {
     expect(catalog.packages.map((pkg) => pkg.id)).toEqual(['business-ui', 'charts'])
-    expect(catalog.recipes.length).toBe(15)
+    expect(catalog.recipes.length).toBe(27)
     expect(getRecipeEntry(catalog, 'workspace-list')).toBeTruthy()
     const trend = getRecipeEntry(catalog, 'trend-panel')
     expect(trend.pkg.id).toBe('charts')
@@ -89,6 +89,10 @@ describe('agent 契约目录', () => {
       }
     }
     expect([...chosen].sort()).toEqual([...valid].sort())
+    const recipeCoverage = new Set(
+      pkg.recipes.flatMap((recipe) => recipe.chartSelection?.allowedTypes || []),
+    )
+    expect([...recipeCoverage].sort()).toEqual([...valid].sort())
   })
 
   it('所有配方契约与骨架通过校验', () => {
@@ -373,6 +377,37 @@ describe('CLI 端到端闭环', () => {
   })
 })
 
+describe('charts 配方全量覆盖', () => {
+  it('18 个图表配方的默认图型计划、骨架生成与验收全部通过，且每个骨架可编译', async () => {
+    const chartsPkg = catalog.packages.find((pkg) => pkg.id === 'charts')
+    expect(chartsPkg.recipes.length).toBe(18)
+    const covered = new Set()
+    for (const recipe of chartsPkg.recipes) {
+      const selection = recipe.chartSelection
+      expect(selection, `${recipe.id} 缺少 chartSelection`).toBeTruthy()
+      for (const type of selection.allowedTypes) covered.add(type)
+      const dataShape = Object.fromEntries(
+        Object.entries(recipe.dataShape).map(([key, desc]) => [key, `示例 ${desc}`]),
+      )
+      const planResult = createPlan(catalog, recipe.id, {
+        intent: recipe.intent,
+        dataShape,
+        content: { chartType: selection.defaultType, chartRationale: `按 ${selection.dataShape} 数据形态选择 ${selection.defaultType}` },
+      })
+      expect(planResult.ok, `${recipe.id}: ${planResult.diagnostics?.map((d) => d.message).join('; ')}`).toBeTruthy()
+      const dir = tempDir()
+      const outFile = join(dir, `${recipe.id}.vue`)
+      const scaffolded = scaffoldFromPlan(catalog, planResult.plan, outFile, { root: dir })
+      expect(scaffolded.ok, `${recipe.id}: ${scaffolded.diagnostics?.map((d) => d.message).join('; ')}`).toBeTruthy()
+      const source = readFileSync(outFile, 'utf8')
+      expect(source).toContain(`chartType: { type: String, default: '${selection.defaultType}' }`)
+      const report = await verifyRecipeFiles(catalog, [outFile], { plan: planResult.plan })
+      expect(report.ok, `${recipe.id}: ${report.diagnostics.map((d) => d.message).join('; ')}`).toBeTruthy()
+    }
+    expect(covered.size).toBe(32)
+  })
+})
+
 describe('verify 偏离拦截', () => {
   it('未声明配方的页面被 recipe-declared 拦截并输出结构化诊断', async () => {
     const dir = tempDir()
@@ -409,6 +444,21 @@ describe('verify 偏离拦截', () => {
     const report = await verifyRecipeFiles(catalog, [file])
     expect(report.ok).toBe(false)
     expect(report.diagnostics.some((item) => item.rule === 'raw-control')).toBe(true)
+  })
+
+  it('模板/脚本语法错误被 sfc-compile 拦截', async () => {
+    const dir = tempDir()
+    const file = join(dir, 'BrokenScript.vue')
+    writeFileSync(file, `<template>
+  <!-- recipe: trend-panel -->
+  <section><EvChart :options="options" /></section>
+</template>
+<script setup>
+const options = ;
+</script>`)
+    const report = await verifyRecipeFiles(catalog, [file])
+    expect(report.ok).toBe(false)
+    expect(report.diagnostics.some((item) => item.rule === 'sfc-compile')).toBe(true)
   })
 
   it('页面配方与计划不一致时给出 plan-file-mismatch', async () => {

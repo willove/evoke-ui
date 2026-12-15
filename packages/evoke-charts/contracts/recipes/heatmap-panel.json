@@ -1,0 +1,95 @@
+{
+  "schemaVersion": 1,
+  "id": "heatmap-panel",
+  "version": "1.0.0",
+  "title": "矩阵热力图卡",
+  "status": "reference",
+  "intent": "看行 × 列交叉的数值强度、时段分布与热区模式。",
+  "primaryTask": "看热区 → 横向/纵向比较 → 悬停读格子值",
+  "reference": "docs-charts/chart/heatmap.md",
+  "skeleton": "packages/evoke-charts/contracts/skeletons/heatmap-panel.vue",
+  "components": [
+    {
+      "id": "chart",
+      "role": "矩阵热力图卡主图"
+    }
+  ],
+  "structure": [
+    {
+      "order": 1,
+      "slot": "default",
+      "component": "chart",
+      "required": true,
+      "rule": "主图只放一个匹配图型的图表，数据字段与配方 dataShape 对齐"
+    }
+  ],
+  "dataShape": {
+    "points": "Array<{ x: string | number, y: string | number, value: number }>"
+  },
+  "chartSelection": {
+    "dataShape": "matrix-strength",
+    "defaultType": "heatmap",
+    "allowedTypes": [
+      "heatmap"
+    ]
+  },
+  "stateMatrix": [
+    {
+      "state": "default",
+      "behavior": "渲染主图，支持悬浮与键盘查看"
+    },
+    {
+      "state": "loading",
+      "behavior": "标题保留，图表区域替换为加载提示并标记 aria-busy"
+    },
+    {
+      "state": "empty",
+      "behavior": "无数据时显示空态文案与操作槽位，不画空坐标轴"
+    },
+    {
+      "state": "error",
+      "behavior": "显示失败说明与重新加载按钮，触发 retry 事件"
+    }
+  ],
+  "keyboard": [
+    {
+      "keys": "Tab",
+      "behavior": "聚焦图表画布"
+    },
+    {
+      "keys": "← / →",
+      "behavior": "逐项巡历数据项并播报名称与数值"
+    },
+    {
+      "keys": "Esc",
+      "behavior": "清除当前巡历焦点"
+    }
+  ],
+  "tokens": [
+    "--ev-bg-color",
+    "--ev-text-color-primary",
+    "--ev-text-color-secondary",
+    "--ev-border-color",
+    "--ev-fill-color-light",
+    "--ev-color-series-1"
+  ],
+  "forbidden": [
+    "行或列超过二三十个导致格子不可阅读",
+    "用热力图展示时间趋势（改用 line）",
+    "把缺失值当 0 参与色阶",
+    "在页面里写死颜色值或绕过 EvChart 手绘 Canvas"
+  ],
+  "acceptance": [
+    "x / y 轴类目顺序有业务含义，不随机打乱",
+    "色阶与数值范围清晰，悬浮可读 x、y 与 value",
+    "缺失值不按 0 处理，不制造假热点",
+    "空态与错误态不绘制空矩阵",
+    "颜色只走 --ev-* 令牌或 EvChart 内置主题"
+  ],
+  "verification": {
+    "contract": "node tools/agent/cli.mjs recipes verify",
+    "plan": "node tools/agent/cli.mjs verify --plan plan.json",
+    "page": "node tools/agent/cli.mjs verify <页面.vue> --json",
+    "tests": "pnpm test"
+  }
+}

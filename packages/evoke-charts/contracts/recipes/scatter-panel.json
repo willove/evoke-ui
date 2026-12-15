@@ -1,0 +1,95 @@
+{
+  "schemaVersion": 1,
+  "id": "scatter-panel",
+  "version": "1.0.0",
+  "title": "散点相关图卡",
+  "status": "reference",
+  "intent": "看两个连续数值变量的相关性、聚类与离群点。",
+  "primaryTask": "看分布 → 找相关趋势/离群点 → 悬停读坐标 → 按组筛选",
+  "reference": "docs-charts/chart/scatter.md",
+  "skeleton": "packages/evoke-charts/contracts/skeletons/scatter-panel.vue",
+  "components": [
+    {
+      "id": "chart",
+      "role": "散点相关图卡主图"
+    }
+  ],
+  "structure": [
+    {
+      "order": 1,
+      "slot": "default",
+      "component": "chart",
+      "required": true,
+      "rule": "主图只放一个匹配图型的图表，数据字段与配方 dataShape 对齐"
+    }
+  ],
+  "dataShape": {
+    "points": "Array<{ x: number, y: number, label?: string, group?: string, size?: number }>"
+  },
+  "chartSelection": {
+    "dataShape": "two-continuous-variables",
+    "defaultType": "scatter",
+    "allowedTypes": [
+      "scatter"
+    ]
+  },
+  "stateMatrix": [
+    {
+      "state": "default",
+      "behavior": "渲染主图，支持悬浮与键盘查看"
+    },
+    {
+      "state": "loading",
+      "behavior": "标题保留，图表区域替换为加载提示并标记 aria-busy"
+    },
+    {
+      "state": "empty",
+      "behavior": "无数据时显示空态文案与操作槽位，不画空坐标轴"
+    },
+    {
+      "state": "error",
+      "behavior": "显示失败说明与重新加载按钮，触发 retry 事件"
+    }
+  ],
+  "keyboard": [
+    {
+      "keys": "Tab",
+      "behavior": "聚焦图表画布"
+    },
+    {
+      "keys": "← / →",
+      "behavior": "逐项巡历数据项并播报名称与数值"
+    },
+    {
+      "keys": "Esc",
+      "behavior": "清除当前巡历焦点"
+    }
+  ],
+  "tokens": [
+    "--ev-bg-color",
+    "--ev-text-color-primary",
+    "--ev-text-color-secondary",
+    "--ev-border-color",
+    "--ev-fill-color-light",
+    "--ev-color-series-1"
+  ],
+  "forbidden": [
+    "用散点图展示离散类目的大小对比（改用 bar）",
+    "散点数量上万仍不换 heatmap 看密度",
+    "点缺少坐标或把 NULL 当 0 画入",
+    "在页面里写死颜色值或绕过 EvChart 手绘 Canvas"
+  ],
+  "acceptance": [
+    "x / y 轴标题与单位明确，坐标范围不被截断",
+    "每个点有可识别的 label 或 group，悬浮可读坐标与含义",
+    "相关趋势需要时开启 scatterTrendline 并说明口径",
+    "空态与错误态不绘制空坐标系",
+    "颜色只走 --ev-* 令牌或 EvChart 内置主题"
+  ],
+  "verification": {
+    "contract": "node tools/agent/cli.mjs recipes verify",
+    "plan": "node tools/agent/cli.mjs verify --plan plan.json",
+    "page": "node tools/agent/cli.mjs verify <页面.vue> --json",
+    "tests": "pnpm test"
+  }
+}

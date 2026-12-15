@@ -30,7 +30,7 @@ pnpm agent verify src/pages/MembersPage.vue --plan plan.json --json
 | `recipes verify [--json]` | 校验所有配方的契约完整性、骨架存在性与配方标记 |
 | `plan --recipe <id> --task <task.json> --out plan.json` | 生成结构化计划并校验数据形态与状态覆盖 |
 | `scaffold --plan plan.json --out <文件.vue> [--force]` | 从配方骨架生成页面；可替换 `[[key]]` 文案占位 |
-| `verify <文件/目录> [--plan plan.json] [--json]` | 页面验收；`business-ui` 复用现有 `spec` 校验内核 |
+| `verify <文件/目录> [--plan plan.json] [--json]` | 页面验收：Vue SFC 编译检查 + 配方结构 + chartType 语义；`business-ui` 复用现有 `spec` 校验内核 |
 | `manifest [--write\|--check]` | 生成或检查 `generated/agent-manifest.json` |
 
 根脚本别名：`pnpm agent`、`pnpm agent:manifest`、`pnpm agent:check`（配方契约 + manifest 同步）。
@@ -49,7 +49,7 @@ packages/<包>/contracts/
 当前覆盖：
 
 - `business-ui`：9 个配方（workspace-list / workspace-detail / workspace-board / dashboard-overview / order-approval / kpi-card / progress-ring / ranking / trend-widget），复用现有 155 个组件的契约与完整静态校验。
-- `charts`：32 个图型注册表 `chart-types.json`、10 组选型矩阵 `selection.json`、6 个图表配方（`trend-panel` 趋势 / `comparison-panel` 类别对比 / `composition-panel` 构成占比 / `hierarchy-panel` 层级构成 / `funnel-panel` 转化漏斗 / `kpi-status-panel` KPI 达成状态）及骨架。
+- `charts`：32 个图型注册表 `chart-types.json`、10 组选型矩阵 `selection.json`、18 个图表配方（趋势 / 类别对比 / 构成占比 / 层级 / 漏斗 / KPI 状态 / 散点 / 散点矩阵 / 热力 / 日历热力 / 瀑布 / 双轴混合 / 流向关系 / 韦恩 / 甘特 / 排名变化 / 直方 / 分组分布）及骨架，**32 种图型全部被至少一个配方的 `chartSelection.allowedTypes` 覆盖**。
 
 ## task.json 最小结构
 
@@ -101,10 +101,10 @@ Agent 按 `fix` 定向修复后重跑，直到 `ok: true`；`ok: false` 时命�
 
 ## 当前边界
 
-- 现有强规则验收集中在 `business-ui`（复用 `scripts/spec/lib.mjs` 的结构、令牌、反模式检查）；`charts` 已做配方/计划契约、`chartType` 注入与越权/偏离计划校验、必需结构检查，运行时截图/交互验收尚未并入本命令。
+- 现有强规则验收集中在 `business-ui`（复用 `scripts/spec/lib.mjs` 的结构、令牌、反模式检查）；`charts` 已做配方/计划契约、`chartType` 注入与越权/偏离计划校验、必需结构检查，运行时截图/交互验收尚未并入本命令。骨架与页面都会先过 Vue SFC 编译检查，语法/模板错误会以 `sfc-compile` 诊断拦截。
 - `plan` 是软前置，真正防绕过仍依赖 CI 执行 `verify` / `agent:check` 与交付附报告；
 - 共享骨架的旧配方（如 `order-approval` 复用 `workspace-detail.vue`）能通过配方契约检查，但生成页仍以骨架内的配方标记为准，后续应为这类配方拆分专属骨架。
 
 ## 测试
 
-`tools/agent/test/agent.test.js` 覆盖：目录发现、配方契约校验、图表 32 图型与选型矩阵闭合、图表契约专项校验、计划校验失败诊断、CLI 端到端闭环（业务列表 + 经营总览看板 + 六个图表配方）、`chartType` 注入/越权/偏离计划拦截、缺失配方标记与缺失必需组件的拦截、manifest 同步。
+`tools/agent/test/agent.test.js` 覆盖：目录发现、配方契约校验、图表 32 图型与选型矩阵闭合、18 个图表配方全量覆盖 32 图型且默认计划/骨架/验收闭环、图表契约专项校验、计划校验失败诊断、CLI 端到端闭环（业务列表 + 经营总览看板）、`sfc-compile` 语法拦截、`chartType` 注入/越权/偏离计划拦截、缺失配方标记与缺失必需组件的拦截、manifest 同步。

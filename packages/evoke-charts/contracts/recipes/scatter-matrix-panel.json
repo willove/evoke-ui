@@ -1,0 +1,96 @@
+{
+  "schemaVersion": 1,
+  "id": "scatter-matrix-panel",
+  "version": "1.0.0",
+  "title": "散点矩阵图卡",
+  "status": "reference",
+  "intent": "一次查看多个连续数值维度之间的两两关系与离群样本。",
+  "primaryTask": "看两两相关带 → 找离群样本 → 悬停读字段与样本",
+  "reference": "docs-charts/chart/scatter.md",
+  "skeleton": "packages/evoke-charts/contracts/skeletons/scatter-matrix-panel.vue",
+  "components": [
+    {
+      "id": "chart",
+      "role": "散点矩阵图卡主图"
+    }
+  ],
+  "structure": [
+    {
+      "order": 1,
+      "slot": "default",
+      "component": "chart",
+      "required": true,
+      "rule": "主图只放一个匹配图型的图表，数据字段与配方 dataShape 对齐"
+    }
+  ],
+  "dataShape": {
+    "fields": "Array<string>（2–5 个连续数值字段）",
+    "rows": "Array<Record<string, number | string>>（含 label 可选）"
+  },
+  "chartSelection": {
+    "dataShape": "multi-variable-correlation",
+    "defaultType": "scatter-matrix",
+    "allowedTypes": [
+      "scatter-matrix"
+    ]
+  },
+  "stateMatrix": [
+    {
+      "state": "default",
+      "behavior": "渲染主图，支持悬浮与键盘查看"
+    },
+    {
+      "state": "loading",
+      "behavior": "标题保留，图表区域替换为加载提示并标记 aria-busy"
+    },
+    {
+      "state": "empty",
+      "behavior": "无数据时显示空态文案与操作槽位，不画空坐标轴"
+    },
+    {
+      "state": "error",
+      "behavior": "显示失败说明与重新加载按钮，触发 retry 事件"
+    }
+  ],
+  "keyboard": [
+    {
+      "keys": "Tab",
+      "behavior": "聚焦图表画布"
+    },
+    {
+      "keys": "← / →",
+      "behavior": "逐项巡历数据项并播报名称与数值"
+    },
+    {
+      "keys": "Esc",
+      "behavior": "清除当前巡历焦点"
+    }
+  ],
+  "tokens": [
+    "--ev-bg-color",
+    "--ev-text-color-primary",
+    "--ev-text-color-secondary",
+    "--ev-border-color",
+    "--ev-fill-color-light",
+    "--ev-color-series-1"
+  ],
+  "forbidden": [
+    "只有两个变量却用散点矩阵（改用 scatter）",
+    "字段超过 5 个或样本很少导致格子不可读",
+    "把非数值字段传入 matrixFields",
+    "在页面里写死颜色值或绕过 EvChart 手绘 Canvas"
+  ],
+  "acceptance": [
+    "matrixFields 2–5 个且均为数值字段",
+    "每条样本都有稳定 label，悬浮可读具体样本",
+    "对角线显示字段名，坐标范围不与其它格串扰",
+    "空态与错误态不绘制空矩阵",
+    "颜色只走 --ev-* 令牌或 EvChart 内置主题"
+  ],
+  "verification": {
+    "contract": "node tools/agent/cli.mjs recipes verify",
+    "plan": "node tools/agent/cli.mjs verify --plan plan.json",
+    "page": "node tools/agent/cli.mjs verify <页面.vue> --json",
+    "tests": "pnpm test"
+  }
+}

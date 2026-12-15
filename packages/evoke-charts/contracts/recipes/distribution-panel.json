@@ -1,0 +1,96 @@
+{
+  "schemaVersion": 1,
+  "id": "distribution-panel",
+  "version": "1.0.0",
+  "title": "分组分布图卡",
+  "status": "reference",
+  "intent": "比较多个类目的分布形状、中位数、四分位距与离群点。",
+  "primaryTask": "看类目分布 → 比较中位数/离散度 → 找离群 → 悬停读统计值",
+  "reference": "docs-charts/chart/boxplot.md",
+  "skeleton": "packages/evoke-charts/contracts/skeletons/distribution-panel.vue",
+  "components": [
+    {
+      "id": "chart",
+      "role": "分组分布图卡主图"
+    }
+  ],
+  "structure": [
+    {
+      "order": 1,
+      "slot": "default",
+      "component": "chart",
+      "required": true,
+      "rule": "主图只放一个匹配图型的图表，数据字段与配方 dataShape 对齐"
+    }
+  ],
+  "dataShape": {
+    "groups": "Array<{ label: string, values: number[] }>（每组原始样本）"
+  },
+  "chartSelection": {
+    "dataShape": "group-distribution",
+    "defaultType": "boxplot",
+    "allowedTypes": [
+      "boxplot",
+      "violin"
+    ]
+  },
+  "stateMatrix": [
+    {
+      "state": "default",
+      "behavior": "渲染主图，支持悬浮与键盘查看"
+    },
+    {
+      "state": "loading",
+      "behavior": "标题保留，图表区域替换为加载提示并标记 aria-busy"
+    },
+    {
+      "state": "empty",
+      "behavior": "无数据时显示空态文案与操作槽位，不画空坐标轴"
+    },
+    {
+      "state": "error",
+      "behavior": "显示失败说明与重新加载按钮，触发 retry 事件"
+    }
+  ],
+  "keyboard": [
+    {
+      "keys": "Tab",
+      "behavior": "聚焦图表画布"
+    },
+    {
+      "keys": "← / →",
+      "behavior": "逐项巡历数据项并播报名称与数值"
+    },
+    {
+      "keys": "Esc",
+      "behavior": "清除当前巡历焦点"
+    }
+  ],
+  "tokens": [
+    "--ev-bg-color",
+    "--ev-text-color-primary",
+    "--ev-text-color-secondary",
+    "--ev-border-color",
+    "--ev-fill-color-light",
+    "--ev-color-series-1"
+  ],
+  "forbidden": [
+    "每组样本过少（少于 5 个）仍强行比较分布",
+    "把汇总均值当原始样本传入 groups",
+    "单变量分布也用分组箱线图（改用 histogram-panel）",
+    "在页面里写死颜色值或绕过 EvChart 手绘 Canvas"
+  ],
+  "acceptance": [
+    "每组 values 为原始数值数组，过滤无效值后样本量充足",
+    "boxplot 统计量由样本正确计算（min / q1 / median / q3 / max）",
+    "violin 样本少于 3 个时只画箱线并说明",
+    "空态与错误态不绘制空坐标轴",
+    "颜色只走 --ev-* 令牌或 EvChart 内置主题"
+  ],
+  "verification": {
+    "contract": "node tools/agent/cli.mjs recipes verify",
+    "plan": "node tools/agent/cli.mjs verify --plan plan.json",
+    "page": "node tools/agent/cli.mjs verify <页面.vue> --json",
+    "tests": "pnpm test"
+  }
+}

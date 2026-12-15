@@ -1,0 +1,95 @@
+{
+  "schemaVersion": 1,
+  "id": "calendar-heatmap-panel",
+  "version": "1.0.0",
+  "title": "日历热力图卡",
+  "status": "reference",
+  "intent": "看一年内按日指标的活动节律、连续空档与周期性。",
+  "primaryTask": "看全年密度 → 找连续空档/高峰 → 悬停读日期与数值",
+  "reference": "docs-charts/chart/heatmap.md",
+  "skeleton": "packages/evoke-charts/contracts/skeletons/calendar-heatmap-panel.vue",
+  "components": [
+    {
+      "id": "chart",
+      "role": "日历热力图卡主图"
+    }
+  ],
+  "structure": [
+    {
+      "order": 1,
+      "slot": "default",
+      "component": "chart",
+      "required": true,
+      "rule": "主图只放一个匹配图型的图表，数据字段与配方 dataShape 对齐"
+    }
+  ],
+  "dataShape": {
+    "days": "Array<{ date: string | number | Date, value: number }>（按日聚合）"
+  },
+  "chartSelection": {
+    "dataShape": "daily-calendar",
+    "defaultType": "calendar-heatmap",
+    "allowedTypes": [
+      "calendar-heatmap"
+    ]
+  },
+  "stateMatrix": [
+    {
+      "state": "default",
+      "behavior": "渲染主图，支持悬浮与键盘查看"
+    },
+    {
+      "state": "loading",
+      "behavior": "标题保留，图表区域替换为加载提示并标记 aria-busy"
+    },
+    {
+      "state": "empty",
+      "behavior": "无数据时显示空态文案与操作槽位，不画空坐标轴"
+    },
+    {
+      "state": "error",
+      "behavior": "显示失败说明与重新加载按钮，触发 retry 事件"
+    }
+  ],
+  "keyboard": [
+    {
+      "keys": "Tab",
+      "behavior": "聚焦图表画布"
+    },
+    {
+      "keys": "← / →",
+      "behavior": "逐项巡历数据项并播报名称与数值"
+    },
+    {
+      "keys": "Esc",
+      "behavior": "清除当前巡历焦点"
+    }
+  ],
+  "tokens": [
+    "--ev-bg-color",
+    "--ev-text-color-primary",
+    "--ev-text-color-secondary",
+    "--ev-border-color",
+    "--ev-fill-color-light",
+    "--ev-color-series-1"
+  ],
+  "forbidden": [
+    "把小时级或分钟级数据直接塞进日历格",
+    "用折线图看全年每日空档与周期",
+    "日期字符串用非标准格式导致跨时区偏日",
+    "在页面里写死颜色值或绕过 EvChart 手绘 Canvas"
+  ],
+  "acceptance": [
+    "日期覆盖连续区间或明确说明缺失范围，不把缺失日当 0 制造假低谷",
+    "时间粒度与 granularity 匹配（day / week / month）",
+    "悬浮可读完整日期与数值",
+    "空态与错误态不绘制空日历",
+    "颜色只走 --ev-* 令牌或 EvChart 内置主题"
+  ],
+  "verification": {
+    "contract": "node tools/agent/cli.mjs recipes verify",
+    "plan": "node tools/agent/cli.mjs verify --plan plan.json",
+    "page": "node tools/agent/cli.mjs verify <页面.vue> --json",
+    "tests": "pnpm test"
+  }
+}

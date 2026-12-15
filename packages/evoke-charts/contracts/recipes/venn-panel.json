@@ -1,0 +1,95 @@
+{
+  "schemaVersion": 1,
+  "id": "venn-panel",
+  "version": "1.0.0",
+  "title": "集合重叠图卡",
+  "status": "reference",
+  "intent": "看 2–3 个集合的独有与交集规模，识别重叠关系。",
+  "primaryTask": "看集合大小 → 看交集重叠 → 悬停读交集值",
+  "reference": "docs-charts/chart/venn.md",
+  "skeleton": "packages/evoke-charts/contracts/skeletons/venn-panel.vue",
+  "components": [
+    {
+      "id": "chart",
+      "role": "集合重叠图卡主图"
+    }
+  ],
+  "structure": [
+    {
+      "order": 1,
+      "slot": "default",
+      "component": "chart",
+      "required": true,
+      "rule": "主图只放一个匹配图型的图表，数据字段与配方 dataShape 对齐"
+    }
+  ],
+  "dataShape": {
+    "items": "Array<{ name?: string, value: number, sets?: string[] }>（单集合行或多集合交集行）"
+  },
+  "chartSelection": {
+    "dataShape": "set-overlap",
+    "defaultType": "venn",
+    "allowedTypes": [
+      "venn"
+    ]
+  },
+  "stateMatrix": [
+    {
+      "state": "default",
+      "behavior": "渲染主图，支持悬浮与键盘查看"
+    },
+    {
+      "state": "loading",
+      "behavior": "标题保留，图表区域替换为加载提示并标记 aria-busy"
+    },
+    {
+      "state": "empty",
+      "behavior": "无数据时显示空态文案与操作槽位，不画空坐标轴"
+    },
+    {
+      "state": "error",
+      "behavior": "显示失败说明与重新加载按钮，触发 retry 事件"
+    }
+  ],
+  "keyboard": [
+    {
+      "keys": "Tab",
+      "behavior": "聚焦图表画布"
+    },
+    {
+      "keys": "← / →",
+      "behavior": "逐项巡历数据项并播报名称与数值"
+    },
+    {
+      "keys": "Esc",
+      "behavior": "清除当前巡历焦点"
+    }
+  ],
+  "tokens": [
+    "--ev-bg-color",
+    "--ev-text-color-primary",
+    "--ev-text-color-secondary",
+    "--ev-border-color",
+    "--ev-fill-color-light",
+    "--ev-color-series-1"
+  ],
+  "forbidden": [
+    "集合超过 3 个仍使用韦恩图",
+    "用韦恩图表达精确数值排名",
+    "交集 sets 引用了不存在的集合名",
+    "在页面里写死颜色值或绕过 EvChart 手绘 Canvas"
+  ],
+  "acceptance": [
+    "集合 2–3 个，每个集合有唯一 name 与 value",
+    "交集 sets 引用存在的集合名称，面积按 √value 等面积语义",
+    "图例可点选隐藏集合，交集区随之更新",
+    "空态与错误态不绘制空圆",
+    "颜色只走 --ev-* 令牌或 EvChart 内置主题"
+  ],
+  "verification": {
+    "contract": "node tools/agent/cli.mjs recipes verify",
+    "plan": "node tools/agent/cli.mjs verify --plan plan.json",
+    "page": "node tools/agent/cli.mjs verify <页面.vue> --json",
+    "tests": "pnpm test"
+  }
+}

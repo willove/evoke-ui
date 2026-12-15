@@ -1,0 +1,96 @@
+{
+  "schemaVersion": 1,
+  "id": "mixed-panel",
+  "version": "1.0.0",
+  "title": "双轴混合图卡",
+  "status": "reference",
+  "intent": "看同一时间轴上数量规模与比率等不同量纲指标的走势关系。",
+  "primaryTask": "看柱形规模 → 看折线比率 → 悬浮读双轴值",
+  "reference": "docs-charts/chart/mixed.md",
+  "skeleton": "packages/evoke-charts/contracts/skeletons/mixed-panel.vue",
+  "components": [
+    {
+      "id": "chart",
+      "role": "双轴混合图卡主图"
+    }
+  ],
+  "structure": [
+    {
+      "order": 1,
+      "slot": "default",
+      "component": "chart",
+      "required": true,
+      "rule": "主图只放一个匹配图型的图表，数据字段与配方 dataShape 对齐"
+    }
+  ],
+  "dataShape": {
+    "labels": "Array<string>（共享时间轴或类目）",
+    "series": "Array<{ name: string, data: number[], chartType: \"bar\" | \"line\", yAxis?: \"left\" | \"right\" }>"
+  },
+  "chartSelection": {
+    "dataShape": "dual-axis-mixed",
+    "defaultType": "mixed",
+    "allowedTypes": [
+      "mixed"
+    ]
+  },
+  "stateMatrix": [
+    {
+      "state": "default",
+      "behavior": "渲染主图，支持悬浮与键盘查看"
+    },
+    {
+      "state": "loading",
+      "behavior": "标题保留，图表区域替换为加载提示并标记 aria-busy"
+    },
+    {
+      "state": "empty",
+      "behavior": "无数据时显示空态文案与操作槽位，不画空坐标轴"
+    },
+    {
+      "state": "error",
+      "behavior": "显示失败说明与重新加载按钮，触发 retry 事件"
+    }
+  ],
+  "keyboard": [
+    {
+      "keys": "Tab",
+      "behavior": "聚焦图表画布"
+    },
+    {
+      "keys": "← / →",
+      "behavior": "逐项巡历数据项并播报名称与数值"
+    },
+    {
+      "keys": "Esc",
+      "behavior": "清除当前巡历焦点"
+    }
+  ],
+  "tokens": [
+    "--ev-bg-color",
+    "--ev-text-color-primary",
+    "--ev-text-color-secondary",
+    "--ev-border-color",
+    "--ev-fill-color-light",
+    "--ev-color-series-1"
+  ],
+  "forbidden": [
+    "同一量纲的两个指标硬拆左右轴",
+    "双轴刻度不对齐导致柱线交叉误读",
+    "只用一种图型却选 mixed",
+    "在页面里写死颜色值或绕过 EvChart 手绘 Canvas"
+  ],
+  "acceptance": [
+    "左轴对应柱 / 主量纲，右轴对应线 / 比率量纲，并标注轴单位",
+    "series 每项明确 chartType 与 yAxis",
+    "两轴范围合理，不夸大或压缩另一指标",
+    "空态与错误态不绘制空图",
+    "颜色只走 --ev-* 令牌或 EvChart 内置主题"
+  ],
+  "verification": {
+    "contract": "node tools/agent/cli.mjs recipes verify",
+    "plan": "node tools/agent/cli.mjs verify --plan plan.json",
+    "page": "node tools/agent/cli.mjs verify <页面.vue> --json",
+    "tests": "pnpm test"
+  }
+}

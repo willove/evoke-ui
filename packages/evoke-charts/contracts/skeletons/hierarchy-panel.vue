@@ -73,7 +73,9 @@ const options = computed(() => ({
 }))
 
 
-const ariaLabel = computed(() =>   return `${props.title}，${props.treeData.length} 个顶层分组`)
+const ariaLabel = computed(() => {
+  return `${props.title}，${props.treeData.length} 个顶层分组`
+})
 </script>
 
 <style scoped>
