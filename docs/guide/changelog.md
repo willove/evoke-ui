@@ -20,10 +20,21 @@ evoke-business-ui 的版本演进，最新在上。完整的变更明细（含�
 <script setup>
 const releases = [
   {
+    version: 'v2.1.0',
+    date: '2026-12-16',
+    title: 'Agent 配方契约与治理 · 业务页面配方补齐到 12 组',
+    latest: true,
+    bullets: [
+      '新增 contracts/agent.json 并从包路径可解析，contracts 随 npm 包发布；配方成为框架内可发现、可校验、可治理的一等资产',
+      '业务配方补齐到 12 组：workspace-list / workspace-detail / workspace-board / dashboard-overview / order-approval / step-form / settings-form / audit-log / kpi-card / progress-ring / ranking / trend-widget，均配专属骨架与选型表',
+      '修复旧配方骨架缺失、共享骨架与配方重叠问题；schema 增加 version / updatedAt / status / replacedBy 元数据与陈旧、漂移、重叠、废弃、覆盖率审计规则',
+      '覆盖观测：配方直接覆盖 32/155 组件（约 21%），叠加 selection 选型表后合计约 68%；文档站新增设置表单、审计日志示例与全屏实时示例',
+    ],
+  },
+  {
     version: 'v2.0.0',
     date: '2026-12-15',
     title: '代号「NG」全面改名：默认外观与 appearance、契约迁至 contracts',
-    latest: true,
     bullets: [
       '破坏性命名：旧代号「NG」从代码、契约与文档退场，统一称「默认外观」、机器标识符为 appearance；--eb-ng-* 过渡别名表删除（1.2.0 立的「一个 minor 后删」到期），类名 eb-* 与令牌 --eb-* 为现名',
       '路径收敛：ng/ 契约目录改名 contracts/（scale.json / schema / recipes / skeletons），spec:check / spec:contract / spec:verify / spec:docs 取代旧脚本名；页面标记改 <!-- recipe: x -->',

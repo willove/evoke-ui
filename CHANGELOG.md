@@ -2,6 +2,30 @@
 
 本库遵循 [Semantic Versioning](https://semver.org/)。
 
+## [charts 2.6.0 / business-ui 2.1.0 / ui 1.2.0] — 2026-12-16
+
+> minor：三包 `contracts/` 配方契约随 npm 包发布；漏斗与矩形树图的色块标签、层级容器表现继续打磨，业务与官网配方补齐。
+
+### charts 2.6.0
+
+- **漏斗标签贴合梯形斜边**：段内名称 / 数值按各自垂直区间对应的梯形实际宽度逐行校验（两侧 18px 安全距离），层高偏紧时按比例收紧字号与行距（下限 0.9），放不下整层转外侧引线；引线从该层中线处斜边起笔
+- **漏斗叠加文字样式统一**：改用与旭日 / 树图 / 韦恩同一套 `drawHierarchyLabel`（白字 + 深色描边），不再按段底色在黑白之间来回切换
+- **矩形树图分组容器化**：父块顶部 20px 分组头带（宽 > 50 且高 ≥ 52 时启用）+ 2px 容器内边距，同级块 4px 缝隙露出父容器底色，移除背景色描边；顶层分组容器用中性深衬、嵌套容器向中性衬底混入组色、叶子保留主题原色 / 显式 `color`；悬浮聚焦时容器面保持实色，父级名称清晰可读
+- **Agent 配方契约**：`contracts/` 随包发布（`./contracts/*`，`files` 增补 `contracts`）——32 图型 `chart-types.json`、`selection.json`、18 组配方与专属骨架 + `agent.json`
+- 测试：`funnel` 19 例、`chart-sizing` 9 例、`block-text-fit` 15 例、`hierarchy-focus` 8 例、`funnel` 斜边适配与树图容器化断言；图表包全量 43 文件 / 709 例通过
+
+### business-ui 2.1.0
+
+- **Agent 配方契约与导出**：新增 `contracts/agent.json`，通过 `@wil-works/evoke-business-ui/contracts/agent.json` 可解析；`contracts` 随 npm 包发布
+- **业务配方补齐到 12 组**：`workspace-list / workspace-detail / workspace-board / dashboard-overview / order-approval / step-form / settings-form / audit-log / kpi-card / progress-ring / ranking / trend-widget`，均配专属骨架与选型表；修复旧配方骨架缺失、共享骨架与配方重叠问题
+- **配方治理元数据**：schema 增加 `version / updatedAt / status / replacedBy` 校验；新增陈旧、骨架漂移、重叠、废弃与覆盖率审计规则（业务配方直接覆盖 32/155，叠加选型后约 68%）
+- 文档站新增设置表单、审计日志示例与全屏实时示例，并补充 Agent 配方工作流说明
+
+### ui 1.2.0
+
+- **Agent 配方契约**：新增 `contracts/agent.json`、`selection.json`（5 组区块选型）与 2 个官网整页配方 `product-landing` / `case-showcase` 及专属骨架；`./contracts/*` 随 npm 包导出
+- 文档站新增产品落地页、客户案例页案例与实时预览，补齐案例索引
+
 ## [charts 2.5.0] — 2026-12-15
 
 > minor：图表主体按标签包围盒撑满绘图区，雷达 / 韦恩 / 饼族 / 旭日 / 弦图不再整体偏小，矩形树图改用 squarify 正方形优先；色块上叠加文本统一截断、避让与完整数值行口径。

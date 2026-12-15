@@ -14,6 +14,16 @@ evoke-ui 的版本演进，最新在上。完整的变更明细（含行为变�
 <script setup>
 const releases = [
   {
+    tag: 'v1.2.0',
+    date: '2026-12-16',
+    title: 'Agent 配方契约 · 官网整页配方与案例补齐',
+    bullets: [
+      '新增 contracts/agent.json、selection.json（5 组区块选型）与 2 个官网整页配方 product-landing / case-showcase 及专属骨架，contracts 随 npm 包发布',
+      '文档站补齐产品落地页、客户案例页案例与实时预览，新增案例索引入口与跨站导航',
+      '配方元数据与骨架标记纳入统一校验：版本、更新时间、状态与非废弃配方专属骨架一致性',
+    ],
+  },
+  {
     tag: 'v1.1.1',
     date: '2026-12-15',
     title: '仓内改名：tokens.css 与 APPEARANCE.md',
