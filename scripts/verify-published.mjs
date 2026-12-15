@@ -97,19 +97,31 @@ async function fetchOne(pkg, version, timeoutMs, intervalMs) {
 const timeoutMs = Number(process.env.VERIFY_TIMEOUT_MS || 300000)
 const intervalMs = Number(process.env.VERIFY_INTERVAL_MS || 5000)
 
+/** 包名或短名都能解析成本地目录（publish.yml 传完整包名，命令行习惯传短名） */
+function dirForArg(arg) {
+  if (DIRS[arg]) return DIRS[arg]
+  const tail = arg.startsWith('@') ? arg.split('/').pop() : arg
+  return DIRS[tail] ?? (Object.values(DIRS).includes(tail) ? tail : null)
+}
+
 let targets
 const args = process.argv.slice(2)
-if (args.length === 1 && DIRS[args[0]]) {
-  targets = [{ pkg: `@wil-works/${DIRS[args[0]]}`, version: localVersion(DIRS[args[0]]) }]
-} else if (args.length === 2 && args[0].startsWith('@')) {
-  targets = [{ pkg: args[0], version: args[1] }]
-} else if (args.length === 0) {
+if (args.length === 0) {
   targets = Object.values(DIRS).map((dir) => ({
     pkg: `@wil-works/${dir}`,
     version: localVersion(dir),
   }))
+} else if (args.length === 1) {
+  const dir = dirForArg(args[0])
+  if (!dir) {
+    console.error(`未知包：${args[0]}`)
+    process.exit(2)
+  }
+  targets = [{ pkg: `@wil-works/${dir}`, version: localVersion(dir) }]
+} else if (args.length === 2 && args[0].startsWith('@')) {
+  targets = [{ pkg: args[0], version: args[1] }]
 } else {
-  console.error('用法：node scripts/verify-published.mjs [charts|business-ui|ui|chat | @scope/pkg version]')
+  console.error('用法：node scripts/verify-published.mjs [charts|business-ui|ui|chat | @wil-works/<pkg> | @scope/pkg version]')
   process.exit(2)
 }
 
