@@ -81,7 +81,7 @@
 
 <script setup>
 import { ref, computed, watch, onMounted, onUnmounted, nextTick, h } from "vue";
-import { INTERACTION, applyWheelZoom, resolveCursor, pickTooltipRows } from "./interactions";
+import { INTERACTION, applyWheelZoom, applyPinchZoom, resolveCursor, pickTooltipRows } from "./interactions";
 import { maxOf, minOf } from "./extent";
 import { prefersReducedMotion, staggerProgress } from "./motion";
 import {
@@ -2161,6 +2161,80 @@ let pointerDownY = 0;
 let touchPanStartX = 0;
 let touchPanStartRange = { start: 0, end: 100 };
 let touchPanning = false;
+// 触屏多指 / 长按状态：activeTouches 记录当前按在画布上的触点（pointerId → 画布局部坐标）
+const activeTouches = new Map();
+let touchLongPressTimer = null;
+let touchLongPress = null;
+let pinchState = null;
+let touchMultiTouch = false;
+let touchSuppressClick = false;
+function clearTouchLongPress() {
+  if (touchLongPressTimer !== null) {
+    clearTimeout(touchLongPressTimer);
+    touchLongPressTimer = null;
+  }
+  touchLongPress = null;
+}
+function resetTouchInteraction() {
+  clearTouchLongPress();
+  activeTouches.clear();
+  pinchState = null;
+  touchPanning = false;
+  touchMultiTouch = false;
+  touchSuppressClick = false;
+}
+// 双指进入捏合：记录起始窗口、起始中心（绘图区横向比例）与两指距离；
+// 若此时单指正在框选 / 平移或长按计时中，一并收起，手势期间不派发 click
+function beginTouchPinch() {
+  touchPanning = false;
+  clearTouchLongPress();
+  if (dragMode === "brush" || brushRect.value) {
+    dragMode = "none";
+    brushDragged = false;
+    brushRect.value = null;
+    redraw();
+  }
+  clearTransientState();
+  pinchState = null;
+  const canvas = canvasRef.value;
+  if (!canvas || !isZoomEnabled() || activeTouches.size !== 2) return;
+  const rect = canvas.getBoundingClientRect();
+  const padding = paddingFor(effectiveOptions.value, rect.width);
+  const plotArea = {
+    x: padding.left,
+    y: padding.top,
+    width: rect.width - padding.left - padding.right,
+    height: rect.height - padding.top - padding.bottom
+  };
+  if (!(plotArea.width > 0)) return;
+  const pts = [...activeTouches.values()].slice(0, 2);
+  const centerX = (pts[0].x + pts[1].x) / 2;
+  pinchState = {
+    startRange: { ...zoomRange.value },
+    startCenterRatio: Math.max(0, Math.min(1, (centerX - plotArea.x) / plotArea.width)),
+    plotArea,
+    startDist: Math.max(1, Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y))
+  };
+}
+function updateTouchPinch() {
+  if (!pinchState || activeTouches.size < 2) return;
+  const pts = [...activeTouches.values()].slice(0, 2);
+  const dist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+  const centerX = (pts[0].x + pts[1].x) / 2;
+  const ratio = Math.max(
+    0,
+    Math.min(1, (centerX - pinchState.plotArea.x) / pinchState.plotArea.width)
+  );
+  const next = applyPinchZoom(
+    pinchState.startRange,
+    pinchState.startCenterRatio,
+    ratio,
+    dist / pinchState.startDist
+  );
+  if (next.start !== zoomRange.value.start || next.end !== zoomRange.value.end) {
+    setZoomRange(next);
+  }
+}
 function handleClickCore(clientX, clientY) {
   if (destroyed) return;
   const feature = checkToolboxHit(clientX, clientY);
@@ -2209,26 +2283,67 @@ function handlePointerDown(e) {
   pointerDownTime = performance.now();
   pointerDownX = e.clientX;
   pointerDownY = e.clientY;
-  if (e.pointerType === "touch" && isZoomEnabled() && props.options.brush?.enabled !== true) {
-    const canvas = canvasRef.value;
-    if (canvas) {
-      const rect = canvas.getBoundingClientRect();
-      const x = e.clientX - rect.left;
-      const y = e.clientY - rect.top;
-      const padding = paddingFor(effectiveOptions.value, rect.width);
-      const inPlot = x >= padding.left && x <= padding.left + (rect.width - padding.left - padding.right) && y >= padding.top && y <= padding.top + (rect.height - padding.top - padding.bottom);
-      if (inPlot) {
-        touchPanning = true;
-        touchPanStartX = x;
-        touchPanStartRange = { ...zoomRange.value };
-      }
-    }
-  }
   if (e.pointerType === "touch") {
+    const canvas = canvasRef.value;
+    if (!canvas) return;
+    const rect = canvas.getBoundingClientRect();
+    const x = e.clientX - rect.left;
+    const y = e.clientY - rect.top;
+    const id = e.pointerId ?? 0;
+    activeTouches.set(id, { x, y });
+    if (activeTouches.size >= 2) {
+      // 第二指落下：进入双指捏合（缩放 / 平移由同一公式处理），抑制 tap 与长按
+      touchMultiTouch = true;
+      touchSuppressClick = true;
+      beginTouchPinch();
+      e.preventDefault();
+      return;
+    }
+    const padding = paddingFor(effectiveOptions.value, rect.width);
+    const plotArea = {
+      x: padding.left,
+      y: padding.top,
+      width: rect.width - padding.left - padding.right,
+      height: rect.height - padding.top - padding.bottom
+    };
+    const inPlot = x >= plotArea.x && x <= plotArea.x + plotArea.width &&
+      y >= plotArea.y && y <= plotArea.y + plotArea.height;
+    touchPanStartX = x;
+    touchPanStartRange = { ...zoomRange.value };
+    const brushEnabled = props.options.brush?.enabled === true;
+    if (inPlot && brushEnabled) {
+      // 触屏长按框选：按住超过阈值且未移动才进入 brush；提前移动则取消
+      touchLongPress = { pointerId: id, x, y };
+      touchLongPressTimer = setTimeout(() => {
+        touchLongPressTimer = null;
+        if (destroyed || !touchLongPress || activeTouches.size !== 1) return;
+        const t = activeTouches.get(touchLongPress.pointerId);
+        if (!t) return;
+        touchLongPress = null;
+        touchSuppressClick = true;
+        touchPanning = false;
+        clearTransientState();
+        dragMode = "brush";
+        brushDragged = false;
+        dragStartX = t.x;
+        dragStartY = t.y;
+        brushRect.value = { x1: t.x, y1: t.y, x2: t.x, y2: t.y };
+        redraw();
+      }, INTERACTION.touch.longPressMs);
+    } else if (inPlot && isZoomEnabled()) {
+      // 单指横向拖动画窗（纵向留给页面滚动）
+      touchPanning = true;
+    }
     showTooltipAt(e.clientX, e.clientY);
-  }
-  if (touchPanning) {
-    e.preventDefault();
+    if (inPlot && brushEnabled) {
+      e.preventDefault();
+      return;
+    }
+    if (touchPanning) {
+      e.preventDefault();
+      return;
+    }
+    handleZoomMouseDown(e);
     return;
   }
   handleZoomMouseDown(e);
@@ -2312,6 +2427,23 @@ function handleMouseMoveDrag(x, y) {
 }
 function handlePointerUp(e) {
   if (destroyed) return;
+  const isTouch = e.pointerType === "touch";
+  if (isTouch) {
+    const id = e.pointerId ?? 0;
+    activeTouches.delete(id);
+    if (touchMultiTouch) {
+      // 双指手势：等所有手指抬起即复位，不触发 click / 框选收尾
+      if (activeTouches.size === 0) {
+        resetTouchInteraction();
+      } else if (activeTouches.size < 2) {
+        pinchState = null;
+        touchPanning = false;
+        clearTouchLongPress();
+      }
+      return;
+    }
+    clearTouchLongPress();
+  }
   const moved = Math.abs(e.clientX - pointerDownX) > 8 || Math.abs(e.clientY - pointerDownY) > 8;
   const longPress = performance.now() - pointerDownTime > 500;
   if (touchPanning) {
@@ -2345,8 +2477,12 @@ function handlePointerUp(e) {
     redraw();
   }
   dragMode = "none";
-  if (e.pointerType === "touch" && !moved && !longPress) {
-    handleClickCore(e.clientX, e.clientY);
+  if (isTouch) {
+    if (!touchSuppressClick && !suppressClick && !moved && !longPress) {
+      handleClickCore(e.clientX, e.clientY);
+    }
+    touchSuppressClick = false;
+    suppressClick = false;
   } else if (e.pointerType === "mouse") {
     if (!suppressClick && !moved) handleClickCore(e.clientX, e.clientY);
     suppressClick = false;
@@ -2415,6 +2551,32 @@ function handlePointerMove(e, fromKeyboard = false) {
     mouseY = e.clientY - rect.top;
   }
   updateCursor(e);
+  if (e.pointerType === "touch") {
+    const id = e.pointerId ?? 0;
+    const tracked = activeTouches.get(id);
+    if (tracked) {
+      tracked.x = mouseX;
+      tracked.y = mouseY;
+    }
+    if (touchMultiTouch) {
+      if (pinchState) updateTouchPinch();
+      e.preventDefault();
+      return;
+    }
+    if (touchLongPress && tracked) {
+      const dx = mouseX - touchLongPress.x;
+      const dy = mouseY - touchLongPress.y;
+      if (Math.hypot(dx, dy) > INTERACTION.touch.moveSlop) {
+        const startX = touchLongPress.x;
+        clearTouchLongPress();
+        // 长按前就移动：取消框选计时；若同时开启 dataZoom，转为单指平移
+        if (isZoomEnabled()) {
+          touchPanning = true;
+          touchPanStartX = startX;
+        }
+      }
+    }
+  }
   if (touchPanning && e.pointerType === "touch" && isZoomEnabled()) {
     const geo = getSliderGeo();
     if (geo) {
@@ -2671,6 +2833,7 @@ function updateCursor(e) {
   if (next !== cursorStyle.value) cursorStyle.value = next;
 }
 function clearTransientState() {
+  clearTouchLongPress();
   keyNavIndex = -1;
   keyboardClientX = -1;
   keyboardClientY = -1;
@@ -3007,7 +3170,7 @@ watch(
 );
 function onWindowPointerUp(e) {
   if (destroyed) return;
-  if (dragMode !== "none" || touchPanning) handlePointerUp(e);
+  if (dragMode !== "none" || touchPanning || activeTouches.has(e.pointerId ?? 0)) handlePointerUp(e);
 }
 const connectorSelf = {
   setZoomRange(start, end) {
@@ -3044,6 +3207,7 @@ onMounted(() => {
 });
 onUnmounted(() => {
   destroyed = true;
+  resetTouchInteraction();
   cleanupResizeObserver();
   cleanupDarkModeObserver();
   window.removeEventListener("pointerup", onWindowPointerUp);
@@ -3279,6 +3443,7 @@ defineExpose({
   destroy() {
     if (destroyed) return;
     destroyed = true;
+    resetTouchInteraction();
     // 清理面与 onUnmounted 保持一致：window 监听、连接组、全部 rAF/timer
     cleanupResizeObserver();
     cleanupDarkModeObserver();

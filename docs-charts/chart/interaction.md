@@ -53,7 +53,7 @@ options.tooltip = {
 
 ## dataZoom：大数据量缩放
 
-类目多、曲线密时开启 `dataZoom`：`position` 支持 `bottom` / `top`，`start` / `end` 设初始窗口（百分比），`mouseWheel` 开启滚轮缩放（以光标为锚点，双击复位）。拖动窗口或滚轮即可聚焦数据段。
+类目多、曲线密时开启 `dataZoom`：`position` 支持 `bottom` / `top`，`start` / `end` 设初始窗口（百分比），`mouseWheel` 开启滚轮缩放（以光标为锚点，双击复位）。拖动窗口或滚轮即可聚焦数据段；触屏下支持单指横向拖拽画窗与双指捏合缩放（以两指中心为锚点，双指同向移动同步平移窗口）。
 
 <DemoBlock>
   <ev-chart
@@ -75,6 +75,8 @@ options.tooltip = {
 ## 框选
 
 在直角坐标系图表上按住拖动可以框选一段数据，松开后触发 `brush-select` 事件（返回 `startIndex` / `endIndex`），适合做"圈选一段再钻取"的交互。
+
+触屏下 `brush.enabled` 走**长按框选**：单指按住约 500ms（期间移动不超过 8px）后拖动出选区，松手派发 `brush-select`；长按前就移动会取消框选（若同时开启 `dataZoom` 则转为单指平移），短按仍是点击。双指捏合手势期间不触发框选与点击。
 
 ## 多图联动 connectGroup
 

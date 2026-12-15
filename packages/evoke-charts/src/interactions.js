@@ -12,6 +12,8 @@ export const INTERACTION = {
   hierarchyDimAlpha: 0.25,
   // 滚轮缩放：步进系数与窗口下限（百分比）
   zoom: { wheelFactor: 1.15, minSpan: 2 },
+  // 触屏：长按框选阈值（毫秒）与取消长按的移动阈值（px）
+  touch: { longPressMs: 500, moveSlop: 8 },
   // tooltip：与光标的间距（px）、位移与淡入过渡（经 CSS 变量注入）
   tooltip: {
     cursorGap: 12,
@@ -43,6 +45,29 @@ export function applyWheelZoom(range, anchor, deltaY) {
   const newSpan = Math.max(minSpan, Math.min(100, span * factor));
   const anchorRatio = span > 0 ? (anchor - range.start) / span : 0.5;
   let start = anchor - newSpan * anchorRatio;
+  if (start < 0) start = 0;
+  if (start + newSpan > 100) start = 100 - newSpan;
+  return { start, end: start + newSpan };
+}
+
+/**
+ * 双指捏合缩放纯函数：起始窗口 + 起始/当前两指中心在绘图区的横向比例 + 距离缩放比。
+ * 起始中心下的数据点在缩放与中心平移后仍保持在当前中心（缩放与双指平移同一公式），
+ * 窗口下限沿用 zoom.minSpan，边界钳制在 0–100。
+ * @param {{ start: number, end: number }} startRange 捏合开始时的窗口（0–100）
+ * @param {number} startCenterRatio 起始两指中心横向比例（0–1）
+ * @param {number} currentCenterRatio 当前两指中心横向比例（0–1）
+ * @param {number} scale 当前两指距离 / 起始两指距离（>1 放大，<1 缩小）
+ * @returns {{ start: number, end: number }}
+ */
+export function applyPinchZoom(startRange, startCenterRatio, currentCenterRatio, scale) {
+  const { minSpan } = INTERACTION.zoom;
+  const clamp01 = (v) => Math.max(0, Math.min(1, Number.isFinite(v) ? v : 0));
+  const startSpan = Math.max(minSpan, startRange.end - startRange.start);
+  const safeScale = Number.isFinite(scale) && scale > 0 ? scale : 1;
+  const newSpan = Math.max(minSpan, Math.min(100, startSpan / safeScale));
+  const anchorValue = startRange.start + clamp01(startCenterRatio) * startSpan;
+  let start = anchorValue - clamp01(currentCenterRatio) * newSpan;
   if (start < 0) start = 0;
   if (start + newSpan > 100) start = 100 - newSpan;
   return { start, end: start + newSpan };

@@ -1,6 +1,6 @@
 # Evoke Charts
 
-> **✅ 1.x 起可用于生产。** 后台看板、大屏、桌面端等场景已稳定；语义化版本，破坏性变更只进大版本并附迁移指南。**当前已知边界**：服务端渲染只出占位（画面客户端绘制）、不支持地图 / GIS 类图型、触屏双指捏合缩放与长按框选尚未支持。详见[在线文档](https://evoke-charts.wil-works.com)。
+> **✅ 1.x 起可用于生产。** 后台看板、大屏、桌面端等场景已稳定；语义化版本，破坏性变更只进大版本并附迁移指南。**当前已知边界**：服务端渲染只出占位（画面客户端绘制）、不支持地图 / GIS 类图型。详见[在线文档](https://evoke-charts.wil-works.com)。
 
 `@wil-works/evoke-charts` — 零依赖 Canvas 自绘图表库（Vue 3）：**32 种二维图型 + 三维篇章**。Evoke 生态的独立图表包，不依赖任何第三方图表引擎，也不依赖 Evoke 其他组件库。
 
@@ -13,7 +13,7 @@
 - **零运行时依赖**：仅 peer 依赖 Vue 3，全部绘制自研 Canvas 2D
 - **主题跟随**：从 `--ev-*` CSS 令牌实时读取颜色，宿主换主题 / 暗色即跟随；无令牌时使用内置色板兜底
 - **内置色系**：`palette` 一键固定成套配色（8 套现代色系，明暗双主题各 8 槽），生效后不随宿主换肤
-- **交互完备**：tooltip、图例点选 / 悬停高亮、十字准线、dataZoom（滑块 / 滚轮 / 触摸平移）、框选刷选、工具箱（导出 PNG / 还原）、多图 connect 联动
+- **交互完备**：tooltip、图例点选 / 悬停高亮、十字准线、dataZoom（滑块 / 滚轮 / 单指画窗 / 双指捏合缩放）、框选刷选（触屏长按）、工具箱（导出 PNG / 还原）、多图 connect 联动
 - **叙述与编排**：`annotations[]` 图内旁白（峰值标注 / 区间强调 / 涨跌结论）、`emphasis` 焦点弱化、`scenes` 分幕 reveal / 自动播报
 - **AI 生成**：`generateChartSpec` 数据直生（CSV / 表格 → Spec，列推断与选型全自动）、`buildChartPrompt` 提示词契约（喂给任意大模型）、`lintChartSpec` 渲染自检；Spec 即 `options`，`getSpec / setSpec` 往返
 - **导出**：`toDataURL`（PNG）、`exportSVG`（真矢量，渲染指令录制重放）
