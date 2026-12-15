@@ -238,6 +238,16 @@ function normalizeTreemapNode(node) {
     : node.children;
   return { ...node, value: treemapValueOf(node), ...(children ? { children } : {}) };
 }
+/**
+ * 分组头带：有子节点的父块在顶部保留一条标题带，子块从标题带下方开始铺。
+ * 不留头带时子块会盖满父块，父级名称只剩悬浮淡出时从缝隙里透出的幽灵字。
+ * 只在父块够宽高时启用：宽度放得下名称、扣掉头带后子块仍有 28px 起步。
+ */
+const TREEMAP_GROUP_HEADER = 20;
+function treemapHeaderHeight(node, w, h) {
+  if (!Array.isArray(node?.children) || node.children.length === 0) return 0;
+  return w > 50 && h >= TREEMAP_GROUP_HEADER + 32 ? TREEMAP_GROUP_HEADER : 0;
+}
 function squarifyTreemap(nodes, x, y, w, h, depth, result) {
   if (!Array.isArray(nodes) || nodes.length === 0) return result;
   // 入口处归一化：父节点 value 缺省时按子节点汇总，否则 total 为 NaN、整图空白
@@ -266,10 +276,14 @@ function squarifyTreemap(nodes, x, y, w, h, depth, result) {
     const colorSeed = depth === 0 ? item.seed : (node._colorSeed ?? 0);
     result.push({ x: rx, y: ry, w: rw, h: rh, node, depth, colorSeed });
     if (Array.isArray(node.children) && node.children.length > 0 && rw > 4 && rh > 4) {
-      squarifyTreemap(
-        node.children.map((c) => ({ ...c, _colorSeed: colorSeed })),
-        rx + 2, ry + 2, rw - 4, rh - 4, depth + 1, result
-      );
+      const headerH = treemapHeaderHeight(node, rw, rh);
+      const childH = rh - 4 - headerH;
+      if (childH > 0) {
+        squarifyTreemap(
+          node.children.map((c) => ({ ...c, _colorSeed: colorSeed })),
+          rx + 2, ry + 2 + headerH, rw - 4, childH, depth + 1, result
+        );
+      }
     }
   };
   // Bruls squarify 长宽比代价：一行沿剩余矩形短边铺开时，条带厚度固定，
@@ -409,13 +423,20 @@ function renderTreemapChart(ctx) {
       canvasCtx.save();
       canvasCtx.globalAlpha = dimAt(rect);
       if (rect.node.children && rect.node.children.length > 0) {
-        canvasCtx.font = "bold 11px Inter, sans-serif";
-        canvasCtx.textAlign = "left";
-        canvasCtx.textBaseline = "top";
-        // 统一白字 + 深色描边（与旭日同一套标签色，不再黑白混搭）；
-        // 超宽按块内可用宽省略号截断，放不下不画，绝不溢出到相邻色块
-        const label = fitTextInBlock(canvasCtx, rect.node.name, aw - 16);
-        if (label) drawHierarchyLabel(canvasCtx, label, ax + 8, ay + 6);
+        const headerH = treemapHeaderHeight(rect.node, rect.w, rect.h) * scale;
+        if (headerH > 0) {
+          // 头带保持该父块实色（不随非焦淡出），白字 + 深色描边始终清晰可读；
+          // 超宽按头带可用宽省略号截断，放不下不画，绝不溢出到相邻色块
+          canvasCtx.globalAlpha = 1;
+          canvasCtx.fillStyle = color;
+          roundRect(canvasCtx, ax + 1, ay + 1, Math.max(0, aw - 2), Math.max(0, headerH), 2);
+          canvasCtx.fill();
+          canvasCtx.font = "bold 11px Inter, sans-serif";
+          canvasCtx.textAlign = "left";
+          canvasCtx.textBaseline = "middle";
+          const label = fitTextInBlock(canvasCtx, rect.node.name, aw - 16);
+          if (label) drawHierarchyLabel(canvasCtx, label, ax + 8, ay + 1 + headerH / 2);
+        }
       } else {
         // 大格保留 15px 层级字号；小格（含顶层叶）退一档 11px，避免大字号把名字挤成
         // 只剩省略号，也让窄条里能读全 2–4 个字
@@ -576,5 +597,6 @@ export {
   renderBulletChart,
   renderSparklineChart,
   renderTreemapChart,
-  squarifyTreemap
+  squarifyTreemap,
+  treemapHeaderHeight
 };

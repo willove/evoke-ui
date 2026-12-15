@@ -142,6 +142,39 @@ describe('矩形树图：块内标签截断、字号自适应与数值行完整�
     })
   })
 
+  it('有子节点的父块顶部留分组头带：父级名称画在头带里，不与子块重叠', () => {
+    const DATA = [
+      { name: '人力', children: [{ name: '平台研发', value: 420 }, { name: '运营与客服', value: 180 }] },
+      { name: '市场', children: [{ name: '投放', value: 260 }, { name: '活动', value: 120 }] },
+    ]
+    const plot = { x: 0, y: 0, width: 320, height: 200 }
+    const { proxy, texts } = recorder()
+    renderTreemapChart({
+      ctx: proxy, theme: THEME, plotArea: plot,
+      options: { treemapData: DATA },
+      progress: 1, hoverIndex: -1, valueFormatter: (v) => String(v),
+    })
+    const rects = squarifyTreemap(DATA, plot.x, plot.y, plot.width, plot.height, 0, [])
+    const drawn = texts()
+    DATA.forEach((group) => {
+      const parent = rects.find((r) => r.node.name === group.name)
+      const label = drawn.find((t) => t.text === group.name)
+      expect(label, `「${group.name}」父级名称应绘制`).toBeTruthy()
+      // 头带高 20：名称左对齐落在头带中线，字色统一白字 + 描边
+      expect(label.textAlign).toBe('left')
+      expect(label.x).toBe(parent.x + 8)
+      expect(label.y).toBeCloseTo(parent.y + 1 + 10, 6)
+      expect(label.fillStyle).toBe('#ffffff')
+      expect(label.strokeStyle).toBe('rgba(0, 0, 0, 0.45)')
+      rects
+        .filter((r) => r.depth === 1 && group.children.some((c) => c.name === r.node.name))
+        .forEach((kid) => {
+          expect(kid.y).toBeGreaterThanOrEqual(parent.y + 22 - 1e-6)
+          expect(label.y).toBeLessThan(kid.y)
+        })
+    })
+  })
+
   it('窄 / 矮块不标字；顶层叶子小格自动退 11px，数值行过长整行不画', () => {
     const DATA = [
       { name: '甲', value: 50 },

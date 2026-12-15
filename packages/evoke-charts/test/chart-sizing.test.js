@@ -4,7 +4,7 @@ import { describe, it, expect } from 'vitest'
 import { computePieMaxRadius, computeRadarGeometry } from '../src/renderer/charts-basic.js'
 import { computeSunburstGeometry } from '../src/renderer/charts-extra.js'
 import { computeVennLayout, computeChordLayout } from '../src/renderer/charts-relation.js'
-import { squarifyTreemap } from '../src/renderer/charts-special.js'
+import { squarifyTreemap, treemapHeaderHeight } from '../src/renderer/charts-special.js'
 import { getPadding } from '../src/renderer/core.js'
 
 const THEME = {
@@ -217,7 +217,7 @@ describe('矩形树图 squarify 切分', () => {
     expect(Math.max(big.w / big.h, big.h / big.w)).toBeLessThan(2)
   })
 
-  it('嵌套层级：子块在父块内缩 2px 递归切分，面积按兄弟占比铺满', () => {
+  it('嵌套层级：父块顶部留分组头带，子块在内缩 2px 的余区递归切分，面积按兄弟占比铺满', () => {
     const DATA = [
       { name: '人力', children: [{ name: '研发', value: 420 }, { name: '运营', value: 180 }] },
       { name: '市场', children: [{ name: '投放', value: 260 }, { name: '活动', value: 120 }] },
@@ -230,22 +230,29 @@ describe('矩形树图 squarify 切分', () => {
     expect(top.map((r) => r.node.name)).toEqual(['人力', '市场', '云资源'])
     top.forEach((parent) => {
       if (!parent.node.children) return
+      const headerH = treemapHeaderHeight(parent.node, parent.w, parent.h)
+      expect(headerH).toBe(20)
       const kids = rects.filter((r) => r.depth === 1 && r.node.name !== undefined &&
         parent.node.children.some((c) => c.name === r.node.name))
       expect(kids).toHaveLength(2)
       kids.forEach((k) => {
         expect(k.x).toBeGreaterThanOrEqual(parent.x + 2 - 1e-6)
-        expect(k.y).toBeGreaterThanOrEqual(parent.y + 2 - 1e-6)
+        expect(k.y).toBeGreaterThanOrEqual(parent.y + 2 + headerH - 1e-6)
         expect(k.x + k.w).toBeLessThanOrEqual(parent.x + parent.w - 2 + 1e-6)
         expect(k.y + k.h).toBeLessThanOrEqual(parent.y + parent.h - 2 + 1e-6)
       })
       const kidsArea = kids.reduce((s, k) => s + k.w * k.h, 0)
-      expect(kidsArea).toBeCloseTo((parent.w - 4) * (parent.h - 4), 4)
+      const childArea = (parent.w - 4) * (parent.h - 4 - headerH)
+      expect(kidsArea).toBeCloseTo(childArea, 4)
       const sum = kids.reduce((s, k) => s + k.node.value, 0)
       kids.forEach((k) => {
-        expect((k.w * k.h) / ((parent.w - 4) * (parent.h - 4))).toBeCloseTo(k.node.value / sum, 4)
+        expect((k.w * k.h) / childArea).toBeCloseTo(k.node.value / sum, 4)
       })
     })
+    // 过矮 / 过窄的父块不启用头带（避免头带把子块挤没）
+    expect(treemapHeaderHeight(DATA[0], 200, 51)).toBe(0)
+    expect(treemapHeaderHeight(DATA[0], 50, 200)).toBe(0)
+    expect(treemapHeaderHeight({ name: '叶', value: 1 }, 200, 100)).toBe(0)
   })
 
   it('零值 / 负值 / 非数值节点不占面积，也不产生 NaN 矩形', () => {
