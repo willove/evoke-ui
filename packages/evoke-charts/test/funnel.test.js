@@ -240,3 +240,27 @@ describe('漏斗渲染与几何同口径', () => {
     expect(moves[5].args[0] - moves[4].args[0]).toBeCloseTo((760 / 1620) * PLOT.width * 0.8, 6)
   })
 })
+
+describe('漏斗外侧引线跟随层色', () => {
+  it('外侧引线虚线使用该层段色（与图例色块一致），不再统一灰线', () => {
+    const data = [
+      { label: '第一层名称很长需要外侧引线展示完整名称', value: 500 },
+      { label: '第二层名称同样很长需要外侧引线展示', value: 300 },
+    ]
+    const narrow = { x: 0, y: 0, width: 36, height: 220 }
+    const { proxy, calls } = recorder()
+    renderFunnelChart({
+      ctx: proxy,
+      theme: THEME,
+      plotArea: narrow,
+      options: { funnelData: data },
+      progress: 1,
+      hoverIndex: -1,
+      hiddenSeries: new Set(),
+      valueFormatter: (v) => String(v),
+    })
+    const geo = computeFunnelGeometry(narrow, { funnelData: data }, THEME)
+    expect(calls.some((c) => c.name === 'set:strokeStyle' && c.args[0] === geo.steps[0].color)).toBe(true)
+    expect(calls.some((c) => c.name === 'setLineDash' && Array.isArray(c.args[0]) && c.args[0].length === 2)).toBe(true)
+  })
+})

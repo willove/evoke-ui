@@ -66,7 +66,8 @@ function drawCalloutLabels(items, cfg) {
       const p1y = it.icy + dirY * (it.r + radialLen);
       const p2x = p1x + sign * stubLen;
       canvasCtx.save();
-      canvasCtx.strokeStyle = lineColor;
+      // 引线默认跟扇区同色（ECharts 同款），未指定时才回落次级文字色
+      canvasCtx.strokeStyle = it.lineColor || lineColor;
       canvasCtx.lineWidth = 1;
       canvasCtx.beginPath();
       canvasCtx.moveTo(it.icx + dirX * it.r, it.icy + dirY * it.r);

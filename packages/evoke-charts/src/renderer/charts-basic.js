@@ -742,6 +742,8 @@ function renderPieChart(ctx, isDoughnut, isRose = false) {
         text,
         cx: centerX + offsetX,
         cy: centerY + offsetY,
+        // 引线与图例/扇区同色，不再是统一黑灰线
+        lineColor: color,
       });
     }
   });

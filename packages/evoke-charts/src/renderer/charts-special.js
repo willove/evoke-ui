@@ -6,7 +6,9 @@ import {
   mixColor,
   buildSeriesColorIndex,
   isMissingValue,
-  hoverAmountAt
+  hoverAmountAt,
+  hierarchyDepthColor,
+  drawHierarchyLabel
 } from "./core";
 import { INTERACTION } from "../interactions";
 import { maxOf, minOf } from "../extent";
@@ -307,13 +309,16 @@ function renderTreemapChart(ctx) {
     const ah = rect.h * scale;
     const ax = cx - aw / 2;
     const ay = cy - ah / 2;
-    const base = rect.node.color || theme.colors[(rect.colorSeed + rect.depth) % theme.colors.length];
+    const base = rect.node.color || theme.colors[rect.colorSeed % theme.colors.length];
+    // 同色系逐层变色（与旭日同一口径）：子块继承顶层色相、按深度向背景混合，
+    // 不再按 (色槽 + 深度) 换色相平白增加配色复杂度；显式 node.color 视为定色
+    const shaded = rect.node.color ? base : hierarchyDepthColor(base, rect.depth, theme);
     // 被悬浮块加深一档；非焦块淡出——不画阴影、不加描边
     const isFocusRoot = selfAmount > 0.01;
-    const color = isFocusRoot ? mixColor(base, 0.08 * selfAmount, "#000000") : base;
+    const color = isFocusRoot ? mixColor(shaded, 0.08 * selfAmount, "#000000") : shaded;
     canvasCtx.save();
     canvasCtx.globalAlpha = dimAt(rect);
-    canvasCtx.fillStyle = isFocusRoot ? color : color + (rect.depth === 0 ? "" : "cc");
+    canvasCtx.fillStyle = color;
     roundRect(canvasCtx, ax, ay, Math.max(0, aw), Math.max(0, ah), 3);
     canvasCtx.fill();
     canvasCtx.strokeStyle = theme.backgroundColor;
@@ -323,21 +328,21 @@ function renderTreemapChart(ctx) {
     if (progress > 0.8 && aw > 50 && ah > 24) {
       canvasCtx.save();
       canvasCtx.globalAlpha = dimAt(rect);
-      canvasCtx.fillStyle = getContrastText(color);
       if (rect.node.children && rect.node.children.length > 0) {
         canvasCtx.font = "bold 11px Inter, sans-serif";
         canvasCtx.textAlign = "left";
         canvasCtx.textBaseline = "top";
-        canvasCtx.fillText(rect.node.name, ax + 8, ay + 6);
+        // 统一白字 + 深色描边（与旭日同一套标签色，不再黑白混搭）
+        drawHierarchyLabel(canvasCtx, rect.node.name, ax + 8, ay + 6);
       } else {
         canvasCtx.font = rect.depth === 0 ? "bold 15px Inter, sans-serif" : "11px Inter, sans-serif";
         canvasCtx.textAlign = "center";
         canvasCtx.textBaseline = "middle";
-        canvasCtx.fillText(rect.node.name, ax + aw / 2, ay + ah / 2 - 6);
+        drawHierarchyLabel(canvasCtx, rect.node.name, ax + aw / 2, ay + ah / 2 - 6);
         if (ah > 36) {
           canvasCtx.font = rect.depth === 0 ? "12px Inter, sans-serif" : "10px Inter, sans-serif";
           const percentage = (rect.node.value / totalValue * 100).toFixed(1);
-          canvasCtx.fillText(`${valueFormatter(rect.node.value)} (${percentage}%)`, ax + aw / 2, ay + ah / 2 + 10);
+          drawHierarchyLabel(canvasCtx, `${valueFormatter(rect.node.value)} (${percentage}%)`, ax + aw / 2, ay + ah / 2 + 10);
         }
       }
       canvasCtx.restore();

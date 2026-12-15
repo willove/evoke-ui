@@ -2,6 +2,31 @@
 
 本库遵循 [Semantic Versioning](https://semver.org/)。
 
+## [charts 2.3.0] — 2026-12-15
+
+> minor：悬浮跟手修复（逐元素独立计时）、饼类引线取扇区色、日历方块格、层级配色/标签统一与树图 ↔ 旭日跨型过渡、3D 安装文档澄清。
+
+### 修复（悬浮跟手与独立复位）
+
+- **根因修复**：此前指针在同一元素上的每次 `pointermove` 都会重启 220ms 悬浮缓动，且新旧元素共享同一条时钟——指针持续移动时动画反复回到起点，只有停下才走到位。改为 `createOneHotTween` **逐键独立计时**（每键各自 `{ from, to, start, dur }`）：同一目标重入直接返回、不重置计时；切换目标时旧键按自己的时钟缓退、新键立刻从当前值缓进，互不等待。统一接入饼族 `pieHoverAmounts`、非饼族 `hoverAmounts`、焦点淡化 `focusDim`、工具箱 `toolboxHoverAmounts`；`clearHover` 立即复位 `hoverIndex`（准线 / tooltip 不等动画）
+- **饼族（pie / doughnut / rose）图例悬浮**：悬浮图例项时同步抽出对应扇区（与扇区悬浮共用同一抽出量表）；图例项之间切换各自计时、互不阻塞，旧扇区按自己的时钟收回
+- 修复挂载后首次 `options` 变更前 `prevOptionsSnapshot` 为空导致第一次数据补间 / 图型切换不生效：挂载后初始化快照
+
+### 修复（引线、日历、层级图视觉）
+
+- **引线取色**：饼族外置标签引线改用各扇区色（与图例色块一致），漏斗外侧标签虚线引线改用该层段色；`drawCalloutLabels` 支持逐项 `lineColor`，不再统一灰线
+- **日历热力图方块格**：改为 ECharts 日历 / GitHub 贡献图同款方块格——边长取可用宽高与上限（`calendar.cellSize`，默认 26px）的较小值，网格在绘图区居中，宽画布不再拉成长条；schema / API / 文档补 `cellSize`
+- **矩形树图配色**：与旭日图同一口径——子块继承顶层色相、只按深度向背景混合（`hierarchyDepthColor`），不再按（色槽 + 深度）换色相增加配色复杂度
+- **层级图标签统一**：旭日图与矩形树图一律白字 + 深色细描边（`drawHierarchyLabel`），浅色外环与深色内环同一套标签色，消除黑白混搭
+- **矩形树图 ↔ 旭日图跨型过渡**：`type` 在两者间切换时先抓旧画布一帧，新图入场动画期间旧帧按进度淡出（`drawImage`），不闪断不硬切；旭日文档新增「同构切换」演示
+
+### 测试与文档
+
+- 新增回归：`pie-motion.test.js` +2（同扇区连续 pointermove 不重置计时、图例悬浮抽出扇区与跨图例独立收回）；`motion-transitions.test.js` +2（矩形树图跟手悬浮、矩形树图→旭日图跨型过渡 `drawImage` + `ready` 重发）；`hierarchy-focus.test.js` +2（树图同色系逐层配色、旭日/树图统一白字深描边）；`calendar.test.js` 改为方块格/居中/`cellSize` 断言；`sunburst.test.js` 引线 `lineColor`；`funnel.test.js` 外侧引线层色；`hover-contract.test.js` 扫点补中轴列适配居中布局
+- **文档**：重写 `docs-charts/3d/install.md`——明确「子入口」是同一 npm 包内 `exports["./3d"]` 的独立构建产物（非另一个包）；安装同一包会落盘 `dist/3d.mjs`，但只 `import` 主入口的 2D 项目打包不会带入三维代码，并补常见问题；同步 `DESIGN.md` §3.2 / §3.3 / §3.4 / §3.12 / §10 / §13.2 与站点设计、交互、热力、API、安装、旭日、树图文档
+
+验证：全量 3086/3086，typecheck 通过，charts 文档站构建通过，`pnpm release:check` 通过。
+
 ## [charts 2.2.0] — 2026-12-15
 
 > minor：全图型悬浮强调统一为「逐元素悬浮量」缓动——补齐非饼族的硬切与无缓动，系列图例点选不再重放入场。

@@ -73,7 +73,7 @@
 
 `type: 'calendar-heatmap'` 是热力图的时间轴特化（GitHub 活动热力同款）：列 = 周、行 = 星期，一天一格，回答「**哪段时间活跃、活跃了多少天**」。数据字段 `calendarData`（`{ date, value }`），`calendar.start` / `end` 缺省取数据极值并对齐周边界。
 
-工作日密、周末疏的节律，月份标签一压，三个月的投入节奏直接可读；今日格主色描边，右下「少 — 多」色阶随明暗主题换挡。格子横向铺满绘图区（宽高独立自适应），`calendar.granularity` 支持 `day` / `week` / `month` 三档视角切换（周/月为求和聚合）。
+工作日密、周末疏的节律，月份标签一压，三个月的投入节奏直接可读；今日格主色描边，右下「少 — 多」色阶随明暗主题换挡。格子是 ECharts 日历同款**方块格**（边长取可用空间较小值、默认上限 26px，网格居中，宽画布上不会被拉成长条；`calendar.cellSize` 可调上限），`calendar.granularity` 支持 `day` / `week` / `month` 三档视角切换（周/月为求和聚合）。
 
 <script setup>
 import { ref, computed } from 'vue'

@@ -78,9 +78,11 @@ describe('全图型悬浮契约', () => {
       // 悬浮扫点：任一点出非空 tooltip 即命中；文本应含数据名或数值
       const canvas = wrapper.find('canvas').element
       let tipText = ''
-      outer: for (let ix = 0; ix < 8; ix++) {
+      // 额外补 0.45/0.5/0.55 三列：方块格类布局（日历热力）居中后不再铺满整宽，需要扫到中轴
+      const xs = [...Array.from({ length: 8 }, (_, i) => 0.06 + i * 0.125), 0.45, 0.5, 0.55]
+      outer: for (let ix = 0; ix < xs.length; ix++) {
         for (let iy = 0; iy < 6; iy++) {
-          canvas.dispatchEvent(new MouseEvent('pointermove', { clientX: 800 * (0.06 + ix * 0.125), clientY: 400 * (0.08 + iy * 0.15), bubbles: true }))
+          canvas.dispatchEvent(new MouseEvent('pointermove', { clientX: 800 * xs[ix], clientY: 400 * (0.08 + iy * 0.15), bubbles: true }))
           await nextTick()
           const tip = wrapper.find('.ev-chart__tooltip')
           if (tip.exists()) {

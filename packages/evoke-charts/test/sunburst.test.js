@@ -274,6 +274,13 @@ describe('外置引线标签（饼图与环形图共用）', () => {
     expect(loose.calls.some((c) => c.name === 'fillText')).toBe(true)
   })
 
+  it('引线跟扇区同色（lineColor），未传时回落默认次级色', () => {
+    const { proxy, calls } = recorder()
+    drawCalloutLabels([{ angle: 0, r: 200, text: '甲', lineColor: '#175DFF' }], { canvasCtx: proxy, ...base, lineColor: '#6b7280' })
+    expect(calls.some((c) => c.name === 'set:strokeStyle' && c.args[0] === '#175DFF')).toBe(true)
+    expect(calls.some((c) => c.name === 'set:strokeStyle' && c.args[0] === '#6b7280')).toBe(false)
+  })
+
   it('空列表不产生任何绘制', () => {
     const { proxy, calls } = recorder()
     drawCalloutLabels([], { canvasCtx: proxy, ...base })

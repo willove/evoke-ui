@@ -125,6 +125,7 @@ function renderFunnelChart(ctx) {
         label,
         valueText,
         labelTextWidth: Math.max(labelWidth, valueWidth),
+        color: step.color,
       });
     }
     canvasCtx.restore();
@@ -141,8 +142,9 @@ function renderFunnelChart(ctx) {
   placed.forEach((o) => {
     canvasCtx.save();
     canvasCtx.globalAlpha = labelAlpha;
-    canvasCtx.strokeStyle = theme.textColorSecondary;
-    canvasCtx.lineWidth = 1;
+    // 外侧引线跟该层漏斗同色（与图例色块一致），不再统一灰虚线
+    canvasCtx.strokeStyle = o.color || theme.textColorSecondary;
+    canvasCtx.lineWidth = 1.2;
     canvasCtx.setLineDash([3, 3]);
     canvasCtx.beginPath();
     canvasCtx.moveTo(o.lineEndX, o.labelY);
@@ -471,11 +473,22 @@ function computeCalendarLayout(plotArea, options, theme) {
   const cols = Math.max(1, maxOf(buckets.map((b) => b.col + 1)));
   const availW = plotArea.width - leftBand;
   const availH = plotArea.height - labelTop - scaleH;
-  // 矩形格子：宽高独立铺满可用空间（横向不再留白）
-  const cellW = Math.max(6, (availW - gap * (cols - 1)) / cols);
-  const cellH = Math.max(6, (availH - gap * (rows - 1)) / rows);
-  const originX = plotArea.x + leftBand;
-  const originY = plotArea.y + labelTop;
+  // 方块格（ECharts 日历 / GitHub 贡献图同款）：边长取可用宽高与方形上限（默认 26）的较小值，
+  // 网格在可用区内居中——宽画布上不再拉成细长条，周/月粒度也不会大到笨重
+  const maxCell = Number.isFinite(cal.cellSize) && cal.cellSize > 0 ? cal.cellSize : 26;
+  const fitCell = Math.min(
+    (availW - gap * (cols - 1)) / cols,
+    (availH - gap * (rows - 1)) / rows,
+    maxCell
+  );
+  const cellSize = Math.max(6, fitCell);
+  const gridW = cols * cellSize + gap * (cols - 1);
+  const gridH = rows * cellSize + gap * (rows - 1);
+  // 水平以整个绘图区为基准居中（左侧星期标签带只是下限，不把网格整体挤偏）
+  const originX = plotArea.x + Math.max(leftBand, (plotArea.width - gridW) / 2);
+  const originY = plotArea.y + labelTop + Math.max(0, (availH - gridH) / 2);
+  const cellW = cellSize;
+  const cellH = cellSize;
   const cells = buckets.map((b, i) => ({
     ...b,
     x: originX + b.col * (cellW + gap),

@@ -363,3 +363,81 @@ describe('EvChart 饼族组件：图例悬浮焦点交叉过渡与点选补间',
     wrapper.unmount()
   })
 })
+
+describe('EvChart 饼族组件：悬浮跟手（不因指针移动重启、图例悬浮同步抽出）', () => {
+  it('同一扇区上连续 pointermove 不重启计时：从首次进入起 220ms 内到位（不等鼠标停下）', async () => {
+    const { calls } = setupCanvasAndLayout()
+    const clock = installClock()
+    vi.stubGlobal('matchMedia', () => ({ matches: false }))
+    const options = { type: 'doughnut', pieData: PIE_DATA, animation: { duration: 20 } }
+    const wrapper = mount(EvChart, { props: { options }, attachTo: document.body })
+    await nextTick()
+    clock.step(16)
+    clock.step(40)
+    const padding = getPadding(options, 800)
+    const plot = { x: padding.left, y: padding.top, width: 800 - padding.left - padding.right, height: 400 - padding.top - padding.bottom }
+    const geo = pieGeometry(options, new Set(), THEME, plot, 1, -1, 0)
+    const cx = geo.centerX
+    const cy = geo.centerY
+    const s = geo.slices[0]
+    const r = (s.innerRadius + s.radius) / 2
+    const pt = { x: cx + Math.cos(s.midAngle) * r, y: cy + Math.sin(s.midAngle) * r }
+    const canvas = wrapper.find('canvas').element
+    const move = () => canvas.dispatchEvent(new MouseEvent('pointermove', { clientX: pt.x, clientY: pt.y, bubbles: true }))
+    move()
+    clock.step(0)
+    calls.length = 0
+    // 指针在扇区上持续移动（每 20ms 一次）：不得把动画反复打回起点
+    for (let i = 0; i < 9; i++) {
+      clock.step(20)
+      move()
+    }
+    clock.step(60) // 从首次进入累计 240ms，已过 220ms 缓动时长
+    const centres = arcCentres(calls)
+    const maxDist = Math.max(...centres.map(([x, y]) => dist([x, y], [cx, cy])))
+    expect(maxDist).toBeCloseTo(12, 1)
+    wrapper.unmount()
+  })
+
+  it('图例悬浮同步抽出对应扇区；切到另一图例时旧扇区立刻按自己的时钟收回', async () => {
+    const { calls } = setupCanvasAndLayout()
+    const clock = installClock()
+    vi.stubGlobal('matchMedia', () => ({ matches: false }))
+    const options = { type: 'pie', pieData: PIE_DATA, animation: { duration: 20 } }
+    const wrapper = mount(EvChart, { props: { options }, attachTo: document.body })
+    await nextTick()
+    clock.step(16)
+    clock.step(40)
+    const padding = getPadding(options, 800)
+    const plot = { x: padding.left, y: padding.top, width: 800 - padding.left - padding.right, height: 400 - padding.top - padding.bottom }
+    const geo = pieGeometry(options, new Set(), THEME, plot, 1, -1, 0)
+    const cx = geo.centerX
+    const cy = geo.centerY
+    const ctx = wrapper.find('canvas').element.getContext('2d')
+    const bounds = getLegendBounds(ctx, options, plot, 800, 400, THEME, new Set())
+    const legPt = (b) => ({ x: b.x + b.width / 2, y: b.y + b.height / 2 })
+    const canvas = wrapper.find('canvas').element
+    const move = (p) => canvas.dispatchEvent(new MouseEvent('pointermove', { clientX: p.x, clientY: p.y, bubbles: true }))
+
+    // 悬浮图例「甲」→ 对应扇区 0 缓出
+    move(legPt(bounds[0]))
+    clock.step(0)
+    clock.step(60)
+    calls.length = 0
+    // 直接切到图例「丙」：80ms 后旧扇区已明显收回、新扇区已抽出
+    move(legPt(bounds[2]))
+    clock.step(0)
+    calls.length = 0
+    clock.step(80)
+    // 同帧先跑焦点缓动再跑扇区缓动：取最后一轮渲染的 3 条弧
+    const mid = arcCentres(calls).slice(-3)
+    expect(dist(mid[0], [cx, cy])).toBeLessThan(7) // 旧扇区从 60ms 处继续退回，不重置
+    expect(dist(mid[2], [cx, cy])).toBeGreaterThan(4) // 新扇区立刻抽出
+    calls.length = 0
+    clock.step(240)
+    const done = arcCentres(calls).slice(-3)
+    expect(dist(done[0], [cx, cy])).toBeLessThan(0.1)
+    expect(dist(done[2], [cx, cy])).toBeCloseTo(12, 1)
+    wrapper.unmount()
+  })
+})

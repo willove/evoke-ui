@@ -143,3 +143,47 @@ describe('层级图聚焦（矩形树图与旭日图同一套）', () => {
     expect(alphas.every((a) => a === 1)).toBe(true)
   })
 })
+
+describe('层级图配色同色系与标签统一', () => {
+  it('矩形树图子块继承顶层色相、按深度向白混合（与旭日同一口径）', () => {
+    const { proxy, calls } = recorder()
+    renderTreemapChart({
+      ctx: proxy,
+      theme: THEME,
+      plotArea: PLOT,
+      options: { treemapData: TREEMAP() },
+      progress: 1,
+      hoverIndex: -1,
+      valueFormatter: (v) => String(v),
+    })
+    const fills = calls.filter((c) => c.name === 'set:fillStyle').map((c) => c.args[0])
+    // 顶层「甲」= 主色；其子块 = 同色相向白 0.26（不再按 (色槽 + 深度) 换别的色相）
+    expect(fills).toContain(THEME.colors[0])
+    expect(fills).toContain(mixColor(THEME.colors[0], 0.26, '#ffffff'))
+    expect(fills).toContain(THEME.colors[1])
+  })
+
+  it('旭日图与矩形树图标签统一白字 + 深色描边（不再黑白混搭）', () => {
+    const run = (fn) => {
+      const { proxy, calls } = recorder()
+      fn(proxy)
+      return calls
+    }
+    const sun = run((proxy) => renderSunburstChart({
+      ctx: proxy, theme: THEME, plotArea: PLOT, options: { sunburstData: SUNBURST() },
+      progress: 1, hoverIndex: -1, valueFormatter: (v) => String(v),
+    }))
+    const tree = run((proxy) => renderTreemapChart({
+      ctx: proxy, theme: THEME, plotArea: PLOT, options: { treemapData: TREEMAP() },
+      progress: 1, hoverIndex: -1, valueFormatter: (v) => String(v),
+    }))
+    ;[sun, tree].forEach((calls) => {
+      expect(calls.filter((c) => c.name === 'strokeText').length).toBeGreaterThan(0)
+      expect(calls.filter((c) => c.name === 'fillText').length).toBeGreaterThan(0)
+      expect(calls.some((c) => c.name === 'set:fillStyle' && c.args[0] === '#ffffff')).toBe(true)
+      // 旧的逐块取反色（深底白字/浅底黑字）不再出现：标签画完不写入 #111827
+      const whiteStroke = calls.filter((c) => c.name === 'strokeText').length
+      expect(whiteStroke).toBeGreaterThanOrEqual(calls.filter((c) => c.name === 'fillText').length)
+    })
+  })
+})

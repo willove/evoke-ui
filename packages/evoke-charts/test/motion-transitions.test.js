@@ -12,7 +12,7 @@ import EvChart from '../src/chart.vue'
 import { getTheme, mixColor } from '../src/renderer/core.js'
 import { renderGaugeChart } from '../src/renderer/charts-advanced.js'
 import { renderWaterfallChart, renderSunburstChart } from '../src/renderer/charts-extra.js'
-import { renderTreemapChart, renderBulletChart } from '../src/renderer/charts-special.js'
+import { renderTreemapChart, renderBulletChart, squarifyTreemap } from '../src/renderer/charts-special.js'
 import { renderVennChart } from '../src/renderer/charts-relation.js'
 import { renderRadarChart } from '../src/renderer/charts-basic.js'
 import { renderGanttChart } from '../src/renderer/charts-gantt.js'
@@ -389,6 +389,79 @@ describe('组件层动效过渡', () => {
     expect(wrapper.vm.getHiddenSeries()).toEqual(['B'])
     expect(wrapper.emitted('ready')).toHaveLength(1)
     expect(wrapper.emitted('animation-end')).toHaveLength(1)
+    wrapper.unmount()
+  })
+})
+
+describe('层级图（矩形树图 / 旭日图）：跟手悬浮与跨型切换过渡', () => {
+  beforeEach(() => {
+    vi.restoreAllMocks()
+    document.body.innerHTML = ''
+    vi.stubGlobal('matchMedia', () => ({ matches: false }))
+  })
+
+  const DATA = [
+    { name: '甲', children: [{ name: '甲一', value: 40 }, { name: '甲二', value: 60 }] },
+    { name: '乙', value: 100 },
+  ]
+
+  it('矩形树图上连续 pointermove 不重启计时：220ms 内强调量到位', async () => {
+    const { calls } = setupDom()
+    const clock = installClock()
+    const options = { type: 'treemap', treemapData: DATA, animation: { duration: 20 } }
+    const wrapper = mount(EvChart, { props: { options }, attachTo: document.body })
+    await nextTick()
+    clock.step(16)
+    clock.step(40)
+    const plot = wrapper.vm.getPlotArea()
+    const rects = squarifyTreemap(DATA, plot.x, plot.y, plot.width, plot.height, 0, [])
+    // 选叶子块（「乙」）中心：父块被透明覆盖，命中落在叶子上
+    const leaf = rects.find((r) => r.node.name === '乙')
+    const cx = leaf.x + leaf.w / 2
+    const cy = leaf.y + leaf.h / 2
+    const canvas = wrapper.find('canvas').element
+    const hover = () => {
+      canvas.dispatchEvent(new MouseEvent('pointermove', { clientX: cx, clientY: cy, bubbles: true }))
+      canvas.dispatchEvent(new MouseEvent('pointermove', { clientX: cx + 1, clientY: cy, bubbles: true }))
+    }
+    hover()
+    clock.step(0)
+    calls.length = 0
+    for (let i = 0; i < 9; i++) {
+      clock.step(20)
+      hover()
+    }
+    clock.step(60)
+    // 满量强调：hovered 块 = 该块色向黑 8%（叶子「乙」为顶层色槽 0）
+    const theme = getTheme(false, undefined)
+    const base = leaf.node.color || theme.colors[leaf.colorSeed % theme.colors.length]
+    const full = mixColor(base, 0.08, '#000000')
+    const styles = calls.filter((c) => c.name === 'set:fillStyle').map((c) => c.args[0])
+    expect(styles).toContain(full)
+    wrapper.unmount()
+  })
+
+  it('矩形树图 → 旭日图：播入场动画并叠旧帧淡出（drawImage 旧画布），ready 重新发出', async () => {
+    const { calls } = setupDom()
+    const clock = installClock()
+    const options = { type: 'treemap', treemapData: DATA, sunburstData: DATA, animation: { duration: 200 } }
+    const wrapper = mount(EvChart, { props: { options }, attachTo: document.body })
+    await nextTick()
+    clock.step(16)
+    clock.step(400)
+    expect(wrapper.emitted('ready')).toHaveLength(1)
+    calls.length = 0
+    await wrapper.setProps({ options: { ...options, type: 'sunburst' } })
+    await nextTick()
+    await new Promise((r) => setTimeout(r, 30))
+    await nextTick()
+    clock.step(0)
+    clock.step(80)
+    // 叠旧帧淡出：drawImage 带目标尺寸（5 个参数）；抓取旧帧本身只有 3 个参数
+    expect(calls.some((c) => c.name === 'drawImage' && c.args.length === 5)).toBe(true)
+    expect(wrapper.emitted('ready')).toHaveLength(1) // 入场动画进行中
+    clock.step(400)
+    expect(wrapper.emitted('ready')).toHaveLength(2)
     wrapper.unmount()
   })
 })

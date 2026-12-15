@@ -1,4 +1,4 @@
-import { estimateTextWidth, getContrastText, isLightColor, mixColor, buildSeriesColorIndex, isMissingValue, focusAlpha, truncateLabel, waterfallSteps, hoverAmountAt } from "./core";
+import { estimateTextWidth, getContrastText, isLightColor, mixColor, buildSeriesColorIndex, isMissingValue, focusAlpha, truncateLabel, waterfallSteps, hoverAmountAt, hierarchyDepthColor, drawHierarchyLabel } from "./core";
 import { UP_COLOR, DOWN_COLOR } from "../types";
 import { INTERACTION } from "../interactions";
 import { renderLineChart } from "./charts-basic";
@@ -344,12 +344,8 @@ function computeSunburstDepth(nodes) {
   });
   return max;
 }
-// 中心留白占半径比例；同色系逐层混合步长与上限（浅色主题向白、深色主题向黑）
+// 中心留白占半径比例；逐层混合步长与上限收在 core.hierarchyDepthColor（与矩形树图共用）
 const SUNBURST_HOLE_RATIO = 0.22;
-const SUNBURST_LIGHT_STEP = 0.26;
-const SUNBURST_LIGHT_MAX = 0.6;
-const SUNBURST_DARK_STEP = 0.14;
-const SUNBURST_DARK_MAX = 0.34;
 /** 父节点可省略 value（由子孙汇总）；直接读 n.value 会得到 NaN，
  *  让后续兄弟分支的角度全部失效、只剩第一个分支可见 */
 function sunburstValue(node) {
@@ -396,19 +392,12 @@ function isSunburstDescendant(segments, index, ancestorIndex) {
   }
   return false;
 }
-/** 环带颜色：同色系按深度向背景方向混合，外圈大面积不刺眼 */
-function sunburstDepthColor(base, depth, theme) {
-  if (depth <= 0) return base;
-  const darker = !isLightColor(theme.backgroundColor);
-  const step = darker ? SUNBURST_DARK_STEP : SUNBURST_LIGHT_STEP;
-  const cap = darker ? SUNBURST_DARK_MAX : SUNBURST_LIGHT_MAX;
-  return mixColor(base, Math.min(cap, depth * step), darker ? "#000000" : "#ffffff");
-}
+/** 环带颜色：同色系按深度向背景方向混合（与矩形树图同一口径），外圈大面积不刺眼 */
 function sunburstNodeColor(seg, theme) {
   const base = seg.node.color || theme.colors[seg.colorIndex % theme.colors.length];
   // 深层节点上显式指定的颜色视为该段的定色，不再参与逐层混合
   if (seg.node.color && seg.depth > 0) return seg.node.color;
-  return sunburstDepthColor(base, seg.depth, theme);
+  return hierarchyDepthColor(base, seg.depth, theme);
 }
 /** 旭日图几何：渲染与悬浮命中共用一份口径（环厚、留白、半径预算） */
 function computeSunburstGeometry(plotArea, options, theme, valueFormatter) {
@@ -435,10 +424,6 @@ function computeSunburstGeometry(plotArea, options, theme, valueFormatter) {
     showValues: options.showValues === true,
     valueFormatter
   };
-}
-/** 能用正文色（浅色主题近黑）就用正文色，底色深到不可读才反白（用户定则） */
-function sunburstLabelColor(bg, theme) {
-  return isLightColor(bg) ? theme.textColor : getContrastText(bg);
 }
 
 function renderSunburstChart(ctx) {
@@ -506,7 +491,6 @@ function renderSunburstChart(ctx) {
       name,
       value,
       bold: seg.depth === 0,
-      fill: sunburstLabelColor(color, theme),
       alpha: dimAt(i),
     });
   });
@@ -515,7 +499,6 @@ function renderSunburstChart(ctx) {
   labels.forEach((l) => {
     canvasCtx.save();
     canvasCtx.globalAlpha = l.alpha;
-    canvasCtx.fillStyle = l.fill;
     canvasCtx.font = l.bold ? "bold 11px Inter, sans-serif" : "11px Inter, sans-serif";
     canvasCtx.textAlign = "center";
     canvasCtx.textBaseline = "middle";
@@ -523,10 +506,11 @@ function renderSunburstChart(ctx) {
     let rot = l.midAngle;
     if (rot > Math.PI / 2 || rot < -Math.PI / 2) rot += Math.PI;
     canvasCtx.rotate(rot);
-    canvasCtx.fillText(l.name, 0, l.value ? -7 : 0);
+    // 统一白字 + 深色描边，所有环带同一套标签色（不再黑白混搭）
+    drawHierarchyLabel(canvasCtx, l.name, 0, l.value ? -7 : 0);
     if (l.value) {
       canvasCtx.font = "10px Inter, sans-serif";
-      canvasCtx.fillText(l.value, 0, 7);
+      drawHierarchyLabel(canvasCtx, l.value, 0, 7);
     }
     canvasCtx.restore();
   });

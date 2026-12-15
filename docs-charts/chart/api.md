@@ -45,7 +45,7 @@ EvChart 全部能力的字段与方法速查。示例与场景见左侧其余章
 ## Options 按类型数据字段
 
 <ApiTable title="Options 按类型数据字段" :rows="[
-  { name: 'pieData', desc: 'pie / doughnut / rose 数据源', type: '{ name, value }[]', default: '—' },
+  { name: 'pieData', desc: 'pie / doughnut / rose 数据源；外置标签引线默认跟随各扇区/图例色（可读性由白字深描边标签保证），不再统一灰线', type: '{ name, value }[]', default: '—' },
   { name: 'scatterData', desc: 'scatter 散点：label 进入图例与点标注，group 进入颜色通道分组（图例按组聚合），color / size 可覆写点样式', type: '{ x, y, label?, color?, group?, size? }[]', default: '—' },
   { name: 'pointLabels / jitter', desc: 'scatter 增强：pointLabels 显示每点 label 文本（重叠自动让位）；jitter（0–20px）确定性抖动防同值重叠，同数据同偏移', type: 'boolean / number', default: 'false / 0' },
   { name: 'quadrant', desc: 'scatter 四象限：{ xMid?, yMid?, labels? } 以均值或显式中线画十字参考线，labels 顺序为左上 / 右上 / 左下 / 右下', type: 'object', default: '—' },
@@ -59,10 +59,10 @@ EvChart 全部能力的字段与方法速查。示例与场景见左侧其余章
   { name: 'heatmapData', desc: 'heatmap 热力格', type: '{ x, y, value }[]', default: '—' },
   { name: 'candleData / volumeData', desc: 'candle K 线 + 成交量副图：volumeData 与 candleData 等长时绘图区下部 24%（volumeHeight 0.15–0.4 可调）为量带，量柱颜色跟随当日涨跌；volumeData 也可配 line / area（分时图），量柱按价格较前一刻涨跌着色；图例「成交量」点选隐去量带', type: '{ label, open, close, high, low }[] / number[]', default: '—' },
   { name: 'candleMa / candleMaColors', desc: 'K 线叠加均线：周期数组（如 [5, 10]）按收盘价画简单移动平均，颜色取系列色板（candleMaColors 可覆写），图例 MA5/MA10 点选显隐', type: 'number[] / string[]', default: '—' },
-  { name: 'calendarData / calendar', desc: 'calendar-heatmap 日历热力：{ date, value } 按天一格（列=周、行=星期，矩形格横向铺满绘图区）；calendar: { start, end, weekStart（默认 1 周一）, granularity（day / week / month，周月为求和聚合视角）, colors（5 色阶）, cellGap, today（缺省当天）, weekdayLabels, showScale, showAllWeekdays }；今日格主色描边，右下「少—多」色阶', type: 'array / object', default: '—' },
+  { name: 'calendarData / calendar', desc: 'calendar-heatmap 日历热力：{ date, value } 按天一格（列=周、行=星期，**方块格**并网格居中：边长取可用空间较小值、默认上限 26px）；calendar: { start, end, weekStart（默认 1 周一）, granularity（day / week / month，周月为求和聚合视角）, colors（5 色阶）, cellGap, cellSize（方块边长上限，默认 26）, today（缺省当天）, weekdayLabels, showScale, showAllWeekdays }；今日格主色描边，右下「少—多」色阶', type: 'array / object', default: '—' },
   { name: 'arcCircular', desc: 'arc 环形弧长形态：true 时节点排圆周、连接为过圆心弧线（节点圆点 + 弧线，线宽按关系值），数据仍走 arcData', type: 'boolean', default: 'false' },
   { name: 'boxData', desc: 'boxplot 箱线：outliers 为异常点数组（不参与分位计算）；带 group 字段启用分组箱线（同类目并排、图例按组聚合）；boxHorizontal: true 翻转为横向；showOutliers: false 隐藏异常点', type: '{ label, min, q1, median, q3, max, outliers?, group? }[]', default: '—' },
-  { name: 'treemapData / sunburstData', desc: '矩形树图 / 旭日图的层级数据', type: '{ name, value?, children? }[]', default: '—' },
+  { name: 'treemapData / sunburstData', desc: '矩形树图 / 旭日图的层级数据（两者同构）：同色系逐层变色（子块继承顶层色相按深度混合），标签统一白字 + 深色描边；type 在 treemap / sunburst 之间切换时带跨型过渡（旧图淡出 + 新图入场）', type: '{ name, value?, children? }[]', default: '—' },
   { name: 'bulletData', desc: 'bullet 子弹图', type: '{ name, value, target? }[]', default: '—' },
   { name: 'sankeyData', desc: 'sankey 桑基：nodes 与 links（source / target / value）；节点 value 缺省按链接自动汇总，流带颜色继承源节点色；图例点选节点隐去相连流带；sankey: { nodeAlign }（justify 末端节点贴右缘，默认 / left 按拓扑深度）', type: '{ nodes, links }', default: '—' },
   { name: 'vennData', desc: 'venn 韦恩：单集合 { name, value } + 交集 { sets: [A, B], value }；半径等面积映射、圆距按交集反解；vennHollow: true 切空心形态', type: 'array', default: '—' },

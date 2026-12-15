@@ -60,6 +60,7 @@ const { options, chartProps, chartRef, resize, exportPNG, setTheme } = useChart(
 | 样式 `@wil-works/evoke-charts/styles` | 约 3 KB |
 
 运行时依赖仅 `vue` peer 一项；全部图型渲染器与 AI 引擎在主入口内，按需裁剪形态后续版本再谈。
+三维入口 `@wil-works/evoke-charts/3d` 是同一包内的子入口（不是另一个 npm 包）：安装同一个包即可，只从主入口引入时打包工具不会带入三维产物，详见[三维 · 安装与引入](/3d/install)。
 
 ## 下一步
 

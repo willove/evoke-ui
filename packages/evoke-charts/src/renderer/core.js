@@ -49,6 +49,31 @@ function getContrastText(bgColor) {
   const againstInk = (luminance + 0.05) / (relativeLuminance([17, 24, 39]) + 0.05);
   return againstInk >= againstWhite ? "#111827" : "#ffffff";
 }
+// 层级图（旭日 / 矩形树图）同色系逐层变色步长与上限：浅色主题向白、深色主题向黑
+const HIERARCHY_LIGHT_STEP = 0.26;
+const HIERARCHY_LIGHT_MAX = 0.6;
+const HIERARCHY_DARK_STEP = 0.14;
+const HIERARCHY_DARK_MAX = 0.34;
+/** 层级图子块继承顶层色相、按深度向背景方向混合（旭日与矩形树图共用一份口径） */
+function hierarchyDepthColor(base, depth, theme) {
+  if (depth <= 0) return base;
+  const darker = !isLightColor(theme.backgroundColor);
+  const step = darker ? HIERARCHY_DARK_STEP : HIERARCHY_LIGHT_STEP;
+  const cap = darker ? HIERARCHY_DARK_MAX : HIERARCHY_LIGHT_MAX;
+  return mixColor(base, Math.min(cap, depth * step), darker ? "#000000" : "#ffffff");
+}
+// 层级图标签统一色：白字 + 深色细描边——所有块同一套配色，浅色外环/深色内环都清晰，
+// 不再按每块底色在黑白之间来回切换（黑白混搭）
+const HIERARCHY_LABEL_COLOR = "#ffffff";
+const HIERARCHY_LABEL_STROKE = "rgba(0, 0, 0, 0.45)";
+function drawHierarchyLabel(canvasCtx, text, x, y) {
+  canvasCtx.strokeStyle = HIERARCHY_LABEL_STROKE;
+  canvasCtx.lineWidth = 2;
+  canvasCtx.lineJoin = "round";
+  canvasCtx.strokeText(text, x, y);
+  canvasCtx.fillStyle = HIERARCHY_LABEL_COLOR;
+  canvasCtx.fillText(text, x, y);
+}
 /** 颜色向 target 混合（ratio 0-1），返回 `#rrggbb`：同色系逐层提亮/压暗用 */
 function mixColor(color, ratio, target) {
   const from = parseColorChannels(color);
@@ -830,6 +855,7 @@ export {
   calculateTimeTicks,
   createAnimation,
   createValueFormatter,
+  drawHierarchyLabel,
   drawLabelWithBg,
   drawSymbol,
   easings,
@@ -840,6 +866,7 @@ export {
   formatTimeTick,
   getContrastText,
   getPadding,
+  hierarchyDepthColor,
   getTheme,
   groupSeriesByStack,
   isLightColor,

@@ -81,19 +81,30 @@ describe('日历热力布局（列=周 / 行=星期 / 月标签 / 今日）', ()
     expect(labels).toContain('8月')
   })
 
-  it('格子横向铺满：宽高独立自适应（宽画布上格子为横向矩形）', () => {
+  it('方块格：宽高相等、受方形上限约束并网格居中（宽画布不再拉成长条）', () => {
     const geo = computeCalendarLayout(PLOT, OPTS(), THEME)
-    expect(geo.cellW).toBeGreaterThan(geo.cellH)
-    // 全部格子宽度和 + 间隙 ≈ 可用宽度（起点固定在左列标签带之后）
+    expect(geo.cellW).toBe(geo.cellH)
+    expect(geo.cellH).toBeLessThanOrEqual(26)
+    // 92 天 / 14 周：高度受限（availH = 220 - 18 - 22 = 180；7 行 6 间隙）
+    expect(geo.cellH).toBeCloseTo((220 - 18 - 22 - 6 * 3) / 7, 5)
+    // 网格在绘图区内水平居中（左右留白对称）
+    const gridLeft = Math.min(...geo.cells.map((c) => c.x))
     const gridRight = Math.max(...geo.cells.map((c) => c.x + c.w))
-    expect(gridRight).toBeGreaterThan(PLOT.x + PLOT.width * 0.9)
-    // 周粒度：单行聚合（求和口径）
+    expect(gridLeft - PLOT.x).toBeCloseTo(PLOT.x + PLOT.width - gridRight, 1)
+    // 周粒度：单行聚合（求和口径），行数少 → 边长受 26px 方形上限约束
     const week = computeCalendarLayout(PLOT, OPTS({ granularity: 'week' }), THEME)
     expect(week.rows).toBe(1)
     expect(week.cells.length).toBe(week.cols)
     expect(week.cells[0].value).toBeGreaterThan(30)
+    expect(week.cellW).toBe(26)
+    expect(week.cellH).toBe(26)
     const month = computeCalendarLayout(PLOT, OPTS({ granularity: 'month' }), THEME)
     expect(month.cols).toBe(3)
+    expect(month.cellW).toBe(26)
+    // cellSize 可覆盖方形上限
+    const small = computeCalendarLayout(PLOT, OPTS({ cellSize: 14 }), THEME)
+    expect(small.cellW).toBe(14)
+    expect(small.cellH).toBe(14)
   })
 
   it('星期标签默认只标一/三/五（weekStart=1 → row 0/2/4）', () => {

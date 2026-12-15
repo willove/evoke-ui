@@ -299,6 +299,8 @@ export const chartOptionsSchema = {
         granularity: { type: "string", enum: ["day", "week", "month"] },
         colors: { type: "array" },
         cellGap: { type: "number" },
+        // 方块格外接边长上限（px，默认 26）；网格按可用空间自动取更小值并居中
+        cellSize: { type: "number" },
         showScale: { type: "boolean" },
         weekdayLabels: { type: "array" },
         showAllWeekdays: { type: "boolean" }
