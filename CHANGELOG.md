@@ -2,6 +2,34 @@
 
 本库遵循 [Semantic Versioning](https://semver.org/)。
 
+## [charts 2.4.0] — 2026-12-15
+
+> minor：全 32 种图型键盘巡历补齐；同时收口一轮代码审查修复——时区安全日期解析、饼图长尾聚合图例同源、API 健壮性、时间轴与命中布局缓存、主题色与无障碍完善。
+
+### 新增（全部图型键盘巡历）
+
+- **非直角系图型补齐键盘巡历**：新增 `renderer/keynav.js` 为饼 / 环形 / 玫瑰、雷达、散点（含分面与散点矩阵）、漏斗、仪表盘、热力、日历热力、K 线、直方、子弹、矩形树图、迷你趋势、箱线、旭日、桑基、韦恩、弦、弧长（含环形）与甘特计算数据项几何落点，全部复用绘制 / 命中同一份布局口径；全部 32 种图型画布可聚焦（空态与错误态除外）
+- **统一按键语义**：`→ / ↓` 下一项、`← / ↑` 上一项，`Home / End` 跳首末，`Enter / Space` 在落点触发与指针一致的 `click` 载荷，`Esc` / 失焦清态；直角系类目图保持原有按索引步进
+- **逐项可达保障**：键盘游标 `keyNavIndex` 与 `hoverIndex` 解耦，重叠点 / 同格多记录仍可逐项推进；弦图与弧长图连接带采样点用现有命中测试校验，多条关系带交叠时不漏项；矩形树图父块取 2px 内缘边带避免被深子块抢先命中
+- 布局落点按 (options / 明暗 / 隐藏集 / 绘图区) 缓存，随 `invalidateHitCaches()` 统一失效；交互文档、`DESIGN §13.7` 路线图（键盘巡历 ✅、触屏手势另列 🔜）与 README 边界说明同步
+
+### 修复（review 批次）
+
+- **时区安全日期解析**：新增 `src/dates.js` 的 `parseDateLike`，纯日期字符串按本地日历日解析，`number` 时间戳与 `Date` 原样接受；日历热力 / 甘特 / 时间轴统一接入，`ganttToday` 支持字符串、时间戳与 Date，schema 同步放宽；UTC 负偏移时区下日历测试由 7/12 失败恢复为 12/12 全过
+- **饼图长尾聚合与图例同源**：`buildPieSlices` 基于完整数据分组并把「其他」作为标准扇区（带聚合成员、独立 sourceIndex 键与主题色），图例由同一函数派生并保留隐藏项以便重新点选；`pieHoverKeyForLegendName` 按图例名匹配扇区
+- **实例 API 健壮性**：`highlightSeries` 对无 `series` 图型安全返回、未知系列名不再隐藏全部系列；`getSpec` / `setSpec` 的 `cloneSpec` 支持 `Date` / `RegExp` / `Map` / `Set` 深拷贝，不再复制成 `{}`
+- **`destroy()` 真正失效**：新增 `destroyed` 标志拦截渲染、options / 尺寸 / loading watcher 与全部 canvas 事件入口，销毁时清空画布、tooltip、aria-live、toolbox 与计时器
+- **时间轴与命中性能**：`timeToX` / `xToTimeIndex` 缓存刻度解析结果，淘汰 O(n²) 逐点解析；日历、矩形树图、旭日、箱线、韦恩、弦、弧长补齐命中几何缓存并由 `invalidateHitCaches()` 统一失效
+- **一致性与主题**：饼族图例补间时长走 `INTERACTION.motion.legend`；移除 3D 组件硬编码版本元数据；子弹图分段色 / 目标线与散点趋势线改取主题色槽；`collectAltNames` 补采桑基 / 弦 / 弧长节点名；饼图图例聚合口径补测试
+- **文档与 CI**：README 实例方法列表补齐 `getSpec / setSpec / Scene / getHiddenSeries`；时间格式说明同步 API / 甘特 / 热力文档；CI 新增 `TZ=America/New_York` 时区回归步骤
+
+### 测试
+
+- 新增 `keynav-targets.test.js` 32 例：24 组图型落点数量与坐标合法性、隐藏项过滤、空配置、全图型 `tabindex=0`、逐项步进标题去重、`Home / End / Enter`、失焦清态与重置游标、桑基节点与流带巡历
+- 新增 `dates-time.test.js` 及 `pie-interaction` / `chart-smoke` / `robustness` / `gantt` / `a11y-2d` 等回归断言；全量 **3138/3138** 通过，美东时区 charts 测试与新增键盘用例通过
+
+验证：全量测试、typecheck、charts 文档站构建、`pnpm release:check` 通过。
+
 ## [charts 2.3.2] — 2026-12-15
 
 > patch：日历热力周视图改为「按自然月分列、每周一块上下排列」；窄列距月份标签自动改用数字防叠字。

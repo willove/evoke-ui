@@ -14,6 +14,19 @@ evoke-charts 的版本演进，最新在上。完整的变更明细（含行为�
 <script setup>
 const releases = [
   {
+    tag: 'v2.4.0',
+    date: '2026-12-15',
+    title: '全部 32 种图型支持键盘巡历 · 时区安全日期解析与命中缓存等 review 修复',
+    bullets: [
+      '新增几何落点表 renderer/keynav.js：饼 / 环形 / 玫瑰、散点（含分面与矩阵）、漏斗、仪表盘、热力 / 日历、K 线、直方、子弹、树图、旭日、桑基、韦恩、弦 / 弧长、甘特等均可方向键逐项巡历；→/↓ 下一项、←/↑ 上一项，Home/End 首末，Enter/Space 触发 click，Esc/失焦清态',
+      '键盘游标与 hoverIndex 解耦：重叠点、同格多记录仍逐项可达；弦与弧长连接带逐采样点过命中测试校验，多条关系带交叠不漏项；树图父块取内缘边带避免被子块抢占命中',
+      '时区安全日期解析（dates.js parseDateLike）：纯日期按本地日历日解析，number 时间戳与 Date 原样接受；日历热力 / 甘特 / 时间轴统一接入，ganttToday 支持字符串 / 时间戳 / Date，UTC 负偏移时区不再整体偏一天',
+      '饼图长尾聚合与图例同源：buildPieSlices 产出的「其他」成为标准扇区，图例由同一函数派生并保留隐藏项；highlightSeries 未知系列名不再隐藏全部系列；getSpec/setSpec 深拷贝保留 Date / Map / Set',
+      'destroy() 真正失效（拦截渲染、watch 与画布事件并清空状态）；时间轴与日历 / 树图 / 旭日 / 箱线 / 关系图族命中几何缓存补齐；子弹图与散点趋势线改取主题色槽；CI 增加美东时区回归',
+      '新增 keynav-targets.test.js 32 例及 dates / 饼图 / Spec / 销毁等回归断言；全量 3138/3138 通过',
+    ],
+  },
+  {
     tag: 'v2.3.2',
     date: '2026-12-15',
     title: '日历热力周视图重做 · 按月份分列、每周一块纵向排列',
