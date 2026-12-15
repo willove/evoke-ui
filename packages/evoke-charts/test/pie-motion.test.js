@@ -3,6 +3,8 @@
 // ② 图例悬浮焦点从 A 切到 B：A 缓退、B 缓进，逐系列档位交叉过渡，不再硬切；
 // ③ 饼族点图例显隐：值补间（隐藏项缓缩到 0、显示项缓长回原位），不重放整图入场动画；
 // ④ 3D 饼 / 漏斗的悬浮上浮量按时间插值，不再瞬间抬起 / 落下。
+// 饼族 = pie（饼图）/ doughnut（环形图）/ rose（玫瑰图），三者走同一套动画链路；
+// 下面的组件级用例逐个类型锁定（含环比 · 玫瑰按自身半径算抽出距离）。
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
 import { mount } from '@vue/test-utils'
 import { nextTick } from 'vue'
@@ -122,6 +124,25 @@ describe('饼族：逐扇区悬浮量与命中几何', () => {
     expect(hit).toBeTruthy()
     expect(hit.index).toBe(1)
   })
+
+  it('玫瑰图：hoverAmounts 的抽出距离按该扇区自身半径（max(10, roseRadius×0.15)）算', () => {
+    const opt = { type: 'rose', pieData: PIE_DATA }
+    const plot = { x: 0, y: 0, width: 600, height: 300 }
+    const geo = pieGeometry(opt, new Set(), THEME, plot, 1, -1, 0, new Map([[0, 0.5], [1, 1]]))
+    expect(geo.isRose).toBe(true)
+    const [s0, s1] = geo.slices
+    expect(s0.offset).toBeCloseTo(Math.max(10, s0.roseRadius * 0.15) * 0.5, 4)
+    expect(s1.offset).toBeCloseTo(Math.max(10, s1.roseRadius * 0.15), 4)
+  })
+
+  it('饼图：pieGeometry 读取 hoverAmounts 时与环形同一口径（固定 12px × 量）', () => {
+    const opt = { type: 'pie', pieData: PIE_DATA }
+    const plot = { x: 0, y: 0, width: 600, height: 300 }
+    const geo = pieGeometry(opt, new Set(), THEME, plot, 1, -1, 0, new Map([[0, 0.25], [1, 0.75]]))
+    expect(geo.isRose).toBe(false)
+    expect(geo.isDoughnut).toBe(false)
+    expect(geo.slices.map((s) => s.offset)).toEqual([12 * 0.25, 12 * 0.75, 0])
+  })
 })
 
 describe('焦点淡化：逐系列交叉过渡', () => {
@@ -240,6 +261,49 @@ describe('EvChart 饼族组件：切换扇区的抽出动画', () => {
     expect(dist(done[2], [cx, cy])).toBeCloseTo(12, 1)
     wrapper.unmount()
   })
+
+  it.each(['pie', 'rose'])('%s 也走逐扇区缓动：切换时旧扇区缓退、新扇区缓进', async (type) => {
+    const { calls } = setupCanvasAndLayout()
+    const clock = installClock()
+    vi.stubGlobal('matchMedia', () => ({ matches: false }))
+    const options = { type, pieData: PIE_DATA, animation: { duration: 20 } }
+    const wrapper = mount(EvChart, { props: { options }, attachTo: document.body })
+    await nextTick()
+    clock.step(16)
+    clock.step(40)
+    const padding = getPadding(options, 800)
+    const plot = { x: padding.left, y: padding.top, width: 800 - padding.left - padding.right, height: 400 - padding.top - padding.bottom }
+    const geo = pieGeometry(options, new Set(), THEME, plot, 1, -1, 0)
+    const cx = geo.centerX
+    const cy = geo.centerY
+    const midPt = (i) => {
+      const s = geo.slices[i]
+      // 玫瑰图没有内圈，取 0.6×该扇区自身半径；饼图与环形取环带中点
+      const r = s.innerRadius > 0 ? (s.innerRadius + s.radius) / 2 : s.radius * 0.6
+      return { x: cx + Math.cos(s.midAngle) * r, y: cy + Math.sin(s.midAngle) * r }
+    }
+    const canvas = wrapper.find('canvas').element
+    const move = (p) => canvas.dispatchEvent(new MouseEvent('pointermove', { clientX: p.x, clientY: p.y, bubbles: true }))
+
+    move(midPt(0))
+    clock.step(0)
+    clock.step(260)
+    calls.length = 0
+    move(midPt(1))
+    clock.step(0)
+    calls.length = 0
+    clock.step(110)
+    // 中间帧：饼图与玫瑰每扇区一次 arc（非环形没有内弧），3 扇区即 3 次
+    const centres = arcCentres(calls)
+    expect(centres.length).toBeGreaterThanOrEqual(3)
+    const offsets = centres.map(([x, y]) => dist([x, y], [cx, cy]))
+    // 三个扇区中至少两个处于部分抽出（新旧各一），不出现「全回原位」或「全满量」
+    expect(offsets.filter((d) => d > 0.5).length).toBeGreaterThanOrEqual(2)
+    const maxOffset = Math.max(...offsets)
+    const fullDistance = type === 'rose' ? Math.max(10, geo.slices[1].roseRadius * 15 / 100) : 12
+    expect(maxOffset).toBeLessThan(fullDistance - 0.2) // 还没到满量
+    wrapper.unmount()
+  })
 })
 
 describe('EvChart 饼族组件：图例悬浮焦点交叉过渡与点选补间', () => {
@@ -279,11 +343,11 @@ describe('EvChart 饼族组件：图例悬浮焦点交叉过渡与点选补间',
     wrapper.unmount()
   })
 
-  it('饼族点图例显隐：值补间而非重放整图入场动画（ready 不重发）', async () => {
+  it.each(['pie', 'doughnut', 'rose'])('%s 点图例显隐：值补间而非重放整图入场动画（ready 不重发）', async (type) => {
     setupCanvasAndLayout()
     const clock = installClock()
     vi.stubGlobal('matchMedia', () => ({ matches: false }))
-    const options = { type: 'doughnut', pieData: PIE_DATA, animation: { duration: 20 } }
+    const options = { type, pieData: PIE_DATA, animation: { duration: 20 } }
     const wrapper = mount(EvChart, { props: { options }, attachTo: document.body })
     await nextTick()
     clock.step(16)
