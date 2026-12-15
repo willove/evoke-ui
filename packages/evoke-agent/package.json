@@ -22,16 +22,6 @@
   "dependencies": {
     "@vue/compiler-sfc": "^3.5.42"
   },
-  "peerDependencies": {
-    "@wil-works/evoke-business-ui": ">=2.1.0",
-    "@wil-works/evoke-charts": ">=2.6.0",
-    "@wil-works/evoke-ui": ">=1.2.0"
-  },
-  "peerDependenciesMeta": {
-    "@wil-works/evoke-business-ui": { "optional": true },
-    "@wil-works/evoke-charts": { "optional": true },
-    "@wil-works/evoke-ui": { "optional": true }
-  },
   "scripts": {
     "build": "node --check bin/evoke-agent.mjs && node --check src/cli.mjs && node --check src/core.mjs",
     "publish:pkg": "npm publish --access public"
