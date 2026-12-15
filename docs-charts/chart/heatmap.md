@@ -73,7 +73,7 @@
 
 `type: 'calendar-heatmap'` 是热力图的时间轴特化（GitHub 活动热力同款）：列 = 周、行 = 星期，一天一格，回答「**哪段时间活跃、活跃了多少天**」。数据字段 `calendarData`（`{ date, value }`），`calendar.start` / `end` 缺省取数据极值并对齐周边界。
 
-整年 365 天铺满 53 周、12 个月份标签一字排开：工作日密、周末疏的节律，整年的投入节奏直接可读；今日格主色描边，右下「少 — 多」色阶随明暗主题换挡。格子是 ECharts 日历同款**方块格**（边长取可用空间较小值、默认上限 26px，网格居中，宽画布上不会被拉成长条；`calendar.cellSize` 可调上限），`calendar.granularity` 支持 `day` / `week` / `month` 三档视角（周/月为求和聚合）：**周视图仍保持 7 行方块列**——每列一周、整列 7 格同取当周合计（悬浮任一格显示当日「当周」合计），并非压成一行横条；月视图压成单行 12 个月合计。月份标签按区间内实际月份的首列标注并自动避让防叠字（跨年时 1 月带年份）。
+整年 365 天铺满 53 周、12 个月份标签一字排开：工作日密、周末疏的节律，整年的投入节奏直接可读；今日格主色描边，右下「少 — 多」色阶随明暗主题换挡。格子是 ECharts 日历同款**方块格**（边长取可用空间较小值、默认上限 26px，网格居中，宽画布上不会被拉成长条；`calendar.cellSize` 可调上限），`calendar.granularity` 支持 `day` / `week` / `month` 三档视角（周/月为求和聚合）：**周视图按自然月分列、每周一块上下排列**（每列一个月，列内自上而下排该月各周，块值取当周合计），既不压成单行横条，也不与日视图的 7 行周列同构；月视图压成单行 12 个月合计。月份标签按区间内实际月份的首列标注并自动避让防叠字（跨年时 1 月带年份）。
 
 <script setup>
 import { ref, computed } from 'vue'
@@ -107,7 +107,7 @@ const calendarOptions = computed(() => ({
   <ev-button size="small" :type="calGran === 'week' ? 'primary' : 'default'" style="margin-left:8px;" @click="calGran = 'week'">每周</ev-button>
   <ev-button size="small" :type="calGran === 'month' ? 'primary' : 'default'" style="margin-left:8px;" @click="calGran = 'month'">每月</ev-button>
 </div>
-<ev-chart :options="calendarOptions" :height="200" />
+<ev-chart :options="calendarOptions" :height="calGran === 'week' ? 300 : 200" />
 </DemoBlock>
 
 悬浮任意格子读取日期与数值；`calendar.weekdayLabels` / `showAllWeekdays` 控制左列星期标签，`calendar.colors` 可整列替换色阶（5 色，第 1 位为空档色）。

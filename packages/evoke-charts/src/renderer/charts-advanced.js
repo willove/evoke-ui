@@ -353,7 +353,7 @@ function calendarPad(n) {
 /**
  * 日历热力布局：start/end 缺省取数据极值并对齐周边界（weekStart 默认周一）；
  * 数值等宽分 4 档色阶（0/缺测为空档）；granularity: 'day'（列=周 行=星期，
- * 默认）/ 'week'（同 7 行网格，整列取当周合计）/ 'month'（聚合为单行月合计，求和口径）；
+ * 默认）/ 'week'（按月分列、每周一块纵向排列，求和）/ 'month'（单行月合计，求和）；
  * 格子为方块，边长受可用空间与方形上限约束并居中（整年 53 周同款）。
  */
 function computeCalendarLayout(plotArea, options, theme) {
@@ -397,6 +397,7 @@ function computeCalendarLayout(plotArea, options, theme) {
   };
   let bucketLabels = [];
   let rows = 1;
+  let multiYear = false;
   if (gran === "day") {
     const shift = (new Date(startTs).getDay() - weekStart + 7) % 7;
     const firstWeek = startTs - shift * CALENDAR_DAY;
@@ -425,64 +426,57 @@ function computeCalendarLayout(plotArea, options, theme) {
       seenMonth.add(key);
       months.push({ col: b.col, year: Number(m[1]), month: Number(m[2]) });
     });
-    const multiYear = new Set(months.map((m) => m.year)).size > 1;
+    multiYear = new Set(months.map((m) => m.year)).size > 1;
     bucketLabels = months.map((m) => ({
       label: multiYear && m.month === 1 ? `${m.year}年1月` : `${m.month}月`,
       col: m.col,
+      year: m.year,
+      month: m.month,
     }));
   } else if (gran === "week") {
-    // 周粒度：保持日历 7 行网格（每列 = 一周，整列 7 格同取当周合计），
-    // 视觉上仍是「周列」方块阵而不是单行横条；区间外边缘日画空档占位不可命中
-    const shift = (new Date(startTs).getDay() - weekStart + 7) % 7;
-    const firstWeek = startTs - shift * CALENDAR_DAY;
-    const tailShift = (new Date(endTs).getDay() - weekStart + 7) % 7;
-    const lastWeek = endTs + (6 - tailShift) * CALENDAR_DAY;
-    const cols = Math.round((lastWeek - firstWeek) / CALENDAR_DAY / 7);
-    if (cols <= 0) return null;
-    rows = 7;
-    const weekSums = /* @__PURE__ */ new Map();
+    // 周粒度：按月分列、每周一块纵向排列——每列 = 一个自然月，块 = 该月内各周合计；
+    // 周归属取该周在区间内首个实际日期所在月份（整年 1 月从含 1 月 1 日的那周起算）
+    const weeks = /* @__PURE__ */ new Map();
+    const months = [];
+    const monthIndex = /* @__PURE__ */ new Map();
     for (let ts = startTs; ts <= endTs; ts += CALENDAR_DAY) {
       const d = new Date(ts);
+      const monthKey = `${d.getFullYear()}-${d.getMonth()}`;
+      if (!monthIndex.has(monthKey)) {
+        monthIndex.set(monthKey, months.length);
+        months.push({ col: months.length, year: d.getFullYear(), month: d.getMonth() + 1, weeks: 0 });
+      }
+      const mIdx = monthIndex.get(monthKey);
       const shift2 = (d.getDay() - weekStart + 7) % 7;
       const weekTs = ts - shift2 * CALENDAR_DAY;
-      if (!weekSums.has(weekTs)) weekSums.set(weekTs, null);
+      let wk = weeks.get(weekTs);
+      if (!wk) {
+        const mo = months[mIdx];
+        wk = { sum: null, anchor: d, col: mIdx, row: mo.weeks++ };
+        weeks.set(weekTs, wk);
+      }
       const v = valueMap.get(ts);
       if (v !== undefined) {
-        const prev = weekSums.get(weekTs);
-        weekSums.set(weekTs, typeof prev === "number" ? prev + v : v);
+        wk.sum = typeof wk.sum === "number" ? wk.sum + v : v;
       }
     }
-    const months = [];
-    const seenMonth = /* @__PURE__ */ new Set();
-    for (let col = 0; col < cols; col++) {
-      const weekTs = firstWeek + col * 7 * CALENDAR_DAY;
-      const weekly = weekSums.get(weekTs);
-      for (let row = 0; row < 7; row++) {
-        const ts = weekTs + row * CALENDAR_DAY;
-        const d = new Date(ts);
-        const inRange = ts >= startTs && ts <= endTs;
-        if (inRange) {
-          const monthKey = `${d.getFullYear()}-${d.getMonth()}`;
-          if (!seenMonth.has(monthKey)) {
-            seenMonth.add(monthKey);
-            months.push({ col, year: d.getFullYear(), month: d.getMonth() + 1 });
-          }
-        }
-        buckets.push({
-          label: `${d.getFullYear()}年${d.getMonth() + 1}月${d.getDate()}日 当周`,
-          col,
-          row,
-          value: inRange && typeof weekly === "number" ? weekly : null,
-          today: false,
-          placeholder: !inRange,
-        });
-      }
-    }
-    const multiYear = new Set(months.map((m) => m.year)).size > 1;
-    // 顶部月份标记与日粒度同口径：按实际月份首日所在周标注，整年输出 1月…12月
+    weeks.forEach((wk) => {
+      buckets.push({
+        label: `${wk.anchor.getFullYear()}年${wk.anchor.getMonth() + 1}月${wk.anchor.getDate()}日 当周`,
+        col: wk.col,
+        row: wk.row,
+        value: typeof wk.sum === "number" ? wk.sum : null,
+        today: false,
+      });
+    });
+    rows = Math.max(1, ...months.map((m) => m.weeks));
+    multiYear = new Set(months.map((m) => m.year)).size > 1;
+    // 顶部月份标签即列名：同年「N月」，跨年时 1 月带年份区分
     bucketLabels = months.map((m) => ({
       label: multiYear && m.month === 1 ? `${m.year}年1月` : `${m.month}月`,
       col: m.col,
+      year: m.year,
+      month: m.month,
     }));
   } else {
     // 月粒度：单行月合计（求和口径）
@@ -509,11 +503,13 @@ function computeCalendarLayout(plotArea, options, theme) {
       const [ys, ms] = b.label.split("-");
       return { col: i, year: Number(ys), month: Number(ms) };
     });
-    const multiYear = new Set(months.map((m) => m.year)).size > 1;
+    multiYear = new Set(months.map((m) => m.year)).size > 1;
     // 同年内月桶用「N月」短标签，避免 12 列整年时 "2026-01" 叠字；跨年时 1 月带年份
     bucketLabels = months.map((m) => ({
       label: multiYear && m.month === 1 ? `${m.year}年1月` : `${m.month}月`,
       col: m.col,
+      year: m.year,
+      month: m.month,
     }));
   }
   let vMax = 0;
@@ -525,7 +521,7 @@ function computeCalendarLayout(plotArea, options, theme) {
     return Math.max(1, Math.min(4, Math.ceil(v / (vMax / 4))));
   };
   const labelTop = 18;
-  const leftBand = gran === "month" ? 6 : 28;
+  const leftBand = gran === "day" ? 28 : 6;
   const gap = Math.max(1, Math.min(8, cal.cellGap ?? 3));
   const scaleH = cal.showScale === false ? 0 : 22;
   const cols = Math.max(1, maxOf(buckets.map((b) => b.col + 1)));
@@ -558,7 +554,7 @@ function computeCalendarLayout(plotArea, options, theme) {
   }));
   const weekdayLabels = cal.weekdayLabels || ["日", "一", "二", "三", "四", "五", "六"];
   const showRows = [];
-  if (gran !== "month") {
+  if (gran === "day") {
     for (let row = 0; row < 7; row++) {
       const name = weekdayLabels[(weekStart + row) % 7];
       if (name === "一" || name === "三" || name === "五" || cal.showAllWeekdays === true) {
@@ -566,8 +562,10 @@ function computeCalendarLayout(plotArea, options, theme) {
       }
     }
   }
-  // 月份标签按文字估算宽度避让：前一个标签放不下就跳过当前标签（窄画布/密集列不叠字）
+  // 月份标签按文字估算宽度避让：前一个标签放不下就跳过当前标签（窄画布/密集列不叠字）；
+  // 周/月视图列距很窄（< 23px）时同年份只标月份数字（1…12），保证 12 列都能读出月份
   const labelStep = cellW + gap;
+  const compactMonths = gran !== "day" && labelStep < 23 && !multiYear;
   const labelTextWidth = (text) => {
     let w = 0;
     for (const ch of String(text)) w += ch.charCodeAt(0) > 255 ? 11 : 6.2;
@@ -576,10 +574,11 @@ function computeCalendarLayout(plotArea, options, theme) {
   const monthLabels = [];
   let labelRight = -Infinity;
   bucketLabels.forEach((m) => {
+    const text = compactMonths ? String(m.month) : m.label;
     const x = originX + m.col * labelStep;
     if (x < labelRight + 4) return;
-    monthLabels.push({ label: m.label, x });
-    labelRight = x + labelTextWidth(m.label);
+    monthLabels.push({ label: text, x });
+    labelRight = x + labelTextWidth(text);
   });
   return {
     cells,

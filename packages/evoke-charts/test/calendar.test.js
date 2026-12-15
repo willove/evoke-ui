@@ -91,19 +91,20 @@ describe('日历热力布局（列=周 / 行=星期 / 月标签 / 今日）', ()
     const gridLeft = Math.min(...geo.cells.map((c) => c.x))
     const gridRight = Math.max(...geo.cells.map((c) => c.x + c.w))
     expect(gridLeft - PLOT.x).toBeCloseTo(PLOT.x + PLOT.width - gridRight, 1)
-    // 周粒度：仍是 7 行方块列（每列 = 一周，整列 7 格同取当周合计），不再是单行横条
+    // 周粒度：按月分列、每周一块纵向排列（3 个月 3 列；6 月 5 周、7 月 4 周、8 月 5 周）
     const week = computeCalendarLayout(PLOT, OPTS({ granularity: 'week' }), THEME)
-    expect(week.rows).toBe(7)
-    expect(week.cols).toBe(14)
-    expect(week.cells.length).toBe(14 * 7)
-    expect(week.cells.filter((c) => !c.placeholder).length).toBe(92)
-    expect(week.cells.filter((c) => c.placeholder).length).toBe(6)
-    const firstWeek = week.cells.filter((c) => c.col === 0)
-    expect(firstWeek.every((c) => c.value === firstWeek[0].value)).toBe(true)
-    expect(firstWeek.every((c) => c.color === firstWeek[0].color)).toBe(true)
-    expect(firstWeek[0].value).toBeGreaterThan(30)
+    expect(week.cols).toBe(3)
+    expect(week.rows).toBe(5)
+    expect(week.cells.length).toBe(14)
+    expect(week.cells.filter((c) => c.col === 0).map((c) => c.row)).toEqual([0, 1, 2, 3, 4])
+    expect(week.cells.filter((c) => c.col === 1).map((c) => c.row)).toEqual([0, 1, 2, 3])
+    expect(week.cells.filter((c) => c.col === 2).map((c) => c.row)).toEqual([0, 1, 2, 3, 4])
+    expect(week.monthLabels.map((m) => m.label)).toEqual(['6月', '7月', '8月'])
+    const firstWeek = week.cells.find((c) => c.col === 0 && c.row === 0)
+    expect(firstWeek.value).toBeGreaterThan(30)
+    expect(firstWeek.label).toBe('2026年6月1日 当周')
     expect(week.cellW).toBe(week.cellH)
-    expect(week.cellH).toBeCloseTo((220 - 18 - 22 - 6 * 3) / 7, 5)
+    expect(week.cellW).toBe(26)
     const month = computeCalendarLayout(PLOT, OPTS({ granularity: 'month' }), THEME)
     expect(month.cols).toBe(3)
     expect(month.cellW).toBe(26)
@@ -158,41 +159,45 @@ describe('整年日历热力（53 周 / 12 个月标签）', () => {
     }
   })
 
-  it('周粒度整年输出 53 周 × 7 行方块阵，整列同取当周合计，顶部仍标 1月…12月', () => {
+  it('周粒度整年按月分 12 列、每周一块纵向排列（共 53 块，最多 5 行），顶部标 1月…12月', () => {
     const geo = computeCalendarLayout(PLOT, YEAR_OPTS({ granularity: 'week' }), THEME)
-    expect(geo.cols).toBe(53)
-    expect(geo.rows).toBe(7)
-    expect(geo.cells.length).toBe(53 * 7)
-    expect(geo.cells.filter((c) => !c.placeholder).length).toBe(365)
-    expect(geo.cells.filter((c) => c.placeholder).length).toBe(6)
+    expect(geo.cols).toBe(12)
+    expect(geo.rows).toBe(5)
+    expect(geo.cells.length).toBe(53)
     expect(geo.monthLabels.map((m) => m.label)).toEqual([
       '1月', '2月', '3月', '4月', '5月', '6月',
       '7月', '8月', '9月', '10月', '11月', '12月',
     ])
     expect(geo.monthLabels[0].x).toBe(geo.originX)
-    // 2025-01-01 周三落在首列第 3 行（row 2）；同一周列（含非占位）共用当周合计与色阶
-    const jan1 = geo.cells.find((c) => c.label === '2025年1月1日 当周')
-    expect(jan1.col).toBe(0)
-    expect(jan1.row).toBe(2)
-    const col0 = geo.cells.filter((c) => c.col === 0 && !c.placeholder)
-    expect(col0.every((c) => c.value === jan1.value && c.color === jan1.color)).toBe(true)
-    // 区间外的边缘日画空档占位（2024-12-30 / 31 与 2026-01-01..04）
-    expect(geo.cells[0].placeholder).toBe(true)
-    expect(geo.cells[1].placeholder).toBe(true)
-    expect(geo.cells[52 * 7 + 3].placeholder).toBe(true)
-    expect(geo.cells[52 * 7 + 2].placeholder).toBeFalsy()
-    // 占位格不可命中；同周不同日的非占位格命中同值
-    const p0 = geo.cells[0]
-    expect(calendarHitTest(p0.x + p0.w / 2, p0.y + p0.h / 2, PLOT, YEAR_OPTS({ granularity: 'week' }), THEME)).toBeNull()
-    const hitA = calendarHitTest(jan1.x + jan1.w / 2, jan1.y + jan1.h / 2, PLOT, YEAR_OPTS({ granularity: 'week' }), THEME)
-    const other = col0.find((c) => c.index !== jan1.index)
-    const hitB = calendarHitTest(other.x + other.w / 2, other.y + other.h / 2, PLOT, YEAR_OPTS({ granularity: 'week' }), THEME)
-    expect(hitA.params.value).toBe(hitB.params.value)
-    expect(hitA.params.name).toContain('当周')
+    // 每月列内周块自上而下紧密排列（行号 0..n-1）
+    for (let col = 0; col < 12; col++) {
+      const rows = geo.cells.filter((c) => c.col === col).map((c) => c.row)
+      expect(rows).toEqual(Array.from({ length: rows.length }, (_, i) => i))
+      expect(rows.length).toBeGreaterThanOrEqual(4)
+      expect(rows.length).toBeLessThanOrEqual(5)
+    }
+    // 2025-01-01（周三）所在周归 1 月首块；数值取该周区间内合计
+    const jan1 = geo.cells.find((c) => c.col === 0 && c.row === 0)
+    expect(jan1.label).toBe('2025年1月1日 当周')
+    expect(jan1.value).toBeGreaterThan(0)
+    const nextWeek = geo.cells.find((c) => c.col === 0 && c.row === 1)
+    expect(nextWeek.label).toBe('2025年1月6日 当周')
+    expect(nextWeek.value).not.toBe(jan1.value)
+    // 跨月周归区间内首日所在月：2025-06-30（周一）那周留在 6 月列末块
+    const junLast = geo.cells.find((c) => c.col === 5 && c.row === 4)
+    expect(junLast.label).toBe('2025年6月30日 当周')
+    // 命中该周块返回当周合计；块间空隙不命中
+    const hit = calendarHitTest(jan1.x + jan1.w / 2, jan1.y + jan1.h / 2, PLOT, YEAR_OPTS({ granularity: 'week' }), THEME)
+    expect(hit.params.name).toBe('2025年1月1日 当周')
+    expect(hit.params.value).toBe(jan1.value)
+    const miss = calendarHitTest(jan1.x - geo.gap - 1, jan1.y + 1, PLOT, YEAR_OPTS({ granularity: 'week' }), THEME)
+    expect(miss === null || miss.params.name !== jan1.label).toBe(true)
   })
 
   it('窄画布上月份标签自动跳过放不下的项，不叠字；跨年时 1 月带年份', () => {
-    const narrow = computeCalendarLayout({ x: 0, y: 0, width: 260, height: 220 }, YEAR_OPTS({ granularity: 'month' }), THEME)
+    const narrow = computeCalendarLayout({ x: 0, y: 0, width: 100, height: 220 }, YEAR_OPTS({ granularity: 'month' }), THEME)
+    // 列距过窄时同年份改用月份数字（1…12），仍放不下才跳过
+    expect(narrow.monthLabels.every((m) => /^\d{1,2}$/.test(m.label))).toBe(true)
     expect(narrow.monthLabels.length).toBeLessThan(12)
     for (let i = 1; i < narrow.monthLabels.length; i++) {
       expect(narrow.monthLabels[i].x - narrow.monthLabels[i - 1].x).toBeGreaterThanOrEqual(
