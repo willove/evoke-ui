@@ -1,5 +1,5 @@
 import { CHART_COLORS, UP_COLOR, DOWN_COLOR, VOLUME_SERIES_NAME } from "../types";
-import { roundRect, getContrastText, isLightColor, mixColor, hoverAmountAt, fitTextInBlock } from "./core";
+import { roundRect, getContrastText, isLightColor, mixColor, hoverAmountAt, fitTextInBlock, drawHierarchyLabel } from "./core";
 import { maxOf, minOf } from "../extent";
 import { parseDateLike } from "../dates";
 
@@ -144,15 +144,15 @@ function renderFunnelChart(ctx) {
       lineFits(labelWidth, labelTop, labelBottom) &&
       lineFits(valueWidth, valueTop, valueBottom);
     if (inside) {
-      // 逐层提亮后中间调底色上白字会糊，按段底色取对比度更高的一方
+      // 段内叠加文字与旭日 / 树图 / 韦恩同一套：统一白字 + 深色描边（浅色主题提亮段色上仍清晰，
+      // 不再按底色在黑白之间切换造成同图混搭）
       canvasCtx.globalAlpha = labelAlpha;
-      canvasCtx.fillStyle = getContrastText(step.color);
       canvasCtx.textAlign = "center";
       canvasCtx.textBaseline = "middle";
       canvasCtx.font = labelFont;
-      canvasCtx.fillText(label, centerX, labelY - labelDy);
+      drawHierarchyLabel(canvasCtx, label, centerX, labelY - labelDy);
       canvasCtx.font = valueFont;
-      canvasCtx.fillText(valueText, centerX, labelY + labelDy);
+      drawHierarchyLabel(canvasCtx, valueText, centerX, labelY + labelDy);
     } else {
       outsideLabels.push({
         labelY,

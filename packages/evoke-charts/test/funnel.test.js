@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest'
 import { computeFunnelGeometry, funnelStepColor, renderFunnelChart } from '../src/renderer/charts-advanced.js'
-import { mixColor, getContrastText } from '../src/renderer/core.js'
+import { mixColor } from '../src/renderer/core.js'
 
 const THEME = {
   colors: ['#175DFF', '#5AD8A6', '#F6BD16', '#6DC8EC', '#E8684A', '#9270CA', '#FF9D4D', '#5D7092'],
@@ -191,8 +191,8 @@ describe('漏斗渲染与几何同口径', () => {
     expect(texts).toContain('212 (4.4%)')
   })
 
-  it('内嵌标签文字色按段底色取对比度更高的一方（提亮后自动转深字，不写死反白）', () => {
-    // 矮容器挤掉外侧标签，只剩段内两行，便于按绘制顺序对上段色
+  it('段内叠加文字与旭日 / 树图同套：统一白字 + 深色描边，不按底色黑白混搭', () => {
+    // 矮容器挤掉外侧标签，只剩段内两行
     const { proxy, calls } = recorder()
     renderFunnelChart({
       ctx: proxy,
@@ -204,21 +204,25 @@ describe('漏斗渲染与几何同口径', () => {
       hiddenSeries: new Set(),
       valueFormatter: (v) => String(v),
     })
-    let lastFill = null
-    const labelColors = []
+    const drawings = []
+    let state = {}
     calls.forEach((c) => {
-      if (c.name === 'set:fillStyle') lastFill = c.args[0]
-      else if (c.name === 'fillText') labelColors.push(lastFill)
+      if (c.name.startsWith('set:')) state[c.name.slice(4)] = c.args[0]
+      else if (c.name === 'fillText' || c.name === 'strokeText') {
+        drawings.push({ name: c.name, text: String(c.args[0]), ...state })
+      }
     })
-    const geo = geometry(CAMPUS(), {}, THEME)
-    expect(labelColors.length).toBeGreaterThan(0)
-    // 首层深蓝 → 白字；末层浅蓝 → 深字（白字会糊）
-    expect(labelColors[0]).toBe(getContrastText(geo.steps[0].color))
-    expect(labelColors[0]).toBe('#ffffff')
-    expect(getContrastText(geo.steps[4].color)).toBe('#111827')
-    // 段内标签只允许「白字 / 深字」，其余颜色只可能来自外侧标签（主色 / 次要色）
-    labelColors.forEach((c) => {
-      expect(['#ffffff', '#111827', THEME.textColor, THEME.textColorSecondary]).toContain(c)
+    // 只取段内叠加文字（居中），外侧引线标签仍走主题主色 / 次要色
+    const insideFills = drawings.filter((d) => d.name === 'fillText' && d.textAlign === 'center')
+    const strokes = drawings.filter((d) => d.name === 'strokeText')
+    expect(insideFills.length).toBeGreaterThan(0)
+    // 首层深蓝与末层浅蓝（提亮后）都用同一套白字描边，不再转深字
+    insideFills.forEach((d) => expect(d.fillStyle).toBe('#ffffff'))
+    expect(strokes.map((d) => d.text)).toEqual(insideFills.map((d) => d.text))
+    strokes.forEach((d) => {
+      expect(d.strokeStyle).toBe('rgba(0, 0, 0, 0.45)')
+      expect(d.lineWidth).toBe(2)
+      expect(d.lineJoin).toBe('round')
     })
   })
 
@@ -319,7 +323,9 @@ describe('漏斗内侧标签贴合梯形斜边（按行实测宽度与层高自�
     const { calls, geo, texts } = renderAt(WIDE_PLOT)
     const label = texts.find((t) => t.text === '笔试通过')
     expect(label.textAlign).toBe('center')
-    expect(label.fillStyle).toBe(getContrastText(geo.steps[1].color))
+    // 叠加文字统一白字（配深色描边），与旭日 / 树图浅色主题口径一致
+    expect(label.fillStyle).toBe('#ffffff')
+    expect(label.font).toMatch(/^bold 1[12]\.?\d*px/)
     // 第一层的段色不应出现在外侧虚线上（它留在段内）
     expect(calls.some((c) => c.name === 'set:strokeStyle' && c.args[0] === geo.steps[0].color)).toBe(false)
   })
