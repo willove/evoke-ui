@@ -14,6 +14,18 @@ evoke-charts 的版本演进，最新在上。完整的变更明细（含行为�
 <script setup>
 const releases = [
   {
+    tag: 'v2.4.1',
+    date: '2026-12-15',
+    title: '触屏手势专项优化 · 双指捏合缩放与长按框选',
+    bullets: [
+      '双指捏合缩放：dataZoom 开启时按两指距离比缩放窗口，起始中心对应数据点在缩放与双指平移后保持锚定；窗口下限 zoom.minSpan（2%）、边界钳制 0–100，双指手势不触发 click',
+      '单指横向拖拽画窗保持（纵向拖拽留给页面滚动）；触屏轻点仍等同悬浮 / 点击',
+      '触及 brush.enabled 时改为长按框选：按住 500ms 且移动不超 8px 后拖动出选区，抬起派发 brush-select；长按前移动超过阈值取消长按（同时开 dataZoom 则转单指平移），短按仍是点击',
+      '新增 INTERACTION.touch（longPressMs / moveSlop）与 applyPinchZoom 纯函数；手势计时 / 多指状态在抬指、卸载与 destroy 时统一清理',
+      '新增 touch-interactions.test.js 8 例与 applyPinchZoom 4 例；全量 3150/3150 通过',
+    ],
+  },
+  {
     tag: 'v2.4.0',
     date: '2026-12-15',
     title: '全部 32 种图型支持键盘巡历 · 时区安全日期解析与命中缓存等 review 修复',

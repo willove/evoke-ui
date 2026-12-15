@@ -2,6 +2,23 @@
 
 本库遵循 [Semantic Versioning](https://semver.org/)。
 
+## [charts 2.4.1] — 2026-12-15
+
+> patch：触屏交互专项优化——双指捏合缩放、单指画窗与长按框选，补齐 DESIGN §13.7 期 5。
+
+### 优化（触屏手势）
+
+- **双指捏合缩放**：dataZoom 开启时两指捏合按距离比缩放窗口（`applyPinchZoom` 纯函数）；起始两指中心对应的数据点在缩放与双指同向平移后仍停在当前中心，窗口下限沿用 `zoom.minSpan`（2%）、边界钳制 0–100；双指手势期间收起悬浮 / tooltip / 进行中的框选，全部手指抬起前不派发 `click`
+- **单指手势保持**：单指横向拖拽画窗（纵向留给页面滚动，`touch-action: pan-y`）；单指轻点仍是 tooltip / click
+- **长按框选**：`brush.enabled` 时触屏改为长按框选——按住达到 `INTERACTION.touch.longPressMs`（500ms）且移动未超过 `moveSlop`（8px）后进入选区拖拽，抬起派发 `brush-select`；长按前移动超过阈值则取消长按（同时开启 dataZoom 时转为单指平移），短按仍是点击；长按 / 双指操作均不触发 `click`
+- **手势状态清理**：多指 / 长按计时 / 捏合状态在手指全部抬起、卸载与 `destroy()` 时统一复位；窗口 pointerup 对触屏已追踪触点同样生效，手指滑出画布仍能正确收尾
+- **交互常量**：`INTERACTION` 新增 `touch: { longPressMs: 500, moveSlop: 8 }`，同步 DESIGN §13.4 / §13.7（触屏项标 ✅）、交互文档触屏手势说明与 README 边界/交互特性
+
+### 测试
+
+- 新增 `touch-interactions.test.js` 8 例：双指张合缩放锚点与窗口下限、双指同向平移、单指画窗回归、双指不误入框选、长按框选派发、短按仍点击、长按前移动取消（含转平移）、无 dataZoom 移动取消
+- `interactions.test.js` 新增 `applyPinchZoom` 4 例并更新 `INTERACTION` 快照；全量 **3150/3150** 通过，typecheck、charts 文档站构建、`pnpm release:check` 通过
+
 ## [charts 2.4.0] — 2026-12-15
 
 > minor：全 32 种图型键盘巡历补齐；同时收口一轮代码审查修复——时区安全日期解析、饼图长尾聚合图例同源、API 健壮性、时间轴与命中布局缓存、主题色与无障碍完善。
