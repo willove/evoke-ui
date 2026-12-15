@@ -1,0 +1,415 @@
+{
+  "schemaVersion": 1,
+  "contractVersion": "1.0.0",
+  "status": "reference",
+  "note": "图表库 32 种二维图型的机器可读注册表；id 必须与 src/schema.js 的 CHART_TYPES 一致。",
+  "types": [
+    {
+      "id": "line",
+      "name": "折线图",
+      "family": "trend",
+      "dataShape": "连续时间序列 / 有序类目 + 一个或多个数值系列",
+      "when": "看随时间的变化趋势、拐点、峰谷与多系列走势差异",
+      "avoid": "类目之间没有顺序关系，或只需要比较单一总量",
+      "alternatives": [
+        "area",
+        "stacked-bar",
+        "sparkline"
+      ]
+    },
+    {
+      "id": "area",
+      "name": "面积图",
+      "family": "trend",
+      "dataShape": "连续时间序列 + 一个或多个可叠加数值系列",
+      "when": "强调随时间累积的量级变化，或少量系列的总量与构成",
+      "avoid": "系列很多且互相遮挡；需要精确比较单个点数值",
+      "alternatives": [
+        "line",
+        "stacked-bar",
+        "streamgraph"
+      ]
+    },
+    {
+      "id": "bar",
+      "name": "柱状图",
+      "family": "comparison",
+      "dataShape": "离散类目 + 数值",
+      "when": "比较不同类目的大小、排名或少量时间点对比",
+      "avoid": "类目过多（优先 horizontal-bar）；时间序列很长（优先 line）",
+      "alternatives": [
+        "horizontal-bar",
+        "stacked-bar",
+        "bullet"
+      ]
+    },
+    {
+      "id": "stacked-bar",
+      "name": "堆叠柱状图",
+      "family": "composition",
+      "dataShape": "离散类目 + 多个可累加组成系列",
+      "when": "同时看各类目的总量与内部构成随时间或类目的变化",
+      "avoid": "系列超过 5 个或需要精确比较中间层；负值较多",
+      "alternatives": [
+        "bar",
+        "area"
+      ]
+    },
+    {
+      "id": "horizontal-bar",
+      "name": "条形图",
+      "family": "comparison",
+      "dataShape": "离散类目（类目名较长或数量较多）+ 数值",
+      "when": "类目排名、标签很长、类目数量较多需要横向阅读",
+      "avoid": "只有两三组短标签；强调时间先后顺序",
+      "alternatives": [
+        "bar",
+        "bump"
+      ]
+    },
+    {
+      "id": "pie",
+      "name": "饼图",
+      "family": "composition",
+      "dataShape": "少量互斥组成部分 + 非负数值，合计有意义",
+      "when": "展示 2–5 个部分占整体的比例，且只需粗略感受构成",
+      "avoid": "类目超过 5 个、需要精确比较相近扇区、含负值或时间趋势",
+      "alternatives": [
+        "doughnut",
+        "stacked-bar",
+        "treemap"
+      ]
+    },
+    {
+      "id": "doughnut",
+      "name": "环形图",
+      "family": "composition",
+      "dataShape": "少量互斥组成部分 + 非负数值，合计有意义",
+      "when": "构成占比，且中心需要放置总量或核心指标",
+      "avoid": "类目过多或相近扇区需要精确比较",
+      "alternatives": [
+        "pie",
+        "rose",
+        "gauge"
+      ]
+    },
+    {
+      "id": "rose",
+      "name": "玫瑰图",
+      "family": "composition",
+      "dataShape": "类别 + 数值（半径编码数值）",
+      "when": "周期或分类的侧重分布，强调相对强弱而非严格角度比例",
+      "avoid": "需要精确比较占比或类目很多",
+      "alternatives": [
+        "pie",
+        "doughnut",
+        "radar"
+      ]
+    },
+    {
+      "id": "radar",
+      "name": "雷达图",
+      "family": "comparison",
+      "dataShape": "3–8 个评价维度 + 一个或多个对象在各维度的得分",
+      "when": "多维能力画像对比，维度含义同质且量纲可统一",
+      "avoid": "维度超过 8 个、维度量纲不可比或需要精确数值比较",
+      "alternatives": [
+        "bar",
+        "scatter-matrix",
+        "rose"
+      ]
+    },
+    {
+      "id": "scatter",
+      "name": "散点图",
+      "family": "relationship",
+      "dataShape": "两个连续数值变量（可选气泡大小与颜色编码）",
+      "when": "看两个变量的相关性、聚类、离群点与趋势线",
+      "avoid": "只有少数几个点或类目型数据",
+      "alternatives": [
+        "scatter-matrix",
+        "heatmap",
+        "line"
+      ]
+    },
+    {
+      "id": "scatter-matrix",
+      "name": "散点矩阵",
+      "family": "relationship",
+      "dataShape": "多个连续数值维度 + 样本记录",
+      "when": "一次查看多个数值维度之间的两两相关性与分布",
+      "avoid": "维度超过 5 个导致阅读过密；样本很少",
+      "alternatives": [
+        "scatter",
+        "heatmap"
+      ]
+    },
+    {
+      "id": "funnel",
+      "name": "漏斗图",
+      "family": "flow",
+      "dataShape": "有序阶段 + 每阶段数量（逐级转化）",
+      "when": "看流程各阶段转化率与流失节点",
+      "avoid": "阶段不是严格先后转化关系，或阶段数量过多",
+      "alternatives": [
+        "bar",
+        "sankey",
+        "waterfall"
+      ]
+    },
+    {
+      "id": "gauge",
+      "name": "仪表盘",
+      "family": "progress",
+      "dataShape": "单一数值 + 目标 / 区间阈值",
+      "when": "展示单个 KPI 的完成度或健康度，带阈值区间",
+      "avoid": "需要对比多个对象，或多指标组成的看板",
+      "alternatives": [
+        "bullet",
+        "doughnut"
+      ]
+    },
+    {
+      "id": "heatmap",
+      "name": "热力图",
+      "family": "matrix",
+      "dataShape": "两个维度（行 × 列）+ 数值强度",
+      "when": "看矩阵型密度、时段分布、交叉分类的强弱模式",
+      "avoid": "行或列超过二三十个导致格子无法阅读；只有单一序列",
+      "alternatives": [
+        "calendar-heatmap",
+        "scatter",
+        "bar"
+      ]
+    },
+    {
+      "id": "calendar-heatmap",
+      "name": "日历热力图",
+      "family": "matrix",
+      "dataShape": "日期序列 + 每日数值（可选多年度）",
+      "when": "看一年内的日频活跃/事件分布、周期性与连续空档",
+      "avoid": "时间跨度很短、数据不是按日聚合，或指标需要精确读值",
+      "alternatives": [
+        "heatmap",
+        "line"
+      ]
+    },
+    {
+      "id": "candle",
+      "name": "K 线图",
+      "family": "trend",
+      "dataShape": "时间序列 + 开高低收（可选成交量与均线）",
+      "when": "金融行情或需要展示区间波动的 OHLC 数据",
+      "avoid": "只有单一数值序列，或普通业务指标",
+      "alternatives": [
+        "line",
+        "area",
+        "bullet"
+      ]
+    },
+    {
+      "id": "bin",
+      "name": "直方图",
+      "family": "distribution",
+      "dataShape": "连续数值样本数组（自动分箱）",
+      "when": "看连续值的分布形态、集中区间与偏态",
+      "avoid": "离散类别，或需要在图中定位单个样本",
+      "alternatives": [
+        "boxplot",
+        "violin",
+        "scatter"
+      ]
+    },
+    {
+      "id": "bullet",
+      "name": "子弹图",
+      "family": "progress",
+      "dataShape": "单一指标 + 目标值 + 定性区间阈值",
+      "when": "紧凑展示实际值、目标与区间区间，多用于 KPI 行",
+      "avoid": "没有目标或阈值语境；多指标趋势对比",
+      "alternatives": [
+        "gauge",
+        "bar",
+        "sparkline"
+      ]
+    },
+    {
+      "id": "treemap",
+      "name": "矩形树图",
+      "family": "hierarchy",
+      "dataShape": "层级数据 { name, value, children }",
+      "when": "按面积比较层级构成的相对大小，强调占比与聚合",
+      "avoid": "层级很深、需要精确排序或逐项读值",
+      "alternatives": [
+        "sunburst",
+        "stacked-bar",
+        "pie"
+      ]
+    },
+    {
+      "id": "sparkline",
+      "name": "迷你趋势图",
+      "family": "trend",
+      "dataShape": "短时间序列 / 小型数值数组",
+      "when": "卡片、表格单元格内的紧凑趋势提示",
+      "avoid": "需要读具体数值、图例或复杂交互的主图",
+      "alternatives": [
+        "line",
+        "area",
+        "bar"
+      ]
+    },
+    {
+      "id": "waterfall",
+      "name": "瀑布图",
+      "family": "composition",
+      "dataShape": "初始值 + 正负变化项 + 最终值（有序）",
+      "when": "解释从期初到期末的增减构成（利润拆解、现金流）",
+      "avoid": "变化项随意无序，或只关心每种类型总量",
+      "alternatives": [
+        "stacked-bar",
+        "bar",
+        "funnel"
+      ]
+    },
+    {
+      "id": "boxplot",
+      "name": "箱线图",
+      "family": "distribution",
+      "dataShape": "每个类目下的一组数值样本",
+      "when": "比较各类目的中位数、四分位距与离群点",
+      "avoid": "样本量过少（少于 5 个）或只需看均值",
+      "alternatives": [
+        "violin",
+        "bin",
+        "bar"
+      ]
+    },
+    {
+      "id": "sunburst",
+      "name": "旭日图",
+      "family": "hierarchy",
+      "dataShape": "层级数据 { name, value, children }",
+      "when": "展示多层级的从属关系与各层占比，适合放射状下钻",
+      "avoid": "层级超过三层或末端类别很多；需要精确比较",
+      "alternatives": [
+        "treemap",
+        "pie",
+        "doughnut"
+      ]
+    },
+    {
+      "id": "mixed",
+      "name": "混合双轴图",
+      "family": "trend",
+      "dataShape": "共享时间轴/类目的多个不同量纲指标（柱 + 线）",
+      "when": "同时看数量规模与比率/转化等不同量纲的指标走势",
+      "avoid": "两个量纲相关但强行双轴会误导；单指标无需双轴",
+      "alternatives": [
+        "line",
+        "bar"
+      ]
+    },
+    {
+      "id": "sankey",
+      "name": "桑基图",
+      "family": "flow",
+      "dataShape": "节点 + 带数值的有向连线（来源 → 去向）",
+      "when": "看多级流转、流量分配与来源去向的汇聚/拆分",
+      "avoid": "只有单层来源去向或连线很少（普通饼图/柱图更清晰）",
+      "alternatives": [
+        "chord",
+        "funnel",
+        "arc"
+      ]
+    },
+    {
+      "id": "venn",
+      "name": "韦恩图",
+      "family": "relationship",
+      "dataShape": "2–3 个集合及其交集大小",
+      "when": "看两到三个集合的重叠、独有与交集规模",
+      "avoid": "集合超过 3 个或需要精确读数（交集面积仅近似）",
+      "alternatives": [
+        "chord",
+        "treemap",
+        "bar"
+      ]
+    },
+    {
+      "id": "chord",
+      "name": "弦图",
+      "family": "flow",
+      "dataShape": "节点集合 + 节点间双向/多向关系强度矩阵",
+      "when": "看多个节点之间互相流动与关联的总体结构",
+      "avoid": "节点较多或只需看单向层级流向",
+      "alternatives": [
+        "sankey",
+        "arc",
+        "heatmap"
+      ]
+    },
+    {
+      "id": "arc",
+      "name": "弧长连接图",
+      "family": "flow",
+      "dataShape": "有序节点 + 节点之间的连接关系与权重（线性或环形）",
+      "when": "看节点间连线关系、跨类别关联，可排成线性或环形",
+      "avoid": "节点和连线非常密集；需要展示流量守恒",
+      "alternatives": [
+        "chord",
+        "sankey"
+      ]
+    },
+    {
+      "id": "gantt",
+      "name": "甘特图",
+      "family": "schedule",
+      "dataShape": "任务列表 + 开始/结束时间 + 可选进度与依赖",
+      "when": "项目排期、任务时间线与进度管理",
+      "avoid": "任务数量很多且只关心总时长；没有起止时间数据",
+      "alternatives": [
+        "bar",
+        "waterfall"
+      ]
+    },
+    {
+      "id": "bump",
+      "name": "排名变化图",
+      "family": "ranking",
+      "dataShape": "多个时间点 + 对象在各时点的排名",
+      "when": "看对象在多期之间的名次升降与交叉变化",
+      "avoid": "只有两期数据或只关心绝对数值变化",
+      "alternatives": [
+        "line",
+        "horizontal-bar"
+      ]
+    },
+    {
+      "id": "streamgraph",
+      "name": "河流图",
+      "family": "trend",
+      "dataShape": "时间序列 + 多个可叠加组成系列（基线居中流动）",
+      "when": "强调多个类目随时间的总量与相对构成变化，偏叙事大屏",
+      "avoid": "需要精确比较单个系列数值或系列过多",
+      "alternatives": [
+        "area",
+        "stacked-bar",
+        "line"
+      ]
+    },
+    {
+      "id": "violin",
+      "name": "小提琴图",
+      "family": "distribution",
+      "dataShape": "每个类目下的一组数值样本（展示核密度）",
+      "when": "比较多个类目的分布形状、多峰与离散程度",
+      "avoid": "样本量过小或只需看中位数/四分位",
+      "alternatives": [
+        "boxplot",
+        "bin",
+        "bar"
+      ]
+    }
+  ]
+}

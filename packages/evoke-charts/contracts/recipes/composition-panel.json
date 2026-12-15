@@ -1,0 +1,100 @@
+{
+  "schemaVersion": 1,
+  "id": "composition-panel",
+  "version": "1.0.0",
+  "title": "构成占比图卡",
+  "status": "reference",
+  "intent": "看整体由哪些部分组成、各占多少，识别主要贡献项与长尾。",
+  "primaryTask": "看整体 → 比较占比 → 悬浮读值与百分比 → 识别主要贡献项",
+  "reference": "docs-charts/chart/pie.md",
+  "skeleton": "packages/evoke-charts/contracts/skeletons/composition-panel.vue",
+  "components": [
+    {
+      "id": "chart",
+      "role": "构成占比主图"
+    }
+  ],
+  "structure": [
+    {
+      "order": 1,
+      "slot": "default",
+      "component": "chart",
+      "required": true,
+      "rule": "主图只放一个占比图；2–5 项且只需粗略比例用 pie/doughnut/rose，多组构成对比用 stacked-bar"
+    }
+  ],
+  "dataShape": {
+    "labels": "Array<string>（互斥组成部分）",
+    "series": "Array<{ name: string, data: number[] }>"
+  },
+  "chartSelection": {
+    "dataShape": "part-to-whole",
+    "defaultType": "doughnut",
+    "allowedTypes": [
+      "pie",
+      "doughnut",
+      "rose",
+      "stacked-bar"
+    ]
+  },
+  "stateMatrix": [
+    {
+      "state": "default",
+      "behavior": "渲染主图，系列/组成较多时显示图例并支持悬浮与键盘查看"
+    },
+    {
+      "state": "loading",
+      "behavior": "标题保留，图表区域替换为加载提示并标记 aria-busy"
+    },
+    {
+      "state": "empty",
+      "behavior": "无数据时显示空态文案与操作槽位，不画空坐标轴"
+    },
+    {
+      "state": "error",
+      "behavior": "显示失败说明与重新加载按钮，触发 retry 事件"
+    }
+  ],
+  "keyboard": [
+    {
+      "keys": "Tab",
+      "behavior": "聚焦图表画布"
+    },
+    {
+      "keys": "← / →",
+      "behavior": "逐项巡历扇区并播报类目、数值与占比"
+    },
+    {
+      "keys": "Esc",
+      "behavior": "清除当前巡历焦点"
+    }
+  ],
+  "tokens": [
+    "--ev-bg-color",
+    "--ev-text-color-primary",
+    "--ev-text-color-secondary",
+    "--ev-border-color",
+    "--ev-fill-color-light",
+    "--ev-color-series-1"
+  ],
+  "forbidden": [
+    "超过 5 个组成部分仍用 pie / doughnut（改用 stacked-bar 或换 treemap 配方）",
+    "用占比图表达时间趋势",
+    "数据含负值或合计无意义的指标硬画占比",
+    "相近数值扇区只靠角度区分且没有图例与标注",
+    "在页面里写死颜色值或绕过 EvChart 手绘 Canvas"
+  ],
+  "acceptance": [
+    "图型从 chartSelection.allowedTypes 选择并在 plan.task.content.chartRationale 写明依据",
+    "各组成项互斥且合计为 100%，0 值与负值不进入占比图",
+    "长类目名由图例完整展示，不截断关键名称",
+    "多组成 / 多系列时图例可点选隐藏，中心不塞无关控件",
+    "颜色只走 --ev-* 令牌或 EvChart 内置主题，不写死色值"
+  ],
+  "verification": {
+    "contract": "node tools/agent/cli.mjs recipes verify",
+    "plan": "node tools/agent/cli.mjs verify --plan plan.json",
+    "page": "node tools/agent/cli.mjs verify <页面.vue> --json",
+    "tests": "pnpm test"
+  }
+}

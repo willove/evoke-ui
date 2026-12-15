@@ -42,6 +42,10 @@ jobs:
       - name: Typecheck
         run: pnpm typecheck
 
+      # 配方契约与机器清单同步：页面/图表 Agent 工作流的前置门禁
+      - name: Agent recipe contracts
+        run: pnpm agent:check
+
       # 测试与覆盖率一次跑完（v8）：此前 `pnpm test` + `pnpm test:coverage` 把整套跑两遍
       - name: Unit tests (coverage)
         run: pnpm test:coverage

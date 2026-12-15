@@ -1,0 +1,14 @@
+{
+  "schemaVersion": 1,
+  "id": "charts",
+  "title": "Evoke Charts",
+  "package": "@wil-works/evoke-charts",
+  "kind": "charts",
+  "registry": "chart-types.json",
+  "selection": "selection.json",
+  "recipesDir": "recipes",
+  "skeletonsDir": "skeletons",
+  "tagMap": {
+    "chart": ["EvChart", "ev-chart"]
+  }
+}

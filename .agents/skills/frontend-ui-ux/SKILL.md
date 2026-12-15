@@ -46,7 +46,7 @@ AI 产 UI 的两大病：**模板脸**（渐变 hero + 三等宽卡片，换谁�
 - 有设计令牌/组件库的仓库：**先查选型表，再动手**。顺序是：
   1. 按任务意图在 `packages/evoke-business-ui/contracts/selection.json`（可读版 `docs/specs/generated/selection.md`）里找到对应的一组，按 options 的先后顺序逐个对照 when，取第一个成立的条件；
   2. 定位到组件后，在同目录 `components.json` 里读它的 `useWhen` / `avoidWhen` / `slots` / `forbidden`，确认没有用反；
-  3. 整页结构按 `contracts/recipes/` 的配方与 `contracts/skeletons/` 的骨架起步，不要凭空拼；
+  3. 整页结构按 `contracts/recipes/` 的配方与 `contracts/skeletons/` 的骨架起步，不要凭空拼；有配方覆盖的页面任务走 `node tools/agent/cli.mjs recipes list --intent ...` → `plan` → `verify --plan` → `scaffold`（只填 @fill）→ `verify <页面> --json`，`ok:true` 才交付；
   4. 以上都找不到合适组件才考虑手写，并在注释里说明为什么既有组件不满足。
   禁绕开组件库手写一次性的样式；组件库有的能力不去用、自己重写一遍，视同缺陷。本规程管布局与取舍，不替代设计系统。
 - 容器边界（用组件库拼整页时）：区块标题与主体必须在同一个容器——量截图，两个盒子左边缘 x 相同（居中对齐量中轴）。通栏仅限出血大件（跑马灯/整宽图表/分屏滚动场景/出血大图）；容器宽度只走组件库的档位令牌，禁页面私写像素 `max-width`。

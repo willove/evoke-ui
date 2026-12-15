@@ -45,7 +45,7 @@ export default defineConfig({
     env: {
       NODE_ENV: 'test',
     },
-    include: ['packages/**/*.test.js', 'packages/**/*.test.ts'],
+    include: ['packages/**/*.test.js', 'packages/**/*.test.ts', 'tools/**/*.test.js'],
     server: {
       deps: {
         inline: [/^@wil-works\//],

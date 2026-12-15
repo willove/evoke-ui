@@ -1,0 +1,337 @@
+{
+  "schemaVersion": 1,
+  "generator": "tools/agent/cli.mjs",
+  "packages": [
+    {
+      "id": "business-ui",
+      "title": "Evoke Business UI",
+      "package": "@wil-works/evoke-business-ui",
+      "kind": "components",
+      "contractsDir": "packages/evoke-business-ui/contracts",
+      "registry": "components.json",
+      "selection": "selection.json",
+      "counts": {
+        "registryItems": 155,
+        "recipes": 8,
+        "selectionGroups": 16
+      },
+      "recipes": [
+        {
+          "id": "kpi-card",
+          "version": "1.0.0",
+          "title": "KPI 指标卡",
+          "status": "reference",
+          "intent": "看一个核心数值及其同比或环比变化，可选迷你趋势。",
+          "primaryTask": "看数值 → 看涨跌徽标 → 确认趋势",
+          "components": [
+            "statistic",
+            "widget"
+          ],
+          "states": [
+            "default",
+            "loading",
+            "empty",
+            "error"
+          ],
+          "dataShape": [
+            "value",
+            "unit",
+            "delta"
+          ],
+          "skeleton": null
+        },
+        {
+          "id": "order-approval",
+          "version": "0.3.0",
+          "title": "订单审批工作台",
+          "status": "reference",
+          "intent": "让业务操作员在同一个视野内识别待处理订单、查看上下文并完成审批。",
+          "primaryTask": "进入工作台 → 看挂件掌握全局 → 在看板里找到待处理订单 → 点开查看上下文 → 通过或退回 → 看到结果",
+          "components": [
+            "app-shell",
+            "data-workspace",
+            "widget",
+            "board",
+            "board-card",
+            "inspector",
+            "command-palette",
+            "data-table",
+            "chart",
+            "segmented",
+            "dropdown",
+            "popover",
+            "button",
+            "dialog",
+            "popconfirm",
+            "empty-state",
+            "message"
+          ],
+          "states": [
+            "default",
+            "loading",
+            "empty",
+            "error",
+            "selected",
+            "batch-selected",
+            "approved",
+            "rejected",
+            "widget-expanded"
+          ],
+          "dataShape": [
+            "id",
+            "customer",
+            "contact",
+            "amount",
+            "status",
+            "submittedAt",
+            "channel",
+            "owner",
+            "project",
+            "priority",
+            "due",
+            "assignees",
+            "comments",
+            "risk"
+          ],
+          "skeleton": "packages/evoke-business-ui/contracts/skeletons/workspace-detail.vue"
+        },
+        {
+          "id": "progress-ring",
+          "version": "1.0.0",
+          "title": "进度环",
+          "status": "reference",
+          "intent": "看单个指标的完成百分比。",
+          "primaryTask": "看百分比 → 看标签确认指标名",
+          "components": [
+            "progress",
+            "widget"
+          ],
+          "states": [
+            "default",
+            "loading",
+            "empty",
+            "error"
+          ],
+          "dataShape": [
+            "percent",
+            "label"
+          ],
+          "skeleton": null
+        },
+        {
+          "id": "ranking",
+          "version": "1.0.0",
+          "title": "排行榜",
+          "status": "reference",
+          "intent": "看多个类目的数值排序与差距。",
+          "primaryTask": "看排名 → 比较条形长度 → 找头部与尾部",
+          "components": [
+            "chart",
+            "widget"
+          ],
+          "states": [
+            "default",
+            "loading",
+            "empty",
+            "error"
+          ],
+          "dataShape": [
+            "labels",
+            "series"
+          ],
+          "skeleton": null
+        },
+        {
+          "id": "trend-widget",
+          "version": "1.0.0",
+          "title": "迷你趋势卡",
+          "status": "reference",
+          "intent": "看一条折线或柱状的近期走势。",
+          "primaryTask": "看走势方向 → 可选悬浮看数值",
+          "components": [
+            "chart",
+            "widget"
+          ],
+          "states": [
+            "default",
+            "loading",
+            "empty",
+            "error"
+          ],
+          "dataShape": [
+            "labels",
+            "series"
+          ],
+          "skeleton": null
+        },
+        {
+          "id": "workspace-board",
+          "version": "1.0.0",
+          "title": "看板工作台",
+          "status": "reference",
+          "intent": "一屏看状态流转，按列推进卡片：谁在等、谁卡住、接下来推哪一张。",
+          "primaryTask": "看列分布 → 找卡点卡片 → 打开右侧上下文 → 推进到下一列",
+          "components": [
+            "data-workspace",
+            "widget",
+            "board",
+            "board-card",
+            "segmented",
+            "empty-state"
+          ],
+          "states": [
+            "default",
+            "loading",
+            "empty",
+            "error"
+          ],
+          "dataShape": [
+            "columns",
+            "cards",
+            "currentId"
+          ],
+          "skeleton": "packages/evoke-business-ui/contracts/skeletons/workspace-board.vue"
+        },
+        {
+          "id": "workspace-detail",
+          "version": "1.0.0",
+          "title": "单据详情与审批",
+          "status": "reference",
+          "intent": "看一条记录做决定：单据正文在左，判据与审批动作在右，两边不重复。",
+          "primaryTask": "读正文与明细 → 看流转与风险提示 → 驳回、转交或通过",
+          "components": [
+            "data-workspace",
+            "widget",
+            "data-table",
+            "empty-state",
+            "tag"
+          ],
+          "states": [
+            "default",
+            "loading",
+            "empty",
+            "error"
+          ],
+          "dataShape": [
+            "doc",
+            "lines",
+            "flow"
+          ],
+          "skeleton": "packages/evoke-business-ui/contracts/skeletons/workspace-detail.vue"
+        },
+        {
+          "id": "workspace-list",
+          "version": "1.0.0",
+          "title": "列表工作台",
+          "status": "reference",
+          "intent": "一屏管多条记录：看汇总、按状态筛选、批量修改、点开一行看详情。",
+          "primaryTask": "看汇总挂件 → 切状态筛选 → 勾选批量处理 → 点行打开右侧详情",
+          "components": [
+            "data-workspace",
+            "widget",
+            "data-table",
+            "segmented",
+            "empty-state",
+            "popover"
+          ],
+          "states": [
+            "default",
+            "loading",
+            "empty",
+            "error"
+          ],
+          "dataShape": [
+            "rows",
+            "columns",
+            "selection",
+            "currentId",
+            "total"
+          ],
+          "skeleton": "packages/evoke-business-ui/contracts/skeletons/workspace-list.vue"
+        }
+      ]
+    },
+    {
+      "id": "charts",
+      "title": "Evoke Charts",
+      "package": "@wil-works/evoke-charts",
+      "kind": "charts",
+      "contractsDir": "packages/evoke-charts/contracts",
+      "registry": "chart-types.json",
+      "selection": "selection.json",
+      "counts": {
+        "registryItems": 32,
+        "recipes": 3,
+        "selectionGroups": 10
+      },
+      "recipes": [
+        {
+          "id": "comparison-panel",
+          "version": "1.0.0",
+          "title": "类别对比图卡",
+          "status": "reference",
+          "intent": "比较不同类目的大小、排名或多维画像，快速看出差异与领先项。",
+          "primaryTask": "看类目 → 比较系列 → 悬浮读值 → 按需切换图型",
+          "components": [
+            "chart"
+          ],
+          "states": [
+            "default",
+            "loading",
+            "empty",
+            "error"
+          ],
+          "dataShape": [
+            "categories",
+            "series"
+          ],
+          "skeleton": "packages/evoke-charts/contracts/skeletons/comparison-panel.vue"
+        },
+        {
+          "id": "composition-panel",
+          "version": "1.0.0",
+          "title": "构成占比图卡",
+          "status": "reference",
+          "intent": "看整体由哪些部分组成、各占多少，识别主要贡献项与长尾。",
+          "primaryTask": "看整体 → 比较占比 → 悬浮读值与百分比 → 识别主要贡献项",
+          "components": [
+            "chart"
+          ],
+          "states": [
+            "default",
+            "loading",
+            "empty",
+            "error"
+          ],
+          "dataShape": [
+            "labels",
+            "series"
+          ],
+          "skeleton": "packages/evoke-charts/contracts/skeletons/composition-panel.vue"
+        },
+        {
+          "id": "trend-panel",
+          "version": "1.0.0",
+          "title": "趋势分析图卡",
+          "status": "reference",
+          "intent": "看一个或多个指标随时间的变化，识别拐点、峰谷与趋势差异。",
+          "primaryTask": "看时间轴 → 对比系列 → 悬浮看单点 → 按需缩放区间",
+          "components": [
+            "chart"
+          ],
+          "states": [
+            "default",
+            "loading",
+            "empty",
+            "error"
+          ],
+          "dataShape": [
+            "labels",
+            "series"
+          ],
+          "skeleton": "packages/evoke-charts/contracts/skeletons/trend-panel.vue"
+        }
+      ]
+    }
+  ]
+}

@@ -33,6 +33,12 @@ app.use(EvokeCharts) // 全局 <ev-chart>；按需: import { EvChart } from '@wi
 }
 ```
 
+## 图型选型与配方闭环
+
+- 选型先读 `packages/evoke-charts/contracts/selection.json`（按数据形态与阅读任务分组的选项顺序）与 `chart-types.json`（32 图型 when / avoid / alternatives），不要凭习惯默认折线或饼图
+- 图卡/页面任务走 CLI：`node tools/agent/cli.mjs recipes list --intent "趋势 看板"` → `plan --recipe trend-panel --task task.json --out plan.json`（content 写 `chartType` 与 `chartRationale`）→ `verify --plan plan.json` → `scaffold --plan plan.json --out <页面.vue>` → 只填 `@fill` → `verify <页面.vue> --plan plan.json --json` 直到 `ok:true`
+- 禁止从空白页自由拼图表卡片、写死色值或绕过 `EvChart` 手绘
+
 ## 图型清单
 
 折线/面积/迷你趋势/河流；柱/堆叠柱/条形/瀑布；饼/环/玫瑰/漏斗；排名变化/仪表盘/子弹图；

@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "id": "business-ui",
+  "title": "Evoke Business UI",
+  "package": "@wil-works/evoke-business-ui",
+  "kind": "components",
+  "registry": "components.json",
+  "selection": "selection.json",
+  "recipesDir": "recipes",
+  "skeletonsDir": "skeletons",
+  "tagMap": {}
+}

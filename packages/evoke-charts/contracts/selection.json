@@ -1,0 +1,131 @@
+{
+  "schemaVersion": 1,
+  "id": "charts-selection",
+  "version": "1.0.0",
+  "intent": "按数据形态与阅读任务选择图型，回答「这份数据该用什么图」。",
+  "howToUse": [
+    "先按 question 找到最接近的阅读任务，再按 options 的顺序逐条对照 when，第一个成立的就是首选",
+    "图型 id 必须与 chart-types.json 和 EvChart options.type 一致，不要写自造别名",
+    "options 排在前面的优先；条件重叠时以 rule 为准",
+    "任何图型选择都要能说清数据形态依据，并写入 plan.task.content.chartRationale",
+    "没有匹配的组时回到 chart-types.json 逐项对照 when / avoid，不要默认套饼图或折线图"
+  ],
+  "groups": [
+    {
+      "id": "trend-over-time",
+      "question": "看数据随时间怎么变化",
+      "rule": "先看是否连续时间序列：连续且要看趋势 → line / area；构成变化 → stacked-bar / streamgraph；仅卡片内趋势 → sparkline",
+      "misuse": ["用饼图表达月度趋势", "类目并非时间顺序却用折线连接"],
+      "options": [
+        { "type": "line", "when": "时间连续、重点是趋势拐点或多系列走势对比" },
+        { "type": "area", "when": "强调累积量级或少量系列的总量趋势" },
+        { "type": "stacked-bar", "when": "离散时间点、既要总量又要内部构成" },
+        { "type": "streamgraph", "when": "多类目构成随时间的流动变化，偏展示型" },
+        { "type": "sparkline", "when": "卡片或表格里的紧凑趋势提示，无需坐标轴" },
+        { "type": "mixed", "when": "同一时间轴上有不同量纲的指标（规模 + 比率）" }
+      ]
+    },
+    {
+      "id": "comparison-category",
+      "question": "比较不同类目的大小或排名",
+      "rule": "先看类目数量和标签长度：少而短 → bar；多或长 → horizontal-bar；带目标/区间 → bullet；多维画像 → radar",
+      "misuse": ["十几个长类目名称硬塞竖向柱状图", "把雷达图当多指标排名使用"],
+      "options": [
+        { "type": "bar", "when": "类目少、标签短，直接比较大小或少量时间点" },
+        { "type": "horizontal-bar", "when": "类目多、标签长或需要排名阅读" },
+        { "type": "bullet", "when": "单个指标带目标值与区间阈值" },
+        { "type": "radar", "when": "3–8 个同质量纲维度的对象画像对比" }
+      ]
+    },
+    {
+      "id": "composition-part-to-whole",
+      "question": "看整体由哪些部分组成、各占多少",
+      "rule": "互斥部分少且只需粗略比例 → pie / doughnut；部分很多或层级 → treemap / sunburst；随时间看构成 → stacked-bar",
+      "misuse": ["超过 5 个扇区的饼图", "用饼图比较相近数值的大小"],
+      "options": [
+        { "type": "doughnut", "when": "2–5 个部分占比，中心还要放总量" },
+        { "type": "pie", "when": "2–5 个部分占比，不需要中心数值" },
+        { "type": "stacked-bar", "when": "多组类目的内部构成对比" },
+        { "type": "rose", "when": "周期性或分类的侧重分布，不要求严格角度比例" },
+        { "type": "treemap", "when": "层级或很多部分，通过面积比较占比" },
+        { "type": "sunburst", "when": "多层级的从属关系与占比" }
+      ]
+    },
+    {
+      "id": "distribution",
+      "question": "看一组或多组数值的分布",
+      "rule": "单个连续变量 → bin；跨类目比较中位数与离群 → boxplot；比较分布形状 → violin",
+      "misuse": ["样本少于 5 个却画箱线图", "用柱状图按类目汇总代替分布展示"],
+      "options": [
+        { "type": "bin", "when": "连续数值样本的频数分布与偏态" },
+        { "type": "boxplot", "when": "多类目的中位数、四分位距与离群点比较" },
+        { "type": "violin", "when": "多类目分布形状、多峰与离散程度比较" }
+      ]
+    },
+    {
+      "id": "relationship",
+      "question": "看变量之间是否相关或矩阵强弱",
+      "rule": "两个连续变量 → scatter；多个维度两两相关 → scatter-matrix；行列矩阵密度 → heatmap；集合重叠 → venn",
+      "misuse": ["只有几个点却画散点矩阵", "用韦恩图表达超过 3 个集合"],
+      "options": [
+        { "type": "scatter", "when": "两个连续变量的相关性、聚类与离群点" },
+        { "type": "scatter-matrix", "when": "多个连续数值维度的两两关系" },
+        { "type": "heatmap", "when": "行 × 列交叉的数值强度分布" },
+        { "type": "venn", "when": "2–3 个集合的独有与交集规模" }
+      ]
+    },
+    {
+      "id": "flow-and-relation",
+      "question": "看流向、转化或节点之间的连接",
+      "rule": "逐级转化 → funnel；多级来源去向与流量守恒 → sankey；节点间互相流动 → chord；有序节点连线 → arc",
+      "misuse": ["阶段不是逐级转化却用漏斗", "单层来源去向也画桑基图"],
+      "options": [
+        { "type": "funnel", "when": "有序阶段逐级转化与流失" },
+        { "type": "sankey", "when": "多级来源 → 去向的流量分配" },
+        { "type": "chord", "when": "多个节点之间互相流动与关联强度" },
+        { "type": "arc", "when": "有序节点之间的连接关系，可线性或环形排版" }
+      ]
+    },
+    {
+      "id": "calendar-and-matrix",
+      "question": "看日期节律或时间矩阵",
+      "rule": "按日的年度活跃/事件分布 → calendar-heatmap；一般行列矩阵 → heatmap",
+      "misuse": ["用日历热力展示每小时数据", "用折线图看全年每日空档"],
+      "options": [
+        { "type": "calendar-heatmap", "when": "按日跨度以月/年计，关注周期性与连续空档" },
+        { "type": "heatmap", "when": "非日历的行列交叉强度" }
+      ]
+    },
+    {
+      "id": "progress-and-kpi",
+      "question": "展示单个指标的目标完成度",
+      "rule": "需要表盘与阈值区间 → gauge；紧凑行内展示目标与区间 → bullet；卡片内趋势 → sparkline",
+      "misuse": ["用仪表盘堆一屏多个指标", "没有目标值却用子弹图"],
+      "options": [
+        { "type": "gauge", "when": "单一核心 KPI 的完成度与健康区间" },
+        { "type": "bullet", "when": "KPI 行内展示实际值、目标与区间" },
+        { "type": "sparkline", "when": "卡片内辅助趋势提示" }
+      ]
+    },
+    {
+      "id": "schedule-and-ranking",
+      "question": "看排期或名次变化",
+      "rule": "任务起止时间 → gantt；对象跨多期排名升降 → bump",
+      "misuse": ["用甘特图展示没有起止时间的分类数据", "只有两期却用排名变化图"],
+      "options": [
+        { "type": "gantt", "when": "任务开始/结束时间、进度与排期" },
+        { "type": "bump", "when": "多个时间点的对象排名升降" }
+      ]
+    },
+    {
+      "id": "finance-and-change",
+      "question": "看行情 OHLC 或增减拆解",
+      "rule": "开高低收区间波动 → candle；期初到期末的正负变化拆解 → waterfall",
+      "misuse": ["普通业务指标用 K 线", "变化项无顺序却用瀑布图"],
+      "options": [
+        { "type": "candle", "when": "时间序列的 OHLC 与成交量" },
+        { "type": "waterfall", "when": "初始值经正负变化到最终值的桥接拆解" }
+      ]
+    }
+  ]
+}

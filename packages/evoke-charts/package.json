@@ -20,10 +20,12 @@
       "import": "./dist/ai.mjs"
     },
     "./styles": "./dist/evoke-charts.css",
-    "./package.json": "./package.json"
+    "./package.json": "./package.json",
+    "./contracts/*": "./contracts/*"
   },
   "files": [
-    "dist"
+    "dist",
+    "contracts"
   ],
   "scripts": {
     "dev": "vite build --watch",

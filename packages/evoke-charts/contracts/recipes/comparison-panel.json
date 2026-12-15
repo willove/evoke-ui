@@ -1,0 +1,100 @@
+{
+  "schemaVersion": 1,
+  "id": "comparison-panel",
+  "version": "1.0.0",
+  "title": "类别对比图卡",
+  "status": "reference",
+  "intent": "比较不同类目的大小、排名或多维画像，快速看出差异与领先项。",
+  "primaryTask": "看类目 → 比较系列 → 悬浮读值 → 按需切换图型",
+  "reference": "docs-charts/chart/bar.md",
+  "skeleton": "packages/evoke-charts/contracts/skeletons/comparison-panel.vue",
+  "components": [
+    {
+      "id": "chart",
+      "role": "类别对比主图"
+    }
+  ],
+  "structure": [
+    {
+      "order": 1,
+      "slot": "default",
+      "component": "chart",
+      "required": true,
+      "rule": "主图只放一个类别对比图；少量短标签用 bar，多类目/长标签用 horizontal-bar，多维画像用 radar，跨组构成对比用 stacked-bar"
+    }
+  ],
+  "dataShape": {
+    "categories": "Array<string>（离散类目，不含时间顺序）",
+    "series": "Array<{ name: string, data: number[] }>"
+  },
+  "chartSelection": {
+    "dataShape": "category-comparison",
+    "defaultType": "bar",
+    "allowedTypes": [
+      "bar",
+      "horizontal-bar",
+      "radar",
+      "stacked-bar"
+    ]
+  },
+  "stateMatrix": [
+    {
+      "state": "default",
+      "behavior": "渲染主图，系列/组成较多时显示图例并支持悬浮与键盘查看"
+    },
+    {
+      "state": "loading",
+      "behavior": "标题保留，图表区域替换为加载提示并标记 aria-busy"
+    },
+    {
+      "state": "empty",
+      "behavior": "无数据时显示空态文案与操作槽位，不画空坐标轴"
+    },
+    {
+      "state": "error",
+      "behavior": "显示失败说明与重新加载按钮，触发 retry 事件"
+    }
+  ],
+  "keyboard": [
+    {
+      "keys": "Tab",
+      "behavior": "聚焦图表画布"
+    },
+    {
+      "keys": "← / →",
+      "behavior": "逐项巡历类目并播报系列与数值"
+    },
+    {
+      "keys": "Esc",
+      "behavior": "清除当前巡历焦点"
+    }
+  ],
+  "tokens": [
+    "--ev-bg-color",
+    "--ev-text-color-primary",
+    "--ev-text-color-secondary",
+    "--ev-border-color",
+    "--ev-fill-color-light",
+    "--ev-color-series-1"
+  ],
+  "forbidden": [
+    "用 pie / doughnut / rose 等占比图比较类目大小",
+    "类目多或标签过长仍硬塞竖向 bar（改用 horizontal-bar）",
+    "雷达图维度超过 8 个或维度量纲不可比",
+    "用折线连接没有顺序关系的离散类目",
+    "在页面里写死颜色值或绕过 EvChart 手绘 Canvas"
+  ],
+  "acceptance": [
+    "图型从 chartSelection.allowedTypes 选择并在 plan.task.content.chartRationale 写明依据",
+    "类目顺序按业务含义（排名/大小）排列，不随机打乱",
+    "系列名称与单位写入图例与 tooltip，数值可精确读出",
+    "多系列时图例可点选隐藏，全部隐藏时保持空态不报错",
+    "颜色只走 --ev-* 令牌或 EvChart 内置主题，不写死色值"
+  ],
+  "verification": {
+    "contract": "node tools/agent/cli.mjs recipes verify",
+    "plan": "node tools/agent/cli.mjs verify --plan plan.json",
+    "page": "node tools/agent/cli.mjs verify <页面.vue> --json",
+    "tests": "pnpm test"
+  }
+}

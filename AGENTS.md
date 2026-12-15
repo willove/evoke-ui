@@ -1,5 +1,18 @@
 # AGENTS.md
 
+## 配方驱动页面任务强制工作流（先计划、后生成、再验收）
+
+任何中后台页面、图表卡片/看板或由配方覆盖的页面任务，必须通过 `tools/agent/cli.mjs` 闭环，**禁止从空白页自由布局、禁止绕过配方直接手写整页样式**：
+
+1. 查配方：`node tools/agent/cli.mjs recipes list --intent "任务关键词"`（需要细节用 `recipes show <id>`）。
+2. 写 `task.json`：必须包含 `intent`、覆盖配方全部字段的 `dataShape`、覆盖 default / loading / empty / error 的 `states`；图表任务在 `content` 写 `chartType` 与 `chartRationale`。
+3. 生成并校验计划：`node tools/agent/cli.mjs plan --recipe <id> --task task.json --out plan.json`，再跑 `verify --plan plan.json`。
+4. 从骨架起步：`node tools/agent/cli.mjs scaffold --plan plan.json --out <页面.vue>`；只改标 `@fill` 的业务内容与数据接入，不改配方骨架的结构顺序、槽位与组件选型。
+5. 验收：`node tools/agent/cli.mjs verify <页面.vue> --plan plan.json --json`；按诊断逐条修复直到 `ok:true`，交付时附上 verify 报告与配方 id / 版本。
+6. 确实需要偏离配方时，不得静默自创：先改配方契约与骨架并运行 `node tools/agent/cli.mjs recipes verify`，或在计划中显式记录例外原因；`pnpm agent:check` 必须通过。
+
+配方源在各包 `contracts/`（`agent.json` 描述入口、`recipes/*.json` 为配方、`skeletons/*.vue` 可运行骨架）；图表选型矩阵在 `packages/evoke-charts/contracts/selection.json`，图型注册表在 `chart-types.json`。机器可读总清单由 `pnpm agent:manifest` 生成，禁止手改 `tools/agent/generated/agent-manifest.json`。
+
 ## UI 与文案任务必走规范
 
 - 任何"写页面/组件布局/工具面板/落地页"的任务：开工前先读 `.agents/skills/frontend-ui-ux/SKILL.md`（定调三问 → 功能披露 → 截图自验证）。

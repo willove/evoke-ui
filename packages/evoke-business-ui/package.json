@@ -30,7 +30,8 @@
       "types": "./dist/types/entries/*.d.ts",
       "default": "./dist/*.mjs"
     },
-    "./package.json": "./package.json"
+    "./package.json": "./package.json",
+    "./contracts/agent.json": "./contracts/agent.json"
   },
   "sideEffects": [
     "**/*.css"
