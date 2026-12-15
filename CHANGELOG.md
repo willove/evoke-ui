@@ -2,6 +2,38 @@
 
 本库遵循 [Semantic Versioning](https://semver.org/)。
 
+## [charts 2.1.1] — 2026-12-15
+
+> patch：饼族与三维饼 / 漏斗的悬浮与图例切换动效打磨——四处硬切改渐变。
+
+### 修复
+
+- **饼族切扇区生硬**：`hoverIndex` 一变旧扇区瞬间弹回、新扇区从 0.35 起跳。新增逐扇区抽出量表
+  `pieHoverAmounts`（`sourceIndex → 0..1`），切扇区时旧扇区缓退、新扇区缓进同帧插值（220ms）；
+  `pieGeometry` / `renderPieChart` / `pieHitTest` 支持该表，命中认抽出中的扇区当前位置
+- **图例悬浮焦点交叉过渡**：`focusAlpha` 从「单焦点 + 进度」改为逐系列淡化档位
+  `focusDim`（base + overrides），A→B 时 A 缓退、B 缓进（180ms），不再瞬间复原与压暗；
+  `focusSeries` / `focusAnimProgress` 保留旧口径兼容直接渲染调用
+- **饼族点图例显隐重放入场**：原实现 `render(true)` 重放整图入场动画（实测 `ready` 二次派发）。
+  改为值补间 `startLegendTween`（隐藏项缓缩到 0、显示项缓长回原位，240ms），不重发 `ready`；
+  `renderChart` 新增 `legendHiddenSeries` 参数
+- **悬浮已隐藏的图例项仍设焦点**：焦点项本身不画，其余全带 22% 会整盘发灰——隐藏项的图例悬浮不再设焦点
+- **3D 饼 / 漏斗上浮瞬切**：改为逐键上浮量表 `hoverAmounts`（220ms 缓动插值），组件按表插值；
+  直接 `render3d` 调用未传表时按命中即满量兼容旧行为
+- 补间期间渲染层跳过零值扇区（避免零角度描边与 0.0% 引线标签）；`setSpec` / `destroy` / 卸载清理新动画
+
+### 测试与文档
+
+- 新增 `test/pie-motion.test.js`（9 项）：逐扇区抽出中间帧、焦点交叉淡化中间档、点选不重发 `ready`、
+  3D 半档上浮高度
+- 文档站 `chart/interaction.md` 补两处交互说明（图例焦点交叉过渡、点选值补间）
+
+### 其它
+
+- 发版规矩落到脚本：版本号单出处（三站改为读 `package.json`）、更新日志最新条守卫、
+  `pnpm release:check` 增 CHANGELOG 覆盖与 `Unreleased` 检查、`publish.yml` 与 `pnpm verify:npm`
+  轮询注册表（详见 `scripts/RELEASE.md` 八条铁律）——本轮起生效
+
 ## [charts 2.1.0] — 2026-12-15
 
 > minor：2.0.0 为旧色系 id 留的兼容期结束（当时写明「一个 minor 后删」），`palette: 'ng'` 等旧 id 不再取色、
