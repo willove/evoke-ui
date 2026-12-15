@@ -282,6 +282,8 @@ export const EXAMPLES_NAV = [
       { name: '知识库', zh: '', path: '/examples/knowledge' },
       { name: 'AI 运营助手', zh: '', path: '/examples/ai-workbench' },
       { name: '移动端 H5', zh: '', path: '/examples/mobile' },
+      { name: '资料与偏好设置', zh: '', path: '/examples/settings-form' },
+      { name: '操作审计日志', zh: '', path: '/examples/audit-log' },
     ],
   },
 ]
@@ -337,6 +339,8 @@ export const LIVE_EXAMPLES = [
   { key: 'knowledge', name: '知识库', path: '/examples/live/knowledge' },
   { key: 'ai-workbench', name: 'AI 运营助手', path: '/examples/live/ai-workbench' },
   { key: 'mobile', name: '移动端', path: '/examples/live/mobile' },
+  { key: 'settings-form', name: '资料与偏好设置', path: '/examples/live/settings-form' },
+  { key: 'audit-log', name: '操作审计日志', path: '/examples/live/audit-log' },
 ]
 
 /** 扁平示例清单（搜索用） */

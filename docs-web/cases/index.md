@@ -33,6 +33,33 @@
   <EvIcon class="case-card__arrow" name="arrow-right" :size="16" />
 </a>
 
+<a class="case-card" href="/cases/ai-landing">
+  <span class="case-card__icon"><EvIcon name="flashlight-line" :size="22" /></span>
+  <span class="case-card__body">
+    <span class="case-card__title">AI 产品首屏<EvTag size="small" tone="primary">4 个组件</EvTag></span>
+    <span class="case-card__desc">首屏即产品：体型标题 + 渐变高亮 + 大输入台，场景预设与就地作答面板，发送即见流式回答。</span>
+  </span>
+  <EvIcon class="case-card__arrow" name="arrow-right" :size="16" />
+</a>
+
+<a class="case-card" href="/cases/product-landing">
+  <span class="case-card__icon"><EvIcon name="flight-takeoff-line" :size="22" /></span>
+  <span class="case-card__body">
+    <span class="case-card__title">产品落地页<EvTag size="small" tone="primary">15 个组件 · 配方骨架</EvTag></span>
+    <span class="case-card__desc">SaaS 产品投放页：首屏价值主张 + 品牌墙 + Bento 能力 + 三档定价 + FAQ + CTA，单一转化路径。</span>
+  </span>
+  <EvIcon class="case-card__arrow" name="arrow-right" :size="16" />
+</a>
+
+<a class="case-card" href="/cases/case-showcase">
+  <span class="case-card__icon"><EvIcon name="award-line" :size="22" /></span>
+  <span class="case-card__body">
+    <span class="case-card__title">客户案例页<EvTag size="small" tone="primary">14 个组件 · 配方骨架</EvTag></span>
+    <span class="case-card__desc">客户故事与可信数据：主案例卡片、交付路径三步、客户原话与预约演示 CTA，一页建立信任。</span>
+  </span>
+  <EvIcon class="case-card__arrow" name="arrow-right" :size="16" />
+</a>
+
 ## 怎么用这些案例
 
 1. **在线浏览**：每个案例页的顶部就是跑在「浏览器舞台」里的整页预览，可以点击、筛选、编辑，明暗主题切换全局生效。
@@ -46,6 +73,9 @@
 | 企业官网 / 产品营销页 | [企业官网](/cases/corporate) | 已上线 |
 | 内容站 / 个人博客 | [个人博客](/cases/blog) | 已上线 |
 | 轻应用 / 工具型界面 | [云笔记工作台](/cases/notes) | 已上线 |
+| AI 产品首屏 | [AI 产品首屏](/cases/ai-landing) | 已上线 |
+| 产品落地页 | [产品落地页](/cases/product-landing)（`product-landing` 配方骨架） | 已上线 |
+| 客户案例页 | [客户案例页](/cases/case-showcase)（`case-showcase` 配方骨架） | 已上线 |
 | 活动落地页 | 发布会、限时活动的单屏转化页 | 规划中 |
 | 作品集主页 | 设计师 / 摄影师的作品陈列 | 规划中 |
 
@@ -53,7 +83,7 @@
 
 ## 搭建心法
 
-三个案例拆开看，套路是一致的：
+六个案例拆开看，套路是一致的：
 
 - **版块化思维**：页面 = 一串版块。`EvSection` 的眉题 + 标题 + 描述三件套统一了每个版块的开头节奏，版块之间的留白交给组件自己。
 - **数据进数组**：文案、卡片、FAQ、定价方案全部收进 `<script setup>` 的数组，模板只留一个 `v-for`。改版就是改数据，不是改结构。

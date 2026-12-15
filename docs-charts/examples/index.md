@@ -48,6 +48,11 @@
     <p class="case-card__desc">四到六年级四个单元：条形比多少、折线看变化、扇形看占比——每张图都由它上面那张统计表得来。</p>
     <span class="case-card__tags">bar · 多系列 · line · pie · 注解</span>
   </a>
+  <a class="case-card" href="/examples/structure">
+    <strong class="case-card__title">组织结构与集合关系</strong>
+    <p class="case-card__desc">成本树图、组织旭日、渠道用户池重叠与跨端协作弦图：层级与集合关系在一屏里读清。</p>
+    <span class="case-card__tags">treemap · sunburst · venn · chord · squarify</span>
+  </a>
 </div>
 
 ## 挑案例还是挑图？

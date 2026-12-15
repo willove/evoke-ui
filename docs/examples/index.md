@@ -15,6 +15,8 @@
 - [知识库 —— 知识文档 / 问答库 / 知识图谱](/examples/live/knowledge)
 - [AI 运营助手 —— 场景路由 / 深度思考 / 停止生成](/examples/live/ai-workbench)
 - [移动端 H5 —— 手机工作台 / 简单模式](/examples/live/mobile)
+- [资料与偏好设置 —— 分组表单 / 未保存提示 / 校验保存（settings-form 配方）](/examples/live/settings-form)
+- [操作审计日志 —— 总览挂件 / 类型筛选 / 变更前后值（audit-log 配方）](/examples/live/audit-log)
 
 ## 场景路线图
 
@@ -29,6 +31,8 @@
 | 排班考勤 / 人员管理 | 排班表 + 考勤统计 | 日历排班组件、考勤周期选择器 | 规划中 |
 | 知识整理 / 知识图谱 / 问答库 | [知识库（文档 / 问答 / 图谱）](/examples/knowledge) | 目录树联动、问答卡片、SVG 关系图 | 已上线 |
 | AI 助手 / 对话工作台 | [AI 运营助手](/examples/ai-workbench) | AiConsole + AiPromptBox + useChatEngine（transport 注入） | 已上线 |
+| 账号与偏好设置 | [资料与偏好设置](/examples/settings-form) | SettingsForm 配方骨架（Form/Select/Switch + 未保存提示） | 已上线 |
+| 安全审计 / 操作留痕 | [操作审计日志](/examples/audit-log) | AuditLog 配方骨架（AuditTimeline + 筛选 + 差异展开） | 已上线 |
 
 ## 示例总览
 
@@ -43,6 +47,8 @@
 | [知识库](/examples/knowledge) | 知识文档、问答库、知识图谱 | Tree、DataTable、DetailDescriptions、SVG 关系图 | [全屏打开](/examples/live/knowledge) |
 | [AI 运营助手](/examples/ai-workbench) | AI 工作台：场景路由、深度思考流、检索引用、模型切换、停止生成 | AiConsole、AiPromptBox、useChatEngine、AppLayout | [全屏打开](/examples/live/ai-workbench) |
 | [移动端 H5](/examples/mobile) | 移动工作台：简单模式开关、待办处理、用量与审批进度 | CreditsProgress、Steps、Segmented、Progress、Switch | [全屏打开](/examples/live/mobile) |
+| [资料与偏好设置](/examples/settings-form) | 资料与偏好分组表单、未保存提示、校验保存 | PageHeader、SectionCard、Form、Input、Select、Switch | [全屏打开](/examples/live/settings-form) |
+| [操作审计日志](/examples/audit-log) | 审计总览、操作类型筛选、变更前后值展开 | DataWorkspace、Widget、Segmented、AuditTimeline、EmptyState | [全屏打开](/examples/live/audit-log) |
 
 ## 三种使用方式
 

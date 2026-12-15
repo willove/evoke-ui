@@ -108,6 +108,8 @@ export default defineConfig({
             { text: '个人博客', link: '/cases/blog' },
             { text: '云笔记工作台', link: '/cases/notes' },
             { text: 'AI 产品首屏', link: '/cases/ai-landing' },
+            { text: '产品落地页', link: '/cases/product-landing' },
+            { text: '客户案例页', link: '/cases/case-showcase' },
           ],
         },
       ],
