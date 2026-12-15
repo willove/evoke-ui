@@ -7,7 +7,7 @@ import {
   buildSeriesColorIndex,
   isMissingValue,
   hoverAmountAt,
-  hierarchyDepthColor,
+  isLightColor,
   drawHierarchyLabel,
   fitTextInBlock
 } from "./core";
@@ -239,11 +239,15 @@ function normalizeTreemapNode(node) {
   return { ...node, value: treemapValueOf(node), ...(children ? { children } : {}) };
 }
 /**
- * 分组头带：有子节点的父块在顶部保留一条标题带，子块从标题带下方开始铺。
- * 不留头带时子块会盖满父块，父级名称只剩悬浮淡出时从缝隙里透出的幽灵字。
- * 只在父块够宽高时启用：宽度放得下名称、扣掉头带后子块仍有 28px 起步。
+ * 矩形树图容器化布局（参考旭日之外的层级表达）：
+ * - 有子节点的父块是「容器面」，顶部留分组头带，子块从内边距后的余区铺开；
+ * - 同级块之间留 TREEMAP_GAP 缝隙、块与容器边之间留 TREEMAP_INSET 内边距，
+ *   缝隙直接露出父容器底色，不再用背景色描边硬切（旧白色边框在多层分组时割裂）；
+ * - 父块过矮 / 过窄时不启用头带（避免把子块挤没）。
  */
 const TREEMAP_GROUP_HEADER = 20;
+const TREEMAP_GAP = 4;
+const TREEMAP_INSET = 2;
 function treemapHeaderHeight(node, w, h) {
   if (!Array.isArray(node?.children) || node.children.length === 0) return 0;
   return w > 50 && h >= TREEMAP_GROUP_HEADER + 32 ? TREEMAP_GROUP_HEADER : 0;
@@ -274,14 +278,23 @@ function squarifyTreemap(nodes, x, y, w, h, depth, result) {
   const emitRect = (item, rx, ry, rw, rh) => {
     const node = item.node;
     const colorSeed = depth === 0 ? item.seed : (node._colorSeed ?? 0);
-    result.push({ x: rx, y: ry, w: rw, h: rh, node, depth, colorSeed });
-    if (Array.isArray(node.children) && node.children.length > 0 && rw > 4 && rh > 4) {
-      const headerH = treemapHeaderHeight(node, rw, rh);
-      const childH = rh - 4 - headerH;
-      if (childH > 0) {
+    // 先留出同级缝隙：槽位仍严格按数值等比，实际色块从槽位内缩 gap/2
+    const gapHalf = TREEMAP_GAP / 2;
+    const x2 = rx + gapHalf;
+    const y2 = ry + gapHalf;
+    const w2 = rw - TREEMAP_GAP;
+    const h2 = rh - TREEMAP_GAP;
+    if (!(w2 > 0) || !(h2 > 0)) return;
+    result.push({ x: x2, y: y2, w: w2, h: h2, node, depth, colorSeed });
+    if (Array.isArray(node.children) && node.children.length > 0 && w2 > 4 && h2 > 4) {
+      const headerH = treemapHeaderHeight(node, w2, h2);
+      const topInset = headerH > 0 ? headerH : TREEMAP_INSET;
+      const contentW = w2 - TREEMAP_INSET * 2;
+      const contentH = h2 - topInset - TREEMAP_INSET;
+      if (contentW > 0 && contentH > 0) {
         squarifyTreemap(
           node.children.map((c) => ({ ...c, _colorSeed: colorSeed })),
-          rx + 2, ry + 2 + headerH, rw - 4, childH, depth + 1, result
+          x2 + TREEMAP_INSET, y2 + topInset, contentW, contentH, depth + 1, result
         );
       }
     }
@@ -372,6 +385,24 @@ function isRectWithinFocus(rect, focus) {
     rect.y + rect.h <= focus.y + focus.h + 0.5
   );
 }
+/**
+ * 树图容器面色（参考 ECharts 层级容器思路，与叶子色区分开）：
+ * - 顶层分组容器：中性深衬（不抢叶子的组色相），把多组框成统一画框；
+ * - 嵌套容器：组色向中性衬底混合，保留色相但压暗降饱和，作为子块之间的「底」；
+ * - 叶子：保持主题原色 / 显式 color，面积块才是视觉主角。
+ */
+function treemapNeutralSurface(theme) {
+  const lightBg = isLightColor(theme.backgroundColor);
+  return lightBg
+    ? mixColor(theme.textColor, 0.28, theme.backgroundColor)
+    : mixColor(theme.backgroundColor, 0.24, theme.textColor);
+}
+function treemapContainerColor(base, depth, theme, explicitColor) {
+  const neutral = treemapNeutralSurface(theme);
+  if (depth <= 0 && !explicitColor) return neutral;
+  const ratio = Math.min(0.7, 0.42 + Math.max(0, depth - 1) * 0.1);
+  return mixColor(base, ratio, neutral);
+}
 function renderTreemapChart(ctx) {
   const { ctx: canvasCtx, theme, plotArea, options, progress, valueFormatter } = ctx;
   const rootData = options.treemapData || [];
@@ -403,34 +434,31 @@ function renderTreemapChart(ctx) {
     const ah = rect.h * scale;
     const ax = cx - aw / 2;
     const ay = cy - ah / 2;
+    const hasChildren = Array.isArray(rect.node.children) && rect.node.children.length > 0;
     const base = rect.node.color || theme.colors[rect.colorSeed % theme.colors.length];
-    // 同色系逐层变色（与旭日同一口径）：子块继承顶层色相、按深度向背景混合，
-    // 不再按 (色槽 + 深度) 换色相平白增加配色复杂度；显式 node.color 视为定色
-    const shaded = rect.node.color ? base : hierarchyDepthColor(base, rect.depth, theme);
-    // 被悬浮块加深一档；非焦块淡出——不画阴影、不加描边
+    // 容器面与叶子分层：容器提供层级「底」，叶子才是彩色面积块
+    const shaded = hasChildren
+      ? treemapContainerColor(base, rect.depth, theme, !!rect.node.color)
+      : base;
+    // 被悬浮块加深一档；非焦块淡出——不画阴影、不再用背景色描边（缝隙由布局留白形成）
     const isFocusRoot = selfAmount > 0.01;
     const color = isFocusRoot ? mixColor(shaded, 0.08 * selfAmount, "#000000") : shaded;
+    // 容器面保持实色：悬浮聚焦其他块时，分组框架与父级名称仍清晰，不跟着泛白
+    const alpha = hasChildren ? 1 : dimAt(rect);
     canvasCtx.save();
-    canvasCtx.globalAlpha = dimAt(rect);
+    canvasCtx.globalAlpha = alpha;
     canvasCtx.fillStyle = color;
-    roundRect(canvasCtx, ax, ay, Math.max(0, aw), Math.max(0, ah), 3);
+    roundRect(canvasCtx, ax, ay, Math.max(0, aw), Math.max(0, ah), hasChildren ? 3 : 2);
     canvasCtx.fill();
-    canvasCtx.strokeStyle = theme.backgroundColor;
-    canvasCtx.lineWidth = 2;
-    canvasCtx.stroke();
     canvasCtx.restore();
     if (progress > 0.8 && aw > 50 && ah > 24) {
       canvasCtx.save();
-      canvasCtx.globalAlpha = dimAt(rect);
-      if (rect.node.children && rect.node.children.length > 0) {
+      canvasCtx.globalAlpha = alpha;
+      if (hasChildren) {
         const headerH = treemapHeaderHeight(rect.node, rect.w, rect.h) * scale;
         if (headerH > 0) {
-          // 头带保持该父块实色（不随非焦淡出），白字 + 深色描边始终清晰可读；
+          // 父级名称落在容器面顶部的头带里：白字 + 深色描边与旭日/树图口径一致；
           // 超宽按头带可用宽省略号截断，放不下不画，绝不溢出到相邻色块
-          canvasCtx.globalAlpha = 1;
-          canvasCtx.fillStyle = color;
-          roundRect(canvasCtx, ax + 1, ay + 1, Math.max(0, aw - 2), Math.max(0, headerH), 2);
-          canvasCtx.fill();
           canvasCtx.font = "bold 11px Inter, sans-serif";
           canvasCtx.textAlign = "left";
           canvasCtx.textBaseline = "middle";
@@ -598,5 +626,8 @@ export {
   renderSparklineChart,
   renderTreemapChart,
   squarifyTreemap,
-  treemapHeaderHeight
+  treemapHeaderHeight,
+  TREEMAP_GAP,
+  TREEMAP_INSET,
+  treemapContainerColor
 };

@@ -4,7 +4,7 @@ import { describe, it, expect } from 'vitest'
 import { computePieMaxRadius, computeRadarGeometry } from '../src/renderer/charts-basic.js'
 import { computeSunburstGeometry } from '../src/renderer/charts-extra.js'
 import { computeVennLayout, computeChordLayout } from '../src/renderer/charts-relation.js'
-import { squarifyTreemap, treemapHeaderHeight } from '../src/renderer/charts-special.js'
+import { squarifyTreemap, treemapHeaderHeight, TREEMAP_GAP, TREEMAP_INSET } from '../src/renderer/charts-special.js'
 import { getPadding } from '../src/renderer/core.js'
 
 const THEME = {
@@ -192,32 +192,38 @@ describe('矩形树图 squarify 切分', () => {
     ['日韩', 860], ['中东', 520], ['拉美', 470], ['非洲', 310], ['大洋洲', 180],
   ].map(([name, value]) => ({ name, value }))
 
-  it('扁平常见的 10 类目：面积严格等比、同级尽量接近正方形（不再拉成一排竖条）', () => {
+  it('扁平常见的 10 类目：槽位面积严格等比、同级尽量接近正方形，色块四周留 4px 缝隙', () => {
     const PLOT = { x: 0, y: 0, width: 800, height: 260 }
     const rects = squarifyTreemap(FLAT, PLOT.x, PLOT.y, PLOT.width, PLOT.height, 0, [])
     expect(rects).toHaveLength(FLAT.length)
     const total = FLAT.reduce((s, d) => s + d.value, 0)
     const totalArea = PLOT.width * PLOT.height
-    let sumArea = 0
+    let sumSlotArea = 0
     let maxAspect = 1
     rects.forEach((r) => {
       expect(r.w).toBeGreaterThan(0)
       expect(r.h).toBeGreaterThan(0)
       expect(inRect(r, PLOT, 1e-6)).toBe(true)
-      sumArea += r.w * r.h
-      // 面积 = 值占比 × 容器面积
-      expect((r.w * r.h) / totalArea).toBeCloseTo(r.node.value / total, 5)
-      maxAspect = Math.max(maxAspect, Math.max(r.w / r.h, r.h / r.w))
+      // 槽位 = 可视块 + 四周缝隙，槽位严格按值占比切分容器面积
+      const slotW = r.w + TREEMAP_GAP
+      const slotH = r.h + TREEMAP_GAP
+      sumSlotArea += slotW * slotH
+      expect((slotW * slotH) / totalArea).toBeCloseTo(r.node.value / total, 6)
+      // 长宽比按槽位衡量（块内缩同量缝隙并非等比缩放）
+      maxAspect = Math.max(maxAspect, Math.max(slotW / slotH, slotH / slotW))
+      // 缝隙露底：可视块从槽位内缩 gap/2，不再用背景色描边切分
+      expect(slotW - r.w).toBeCloseTo(TREEMAP_GAP, 6)
     })
-    expect(sumArea).toBeCloseTo(totalArea, 6)
+    expect(sumSlotArea).toBeCloseTo(totalArea, 6)
     // 简单依序竖条切分的大量级数据：最坏长宽比 > 10；squarify 收到 2.5 内
     expect(maxAspect).toBeLessThan(2.5)
     // 大块也不该过于扁平
     const big = rects.find((r) => r.node.name === '中国大陆')
-    expect(Math.max(big.w / big.h, big.h / big.w)).toBeLessThan(2)
+    const bigAspect = Math.max((big.w + TREEMAP_GAP) / (big.h + TREEMAP_GAP), (big.h + TREEMAP_GAP) / (big.w + TREEMAP_GAP))
+    expect(bigAspect).toBeLessThan(2)
   })
 
-  it('嵌套层级：父块顶部留分组头带，子块在内缩 2px 的余区递归切分，面积按兄弟占比铺满', () => {
+  it('嵌套层级：父块顶部留分组头带、四周留容器内边距，子块槽位按兄弟占比铺满余区', () => {
     const DATA = [
       { name: '人力', children: [{ name: '研发', value: 420 }, { name: '运营', value: 180 }] },
       { name: '市场', children: [{ name: '投放', value: 260 }, { name: '活动', value: 120 }] },
@@ -236,17 +242,19 @@ describe('矩形树图 squarify 切分', () => {
         parent.node.children.some((c) => c.name === r.node.name))
       expect(kids).toHaveLength(2)
       kids.forEach((k) => {
-        expect(k.x).toBeGreaterThanOrEqual(parent.x + 2 - 1e-6)
-        expect(k.y).toBeGreaterThanOrEqual(parent.y + 2 + headerH - 1e-6)
-        expect(k.x + k.w).toBeLessThanOrEqual(parent.x + parent.w - 2 + 1e-6)
-        expect(k.y + k.h).toBeLessThanOrEqual(parent.y + parent.h - 2 + 1e-6)
+        expect(k.x).toBeGreaterThanOrEqual(parent.x + TREEMAP_INSET + TREEMAP_GAP / 2 - 1e-6)
+        expect(k.y).toBeGreaterThanOrEqual(parent.y + headerH + TREEMAP_GAP / 2 - 1e-6)
+        expect(k.x + k.w).toBeLessThanOrEqual(parent.x + parent.w - TREEMAP_INSET - TREEMAP_GAP / 2 + 1e-6)
+        expect(k.y + k.h).toBeLessThanOrEqual(parent.y + parent.h - TREEMAP_INSET - TREEMAP_GAP / 2 + 1e-6)
       })
-      const kidsArea = kids.reduce((s, k) => s + k.w * k.h, 0)
-      const childArea = (parent.w - 4) * (parent.h - 4 - headerH)
-      expect(kidsArea).toBeCloseTo(childArea, 4)
+      // 子块槽位 = 可视块 + 缝隙，合计铺满容器余区（扣头带与内边距）
+      const contentW = parent.w - TREEMAP_INSET * 2
+      const contentH = parent.h - headerH - TREEMAP_INSET
+      const kidsSlotArea = kids.reduce((s, k) => s + (k.w + TREEMAP_GAP) * (k.h + TREEMAP_GAP), 0)
+      expect(kidsSlotArea).toBeCloseTo(contentW * contentH, 4)
       const sum = kids.reduce((s, k) => s + k.node.value, 0)
       kids.forEach((k) => {
-        expect((k.w * k.h) / childArea).toBeCloseTo(k.node.value / sum, 4)
+        expect((k.w + TREEMAP_GAP) * (k.h + TREEMAP_GAP) / (contentW * contentH)).toBeCloseTo(k.node.value / sum, 4)
       })
     })
     // 过矮 / 过窄的父块不启用头带（避免头带把子块挤没）

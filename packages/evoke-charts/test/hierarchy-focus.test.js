@@ -5,7 +5,7 @@ import {
   isSunburstDescendant,
   renderSunburstChart,
 } from '../src/renderer/charts-extra.js'
-import { renderTreemapChart } from '../src/renderer/charts-special.js'
+import { renderTreemapChart, treemapContainerColor } from '../src/renderer/charts-special.js'
 import { mixColor } from '../src/renderer/core.js'
 
 // 层级类图表统一的强调方式：悬浮节点与它的子孙保持原色，其余淡出。
@@ -145,7 +145,7 @@ describe('层级图聚焦（矩形树图与旭日图同一套）', () => {
 })
 
 describe('层级图配色同色系与标签统一', () => {
-  it('矩形树图子块继承顶层色相、按深度向白混合（与旭日同一口径）', () => {
+  it('矩形树图容器分级：顶层分组用中性衬底、嵌套容器混入组色，叶子保留主题原色', () => {
     const { proxy, calls } = recorder()
     renderTreemapChart({
       ctx: proxy,
@@ -157,10 +157,17 @@ describe('层级图配色同色系与标签统一', () => {
       valueFormatter: (v) => String(v),
     })
     const fills = calls.filter((c) => c.name === 'set:fillStyle').map((c) => c.args[0])
-    // 顶层「甲」= 主色；其子块 = 同色相向白 0.26（不再按 (色槽 + 深度) 换别的色相）
+    // 顶层父块「甲」= 中性深衬（不抢叶子色相）；子叶继承组色并用主题原色（不再向白变浅）
+    const neutral = treemapContainerColor(THEME.colors[0], 0, THEME, false)
+    expect(fills).toContain(neutral)
     expect(fills).toContain(THEME.colors[0])
-    expect(fills).toContain(mixColor(THEME.colors[0], 0.26, '#ffffff'))
     expect(fills).toContain(THEME.colors[1])
+    // 旧的按深度向白混合（叶子变浅）不再出现
+    expect(fills).not.toContain(mixColor(THEME.colors[0], 0.26, '#ffffff'))
+    // 嵌套容器保留组色相、向中性衬底混合，与叶子原色区分
+    const nested = treemapContainerColor(THEME.colors[0], 1, THEME, false)
+    expect(nested).not.toBe(THEME.colors[0])
+    expect(nested).not.toBe(neutral)
   })
 
   it('旭日图与矩形树图标签统一白字 + 深色描边（不再黑白混搭）', () => {
