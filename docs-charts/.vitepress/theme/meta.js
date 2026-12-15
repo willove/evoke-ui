@@ -13,6 +13,7 @@ export const GUIDE_NAV = [
       { name: '主题接入', zh: '', path: '/guide/theme' },
       { name: '主题配色', zh: '', path: '/guide/palette' },
       { name: 'AI 生成', zh: '', path: '/guide/ai' },
+      { name: 'Agent 配方', zh: '', path: '/guide/agent' },
       { name: '设计规范', zh: '', path: '/guide/design' },
       { name: '内嵌于组件库', zh: 'eb-chart', path: '/guide/integration' },
       { name: '更新记录', zh: '', path: '/guide/changelog' },

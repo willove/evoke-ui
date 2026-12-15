@@ -14,7 +14,7 @@
  * 只有到了超时仍查不到，才判定发布失败，并提示检查 NPM_TOKEN 是否 Automation 类型。
  *
  * 用法：
- *   node scripts/verify-published.mjs                 # 核验四个包当前 package.json 版本
+ *   node scripts/verify-published.mjs                 # 核验五个包当前 package.json 版本
  *   node scripts/verify-published.mjs charts          # 只核验指定包（charts / business-ui / ui / chat）
  *   node scripts/verify-published.mjs @wil-works/evoke-charts 2.1.1
  * 环境变量：
@@ -35,12 +35,14 @@ const SHORT = {
   'evoke-business-ui': 'business-ui',
   'evoke-ui': 'ui',
   'evoke-chat': 'chat',
+  'evoke-agent': 'agent',
 }
 const DIRS = {
   charts: 'evoke-charts',
   'business-ui': 'evoke-business-ui',
   ui: 'evoke-ui',
   chat: 'evoke-chat',
+  agent: 'evoke-agent',
 }
 
 function localVersion(dir) {
@@ -121,7 +123,7 @@ if (args.length === 0) {
 } else if (args.length === 2 && args[0].startsWith('@')) {
   targets = [{ pkg: args[0], version: args[1] }]
 } else {
-  console.error('用法：node scripts/verify-published.mjs [charts|business-ui|ui|chat | @wil-works/<pkg> | @scope/pkg version]')
+  console.error('用法：node scripts/verify-published.mjs [charts|business-ui|ui|chat|agent | @wil-works/<pkg> | @scope/pkg version]')
   process.exit(2)
 }
 

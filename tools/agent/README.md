@@ -2,6 +2,8 @@
 
 把「配方」从文档升级为可执行的生成与验收资产：各包提供机器可读契约、配方 JSON 与可运行骨架，Agent 通过命令行按 **选型 → 计划 → 脚手架 → 验收** 闭环工作，避免从空白页自由发挥和人工返工。
 
+> 本目录保留仓库内兼容入口（`pnpm agent` 仍可用）；独立实现与 npm 发布包在 `packages/evoke-agent`（`@wil-works/evoke-agent`）。公开文档：`docs-charts/guide/agent.md`、`docs/guide/agent.md`、`docs-web/guide/agent.md`。
+
 ## 快速开始
 
 ```bash

@@ -118,6 +118,7 @@ export default defineConfig({
           text: '指南',
           items: [
             { text: '快速开始', link: '/guide/getting-started' },
+            { text: 'Agent 配方', link: '/guide/agent' },
             { text: '设计语言', link: '/guide/design' },
             { text: '主题与暗色模式', link: '/guide/theming' },
             { text: '主题定制器', link: '/guide/customizer' },

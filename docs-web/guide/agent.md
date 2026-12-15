@@ -1,0 +1,72 @@
+# Agent 配方
+
+官网页面同样可以从「配方」起步，而不是让 AI 从空白页拼装：Evoke UI 把区块选型矩阵、整页配方与可运行骨架随 npm 包发布，Agent 按 **选型 → 计划 → 脚手架 → 验收** 闭环产出产品态页面。
+
+## 随包发布的契约
+
+- `@wil-works/evoke-ui/contracts/agent.json`：包入口（kind: site、tagMap、契约目录）
+- `@wil-works/evoke-ui/contracts/selection.json`：5 组区块选型（导航 / 首屏 / 能力展示 / 信任背书 / 转化收口）
+- 2 个整页配方与专属骨架：
+  - `product-landing` 产品落地页：Navbar → Hero → LogoCloud → Bento / FeatureGrid → Pricing / Statistic → Faq → Cta → Footer
+  - `case-showcase` 客户案例页：Navbar → Hero（含案例指标）→ 分区案例网格 / Quote → LogoCloud → Cta → Footer
+- 契约按包路径可读：`@wil-works/evoke-ui/contracts/recipes/product-landing.json`
+
+## 安装与调用
+
+```bash
+pnpm add -D @wil-works/evoke-agent @wil-works/evoke-ui
+```
+
+CLI 会从当前目录向上自动发现 `node_modules/@wil-works/*/contracts/agent.json`（或 monorepo 的 `packages/*/contracts`）。
+
+```bash
+# 1. 找配方
+npx @wil-works/evoke-agent recipes list --intent "官网 产品 首屏 定价"
+
+# 2. 生成计划（校验数据形态与状态覆盖）
+npx @wil-works/evoke-agent plan --recipe product-landing --task task.json --out plan.json
+
+# 3. 从专属骨架起步
+npx @wil-works/evoke-agent scaffold --plan plan.json --out src/pages/ProductLanding.vue
+
+# 4. 验收（Vue SFC 编译 + 必需区块结构 + 配方标记）
+npx @wil-works/evoke-agent verify src/pages/ProductLanding.vue --plan plan.json --json
+```
+
+## task.json 示例
+
+```json
+{
+  "intent": "为 AI 数据产品做一屏官网落地页，突出能力矩阵、定价与 CTA",
+  "dataShape": {
+    "nav": "Array<{ label, href }>",
+    "hero": "{ eyebrow, title, subtitle, actions }",
+    "sections": "Array<{ type, title, items }>",
+    "pricing": "Array<{ name, price, features }>",
+    "faq": "Array<{ q, a }>"
+  },
+  "states": ["default", "loading", "empty", "error"],
+  "content": { "brand": "Evoke Data", "headline": "让数据成为产品体验的一部分" }
+}
+```
+
+- `dataShape` 必须覆盖配方声明的每个字段；`states` 必须覆盖 `stateMatrix` 的状态；
+- 骨架中的 `[[key]]` 文案占位由 `scaffold` 替换；超出画面用窄屏/移动端断点与 `EvSection` 容器档位表达，不手写像素 `max-width`。
+
+## 诊断与门禁
+
+`verify --json` 输出 `{ ok, summary, diagnostics }`，诊断包含 `rule / file / line / message / expected / actual / fix`；`ok: false` 退出码为 1，可直接用于 CI / hook 门禁。
+
+```json
+{
+  "severity": "error",
+  "rule": "recipe-structure",
+  "message": "配方 product-landing 要求的组件 EvFooter 没有出现在模板里",
+  "fix": "按 recipe.structure 补齐 EvFooter 槽位；不要用自绘 div 替代框架组件"
+}
+```
+
+## 相关
+
+- [区块与选型](/guide/design) · [完整 Agent 配方文档（含治理与图表/中后台配方）](https://evoke-charts.wil-works.com/guide/agent)
+- 中后台配方：`@wil-works/evoke-business-ui/contracts/recipes/*`（12 组列表 / 详情 / 看板 / 表单 / 审批配方）

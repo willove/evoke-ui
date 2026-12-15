@@ -156,6 +156,7 @@ const pkgShortNames = {
   '@wil-works/evoke-business-ui': ['business-ui', 'evoke-business-ui'],
   '@wil-works/evoke-ui': ['ui', 'evoke-ui'],
   '@wil-works/evoke-chat': ['chat', 'evoke-chat'],
+  '@wil-works/evoke-agent': ['agent', 'evoke-agent'],
 }
 const changelogSrc = readAtHead('CHANGELOG.md')
 const releaseHeadings = [...changelogSrc.matchAll(/^## \[([^\]]+)\]/gm)].map((m) => m[1])

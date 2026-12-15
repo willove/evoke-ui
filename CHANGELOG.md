@@ -2,6 +2,20 @@
 
 本库遵循 [Semantic Versioning](https://semver.org/)。
 
+## [agent 0.1.0] — 2026-12-16
+
+> 新增独立包 `@wil-works/evoke-agent`：配方驱动的前端页面生成与验收 CLI 正式可从 npm 安装。
+
+### 新增（Evoke Agent Kit 独立发布）
+
+- **独立 CLI 包**：`@wil-works/evoke-agent`，命令 `evoke-agent`；支持 `recipes list/show/verify/audit`、`plan`、`scaffold`、`verify`、`manifest`
+- **外部项目直接可用**：CLI 自动从当前目录向上发现契约来源（monorepo `packages/*` 或已安装 `node_modules/@wil-works/*`），骨架 / 配方资产按包真实安装目录解析；`EVOKE_AGENT_ROOT` / `--root` 可覆盖
+- **消费方依赖**：运行时依赖 `@vue/compiler-sfc` 保证 SFC 编译校验可用；`@wil-works/evoke-business-ui / evoke-charts / evoke-ui` 作为可选 peer 依赖
+- **业务深度校验降级说明**：脱离业务 UI 完整仓库（无 `scripts/spec/lib.mjs`）时，`verify` 跳过组件级静态规则并显式输出 `business-spec-unavailable` warning；通用结构 + 编译校验继续生效
+- **发布接入**：发布工作流矩阵、`verify-published` 核验与 `release:check` 覆盖 `@wil-works/evoke-agent`
+- **公开文档**：三站新增「Agent 配方」指南（图表站 / 业务站 / 官网站），包含安装、任务结构、诊断协议、业务深度校验说明与配方治理
+- 测试：`tools/agent/test/agent.test.js` 31 例既有闭环保持通过；新增 `packages/evoke-agent/test/standalone.test.js` 4 例，覆盖 monorepo / `node_modules` 发现、子目录向上定位、安装场景下 charts 闭环、业务配方生成验收与降级告警
+
 ## [charts 2.6.0 / business-ui 2.1.0 / ui 1.2.0] — 2026-12-16
 
 > minor：三包 `contracts/` 配方契约随 npm 包发布；漏斗与矩形树图的色块标签、层级容器表现继续打磨，业务与官网配方补齐。

@@ -303,6 +303,21 @@ importers:
         specifier: ^8.0.10
         version: 8.2.2
 
+  packages/evoke-agent:
+    dependencies:
+      '@vue/compiler-sfc':
+        specifier: ^3.5.42
+        version: 3.5.42
+      '@wil-works/evoke-business-ui':
+        specifier: '>=2.1.0'
+        version: 2.1.0(vue@3.5.42(typescript@5.9.2))
+      '@wil-works/evoke-charts':
+        specifier: '>=2.6.0'
+        version: 2.6.0(vue@3.5.42(typescript@5.9.2))
+      '@wil-works/evoke-ui':
+        specifier: '>=1.2.0'
+        version: 1.2.0(vue@3.5.42(typescript@5.9.2))
+
   packages/evoke-business-ui:
     dependencies:
       '@floating-ui/dom':
@@ -1246,6 +1261,21 @@ packages:
 
   '@vueuse/shared@12.4.0':
     resolution: {integrity: sha512-9yLgbHVIF12OSCojnjTIoZL1+UA10+O4E1aD6Hpfo/DKVm5o3SZIwz6CupqGy3+IcKI8d6Jnl26EQj/YucnW0Q==}
+
+  '@wil-works/evoke-business-ui@2.1.0':
+    resolution: {integrity: sha512-R2vUTH3aD1en5U7KxpgZBB8ozhI6M+Wv7F54KrbCMXKjKfxqmFR2WRkX3F+RPVkNPXg1oZyRZYd1dMstDyZjoA==}
+    peerDependencies:
+      vue: ^3.5.0
+
+  '@wil-works/evoke-charts@2.6.0':
+    resolution: {integrity: sha512-IWfUYGKA1Hc69fOt+INrRM04Pv7EKGswuwDwQgV3cxc35MGQi/pfAKdWurTor8my0MPDrwHotLcYdaI/HMLy6g==}
+    peerDependencies:
+      vue: ^3.5.0
+
+  '@wil-works/evoke-ui@1.2.0':
+    resolution: {integrity: sha512-BqhdoG33FW+vZOOE/A6We63O6HlYiI1e26oBdXIbvlys+ajOd0GsCpLIgShB0q3GpjbmD4+Sg5H6AlnT+44oSw==}
+    peerDependencies:
+      vue: ^3.5.0
 
   abbrev@5.0.0:
     resolution: {integrity: sha512-/XrFJgzQQQHpti1raDJC6m4ws6aNktmjBlhk8Fdlk7LwCEuDoieEJJY9OFHjfiFJFFRM2tK+Ky/IsfbbmlMu1w==}
@@ -2963,6 +2993,22 @@ snapshots:
       vue: 3.5.42(typescript@5.9.2)
     transitivePeerDependencies:
       - typescript
+
+  '@wil-works/evoke-business-ui@2.1.0(vue@3.5.42(typescript@5.9.2))':
+    dependencies:
+      '@floating-ui/dom': 1.8.0
+      '@wil-works/evoke-charts': 2.6.0(vue@3.5.42(typescript@5.9.2))
+      async-validator: 4.2.5
+      dayjs: 1.11.23
+      vue: 3.5.42(typescript@5.9.2)
+
+  '@wil-works/evoke-charts@2.6.0(vue@3.5.42(typescript@5.9.2))':
+    dependencies:
+      vue: 3.5.42(typescript@5.9.2)
+
+  '@wil-works/evoke-ui@1.2.0(vue@3.5.42(typescript@5.9.2))':
+    dependencies:
+      vue: 3.5.42(typescript@5.9.2)
 
   abbrev@5.0.0: {}
 

@@ -1,0 +1,59 @@
+{
+  "name": "@wil-works/evoke-agent",
+  "version": "0.1.0",
+  "description": "Evoke Agent Kit — 配方驱动的前端页面生成、计划与验收 CLI（Evoke UI 框架配套）",
+  "type": "module",
+  "bin": {
+    "evoke-agent": "./bin/evoke-agent.mjs"
+  },
+  "exports": {
+    ".": "./src/core.mjs",
+    "./core": "./src/core.mjs",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "bin",
+    "src",
+    "README.md"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "@vue/compiler-sfc": "^3.5.42"
+  },
+  "peerDependencies": {
+    "@wil-works/evoke-business-ui": ">=2.1.0",
+    "@wil-works/evoke-charts": ">=2.6.0",
+    "@wil-works/evoke-ui": ">=1.2.0"
+  },
+  "peerDependenciesMeta": {
+    "@wil-works/evoke-business-ui": { "optional": true },
+    "@wil-works/evoke-charts": { "optional": true },
+    "@wil-works/evoke-ui": { "optional": true }
+  },
+  "scripts": {
+    "build": "node --check bin/evoke-agent.mjs && node --check src/cli.mjs && node --check src/core.mjs",
+    "publish:pkg": "npm publish --access public"
+  },
+  "keywords": [
+    "evoke",
+    "agent",
+    "ai-agent",
+    "recipes",
+    "vue3",
+    "cli",
+    "scaffold",
+    "design-system"
+  ],
+  "author": "willove",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/willove/evoke-ui.git",
+    "directory": "packages/evoke-agent"
+  },
+  "publishConfig": {
+    "access": "public"
+  }
+}

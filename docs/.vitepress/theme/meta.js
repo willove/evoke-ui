@@ -241,6 +241,7 @@ export const GUIDE_NAV = [
       { name: '主题定制器', zh: '', path: '/guide/customizer' },
       { name: '主题与暗色模式', zh: '', path: '/guide/theming' },
       { name: '组件选型', zh: '', path: '/guide/selection' },
+      { name: 'Agent 配方', zh: '', path: '/guide/agent' },
       { name: '设计规范', zh: '', path: '/guide/design' },
       { name: '动效与遮罩', zh: '', path: '/guide/motion' },
       { name: '描边与分隔线', zh: '', path: '/guide/border' },
