@@ -238,35 +238,112 @@ function normalizeTreemapNode(node) {
   return { ...node, value: treemapValueOf(node), ...(children ? { children } : {}) };
 }
 function squarifyTreemap(nodes, x, y, w, h, depth, result) {
-  if (nodes.length === 0) return result;
+  if (!Array.isArray(nodes) || nodes.length === 0) return result;
   // 入口处归一化：父节点 value 缺省时按子节点汇总，否则 total 为 NaN、整图空白
   if (depth === 0) {
     nodes = nodes.map(normalizeTreemapNode);
   }
-  const total = nodes.reduce((s, n) => s + n.value, 0);
-  if (total <= 0) return result;
-  const sorted = [...nodes].sort((a, b) => b.value - a.value);
-  const horizontal = w >= h;
-  let offset = 0;
-  sorted.forEach((n) => {
-    const ratio = n.value / total;
-    const colorSeed = depth === 0 ? sorted.indexOf(n) : (n._colorSeed ?? 0);
-    if (horizontal) {
-      const childW = w * ratio;
-      result.push({ x: x + offset, y, w: childW, h, node: n, depth, colorSeed });
-      if (n.children && n.children.length > 0) {
-        squarifyTreemap(n.children.map((c) => ({ ...c, _colorSeed: colorSeed })), x + offset + 2, y + 2, childW - 4, h - 4, depth + 1, result);
-      }
-      offset += childW;
+  if (!(w > 0) || !(h > 0)) return result;
+  // 过滤零值 / 非数值节点后按面积降序排列；稳定排序保持同值顺序
+  const items = nodes
+    .map((node, order) => ({
+      node,
+      order,
+      value: Number.isFinite(node.value) ? Math.max(0, node.value) : 0,
+    }))
+    .filter((it) => it.value > 0)
+    .sort((a, b) => b.value - a.value || a.order - b.order);
+  if (items.length === 0) return result;
+  const total = items.reduce((sum, it) => sum + it.value, 0);
+  if (!(total > 0)) return result;
+  items.forEach((it, i) => { it.seed = i; });
+  // 每一份 value 对应的面积（整棵子树共用同一缩放，逐层递归时按各自矩形重新归一）
+  const areaPerValue = (w * h) / total;
+
+  const emitRect = (item, rx, ry, rw, rh) => {
+    const node = item.node;
+    const colorSeed = depth === 0 ? item.seed : (node._colorSeed ?? 0);
+    result.push({ x: rx, y: ry, w: rw, h: rh, node, depth, colorSeed });
+    if (Array.isArray(node.children) && node.children.length > 0 && rw > 4 && rh > 4) {
+      squarifyTreemap(
+        node.children.map((c) => ({ ...c, _colorSeed: colorSeed })),
+        rx + 2, ry + 2, rw - 4, rh - 4, depth + 1, result
+      );
+    }
+  };
+  // Bruls squarify 长宽比代价：一行沿剩余矩形短边铺开时，条带厚度固定，
+  // 逐个格子的长宽比取最大值；加入下一项只会让最坏长宽比不降时另起一行。
+  const worstRatio = (row, rowValue, side) => {
+    if (row.length === 0 || !(side > 0)) return Infinity;
+    const thickness = rowValue * areaPerValue / side;
+    if (!(thickness > 0)) return Infinity;
+    let worst = 0;
+    for (const it of row) {
+      const other = it.value * areaPerValue / thickness;
+      if (!(other > 0)) return Infinity;
+      const ratio = Math.max(thickness / other, other / thickness);
+      if (ratio > worst) worst = ratio;
+    }
+    return worst;
+  };
+  let rx = x;
+  let ry = y;
+  let rw = w;
+  let rh = h;
+  let row = [];
+  let rowValue = 0;
+  const flushRow = (isLast) => {
+    if (row.length === 0) return;
+    if (!(rw > 0) || !(rh > 0)) {
+      row = [];
+      rowValue = 0;
+      return;
+    }
+    if (rw >= rh) {
+      // 短边 = 高：本行竖条贴左，行内自上而下按值占比分高
+      const stripW = isLast ? rw : Math.min(rw, rowValue * areaPerValue / rh);
+      let cursorY = ry;
+      row.forEach((it, i) => {
+        const itemH = i === row.length - 1 ? ry + rh - cursorY : rh * it.value / rowValue;
+        emitRect(it, rx, cursorY, stripW, itemH);
+        cursorY += itemH;
+      });
+      rx += stripW;
+      rw -= stripW;
     } else {
-      const childH = h * ratio;
-      result.push({ x, y: y + offset, w, h: childH, node: n, depth, colorSeed });
-      if (n.children && n.children.length > 0) {
-        squarifyTreemap(n.children.map((c) => ({ ...c, _colorSeed: colorSeed })), x + 2, y + offset + 2, w - 4, childH - 4, depth + 1, result);
-      }
-      offset += childH;
+      // 短边 = 宽：本行横条贴上，行内自左向右按值占比分宽
+      const stripH = isLast ? rh : rowValue * areaPerValue / rw;
+      let cursorX = rx;
+      row.forEach((it, i) => {
+        const itemW = i === row.length - 1 ? rx + rw - cursorX : rw * it.value / rowValue;
+        emitRect(it, cursorX, ry, itemW, stripH);
+        cursorX += itemW;
+      });
+      ry += stripH;
+      rh -= stripH;
+    }
+    row = [];
+    rowValue = 0;
+  };
+  items.forEach((it) => {
+    if (row.length === 0) {
+      row = [it];
+      rowValue = it.value;
+      return;
+    }
+    const side = Math.min(rw, rh);
+    const nextRow = [...row, it];
+    const nextValue = rowValue + it.value;
+    if (worstRatio(nextRow, nextValue, side) > worstRatio(row, rowValue, side)) {
+      flushRow(false);
+      row = [it];
+      rowValue = it.value;
+    } else {
+      row = nextRow;
+      rowValue = nextValue;
     }
   });
+  flushRow(true);
   return result;
 }
 // 与旭日图同一套层级强调：悬浮时自身与子孙原色、其余淡出（档位见 interactions.js）

@@ -91,6 +91,24 @@ describe('全图型悬浮契约', () => {
           }
         }
       }
+      // 粗网格未扫中时（细线弧长图等），按 2 倍密度补扫一遍，避免几何微调后漏扫误报
+      if (!tipText) {
+        scan: for (let ix = 0; ix < 20; ix++) {
+          for (let iy = 0; iy < 16; iy++) {
+            canvas.dispatchEvent(new MouseEvent('pointermove', {
+              clientX: 800 * (0.03 + ix * 0.048),
+              clientY: 400 * (0.03 + iy * 0.06),
+              bubbles: true,
+            }))
+            await nextTick()
+            const tip = wrapper.find('.ev-chart__tooltip')
+            if (tip.exists()) {
+              const t = tip.text().trim()
+              if (t) { tipText = t; break scan }
+            }
+          }
+        }
+      }
       const allowed = allowedTexts(extra)
       const hit = allowed.some((t) => tipText.includes(t))
       expect(hit, `${name} 扫点未出含数据名/数值的 tooltip；末次="${tipText.slice(0, 60)}"`).toBe(true)

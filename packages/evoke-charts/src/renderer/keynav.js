@@ -2,6 +2,7 @@ import { maxOf, minOf } from "../extent";
 import { resolveTickExtendedRange } from "./core";
 import {
   pieGeometry,
+  computeRadarGeometry,
   computeFacetGrids,
   computeMatrixCells,
   matrixFieldExtent,
@@ -206,10 +207,7 @@ function computeKeyNavTargets(plotArea, options, theme, hiddenSeries) {
     const indicators = options.radarIndicators || [];
     const series = (options.radarSeries || []).filter((s) => !hidden.has(s.name));
     if (indicators.length === 0 || series.length === 0) return targets;
-    const centerX = plotArea.x + plotArea.width / 2;
-    const centerY = plotArea.y + plotArea.height / 2;
-    const radius = Math.max(40, Math.min(plotArea.width, plotArea.height) / 2 - 30);
-    const angleStep = Math.PI * 2 / indicators.length;
+    const { centerX, centerY, radius, angleStep } = computeRadarGeometry(plotArea, options);
     indicators.forEach((indicator, i) => {
       const angle = i * angleStep - Math.PI / 2;
       const span = indicator.max - (indicator.min || 0);

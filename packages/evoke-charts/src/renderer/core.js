@@ -477,13 +477,16 @@ function getPadding(options, containerWidth = 600) {
   }
   if (noAxisTypes.includes(options.type)) {
     const pad = resolveUserPadding(options);
-    let top2 = (pad.top ?? 18) + titleBlockHeight(options);
-    let bottom2 = pad.bottom ?? 18;
+    // 无轴图型的主体是圆盘 / 关系网：标题占 26/44、图例行从容器底 −24 起（含 20px 行高），
+    // 默认上下各留 18 会在标题下与图例上方各空出 10px+ 死区；收到 12 仍保有 8px 呼吸，
+    // 把高度还给雷达 / 韦恩 / 饼族 / 旭日等主体。
+    let top2 = (pad.top ?? 12) + titleBlockHeight(options);
+    let bottom2 = pad.bottom ?? 12;
     let left2 = pad.left ?? 20;
     let right2 = pad.right ?? 20;
     // 关系图族节点标签贴近绘图区下缘，图例带压字：底部默认余量加大
     if (options.type === "sankey" || options.type === "chord" || options.type === "arc" || options.type === "venn") {
-      bottom2 = pad.bottom ?? 34;
+      bottom2 = pad.bottom ?? 28;
     }
     if (options.type === "heatmap") {
       const yCats = Array.from(new Set((options.heatmapData || []).map((d) => d.y)));

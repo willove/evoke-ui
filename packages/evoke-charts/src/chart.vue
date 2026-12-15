@@ -93,6 +93,7 @@ import {
   getPadding,
   resolveTickExtendedRange,
   computeBins,
+  computeRadarGeometry,
   squarifyTreemap,
   getHeatmapCategories,
   xToCategoryIndex,
@@ -2016,12 +2017,8 @@ function getHoveredData(x, y) {
     const indicators = options.radarIndicators || [];
     const series = (options.radarSeries || []).filter((s) => !hiddenSeries.value.has(s.name));
     if (indicators.length === 0 || series.length === 0) return null;
-    const centerX = plotArea.x + plotArea.width / 2;
-    const centerY = plotArea.y + plotArea.height / 2;
-    const radius = Math.max(40, Math.min(plotArea.width, plotArea.height) / 2 - 30);
-    const angleStep = Math.PI * 2 / indicators.length;
+    const { centerX, centerY, radius, angleStep, labelOffset } = computeRadarGeometry(plotArea, options);
     // 维度标签命中：悬到标签上同样激活该轴（DESIGN §3.1 轴线悬浮高亮）
-    const labelOffset = options.radarLabelOffset ?? 12;
     let labelHit = -1;
     indicators.forEach((indicator, i) => {
       if (labelHit >= 0) return;

@@ -27,13 +27,35 @@ function computePieMaxRadius(pieData, options, plotArea) {
   const total = pieData.reduce((sum, d) => sum + d.value, 0);
   if (total <= 0) return 30;
   const percentMode = options.piePercentMode === true;
-  const texts = pieData.map((d) => {
-    const pct = (d.value / total * 100).toFixed(1);
-    return percentMode ? `${pct}%` : `${d.label || ""} (${pct}%)`;
+  const halfW = plotArea.width / 2;
+  const halfH = plotArea.height / 2;
+  // 半径按真实扇区中角的外置标签包围盒反推：饼图引线标签在半径外 14px 起步，
+  // 只有落向上下 / 左右极轴的扇区才需要收半径（旧口径按最坏方向统一扣 20+整列文本宽，
+  // 四等分等常见数据被白白压小 30%+）；隐藏扇区变化后自动重算，命中与渲染同源。
+  let radius = Math.max(30, Math.min(plotArea.width, plotArea.height) / 2 - 6);
+  let start = -Math.PI / 2;
+  pieData.forEach((d) => {
+    const value = Number.isFinite(d.value) ? d.value : 0;
+    const sweep = value > 0 ? value / total * Math.PI * 2 : 0;
+    const mid = start + sweep / 2;
+    start += sweep;
+    if (sweep <= 1e-6) return;
+    const pct = (value / total * 100).toFixed(1);
+    const text = percentMode ? `${pct}%` : `${d.label || ""} (${pct}%)`;
+    const textWidth = estimateTextWidth(text, 12);
+    const cos = Math.cos(mid);
+    const sin = Math.sin(mid);
+    if (Math.abs(cos) > 1e-6) {
+      const rMax = (halfW - (PIE_STUB_LEN + PIE_TEXT_GAP + textWidth)) / Math.abs(cos) - PIE_RADIAL_LEN;
+      if (rMax < radius) radius = rMax;
+    }
+    if (Math.abs(sin) > 1e-6) {
+      // 标签纵向半高 6px；其余让位逻辑（纵向避让最多上移 10）由 drawCalloutLabels 裁剪兜底
+      const rMax = (halfH - 6) / Math.abs(sin) - PIE_RADIAL_LEN;
+      if (rMax < radius) radius = rMax;
+    }
   });
-  const maxTextWidth = Math.max(40, maxOf(texts.map((t) => estimateTextWidth(t, 12))));
-  const horizNeed = PIE_RADIAL_LEN + PIE_STUB_LEN + PIE_TEXT_GAP + maxTextWidth + 10;
-  return Math.max(30, Math.min(Math.min(plotArea.width, plotArea.height) / 2 - 20, plotArea.width / 2 - horizNeed));
+  return Math.max(30, radius);
 }
 function alphaHex(opacity) {
   return Math.round(Math.max(0, Math.min(1, opacity)) * 255).toString(16).padStart(2, "0");
@@ -1372,15 +1394,50 @@ function renderScatterTrendline(ctx, yRange) {
   canvasCtx.setLineDash([]);
   canvasCtx.restore();
 }
+/**
+ * 雷达几何：圆心取绘图区中心；半径按各维度标签的真实文字包围盒反推（语义同雷达
+ * 标签对齐 / baseline 规则），让六边形主体尽量撑满可用空间、同时标签不出绘图区。
+ * 渲染、命中与键盘巡历共用这一份口径；旧实现固定扣 30px，窄高容器里主体偏小。
+ */
+function computeRadarGeometry(plotArea, options) {
+  const indicators = options.radarIndicators || [];
+  const centerX = plotArea.x + plotArea.width / 2;
+  const centerY = plotArea.y + plotArea.height / 2;
+  const labelOffset = options.radarLabelOffset ?? 12;
+  if (indicators.length === 0) {
+    return { centerX, centerY, radius: 0, angleStep: 0, labelOffset };
+  }
+  const angleStep = Math.PI * 2 / indicators.length;
+  const inset = 2;
+  const fontH = 12;
+  let radius = Math.max(0, Math.min(plotArea.width, plotArea.height) / 2 - 4);
+  const left = plotArea.x + inset;
+  const right = plotArea.x + plotArea.width - inset;
+  const top = plotArea.y + inset;
+  const bottom = plotArea.y + plotArea.height - inset;
+  indicators.forEach((ind, i) => {
+    const angle = i * angleStep - Math.PI / 2;
+    const cos = Math.cos(angle);
+    const sin = Math.sin(angle);
+    const width = estimateTextWidth(String(ind?.name ?? ""), 12);
+    const x0 = cos > 0.1 ? 0 : cos < -0.1 ? -width : -width / 2;
+    const x1 = cos > 0.1 ? width : cos < -0.1 ? 0 : width / 2;
+    const y0 = sin > 0.1 ? 0 : sin < -0.1 ? -fontH : -fontH / 2;
+    const y1 = sin > 0.1 ? fontH : sin < -0.1 ? 0 : fontH / 2;
+    if (cos > 1e-6) radius = Math.min(radius, (right - centerX - x1) / cos - labelOffset);
+    else if (cos < -1e-6) radius = Math.min(radius, (left - centerX - x0) / cos - labelOffset);
+    if (sin > 1e-6) radius = Math.min(radius, (bottom - centerY - y1) / sin - labelOffset);
+    else if (sin < -1e-6) radius = Math.min(radius, (top - centerY - y0) / sin - labelOffset);
+  });
+  radius = Math.max(24, radius);
+  return { centerX, centerY, radius, angleStep, labelOffset };
+}
 function renderRadarChart(ctx) {
   const { ctx: canvasCtx, theme, plotArea, options, progress } = ctx;
   const indicators = options.radarIndicators || [];
   const series = options.radarSeries || [];
   if (indicators.length === 0 || series.length === 0) return;
-  const centerX = plotArea.x + plotArea.width / 2;
-  const centerY = plotArea.y + plotArea.height / 2;
-  const radius = Math.max(40, Math.min(plotArea.width, plotArea.height) / 2 - 30);
-  const angleStep = Math.PI * 2 / indicators.length;
+  const { centerX, centerY, radius, angleStep, labelOffset } = computeRadarGeometry(plotArea, options);
   // 环底色（DESIGN §3.1）：同心圆环带交替浓淡（参考 AntV 雷达示例），由外向内叠画
   if (options.radarRingFill === true) {
     canvasCtx.save();
@@ -1461,7 +1518,6 @@ function renderRadarChart(ctx) {
   }
   canvasCtx.save();
   canvasCtx.font = "12px Inter, sans-serif";
-  const labelOffset = options.radarLabelOffset ?? 12;
   indicators.forEach((indicator, i) => {
     const angle = i * angleStep - Math.PI / 2;
     const labelRadius = radius + labelOffset;
@@ -1613,6 +1669,7 @@ export {
   computeFacetGrids,
   computeMatrixCells,
   computePieMaxRadius,
+  computeRadarGeometry,
   createScatterScale,
   doughnutInnerRadius,
   linearFit,

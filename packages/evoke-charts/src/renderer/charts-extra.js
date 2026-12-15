@@ -406,7 +406,8 @@ function computeSunburstGeometry(plotArea, options, theme, valueFormatter) {
   if (data.length === 0 || depthCount === 0) return null;
   const centerX = plotArea.x + plotArea.width / 2;
   const centerY = plotArea.y + plotArea.height / 2;
-  const maxR = Math.max(40, Math.min(plotArea.width, plotArea.height) / 2 - 20);
+  // 标签一律在盘内沿半径旋转，不需为外置引线留 20px；贴近绘图区边缘留 8px 呼吸
+  const maxR = Math.max(40, Math.min(plotArea.width, plotArea.height) / 2 - 8);
   const innerHole = Math.max(0, maxR * SUNBURST_HOLE_RATIO);
   const ringWidth = (maxR - innerHole) / depthCount;
   const segments = layoutSunburst(data, innerHole, ringWidth, 0, -Math.PI / 2, 0, []);

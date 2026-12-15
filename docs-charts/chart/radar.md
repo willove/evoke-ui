@@ -32,7 +32,7 @@
       ],
       legend: { show: true },
     }"
-    :height="300"
+    :height="360"
   />
 </DemoBlock>
 
@@ -59,7 +59,7 @@
       ],
       legend: { show: true },
     }"
-    :height="320"
+    :height="360"
   />
 </DemoBlock>
 
@@ -86,7 +86,7 @@
       ],
       legend: { show: true },
     }"
-    :height="320"
+    :height="360"
   />
 </DemoBlock>
 
@@ -113,7 +113,7 @@
       ],
       legend: { show: true },
     }"
-    :height="320"
+    :height="360"
   />
 </DemoBlock>
 
@@ -124,6 +124,7 @@
 ## 配置要点
 
 - 各维度的 `max` 按业务合理设定，量纲不一致是雷达图最常见的失真来源；
+- 半径按各维度标签的实际包围盒自适应（主体尽量撑满绘图区、标签不出界），较长维度名会自动收半径，无需手调；
 - 维度超过 8 个会互相穿插，先做归并；
 - 某个系列只要轮廓不要填充面：该系列传 `area: false`；
 - `radarRingFill: true` 开同心圆环带底色；悬浮维度标签 / 轴顶点 / 图例项均触发对应高亮（图例悬浮走全局焦点淡化）。

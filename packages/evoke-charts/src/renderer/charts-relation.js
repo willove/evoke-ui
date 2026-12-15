@@ -295,8 +295,11 @@ function sankeyHitTest(canvasX, canvasY, plotArea, options, theme, hiddenSeries,
 }
 
 /**
- * 韦恩布局：集合半径按 √值等面积映射；圆距按交集面积数值反解（二分），
- * 三集合用两两距离的三角形约束近似。渲染与命中共用本口径。
+ * 韦恩布局：集合半径按 √value 等面积映射（r 比例 = √(v / vmax)，最大集合占满半径预算）；
+ * 圆距按交集面积数值反解（二分，交集目标面积 = π × inter / vmax）。先按单位半径
+ * 求相对几何，再把整体按包围盒等比缩放、质心居中于绘图区——1/2/3 集合都尽可能撑满
+ * 可用空间（旧口径半径额外多乘了 1/√π，且预算仅 30%–46%，主体只有应有的一半）。
+ * 渲染与命中共用本口径。
  */
 function computeVennLayout(plotArea, options, theme) {
   const rows = options.vennData || [];
@@ -307,17 +310,9 @@ function computeVennLayout(plotArea, options, theme) {
   const interRows = rows.filter((d) => d.sets && d.sets.length === 2);
   const valueMax = maxOf(circles.map((d) => d.value || 0));
   if (!(valueMax > 0)) return null;
-  // 主体放大（用户定则）：半径预算按集合数分档——1–2 集合圆占高度近半，
-  // 3 集合留三角形展开余量；宽度只做溢出保护
   const setCount = circles.length;
-  const R = Math.min(
-    plotArea.height * (setCount >= 3 ? 0.3 : 0.46),
-    plotArea.width * (setCount >= 3 ? 0.2 : 0.24)
-  );
-  const k = (R * R) / valueMax; // 面积比例因子：π r² = k·v
-  const radiusOf = (v) => Math.sqrt((v || 0) * k / Math.PI);
   circles.forEach((c, i) => {
-    c.r = radiusOf(c.value);
+    c.rUnit = Math.sqrt(Math.max(0, c.value || 0) / valueMax);
     c.color = c.color || theme.colors[i % theme.colors.length];
   });
   const byName = new Map(circles.map((c) => [c.name, c]));
@@ -329,15 +324,16 @@ function computeVennLayout(plotArea, options, theme) {
     return row ? row.value || 0 : 0;
   };
   function distanceFor(a, b) {
-    const target = interValue(a.name, b.name) * k;
-    const r1 = a.r;
-    const r2 = b.r;
+    const r1 = a.rUnit;
+    const r2 = b.rUnit;
+    // 单位尺度下最大圆面积为 π；交集目标面积按值占比映射
+    const target = Math.PI * Math.max(0, interValue(a.name, b.name)) / valueMax;
     const areaAt = (d) => {
       if (d >= r1 + r2) return 0;
       if (d <= Math.abs(r1 - r2)) return Math.PI * Math.min(r1, r2) ** 2;
-      const p1 = r1 * r1 * Math.acos((d * d + r1 * r1 - r2 * r2) / (2 * d * r1));
-      const p2 = r2 * r2 * Math.acos((d * d + r2 * r2 - r1 * r1) / (2 * d * r2));
-      const tri = -0.5 * Math.sqrt((-d + r1 + r2) * (d + r1 - r2) * (d - r1 + r2) * (d + r1 + r2));
+      const p1 = r1 * r1 * Math.acos(Math.max(-1, Math.min(1, (d * d + r1 * r1 - r2 * r2) / (2 * d * r1))));
+      const p2 = r2 * r2 * Math.acos(Math.max(-1, Math.min(1, (d * d + r2 * r2 - r1 * r1) / (2 * d * r2))));
+      const tri = -0.5 * Math.sqrt(Math.max(0, (-d + r1 + r2) * (d + r1 - r2) * (d - r1 + r2) * (d + r1 + r2)));
       return p1 + p2 + tri;
     };
     if (target <= 0) return r1 + r2;
@@ -351,17 +347,15 @@ function computeVennLayout(plotArea, options, theme) {
     }
     return (lo + hi) / 2;
   }
-  const cx0 = plotArea.x + plotArea.width / 2;
-  const cy0 = plotArea.y + plotArea.height / 2;
-  if (circles.length === 1) {
-    circles[0].x = cx0;
-    circles[0].y = cy0;
-  } else if (circles.length === 2) {
+  if (setCount === 1) {
+    circles[0].xUnit = 0;
+    circles[0].yUnit = 0;
+  } else if (setCount === 2) {
     const d = distanceFor(circles[0], circles[1]);
-    circles[0].x = cx0 - d / 2;
-    circles[0].y = cy0;
-    circles[1].x = cx0 + d / 2;
-    circles[1].y = cy0;
+    circles[0].xUnit = -d / 2;
+    circles[0].yUnit = 0;
+    circles[1].xUnit = d / 2;
+    circles[1].yUnit = 0;
   } else {
     const [c1, c2, c3] = circles;
     const d12 = distanceFor(c1, c2);
@@ -370,15 +364,38 @@ function computeVennLayout(plotArea, options, theme) {
     // 三角不等式钳制：两两独立反解可能无解，收缩到可构三角形
     d13 = Math.min(Math.max(d13, Math.abs(d12 - d23) || 0), d12 + d23);
     d23 = Math.min(d23, d12 + d13);
-    c1.x = 0; c1.y = 0;
-    c2.x = d12; c2.y = 0;
-    const ex = (d12 * d12 + d13 * d13 - d23 * d23) / (2 * d12);
+    c1.xUnit = 0; c1.yUnit = 0;
+    c2.xUnit = d12; c2.yUnit = 0;
+    const ex = d12 > 1e-9 ? (d12 * d12 + d13 * d13 - d23 * d23) / (2 * d12) : 0;
     const ey = Math.sqrt(Math.max(0, d13 * d13 - ex * ex));
-    c3.x = ex; c3.y = -ey; // 第三圆放上方，交叠区居中
-    const mx = (c1.x + c2.x + c3.x) / 3;
-    const my = (c1.y + c2.y + c3.y) / 3;
-    circles.forEach((c) => { c.x += cx0 - mx; c.y += cy0 - my; });
+    c3.xUnit = ex; c3.yUnit = -ey; // 第三圆放上方，交叠区居中
   }
+  // 质心归零（渲染 / 命中与测试的统一锚点：整体质心落绘图区中心）
+  const mx = circles.reduce((s, c) => s + c.xUnit, 0) / setCount;
+  const my = circles.reduce((s, c) => s + c.yUnit, 0) / setCount;
+  circles.forEach((c) => { c.xUnit -= mx; c.yUnit -= my; });
+  // 包围盒等比缩放：主体四边贴绘图区（留 4px 呼吸），宽高任一维都不溢出
+  let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+  circles.forEach((c) => {
+    minX = Math.min(minX, c.xUnit - c.rUnit);
+    maxX = Math.max(maxX, c.xUnit + c.rUnit);
+    minY = Math.min(minY, c.yUnit - c.rUnit);
+    maxY = Math.max(maxY, c.yUnit + c.rUnit);
+  });
+  const inset = 4;
+  const reachX = Math.max(Math.abs(minX), Math.abs(maxX)) || 1;
+  const reachY = Math.max(Math.abs(minY), Math.abs(maxY)) || 1;
+  const scale = Math.max(0, Math.min(
+    (plotArea.width / 2 - inset) / reachX,
+    (plotArea.height / 2 - inset) / reachY
+  ));
+  const cx0 = plotArea.x + plotArea.width / 2;
+  const cy0 = plotArea.y + plotArea.height / 2;
+  circles.forEach((c) => {
+    c.x = cx0 + c.xUnit * scale;
+    c.y = cy0 + c.yUnit * scale;
+    c.r = c.rUnit * scale;
+  });
   const intersections = interRows
     .filter((d) => byName.has(d.sets[0]) && byName.has(d.sets[1]))
     .map((d, i) => {
@@ -512,14 +529,40 @@ function normalizeRelation(data, hiddenSeries) {
  * 带宽 = 关系值 / 最大值 × R×0.14；采样折线随布局预计算供命中测试。
  * chordMode: 'curve' 切弧形环状形态——节点为圆点、关系为过圆心弧线（描边）。
  */
+function computeChordRadius(plotArea, nodeArcs) {
+  const cx = plotArea.x + plotArea.width / 2;
+  const cy = plotArea.y + plotArea.height / 2;
+  const labelOffset = 18;
+  const inset = 3;
+  const fontH = 12;
+  const left = plotArea.x + inset;
+  const right = plotArea.x + plotArea.width - inset;
+  const top = plotArea.y + inset;
+  const bottom = plotArea.y + plotArea.height - inset;
+  let R = Math.max(40, Math.min(plotArea.width, plotArea.height) / 2 - 6);
+  nodeArcs.forEach((n) => {
+    const cos = Math.cos(n.midAngle);
+    const sin = Math.sin(n.midAngle);
+    const width = estimateTextWidth(String(n.name ?? ""), 12);
+    const x0 = cos > 0.15 ? 0 : cos < -0.15 ? -width : -width / 2;
+    const x1 = cos > 0.15 ? width : cos < -0.15 ? 0 : width / 2;
+    const y0 = sin > 0.15 ? 0 : sin < -0.15 ? -fontH : -fontH / 2;
+    const y1 = sin > 0.15 ? fontH : sin < -0.15 ? 0 : fontH / 2;
+    if (cos > 1e-6) R = Math.min(R, (right - cx - x1) / cos - labelOffset);
+    else if (cos < -1e-6) R = Math.min(R, (left - cx - x0) / cos - labelOffset);
+    if (sin > 1e-6) R = Math.min(R, (bottom - cy - y1) / sin - labelOffset);
+    else if (sin < -1e-6) R = Math.min(R, (top - cy - y0) / sin - labelOffset);
+  });
+  return Math.max(40, R);
+}
 function computeChordLayout(plotArea, options, theme, hiddenSeries) {
   const { nodes, links } = normalizeRelation(options.chordData, hiddenSeries);
   if (nodes.length === 0) return null;
   const cx = plotArea.x + plotArea.width / 2;
   const cy = plotArea.y + plotArea.height / 2;
-  // 半径预算：外侧仅留标签带（18px 文字 + 12px 余量），主体尽量大
-  const R = Math.max(40, Math.min(plotArea.width, plotArea.height) / 2 - 30);
   const mode = options.chordMode === "curve" ? "curve" : "band";
+  // 半径预算在节点弧角排好后按标签文字包围盒反推（避免固定扣 30 造成主体偏小）
+  let R = Math.max(40, Math.min(plotArea.width, plotArea.height) / 2 - 6);
   const valueMax = Math.max(1, maxOf(links.map((l) => l.value)));
   const byValue = options.chordByValue === true;
   const nodeValue = (n) => {
@@ -548,6 +591,7 @@ function computeChordLayout(plotArea, options, theme, hiddenSeries) {
     a += span + GAP;
     return arc;
   });
+  R = computeChordRadius(plotArea, nodeArcs);
   const arcByName = new Map(nodeArcs.map((n) => [n.name, n]));
   const outOffset = new Map(nodeArcs.map((n) => [n.name, 0]));
   const sorted = [...links].sort(
