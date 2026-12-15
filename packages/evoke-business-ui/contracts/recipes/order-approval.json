@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
   "id": "order-approval",
-  "version": "0.4.0",
-  "updatedAt": "2026-12-15",
+  "version": "0.4.1",
+  "updatedAt": "2026-12-16",
   "title": "订单审批工作台",
   "status": "reference",
   "intent": "让业务操作员在同一个视野内识别待处理订单、查看上下文并完成审批。",
@@ -31,12 +31,12 @@
       "role": "订单卡片"
     },
     {
-      "id": "inspector",
-      "role": "单笔订单审批上下文"
-    },
-    {
       "id": "inspector-section",
       "role": "审批判据与字段分段"
+    },
+    {
+      "id": "avatar",
+      "role": "审批流转参与人头像"
     },
     {
       "id": "chart",

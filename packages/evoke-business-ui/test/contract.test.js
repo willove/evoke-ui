@@ -232,6 +232,17 @@ const state = 'default'
     expect(missing.some((finding) => finding.message.includes('EbWidget'))).toBe(true)
     expect(missing.every((finding) => finding.message.includes('没有出现在模板里'))).toBe(true)
   })
+
+  it('Pug 模板给出明确不支持提示，不再误报 no-component 或缺失组件', () => {
+    const source = `<template lang="pug">
+  //- recipe: workspace-list
+  div.page
+    div(v-for='row in rows') {{ row.name }}
+</template>`
+    const findings = checkVueSource('fixture.vue', source, registry)
+    expect(findings.some((finding) => finding.rule === 'pug-template' && finding.severity === 'error')).toBe(true)
+    expect(findings.some((finding) => finding.rule === 'no-component')).toBe(false)
+  })
 })
 
 describe('设计契约 — 刻度闭合', () => {

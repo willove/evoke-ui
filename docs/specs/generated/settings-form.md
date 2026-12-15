@@ -1,6 +1,6 @@
 # 资料与偏好设置页
 
-配方：`settings-form` · 版本：1.0.0 · 状态：`reference`
+配方：`settings-form` · 版本：1.1.0 · 状态：`reference`
 
 查看当前账号资料与偏好，按分组修改字段，离开前明确保存或放弃。
 
@@ -31,7 +31,7 @@
 | 1 | `default` | `EbPageHeader` | 是 | 页头说明设置范围，不重复放保存按钮 |
 | 2 | `default` | `EbSectionCard` | 是 | 基本资料与偏好按块分组，一屏不超过两块 |
 | 3 | `default` | `EbForm` | 是 | 字段用 EbForm 统一校验；标签宽度一致 |
-| 4 | `default` | `EbSelect` | 是 | 可枚举选项超过 3 个用 EbSelect，不铺平 radio |
+| 4 | `default` | `EbSelect` | 条件（存在部门/角色/状态等枚举字段时） | 存在枚举字段时，可枚举选项超过 3 个用 EbSelect，不铺平 radio；无枚举字段可省略 |
 
 ## 状态矩阵
 

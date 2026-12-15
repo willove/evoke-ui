@@ -87,6 +87,8 @@ import { loadCatalog, createPlan, scaffoldFromPlan, verifyRecipeFiles } from '@w
 
 Agent 按 `fix` 定向修复后重跑，直到 `ok: true`。`ok: false` 时退出码为 1，可直接作为 CI / hook 门禁。`recipes audit` 还会检查陈旧（默认 180 天）、骨架漂移、重复与共享骨架、废弃与覆盖率；`recipes verify` 校验元数据与骨架标记完整性。
 
+`verify --json` 的 `summary` 标明 `scope`（`page-only` / `plan+page` / `plan-only`）、`planValidated`、`unchecked`、`partial` 与 `deepRules`：不带 `--plan` 时只校验页面结构与规则，不校验 `dataShape` 覆盖、状态矩阵与计划图型一致性；`partial: true` 表示业务深度规则未执行。结构按模板 AST 检查（注释/字符串不算组件），缺少必需槽位报 `recipe-slot`，`<template lang="pug">` 明确报 `pug-template` 需转 HTML 模板。存量页面可先 `evoke adopt <旧页面.vue> --out plan.json` 提取计划与结构缺口；显式偏离写在 `plan.deviations` 或 `<!-- deviation: 组件 | 原因 -->`，记为 warning 不阻断。
+
 ## 配方目录结构
 
 ```text
@@ -100,10 +102,11 @@ Agent 按 `fix` 定向修复后重跑，直到 `ok: true`。`ok: false` 时退�
 
 ## 业务页面的深度校验
 
-`business-ui` 的组件级静态规则（禁用原生控件、硬编码颜色、`:deep()`、`!important`、刻度闭合等）由业务包仓库里的 `packages/evoke-business-ui/scripts/spec/lib.mjs` 执行：
+`business-ui` 的组件级静态规则（禁用原生控件、硬编码颜色、`:deep()`、`!important`、刻度闭合等）校验内核随包发布为 `@wil-works/evoke-business-ui/spec`（所需 `contracts/class-owners.json` 与令牌样式源一并随包分发）：
 
-- 在完整仓库环境中运行时，`verify` 会加载完整内核；
-- 在只安装了发布包的消费方项目中，会降级为通用结构 + Vue 编译校验，并输出一条 `business-spec-unavailable` warning（不阻塞 `ok`）；建议把深度规则放在业务仓库 CI 中执行。
+- 仅安装 npm 包的消费方项目中，`verify` 直接执行完整深度规则（`summary.partial: false`）；
+- 只有安装包缺少该校验内核（旧版/裁剪安装）时才降级为通用结构 + Vue 编译校验，输出 `business-spec-unavailable` warning 且 `summary.partial: true`、`deepRules: "degraded"`；请升级 `@wil-works/evoke-business-ui` 到 ≥2.2.0；
+- 旧版业务包（无 `contracts/agent.json`）会额外给出 `legacy-package` 升级提示，旧 `--eb-ng-*` / `eb-ng-*` 命名可用 `evoke migrate-tokens <路径> --write` 迁移。
 
 ## 相关
 

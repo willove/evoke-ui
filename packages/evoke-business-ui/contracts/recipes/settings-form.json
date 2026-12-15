@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
   "id": "settings-form",
-  "version": "1.0.0",
-  "updatedAt": "2026-12-15",
+  "version": "1.1.0",
+  "updatedAt": "2026-12-16",
   "title": "资料与偏好设置页",
   "status": "reference",
   "intent": "查看当前账号资料与偏好，按分组修改字段，离开前明确保存或放弃。",
@@ -82,7 +82,17 @@
       "slot": "default",
       "component": "select",
       "required": true,
-      "rule": "可枚举选项超过 3 个用 EbSelect，不铺平 radio"
+      "requiredWhen": {
+        "fields": [
+          "dept",
+          "role",
+          "status",
+          "category",
+          "枚举"
+        ],
+        "description": "存在部门/角色/状态等枚举字段时"
+      },
+      "rule": "存在枚举字段时，可枚举选项超过 3 个用 EbSelect，不铺平 radio；无枚举字段可省略"
     }
   ],
   "dataShape": {

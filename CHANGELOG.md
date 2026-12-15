@@ -2,6 +2,25 @@
 
 本库遵循 [Semantic Versioning](https://semver.org/)。
 
+## [business-ui 2.2.0 / agent 0.2.0] — 2026-12-16
+
+> minor：CumuLoop 真实接入反馈补全——消费方随包深度校验、AST 结构与槽位、条件必需与偏离机制、存量迁移与旧版升级引导，发布后即可在线安装并走 CI 验收。
+
+### agent 0.2.0
+
+- **消费方深度校验内核**：优先从安装包加载 `@wil-works/evoke-business-ui/spec`；`verify --json` 的 `summary` 新增 `partial` / `deepRules`，仅缺内核时降级并保留 `business-spec-unavailable` warning
+- **AST 结构与槽位**：配方结构改用 Vue 模板 AST 检查（注释/字符串里的标签不算数），补 `required: true` 槽位校验（`recipe-slot`）；`<template lang="pug">` 明确报 `pug-template`，不再误报缺组件/零组件
+- **条件必需与偏离**：支持 `structure[].requiredWhen.fields`；支持 `plan.deviations` / `task.deviations` 与页面 `<!-- deviation: 组件或slot:槽位 | 原因 -->`，原因必填，`verify` 记为 warning 并保留诊断、不阻断
+- **范围声明与存量迁移**：`verify` summary 增加 `scope / planValidated / unchecked`；新增 `adopt <页面.vue>` 从存量页面提取计划与结构缺口，新增 `migrate-tokens` 批量迁移 `--eb-ng-*` / `eb-ng-*`
+- **旧版升级与路径**：识别缺 `contracts/agent.json` 或低于最低版本的已安装包并输出 `legacy-package` 提示（business-ui ≥2.2.0）；诊断文件路径按被检项目 cwd 显示
+- 测试：新增独立安装态深度规则/降级/旧版提示/路径、AST 注释隔离/槽位、Pug、条件必需与偏离、`adopt`、`verify` 范围声明用例
+
+### business-ui 2.2.0
+
+- **随包校验内核**：新增 `@wil-works/evoke-business-ui/spec` 导出（`scripts/spec`）、`contracts/class-owners.json`（`pnpm spec:docs` 生成并校验漂移）与令牌样式源，安装 npm 包即可执行原生控件 / 硬编码色 / 刻度等深度规则
+- **配方与骨架修复**：`settings-form` 的 `EbSelect` 改为 `requiredWhen` 条件必需（1.1.0）；`workspace-list / workspace-board / workspace-detail` 骨架绑定 `inspector-open` 修复运行时 Inspector 打不开；`order-approval` 组件角色与骨架对齐（0.4.1）
+- **契约校验同步**：`spec:check` 增加 `pug-template` 诊断并剥离注释中的组件误匹配（26 条规则）；文档、manifest 与生成契约文档同步更新
+
 ## [agent 0.1.0] — 2026-12-16
 
 > 新增独立包 `@wil-works/evoke-agent`：配方驱动的前端页面生成与验收 CLI 正式可从 npm 安装。

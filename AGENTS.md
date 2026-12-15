@@ -8,8 +8,10 @@
 2. 写 `task.json`：必须包含 `intent`、覆盖配方全部字段的 `dataShape`、覆盖 default / loading / empty / error 的 `states`；图表任务在 `content` 写 `chartType` 与 `chartRationale`。
 3. 生成并校验计划：`node tools/agent/cli.mjs plan --recipe <id> --task task.json --out plan.json`，再跑 `verify --plan plan.json`。
 4. 从骨架起步：`node tools/agent/cli.mjs scaffold --plan plan.json --out <页面.vue>`；只改标 `@fill` 的业务内容与数据接入，不改配方骨架的结构顺序、槽位与组件选型。
-5. 验收：`node tools/agent/cli.mjs verify <页面.vue> --plan plan.json --json`；按诊断逐条修复直到 `ok:true`，交付时附上 verify 报告与配方 id / 版本。
-6. 确实需要偏离配方时，不得静默自创：先改配方契约与骨架并运行 `node tools/agent/cli.mjs recipes verify`，或在计划中显式记录例外原因；`pnpm agent:check` 必须通过。
+5. 验收：`node tools/agent/cli.mjs verify <页面.vue> --plan plan.json --json`；按诊断逐条修复直到 `ok:true`，交付时附上 verify 报告与配方 id / 版本。`verify --json` 的 `summary` 会标明 `scope / planValidated / unchecked / partial / deepRules`；不带 `--plan` 只算页面校验，不能把 `ok:true` 当成整份配方验收。
+6. 确实需要偏离配方时，不得静默自创：优先在 `task.deviations` / `plan.deviations` 写 `{ component 或 slot, reason }`，或在页面模板写 `<!-- deviation: 组件或slot:槽位 | 原因 -->`（原因必填，`verify` 记为 warning 不阻断）；结构性变更仍先改配方契约与骨架并运行 `node tools/agent/cli.mjs recipes verify`，`pnpm agent:check` 必须通过。
+7. 存量页面迁移先走 retrofit：`node tools/agent/cli.mjs adopt <旧页面.vue> --out plan.json` 提取计划与结构缺口 → `scaffold` 到新页面 → 搬迁 `<script setup>` 业务逻辑到 `@fill` → `verify --plan`；`<template lang="pug">` 不再误报缺组件，而是明确报 `pug-template`，需转为 HTML 模板后再验收。
+8. 旧版 `@wil-works/evoke-business-ui`（缺 `contracts/agent.json`）会报 `legacy-package` 升级提示（需 ≥2.2.0）；旧 `--eb-ng-*` / `eb-ng-*` 命名用 `node tools/agent/cli.mjs migrate-tokens <路径> --write` 迁移。
 
 配方源在各包 `contracts/`（`agent.json` 描述入口、`recipes/*.json` 为配方、`skeletons/*.vue` 可运行骨架）；图表选型矩阵在 `packages/evoke-charts/contracts/selection.json`，图型注册表在 `chart-types.json`。机器可读总清单由 `pnpm agent:manifest` 生成，禁止手改 `tools/agent/generated/agent-manifest.json`。
 

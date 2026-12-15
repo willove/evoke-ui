@@ -20,10 +20,21 @@ evoke-business-ui 的版本演进，最新在上。完整的变更明细（含�
 <script setup>
 const releases = [
   {
+    version: 'v2.2.0',
+    date: '2026-12-16',
+    title: '随包校验内核 · AST 结构与槽位 · 条件必需与偏离 · 存量迁移',
+    latest: true,
+    bullets: [
+      '新增 @wil-works/evoke-business-ui/spec 导出（scripts/spec）、contracts/class-owners.json 与令牌样式源随 npm 包发布，安装态项目即可执行原生控件 / 硬编码色 / 刻度等深度静态规则',
+      'verify 结构检查改用 Vue AST（注释/字符串标签不算数）并补必需槽位校验；Pug 模板明确报 pug-template；配方支持 requiredWhen 条件必需与 plan/页面偏离 warning，summary 标明 scope / partial / unchecked',
+      '修复三个工作区骨架 Inspector 打不开的运行时问题；settings-form 无枚举字段不再强制 EbSelect；order-approval 配方角色与骨架对齐',
+      '新增存量页面迁移 adopt、旧版包 legacy-package 升级提示与 migrate-tokens 命名迁移命令；文档与生成契约文档同步更新',
+    ],
+  },
+  {
     version: 'v2.1.0',
     date: '2026-12-16',
     title: 'Agent 配方契约与治理 · 业务页面配方补齐到 12 组',
-    latest: true,
     bullets: [
       '新增 contracts/agent.json 并从包路径可解析，contracts 随 npm 包发布；配方成为框架内可发现、可校验、可治理的一等资产',
       '业务配方补齐到 12 组：workspace-list / workspace-detail / workspace-board / dashboard-overview / order-approval / step-form / settings-form / audit-log / kpi-card / progress-ring / ranking / trend-widget，均配专属骨架与选型表',

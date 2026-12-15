@@ -1,6 +1,6 @@
 # 订单审批工作台
 
-配方：`order-approval` · 版本：0.4.0 · 状态：`reference`
+配方：`order-approval` · 版本：0.4.1 · 状态：`reference`
 
 让业务操作员在同一个视野内识别待处理订单、查看上下文并完成审批。
 
@@ -17,8 +17,8 @@
 | `EbWidget` | 待审批数量与近两周走势挂件 |
 | `EbBoard` | 按审批阶段分列的订单看板 |
 | `EbBoardCard` | 订单卡片 |
-| `EbInspector` | 单笔订单审批上下文 |
 | `EbInspectorSection` | 审批判据与字段分段 |
+| `EbAvatar` | 审批流转参与人头像 |
 | `EbChart` | 近两周提交与通过走势图 |
 | `EbSegmented` | 看板与表格视图切换 |
 | `EbTag` | 优先级与状态标记 |

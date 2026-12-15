@@ -1,6 +1,6 @@
 {
   "name": "@wil-works/evoke-business-ui",
-  "version": "2.1.0",
+  "version": "2.2.0",
   "description": "Evoke Business UI — 纯 JS Vue3 中后台组件库，内置 Remix Icon 图标体系（图表能力由 @wil-works/evoke-charts 提供）",
   "type": "module",
   "main": "./dist/index.mjs",
@@ -24,8 +24,10 @@
     "./contracts/schema.json": "./contracts/schema.json",
     "./contracts/scale.json": "./contracts/scale.json",
     "./contracts/selection.json": "./contracts/selection.json",
+    "./contracts/class-owners.json": "./contracts/class-owners.json",
     "./contracts/recipes/*": "./contracts/recipes/*",
     "./contracts/skeletons/*": "./contracts/skeletons/*",
+    "./spec": "./scripts/spec/lib.mjs",
     "./*": {
       "types": "./dist/types/entries/*.d.ts",
       "default": "./dist/*.mjs"
@@ -38,7 +40,10 @@
   ],
   "files": [
     "dist",
-    "contracts"
+    "contracts",
+    "scripts/spec",
+    "src/styles/variables.css",
+    "src/styles/tokens.css"
   ],
   "scripts": {
     "dev": "vite build --watch",

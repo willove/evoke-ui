@@ -191,6 +191,8 @@ import recipe from '@wil-works/evoke-business-ui/contracts/recipes/order-approva
 
 契约覆盖组件用途、适用与不适用场景、槽位、事件、状态、令牌、无障碍要求与禁用搭配；配方给出页面结构、数据形状、状态矩阵、键盘路径与验收清单。
 
+页面静态校验内核随包发布为 `@wil-works/evoke-business-ui/spec`（依赖的 `contracts/class-owners.json` 与令牌样式源一并包含），仅安装 npm 包的消费方项目运行 `evoke-agent verify` 即可执行组件级深度规则（原生控件、硬编码色、刻度闭合等），无需业务源码仓库。
+
 挂件与看板卡片另有一种叠纸外观：挂件底部探出一截更窄的底纸，看板卡片顶部露出一截纸边。默认不带，开关不改动布局。
 
 ```js

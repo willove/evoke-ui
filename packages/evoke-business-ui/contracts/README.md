@@ -11,6 +11,7 @@
 | `recipes/*.json` | 场景的结构、数据形状、状态矩阵、键盘与验收 |
 | `selection.json` 的 `commands` | 命令式 API（`EbMessage` / `EbNotify` / `EbMsgbox`），不参与标签匹配 |
 | `scale.json` | 刻度闭合表：受管 CSS 属性允许出现的 px 值，由令牌反推 |
+| `class-owners.json` | 组件内部 `eb-*` 类名归属表（随包发布给 `./spec` 消费方校验内核使用，由 `pnpm spec:docs` 生成） |
 | `schema.json` | JSON 契约草案 |
 
 ## 选型表（selection.json）
@@ -83,12 +84,13 @@ node packages/evoke-business-ui/scripts/spec-check.mjs <file-or-dir> [...]
 
 ## 页面规则（spec:check）
 
-25 条，按「拦什么」分四组。
+`spec:check` 页面规则 26 条，按「拦什么」分四组。
 
 | 组 | 规则 | 级别 | 拦的是 |
 | --- | --- | --- | --- |
 | 组件 | `unknown-component` | error | 用了没登记的 `eb-*` 标签 |
-| 组件 | `recipe-declared` | error | 工作区页面没声明配方，或配方要求的必需组件没出现 |
+| 组件 | `recipe-declared` | error | 工作区页面没声明配方，或配方要求的必需组件没出现（支持 `requiredWhen` 条件必需与 `<!-- deviation: 组件 \| 原因 -->` 偏离提示） |
+| 组件 | `pug-template` | error | 使用 `<template lang="pug">` 模板，暂不支持静态校验，需转 HTML 模板 |
 | 结构 | `no-component` | error | 整页零 Eb 组件（有数据渲染或超过 20 行即判定） |
 | 结构 | `nested-card` | error | 卡片里套卡片 |
 | 结构 | `card-grid` | warning | 固定 3 列以上的网格，提示确认不是等大卡片阵列 |

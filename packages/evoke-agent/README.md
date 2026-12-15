@@ -17,6 +17,17 @@ CLI 会在当前项目与上级目录中自动发现：
 
 也可用 `EVOKE_AGENT_ROOT=<项目目录>` 或 `evoke-agent --root <项目目录> ...` 显式指定。
 
+### 在线/CI 使用（发布版）
+
+发布到 npm 后，消费方项目与 CI 不需要本仓库源码，也不需要 `EVOKE_AGENT_ROOT`：
+
+```bash
+pnpm add -D @wil-works/evoke-agent@0.2.0 @wil-works/evoke-business-ui@2.2.0
+pnpm exec evoke-agent verify src/pages/MembersPage.vue --plan plan.json --json
+```
+
+CI 中直接执行同一条命令（`ok:false` 退出码为 1 即门禁失败）；`business-ui@2.2.0` 自带 `./spec` 深度校验内核，`summary.partial` 为 `false` 表示完整校验。
+
 ## 快速开始
 
 ```bash
@@ -34,19 +45,24 @@ npx @wil-works/evoke-agent scaffold --plan plan.json --out src/pages/MembersPage
 
 # 5. 验收（输出结构化诊断，ok:true 才交付）
 npx @wil-works/evoke-agent verify src/pages/MembersPage.vue --plan plan.json --json
+
+# 存量页面迁移（retrofit）：提取计划与结构缺口，再用 scaffold 承接骨架并搬迁业务逻辑
+npx @wil-works/evoke-agent adopt src/pages/OldPage.vue --out plan.json
 ```
 
 ## 命令
 
 | 命令 | 作用 |
 | --- | --- |
-| `recipes list [--intent <关键词>] [--package <id>] [--json]` | 跨包检索配方与匹配理由 |
+| `recipes list [--intent <关键词>] [--package <id>] [--json]` | 跨包检索配方与匹配理由；旧版包给出升级提示 |
 | `recipes show <id> [--json]` | 查看单个配方的意图、结构、状态与验收项 |
 | `recipes verify [--json]` | 校验所有配方的契约完整性、骨架存在性与元数据 |
 | `recipes audit [--max-age 180] [--now YYYY-MM-DD] [--write] [--json]` | 配方治理审计：陈旧、重复、共享骨架、漂移与覆盖率 |
 | `plan --recipe <id> --task <task.json> --out plan.json` | 生成结构化计划并校验数据形态、状态覆盖与图表选型 |
 | `scaffold --plan plan.json --out <文件.vue> [--force]` | 从配方骨架生成页面；替换 `[[key]]` 文案占位 |
-| `verify <文件/目录> [--plan plan.json] [--json]` | 页面验收：Vue SFC 编译 + 配方结构 + chartType 语义 |
+| `verify <文件/目录> [--plan plan.json] [--json]` | 页面验收：Vue SFC 编译 + AST 配方结构与槽位 + chartType 语义 + 业务深度静态规则 |
+| `adopt <页面.vue> [--recipe <id>] [--out plan.json] [--json]` | 存量页面迁移：从现有页面提取 plan 与结构缺口，给出搬迁步骤 |
+| `migrate-tokens <文件或目录...> [--write] [--json]` | 迁移旧 `--eb-ng-*` → `--eb-*`、`eb-ng-*` → `eb-*` 命名（默认预演） |
 | `manifest [--write\|--check]` | 生成或检查仓库维护用的机器可读总清单（monorepo 维护场景） |
 
 ## 契约目录
@@ -84,12 +100,26 @@ npx @wil-works/evoke-agent verify src/pages/MembersPage.vue --plan plan.json --j
 
 - `dataShape` 必须覆盖配方 `dataShape` 的每个字段；`states` 必须覆盖 `stateMatrix` 的状态；
 - 带 `chartSelection` 的图表配方必须在 `content` 提供 `chartType`（在 `allowedTypes` 内）与非空 `chartRationale`。
+- 配方 `structure[].requiredWhen.fields` 支持条件必需（例如 `settings-form` 仅在出现 `dept`/`role` 等枚举字段时要求 `EbSelect`）。
+- 显式偏离：`plan.deviations`（或 `task.deviations`）写 `{ component 或 slot, reason }`，或在页面模板写 `<!-- deviation: 组件或slot:槽位 | 原因 -->`；原因必填，`verify` 记为 warning 并保留诊断，不阻断。
+
+## 存量页面迁移（retrofit）
+
+1. `npx @wil-works/evoke-agent adopt src/pages/OldPage.vue --out plan.json`：从旧页面读取已声明配方（或 `--recipe` 指定），生成可校验的 `plan.json`，并列出当前缺失的必需组件/槽位与模板语言。
+2. `npx @wil-works/evoke-agent scaffold --plan plan.json --out src/pages/NewPage.vue`：用配方骨架承载新结构。
+3. 把旧页面 `<script setup>` 中的业务数据、状态机与请求逻辑搬到新页面 `@fill` 处；模板保留骨架的槽位、顺序与组件选型。
+4. 确实不需要某条必需结构时，在 `plan.deviations` 或页面 `<!-- deviation: 组件 | 原因 -->` 写明原因。
+5. `npx @wil-works/evoke-agent verify src/pages/NewPage.vue --plan plan.json --json`，按诊断修复直到 `ok:true`。
+
+旧版业务包（缺 `contracts/agent.json` 的 1.x）会给出 `legacy-package` 升级提示（business-ui 需 ≥2.2.0）；旧 `--eb-ng-*` / `eb-ng-*` 命名可先用 `migrate-tokens <文件或目录> --write` 批量迁移。
 
 ## 验收诊断协议
 
-`verify --json` 输出 `{ ok, summary, diagnostics }`；每条诊断含 `severity / rule / file / line / message / expected / actual / fix`，Agent 按 `fix` 定向修复后重跑直到 `ok: true`。`ok: false` 退出码为 1，可作为 CI / hook 门禁。
+`verify --json` 输出 `{ ok, summary, diagnostics }`；每条诊断含 `severity / rule / file / line / message / expected / actual / fix`，Agent 按 `fix` 定向修复后重跑直到 `ok: true`。`ok: false` 退出码为 1，可作为 CI / hook 门禁。`summary` 带上 `scope`（`page-only` / `plan+page` / `plan-only`）、`planValidated`、`unchecked`、`partial` 与 `deepRules`：不带 `--plan` 时只校验页面（不含 `dataShape`、状态矩阵、计划图型一致性），不会把页面检查说成整份配方验收；`partial: true` 表示业务深度规则未执行（降级校验）。
 
-> 说明：`business-ui` 的组件级深度静态规则（原生控件 / 硬编码色 / 刻度）依赖业务包完整源码与校验内核（仓库环境）；在仅安装发布包的消费方项目中会自动降级为通用结构 + Vue 编译校验，并以 `business-spec-unavailable` warning 明示。页面结构与骨架生成仍正常执行；深度规则建议在业务仓库 CI 中运行。
+页面结构按模板 AST 检查（注释/字符串里的组件标签不算数），并校验 `required: true` 的必需槽位（缺失报 `recipe-slot`）；`<template lang="pug">` 明确报 `pug-template`，请转 HTML 模板后再验收。诊断中的 `file` 按被检项目当前工作目录显示。
+
+> 说明：`business-ui` 的组件级深度静态规则（原生控件 / 硬编码色 / 刻度 / 槽位等）已随 `@wil-works/evoke-business-ui` 发布 `./spec`（含 `contracts/class-owners.json` 与令牌样式源），仅安装 npm 包的消费方项目即可执行完整校验（`summary.partial: false`）。仅当安装包缺少该校验内核时降级为通用结构 + Vue 编译校验，并以 `business-spec-unavailable` warning 与 `summary.partial: true` 明示。
 
 ## 编程式调用
 

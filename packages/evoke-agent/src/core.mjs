@@ -28,23 +28,142 @@ const RECIPE_REQUIRED_FIELDS = [
   'verification',
 ]
 
-let vueCompilerCache
-function loadVueCompiler() {
-  if (vueCompilerCache !== undefined) return vueCompilerCache
-  const loaders = [
-    () => createRequire(import.meta.url)('@vue/compiler-sfc'),
-    () => createRequire(resolve(REPO_ROOT, 'packages/evoke-charts/package.json'))('@vue/compiler-sfc'),
-    () => createRequire(resolve(process.cwd(), 'package.json'))('@vue/compiler-sfc'),
+let vueToolsCache
+
+function loadVueTools() {
+  if (vueToolsCache !== undefined) return vueToolsCache
+  const bases = [
+    import.meta.url,
+    resolve(REPO_ROOT, 'packages/evoke-charts/package.json'),
+    resolve(REPO_ROOT, 'packages/evoke-business-ui/package.json'),
+    resolve(process.cwd(), 'package.json'),
   ]
-  for (const load of loaders) {
+  let resolved = null
+  for (const base of bases) {
     try {
-      vueCompilerCache = load()
+      const req = createRequire(base)
+      const path = req.resolve('@vue/compiler-sfc')
+      resolved = { sfc: req('@vue/compiler-sfc'), path }
       break
     } catch { /* 尝试下一个解析起点 */ }
   }
-  if (vueCompilerCache === undefined) vueCompilerCache = null
-  return vueCompilerCache
+  if (!resolved) {
+    vueToolsCache = null
+    return vueToolsCache
+  }
+  let dom = null
+  try {
+    dom = createRequire(resolved.path)('@vue/compiler-dom')
+  } catch { /* 尝试直接解析 */ }
+  if (!dom) {
+    for (const base of bases) {
+      try {
+        dom = createRequire(base)('@vue/compiler-dom')
+        break
+      } catch { /* 继续 */ }
+    }
+  }
+  vueToolsCache = { sfc: resolved.sfc, dom, path: resolved.path }
+  return vueToolsCache
 }
+
+function loadVueCompiler() {
+  return loadVueTools()?.sfc || null
+}
+
+function slotDirectiveName(prop) {
+  if (!prop || prop.type !== 7 || prop.name !== 'slot') return null
+  if (!prop.arg) return 'default'
+  if (prop.arg.isStatic === false) return null
+  if (typeof prop.arg.content === 'string') return prop.arg.content
+  if (typeof prop.arg.loc?.source === 'string') return prop.arg.loc.source.replace(/^:/, '')
+  return null
+}
+
+function extractDeclaredRecipeFromText(text) {
+  const declared = /<!--\s*recipe:\s*([a-z0-9-]+)\s*-->/.exec(text)
+  return declared ? { id: declared[1], index: declared.index } : null
+}
+
+/**
+ * 用 Vue 模板 AST 提取组件标签、槽位与注释，避免源码字面匹配被注释/字符串误导。
+ * 非 HTML 模板（尤其 Pug）只返回 lang 标记，由调用方给出明确的暂不支持诊断。
+ */
+export function analyzeVueTemplate(source, { file = '' } = {}) {
+  const tools = loadVueTools()
+  const empty = {
+    available: Boolean(tools),
+    pug: false,
+    lang: 'html',
+    nodes: [],
+    comments: [],
+    recipeDeclared: null,
+  }
+  if (!tools) return empty
+  let descriptor
+  try {
+    descriptor = tools.sfc.parse(source, { filename: file || 'component.vue' }).descriptor
+  } catch {
+    return empty
+  }
+  const templateBlock = descriptor.template
+  if (!templateBlock) return { ...empty, available: true }
+  if (templateBlock.lang && templateBlock.lang !== 'html') {
+    const pugDeclared = templateBlock.lang === 'pug'
+      ? /\/\/-?\s*recipe:\s*([a-z0-9-]+)/.exec(templateBlock.content)
+      : null
+    return {
+      ...empty,
+      available: true,
+      pug: templateBlock.lang === 'pug',
+      lang: templateBlock.lang,
+      recipeDeclared: extractDeclaredRecipeFromText(templateBlock.content)
+        || (pugDeclared ? { id: pugDeclared[1], index: pugDeclared.index } : null),
+    }
+  }
+  if (!tools.dom) return { ...empty, available: true }
+  let ast
+  try {
+    ast = tools.dom.parse(templateBlock.content, { parseMode: 'html', comments: true })
+  } catch {
+    return { ...empty, available: true }
+  }
+  const nodes = []
+  const comments = []
+  const walkNode = (node, stack) => {
+    if (!node) return
+    if (node.type === TEMPLATE_NODE_COMMENT) {
+      comments.push({ content: node.content || '' })
+      return
+    }
+    if (node.type === TEMPLATE_NODE_ELEMENT) {
+      const entry = {
+        tag: node.tag,
+        lowerTag: String(node.tag || '').toLowerCase(),
+        slots: new Set(),
+        line: node.loc?.start?.line || 0,
+      }
+      const slotName = slotDirectiveName((node.props || []).find((prop) => prop.type === 7 && prop.name === 'slot'))
+      if (slotName && stack.length) stack[stack.length - 1].slots.add(slotName)
+      nodes.push(entry)
+      for (const child of node.children || []) walkNode(child, [...stack, entry])
+      return
+    }
+    for (const child of node.children || []) walkNode(child, stack)
+  }
+  walkNode(ast, [])
+  const recipeComment = comments.find((comment) => /^\s*recipe:\s*[a-z0-9-]+\s*$/.test(comment.content))
+  return {
+    ...empty,
+    available: true,
+    nodes,
+    comments,
+    recipeDeclared: recipeComment ? extractDeclaredRecipeFromText(`<!--${recipeComment.content}-->`) : null,
+  }
+}
+
+const TEMPLATE_NODE_ELEMENT = 1
+const TEMPLATE_NODE_COMMENT = 3
 
 export function checkVueCompile(source, { file = '', displayFile = file } = {}) {
   const compiler = loadVueCompiler()
@@ -78,7 +197,7 @@ export function checkVueCompile(source, { file = '', displayFile = file } = {}) 
   try {
     const hasScript = descriptor.script || descriptor.scriptSetup
     const script = hasScript ? compileScript(descriptor, { id: displayFile || 'component' }) : null
-    if (descriptor.template) {
+    if (descriptor.template && !descriptor.template.lang) {
       const compiled = compileTemplate({
         source: descriptor.template.content,
         filename: file || 'component.vue',
@@ -206,7 +325,63 @@ export function hasLocalCatalog(root) {
 export function hasInstalledCatalog(root) {
   const scopeRoot = join(root, 'node_modules', '@wil-works')
   if (!existsSync(scopeRoot)) return false
-  return readdirSync(scopeRoot).some((name) => existsSync(join(scopeRoot, name, 'contracts', 'agent.json')))
+  return readdirSync(scopeRoot).some((name) =>
+    existsSync(join(scopeRoot, name, 'contracts', 'agent.json')) || existsSync(join(scopeRoot, name, 'package.json')),
+  )
+}
+
+const CONTRACT_PACKAGE_VERSIONS = {
+  '@wil-works/evoke-business-ui': { id: 'business-ui', minVersion: '2.2.0' },
+  '@wil-works/evoke-charts': { id: 'charts', minVersion: '2.6.0' },
+  '@wil-works/evoke-ui': { id: 'ui', minVersion: '1.2.0' },
+}
+
+function compareSemver(left, right) {
+  const parse = (value) => String(value).replace(/^v/, '').split(/[.-]/).slice(0, 3).map((part) => Number(part) || 0)
+  const a = parse(left)
+  const b = parse(right)
+  for (let i = 0; i < 3; i += 1) {
+    if (a[i] !== b[i]) return a[i] - b[i]
+  }
+  return 0
+}
+
+export function discoverLegacyPackages(root = REPO_ROOT) {
+  const scopeRoot = join(root, 'node_modules', '@wil-works')
+  if (!existsSync(scopeRoot)) return []
+  const legacy = []
+  for (const [packageName, info] of Object.entries(CONTRACT_PACKAGE_VERSIONS)) {
+    const pkgDir = join(scopeRoot, packageName.replace('@wil-works/', ''))
+    if (!existsSync(pkgDir)) continue
+    const descriptor = join(pkgDir, 'contracts', 'agent.json')
+    let version = ''
+    try {
+      version = readJson(join(pkgDir, 'package.json')).version || ''
+    } catch { /* 旧包可能没有 package.json（本地夹具）时按有契约跳过 */ }
+    if (existsSync(descriptor) && (!version || compareSemver(version, info.minVersion) >= 0)) continue
+    if (existsSync(descriptor) && !version) continue
+    legacy.push({
+      name: packageName,
+      packageId: info.id,
+      version: version || '(未知)',
+      minVersion: info.minVersion,
+      reason: !existsSync(descriptor) ? 'missing-contracts' : 'outdated',
+    })
+  }
+  return legacy
+}
+
+export function legacyPackageDiagnostics(catalog) {
+  return (catalog?.legacyPackages || []).map((item) => makeDiagnostic({
+    severity: 'warning',
+    rule: 'legacy-package',
+    message: item.reason === 'missing-contracts'
+      ? `已安装的 ${item.name}@${item.version} 缺少 contracts/agent.json，无法读取 Agent 配方契约（需升级到 ≥${item.minVersion}）`
+      : `已安装的 ${item.name}@${item.version} 低于配方契约要求（需升级到 ≥${item.minVersion}）`,
+    expected: `${item.name} ≥ ${item.minVersion}`,
+    actual: `${item.name}@${item.version}`,
+    fix: `运行 pnpm add -D ${item.name}@^${item.minVersion} @wil-works/evoke-agent@latest；旧 --eb-ng-* / eb-ng-* 命名可用 evoke-agent migrate-tokens <路径> --write 迁移`,
+  }))
 }
 
 /**
@@ -268,6 +443,7 @@ export function loadCatalog(root = findCatalogRoot()) {
     packages,
     recipes,
     duplicateRecipeIds: [...seen.entries()].filter(([, ids]) => ids.length > 1),
+    legacyPackages: discoverLegacyPackages(root),
   }
 }
 
@@ -306,6 +482,84 @@ export function recipeDataShapeKeys(recipe) {
 
 export function recipeRequiredStates(recipe) {
   return (recipe.stateMatrix || []).map((entry) => entry.state).filter(Boolean)
+}
+
+function containsFieldToken(haystack, field) {
+  const token = String(field).toLowerCase()
+  if (!token) return false
+  if (!/^[a-z0-9_-]+$/.test(token)) return String(haystack).toLowerCase().includes(token)
+  const escaped = token.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+  return new RegExp(`(?:^|[^a-z0-9_-])${escaped}(?:$|[^a-z0-9_-])`, 'i').test(haystack)
+}
+
+export function isRecipeEntryRequired(entry, { dataShapeText = '', source = '' } = {}) {
+  if (!entry?.required) return false
+  const when = entry.requiredWhen
+  if (!when) return true
+  const fields = Array.isArray(when.fields) ? when.fields : []
+  if (!fields.length) return true
+  const haystack = `${dataShapeText}\n${source}`
+  return fields.some((field) => containsFieldToken(haystack, field))
+}
+
+export function parsePageDeviations(source) {
+  const deviations = []
+  const regex = /<!--\s*deviation:\s*([^\s|>]+)\s*\|\s*([\s\S]*?)\s*-->/g
+  for (const match of String(source).matchAll(regex)) {
+    const target = match[1].trim()
+    const reason = match[2].trim()
+    if (target.startsWith('slot:')) deviations.push({ slot: target.slice(5), reason })
+    else if (target.startsWith('component:')) deviations.push({ component: target.slice(10), reason })
+    else deviations.push({ component: target, reason })
+  }
+  return deviations
+}
+
+function normalizeDeviations(list) {
+  if (!Array.isArray(list)) return []
+  const normalized = []
+  for (const item of list) {
+    if (!item || typeof item !== 'object') continue
+    const reason = typeof item.reason === 'string' ? item.reason.trim() : ''
+    if (!reason) continue
+    normalized.push({
+      ...(item.component ? { component: String(item.component) } : {}),
+      ...(item.slot ? { slot: String(item.slot) } : {}),
+      reason,
+    })
+  }
+  return normalized
+}
+
+export function collectDeviations(plan, source) {
+  const planDeviations = plan?.deviations ?? plan?.task?.deviations ?? []
+  return [...normalizeDeviations(Array.isArray(planDeviations) ? planDeviations : []), ...parsePageDeviations(source)]
+}
+
+function findDeviation(deviations, { componentId = '', candidates = [], slot = '' }) {
+  if (!Array.isArray(deviations)) return null
+  return deviations.find((item) => {
+    if (!item?.reason) return false
+    if (item.component && (item.component === componentId || candidates.includes(item.component))) return true
+    if (item.slot && slot && item.slot === slot) return true
+    return false
+  }) || null
+}
+
+export function dataShapeTextOf(plan) {
+  const shape = plan?.task?.dataShape
+  if (!shape || typeof shape !== 'object') return ''
+  return Object.entries(shape).map(([key, value]) => `${key}: ${value}`).join('\n')
+}
+
+function hasValidRequiredWhen(entry) {
+  if (!entry || entry.requiredWhen === undefined) return true
+  const when = entry.requiredWhen
+  if (!when || typeof when !== 'object' || Array.isArray(when)) return false
+  if (!Array.isArray(when.fields) || !when.fields.length) return false
+  if (when.fields.some((field) => typeof field !== 'string' || !field.trim())) return false
+  if (when.description !== undefined && (typeof when.description !== 'string' || !when.description.trim())) return false
+  return Object.keys(when).every((key) => key === 'fields' || key === 'description')
 }
 
 export function validateRecipeContract(entry, root = REPO_ROOT, catalog = null) {
@@ -381,6 +635,13 @@ export function validateRecipeContract(entry, root = REPO_ROOT, catalog = null) 
         fix: '先在 recipe.components 登记该组件角色，或改用已登记组件',
       }))
     }
+    if (!hasValidRequiredWhen(entryItem)) {
+      diagnostics.push(makeDiagnostic({
+        rule: 'recipe-contract',
+        message: `${prefix} 的 structure 条目 ${entryItem.component} 的 requiredWhen 非法`,
+        fix: 'requiredWhen 需为 { fields: [非空字段名...], description?: "条件说明" }，不得含其他字段',
+      }))
+    }
   }
   const states = recipeRequiredStates(recipe)
   for (const state of ['default', 'loading', 'empty', 'error']) {
@@ -434,18 +695,44 @@ export function validateRecipeContract(entry, root = REPO_ROOT, catalog = null) 
           fix: '为配方提供专属骨架并在模板内写 <!-- recipe: <id> -->；不要复用其他配方的骨架冒充归属',
         }))
       }
-      const requiredComponents = [...new Set((recipe.structure || []).filter((item) => item.required).map((item) => item.component))]
-      for (const componentId of requiredComponents) {
+      const requiredEntries = (recipe.structure || []).filter((item) =>
+        isRecipeEntryRequired(item, { source: skeletonSource }),
+      )
+      const templateInfo = analyzeVueTemplate(skeletonSource, { file: skeletonFile })
+      const findTagNodes = (componentId) => {
         const candidates = componentTagCandidates(componentId, pkg)
+        if (!candidates.length) return { candidates, nodes: [] }
+        const lowers = new Set(candidates.map((tag) => tag.toLowerCase()))
+        return { candidates, nodes: templateInfo.nodes.filter((node) => lowers.has(node.lowerTag)) }
+      }
+      const seenMissing = new Set()
+      for (const item of requiredEntries) {
+        const { candidates, nodes } = findTagNodes(item.component)
         if (!candidates.length) continue
-        if (!candidates.some((tag) => skeletonSource.includes(`<${tag}`))) {
+        if (!nodes.length) {
+          if (seenMissing.has(item.component)) continue
+          seenMissing.add(item.component)
           diagnostics.push(makeDiagnostic({
             rule: 'recipe-skeleton-drift',
             file: recipe.skeleton,
-            message: `配方 ${recipe.id} 要求必需组件 ${componentId}（候选标签 ${candidates.join(' / ')}），但骨架模板里没有`,
+            message: `配方 ${recipe.id} 要求必需组件 ${item.component}（候选标签 ${candidates.join(' / ')}），但骨架模板里没有`,
             expected: `骨架包含 <${candidates.join('> 或 <')}>`,
             actual: '缺失必需结构组件',
             fix: '补齐骨架中的必需结构，或同步调整 recipe.structure 的 required 标记；保持配方与骨架一致',
+          }))
+          continue
+        }
+        if (item.slot && item.slot !== 'default' && !nodes.some((node) => node.slots.has(item.slot))) {
+          const key = `${item.component}#${item.slot}`
+          if (seenMissing.has(key)) continue
+          seenMissing.add(key)
+          diagnostics.push(makeDiagnostic({
+            rule: 'recipe-skeleton-drift',
+            file: recipe.skeleton,
+            message: `配方 ${recipe.id} 要求 ${item.component} 使用槽位 #${item.slot}，但骨架模板里没有`,
+            expected: `骨架在 <${candidates[0]}> 内提供 <template #${item.slot}>`,
+            actual: '缺失必需槽位',
+            fix: '补齐骨架中的必需槽位，或同步调整 recipe.structure 的 slot/required 标记',
           }))
         }
       }
@@ -666,12 +953,14 @@ export function auditRecipes(catalog, { maxAgeDays = 180, now = new Date() } = {
     const auditSkeleton = resolveRecipeAsset(pkg, recipe.skeleton, catalog.root)
     if (recipe.skeleton && existsSync(auditSkeleton)) {
       const skeletonSource = readFileSync(auditSkeleton, 'utf8')
+      const templateInfo = analyzeVueTemplate(skeletonSource, { file: auditSkeleton })
+      const lowerTags = new Set(templateInfo.nodes.map((node) => node.lowerTag))
       const declaredMissing = []
       for (const component of recipe.components || []) {
         if (!component || !component.id) continue
         const candidates = componentTagCandidates(component.id, pkg)
         if (!candidates.length) continue
-        if (!candidates.some((tag) => skeletonSource.includes(`<${tag}`))) declaredMissing.push(component.id)
+        if (!candidates.some((tag) => lowerTags.has(String(tag).toLowerCase()))) declaredMissing.push(component.id)
       }
       if (declaredMissing.length) {
         diagnostics.push(makeDiagnostic({
@@ -927,6 +1216,44 @@ export function validatePlan(plan, catalog) {
       fix: '补充 skeleton 后再规划；不要从空白页手写整页布局',
     }))
   }
+  const rawDeviations = plan.deviations ?? plan.task?.deviations
+  if (rawDeviations !== undefined && !Array.isArray(rawDeviations)) {
+    diagnostics.push(makeDiagnostic({
+      rule: 'plan-deviation',
+      file: 'plan',
+      message: 'plan.deviations 必须是数组',
+      fix: '写成 [{ component: "select", reason: "页面没有枚举字段" }]，每条必须写明原因',
+    }))
+  } else {
+    for (const [index, deviation] of (rawDeviations || []).entries()) {
+      const where = `plan.deviations[${index}]`
+      if (!deviation || typeof deviation !== 'object' || Array.isArray(deviation)) {
+        diagnostics.push(makeDiagnostic({
+          rule: 'plan-deviation',
+          file: 'plan',
+          message: `${where} 不是合法对象`,
+          fix: '每条偏离写 { component 或 slot, reason }；reason 必填',
+        }))
+        continue
+      }
+      if (typeof deviation.reason !== 'string' || !deviation.reason.trim()) {
+        diagnostics.push(makeDiagnostic({
+          rule: 'plan-deviation',
+          file: 'plan',
+          message: `${where} 缺少偏离原因 reason`,
+          fix: '写明为什么该页面不需要这条必需结构，例如「设置页没有枚举字段」',
+        }))
+      }
+      if (!deviation.component && !deviation.slot) {
+        diagnostics.push(makeDiagnostic({
+          rule: 'plan-deviation',
+          file: 'plan',
+          message: `${where} 缺少 component 或 slot 目标`,
+          fix: '指明偏离针对的组件 id（component）或槽位（slot）',
+        }))
+      }
+    }
+  }
   return summarize(diagnostics)
 }
 
@@ -954,6 +1281,7 @@ export function createPlan(catalog, recipeId, task, { taskFile = '' } = {}) {
     ? { ...task.dataShape }
     : { ...(recipe.dataShape || {}) }
   const content = task.content && typeof task.content === 'object' && !Array.isArray(task.content) ? { ...task.content } : {}
+  const deviations = Array.isArray(task.deviations) ? task.deviations : undefined
   const plan = {
     schemaVersion: 1,
     recipe: recipe.id,
@@ -966,6 +1294,7 @@ export function createPlan(catalog, recipeId, task, { taskFile = '' } = {}) {
       content,
       ...(taskFile ? { taskFile: relative(catalog.root, taskFile) } : {}),
     },
+    ...(deviations ? { deviations } : {}),
     title: recipe.title,
     primaryTask: recipe.primaryTask,
     components: recipe.components || [],
@@ -1059,7 +1388,57 @@ function lineAt(source, index) {
   return source.slice(0, index).split('\n').length
 }
 
-export async function verifyRecipeFiles(catalog, paths, { plan = null } = {}) {
+function templateNodesFor(templateInfo, candidates) {
+  const lowers = new Set(candidates.map((tag) => String(tag).toLowerCase()))
+  return templateInfo.nodes.filter((node) => lowers.has(node.lowerTag))
+}
+
+function evaluateRequiredStructure(recipe, pkg, templateInfo, { plan = null, source = '', deviations = [] } = {}) {
+  const dataShapeText = dataShapeTextOf(plan)
+  const requiredEntries = (recipe.structure || []).filter((entry) =>
+    isRecipeEntryRequired(entry, { dataShapeText, source }),
+  )
+  const missing = []
+  const seenComponents = new Set()
+  const seenSlots = new Set()
+  for (const entry of requiredEntries) {
+    const componentId = entry.component
+    const candidates = componentTagCandidates(componentId, pkg)
+    if (!candidates.length) continue
+    const nodes = templateNodesFor(templateInfo, candidates)
+    if (!nodes.length) {
+      if (seenComponents.has(componentId)) continue
+      seenComponents.add(componentId)
+      const deviation = findDeviation(deviations, { componentId, candidates, slot: entry.slot })
+      missing.push({ kind: 'component', componentId, candidates, slot: entry.slot, deviation })
+      continue
+    }
+    if (entry.slot && entry.slot !== 'default' && !nodes.some((node) => node.slots.has(entry.slot))) {
+      const key = `${componentId}#${entry.slot}`
+      if (seenSlots.has(key)) continue
+      seenSlots.add(key)
+      const deviation = findDeviation(deviations, { componentId, candidates, slot: entry.slot })
+      missing.push({ kind: 'slot', componentId, candidates, slot: entry.slot, deviation })
+    }
+  }
+  return missing
+}
+
+async function loadBusinessSpecLib(pkg, root) {
+  const candidates = []
+  if (pkg?.baseDir) candidates.push(join(pkg.baseDir, 'scripts/spec/lib.mjs'))
+  candidates.push(join(root, 'packages/evoke-business-ui/scripts/spec/lib.mjs'))
+  const libPath = candidates.find((file) => file && existsSync(file))
+  if (!libPath) return false
+  try {
+    const mod = await import(pathToFileURL(libPath).href)
+    return typeof mod.checkVueSource === 'function' ? mod : false
+  } catch {
+    return false
+  }
+}
+
+export async function verifyRecipeFiles(catalog, paths, { plan = null, displayRoot = catalog.root } = {}) {
   const { root } = catalog
   const diagnostics = []
   const files = []
@@ -1078,13 +1457,29 @@ export async function verifyRecipeFiles(catalog, paths, { plan = null } = {}) {
       if (!files.includes(file)) files.push(file)
     }
   }
+  diagnostics.push(...legacyPackageDiagnostics(catalog))
   let businessLib = null
   let businessSpecWarned = false
+  let partial = false
+  let businessPages = 0
+  let deepRan = false
   for (const absFile of files) {
-    const display = relative(root, absFile)
+    const display = relative(displayRoot, absFile)
     const source = readFileSync(absFile, 'utf8')
     diagnostics.push(...checkVueCompile(source, { file: absFile, displayFile: display }))
-    const declared = /<!--\s*recipe:\s*([a-z0-9-]+)\s*-->/.exec(source)
+    const templateInfo = analyzeVueTemplate(source, { file: absFile })
+    if (templateInfo.pug) {
+      diagnostics.push(makeDiagnostic({
+        rule: 'pug-template',
+        file: display,
+        line: 1,
+        message: '页面使用 <template lang="pug">，evoke-agent 暂不支持 Pug 模板的结构与槽位校验',
+        expected: '标准 HTML 模板（可参考配方骨架 contracts/skeletons/<配方>.vue）',
+        actual: 'Pug 模板',
+        fix: '把模板转为 HTML 语法后重新验收；不要保留 Pug 模板直接跑 verify',
+      }))
+    }
+    const declared = templateInfo.recipeDeclared || (templateInfo.pug || !templateInfo.available ? extractDeclaredRecipeFromText(source) : null)
     if (!declared) {
       diagnostics.push(makeDiagnostic({
         rule: 'recipe-declared',
@@ -1097,13 +1492,13 @@ export async function verifyRecipeFiles(catalog, paths, { plan = null } = {}) {
       }))
       continue
     }
-    const recipeId = declared[1]
+    const recipeId = declared.id || declared[1]
     const entry = getRecipeEntry(catalog, recipeId)
     if (!entry) {
       diagnostics.push(makeDiagnostic({
         rule: 'recipe-declared',
         file: display,
-        line: lineAt(source, declared.index),
+        line: declared.index !== undefined ? lineAt(source, declared.index) : 1,
         message: `声明了不存在的配方：${recipeId}`,
         expected: '配方 id 已登记在某个包的 contracts/recipes',
         actual: recipeId,
@@ -1115,7 +1510,7 @@ export async function verifyRecipeFiles(catalog, paths, { plan = null } = {}) {
       diagnostics.push(makeDiagnostic({
         rule: 'plan-file-mismatch',
         file: display,
-        line: lineAt(source, declared.index),
+        line: declared.index !== undefined ? lineAt(source, declared.index) : 1,
         message: `页面声明的配方 ${recipeId} 与计划中的配方 ${plan.recipe} 不一致`,
         expected: plan.recipe,
         actual: recipeId,
@@ -1145,7 +1540,7 @@ export async function verifyRecipeFiles(catalog, paths, { plan = null } = {}) {
             message: `配方 ${recipe.id} 不允许图型 ${declaredType[1]}`,
             expected: `chartType 属于 ${allowed.join(' / ')}`,
             actual: declaredType[1],
-            fix: `按 packages/evoke-charts/contracts/selection.json 选择允许图型并同步 update plan，再重新 scaffold`,
+            fix: '按 packages/evoke-charts/contracts/selection.json 选择允许图型并同步 update plan，再重新 scaffold',
           }))
         }
         if (plan?.task?.content?.chartType && plan.task.content.chartType !== declaredType[1]) {
@@ -1162,53 +1557,103 @@ export async function verifyRecipeFiles(catalog, paths, { plan = null } = {}) {
       }
     }
     const existing = new Set()
-    const requiredIds = [...new Set((recipe.structure || []).filter((item) => item.required).map((item) => item.component))]
-    for (const componentId of requiredIds) {
-      const candidates = componentTagCandidates(componentId, pkg)
-      if (!candidates.length) continue
-      const present = candidates.some((tag) => source.includes(`<${tag}`))
-      if (!present) {
-        const message = `配方 ${recipe.id} 要求的组件 ${candidates[0]} 没有出现在模板里`
-        existing.add(message)
+    for (const deviation of parsePageDeviations(source)) {
+      if (!deviation.reason) {
         diagnostics.push(makeDiagnostic({
-          rule: 'recipe-structure',
+          rule: 'deviation-reason',
           file: display,
           line: 1,
-          message,
-          expected: `模板包含 <${candidates.join('> 或 <')}>`,
-          actual: '缺失必需结构组件',
-          fix: `按 recipe.structure 补齐 ${candidates[0]} 槽位；不要用自绘 div 替代框架组件`,
+          message: '页面偏离声明缺少原因',
+          expected: '<!-- deviation: <组件 id 或 slot:槽位> | <原因> -->',
+          actual: '偏离原因为空',
+          fix: '在竖线后写明为什么该页面不需要这条必需结构',
         }))
       }
     }
+    const deviations = collectDeviations(plan, source)
+    if (!templateInfo.pug) {
+      const missing = evaluateRequiredStructure(recipe, pkg, templateInfo, { plan, source, deviations })
+      for (const item of missing) {
+        if (item.kind === 'component') {
+          const target = item.candidates[0]
+          const baseMessage = `配方 ${recipe.id} 要求的组件 ${target} 没有出现在模板里`
+          const message = item.deviation
+            ? `${baseMessage}（已声明偏离：${item.deviation.reason}）`
+            : baseMessage
+          existing.add(message)
+          diagnostics.push(makeDiagnostic({
+            severity: item.deviation ? 'warning' : 'error',
+            rule: 'recipe-structure',
+            file: display,
+            line: 1,
+            message,
+            expected: `模板包含 <${item.candidates.join('> 或 <')}>`,
+            actual: item.deviation ? '已声明偏离，跳过必需组件' : '缺失必需结构组件',
+            fix: item.deviation
+              ? '偏离已记录；确认页面确实不需要该结构，或按 recipe.structure 补齐'
+              : `按 recipe.structure 补齐 ${target}；不要用自绘 div 替代框架组件`,
+          }))
+        } else {
+          const baseMessage = `配方 ${recipe.id} 要求 ${item.candidates[0]} 使用槽位 #${item.slot}，但模板里没有`
+          const message = item.deviation
+            ? `${baseMessage}（已声明偏离：${item.deviation.reason}）`
+            : baseMessage
+          existing.add(message)
+          diagnostics.push(makeDiagnostic({
+            severity: item.deviation ? 'warning' : 'error',
+            rule: 'recipe-slot',
+            file: display,
+            line: 1,
+            message,
+            expected: `在 <${item.candidates[0]}> 内使用 <template #${item.slot}>`,
+            actual: item.deviation ? '已声明偏离，跳过必需槽位' : '缺失必需槽位',
+            fix: item.deviation
+              ? '偏离已记录；确认页面确实不需要该槽位，或按 recipe.structure 补齐'
+              : `按 recipe.structure 在 <${item.candidates[0]}> 内补 #${item.slot} 槽位；不要用自绘 div 替代`,
+          }))
+        }
+      }
+    }
     if (pkg.id === 'business-ui') {
+      businessPages += 1
       if (businessLib === null) {
-        // 仓库环境加载完整业务内核；外部安装包未随包分发业务源码时降级为通用校验并显式告警
-        const libPath = [
-          join(root, 'packages/evoke-business-ui/scripts/spec/lib.mjs'),
-          join(pkg.baseDir || '', 'scripts/spec/lib.mjs'),
-        ].find((file) => existsSync(file))
-        businessLib = libPath ? await import(pathToFileURL(libPath).href) : false
+        businessLib = await loadBusinessSpecLib(pkg, root)
       }
       if (businessLib === false) {
+        partial = true
         if (!businessSpecWarned) {
           businessSpecWarned = true
           diagnostics.push(makeDiagnostic({
             severity: 'warning',
             rule: 'business-spec-unavailable',
-            message: '当前安装环境不含业务 UI 源码校验内核，已跳过组件级静态规则（原生控件 / 硬编码色 / 刻度）；通用结构与编译校验仍生效',
-            fix: '在完整仓库（含 packages/evoke-business-ui/scripts/spec/lib.mjs）运行以启用深度校验，或把该检查放到业务仓库 CI',
+            message: '当前安装的 @wil-works/evoke-business-ui 缺少随包发布的校验内核（@wil-works/evoke-business-ui/spec），已跳过组件级静态规则（原生控件 / 硬编码色 / 刻度）',
+            expected: '安装包含 ./spec 与 contracts/class-owners.json 的 @wil-works/evoke-business-ui（≥2.2.0）',
+            actual: '校验内核不可用',
+            fix: '升级 @wil-works/evoke-business-ui 到 ≥2.2.0（或从完整仓库运行）；本次结果按降级校验（partial）处理',
           }))
         }
       } else {
-        const findings = businessLib.checkVueSource(absFile, source, pkg.registry)
+        deepRan = true
+        let findings = []
+        try {
+          findings = businessLib.checkVueSource(absFile, source, pkg.registry, {
+            displayFile: display,
+            skipPugFinding: templateInfo.pug,
+            skipRecipeStructure: true,
+            deviations,
+            dataShapeText: dataShapeTextOf(plan),
+          })
+        } catch {
+          findings = []
+          partial = true
+        }
         for (const finding of findings) {
           if (existing.has(finding.message)) continue
           existing.add(finding.message)
           diagnostics.push(makeDiagnostic({
             severity: finding.severity,
             rule: finding.rule,
-            file: finding.file,
+            file: display,
             line: finding.line,
             message: finding.message,
             expected: `符合配方 ${recipe.id} 的结构、令牌与组件契约`,
@@ -1219,11 +1664,171 @@ export async function verifyRecipeFiles(catalog, paths, { plan = null } = {}) {
       }
     }
   }
-  return summarize(diagnostics, { files: files.length, recipeScan: plan?.recipe || null })
+  return summarize(diagnostics, {
+    files: files.length,
+    recipeScan: plan?.recipe || null,
+    partial,
+    deepRules: businessPages === 0 ? 'not-applicable' : deepRan ? 'full' : 'degraded',
+    scope: plan ? 'plan+page' : 'page-only',
+  })
 }
 
 export function validatePlanFile(catalog, plan) {
   return validatePlan(plan, catalog)
+}
+
+/**
+ * 存量页面迁移（retrofit）第一步：从现有页面提取配方计划与结构缺口。
+ * 不修改原页面；生成可用于 scaffold / verify 的 plan，并列出模板语言与缺失结构。
+ */
+export function adoptExistingPage(catalog, pagePath, { recipeId = '', displayRoot = catalog.root } = {}) {
+  const absFile = resolve(catalog.root, pagePath)
+  const display = relative(displayRoot, absFile)
+  if (!existsSync(absFile)) {
+    return {
+      ok: false,
+      diagnostics: [makeDiagnostic({
+        rule: 'adopt-input',
+        file: display,
+        message: `待迁移页面不存在：${pagePath}`,
+        fix: '传入现有的 .vue 页面路径',
+      })],
+    }
+  }
+  const source = readFileSync(absFile, 'utf8')
+  const templateInfo = analyzeVueTemplate(source, { file: absFile })
+  const declared = templateInfo.recipeDeclared || (templateInfo.pug || !templateInfo.available ? extractDeclaredRecipeFromText(source) : null)
+  const declaredId = declared ? (declared.id || declared[1]) : ''
+  if (recipeId && declaredId && recipeId !== declaredId) {
+    return {
+      ok: false,
+      diagnostics: [makeDiagnostic({
+        rule: 'adopt-recipe-mismatch',
+        file: display,
+        message: `页面声明的配方 ${declaredId} 与 --recipe ${recipeId} 不一致`,
+        expected: declaredId,
+        actual: recipeId,
+        fix: '统一页面标记与 --recipe，或去掉多余参数',
+      })],
+    }
+  }
+  const targetId = recipeId || declaredId
+  if (!targetId) {
+    return {
+      ok: false,
+      diagnostics: [makeDiagnostic({
+        rule: 'adopt-recipe',
+        file: display,
+        message: '无法从页面确定所用配方',
+        expected: '模板声明 <!-- recipe: <配方 id> --> 或传 --recipe <id>',
+        actual: '未找到配方标记',
+        fix: '先运行 evoke recipes list --intent "任务关键词" 选定配方，再用 --recipe 指定',
+      })],
+    }
+  }
+  const entry = getRecipeEntry(catalog, targetId)
+  if (!entry) {
+    return {
+      ok: false,
+      diagnostics: [makeDiagnostic({
+        rule: 'adopt-recipe',
+        file: display,
+        message: `未找到配方：${targetId}`,
+        fix: '运行 evoke recipes list 查找可用配方 id',
+      })],
+    }
+  }
+  const { recipe, pkg } = entry
+  const dataShape = Object.fromEntries(
+    Object.entries(recipe.dataShape || {}).map(([key, desc]) => [key, typeof desc === 'string' ? desc : String(desc)]),
+  )
+  const content = { title: recipe.title }
+  if (recipe.chartSelection) {
+    const allowed = recipe.chartSelection.allowedTypes || []
+    const detected = /chartType:\s*\{\s*type:\s*String,\s*default:\s*'([^']+)'/.exec(source)
+    content.chartType = detected && allowed.includes(detected[1])
+      ? detected[1]
+      : recipe.chartSelection.defaultType || allowed[0] || 'line'
+    content.chartRationale = '沿用存量页面图型（adopt 提取，执行前请复核）'
+  }
+  const deviations = parsePageDeviations(source).filter((item) => item.reason)
+  const task = {
+    intent: recipe.intent,
+    dataShape,
+    states: recipeRequiredStates(recipe),
+    content,
+    ...(deviations.length ? { deviations } : {}),
+  }
+  const created = createPlan(catalog, recipe.id, task)
+  if (!created.ok) return { ok: false, diagnostics: created.diagnostics }
+  const plan = created.plan
+  const allDeviations = collectDeviations(plan, source)
+  const missing = templateInfo.pug
+    ? []
+    : evaluateRequiredStructure(recipe, pkg, templateInfo, { plan, source, deviations: allDeviations })
+  const migration = {
+    sourceFile: display,
+    recipe: recipe.id,
+    recipeVersion: recipe.version,
+    templateLanguage: templateInfo.pug ? 'pug' : (templateInfo.lang || 'html'),
+    declaredRecipe: declaredId || null,
+    missing: {
+      components: [...new Set(missing.filter((item) => item.kind === 'component').map((item) => item.componentId))],
+      slots: missing.filter((item) => item.kind === 'slot').map((item) => ({ component: item.componentId, slot: item.slot })),
+    },
+    nextSteps: [
+      `scaffold --plan <plan.json> --out <新页面.vue> 从配方 ${recipe.id} 骨架生成承载结构`,
+      '把原页面 <script setup> 的业务数据与逻辑搬到新页面 @fill 处，模板结构保留骨架顺序与槽位',
+      '页面确实缺少某条必需结构时，在 plan.deviations 或模板注释 <!-- deviation: 组件 | 原因 --> 写明原因',
+      '运行 verify <新页面.vue> --plan <plan.json> --json，修复到 ok:true 并附报告',
+    ],
+  }
+  return { ok: true, plan, migration, diagnostics: [] }
+}
+
+const MIGRATION_EXTS = new Set(['.vue', '.js', '.mjs', '.cjs', '.ts', '.tsx', '.jsx', '.css', '.scss', '.less', '.html', '.md'])
+
+function walkMigrationFiles(input, out = []) {
+  if (!existsSync(input)) return out
+  const stat = statSync(input)
+  if (stat.isDirectory()) {
+    for (const name of readdirSync(input)) {
+      if (name === 'node_modules' || name === 'dist' || name === '.git') continue
+      walkMigrationFiles(join(input, name), out)
+    }
+  } else if (MIGRATION_EXTS.has(extname(input))) {
+    out.push(input)
+  }
+  return out
+}
+
+export function migrateLegacyTokens(targets, { root = process.cwd(), write = false } = {}) {
+  const files = []
+  for (const target of targets) {
+    for (const file of walkMigrationFiles(resolve(root, target))) {
+      if (!files.includes(file)) files.push(file)
+    }
+  }
+  const changed = []
+  let replacements = 0
+  for (const absFile of files) {
+    const source = readFileSync(absFile, 'utf8')
+    let count = 0
+    const next = source
+      .replace(/--eb-ng-/g, () => {
+        count += 1
+        return '--eb-'
+      })
+      .replace(/(?<![a-zA-Z0-9_-])eb-ng-/g, () => {
+        count += 1
+        return 'eb-'
+      })
+    if (!count) continue
+    if (write) writeFileSync(absFile, next)
+    changed.push({ file: relative(root, absFile), replacements: count })
+    replacements += count
+  }
+  return { ok: true, write: Boolean(write), filesScanned: files.length, changedFiles: changed.length, replacements, files: changed }
 }
 
 export function buildManifest(catalog) {

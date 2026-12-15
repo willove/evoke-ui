@@ -11,6 +11,7 @@
     title="订单推进"
     description="本周新增 24 单 · 待处理 9 单"
     :state="state"
+    v-model:inspector-open="inspectorOpen"
     :selection-count="selection.length"
     :inspector-title="current?.title || ''"
     :inspector-subtitle="current ? `${current.id} · ${current.columnLabel}` : ''"
@@ -133,6 +134,7 @@ const view = ref('board')
 const ownerFilter = ref('all')
 const selection = ref([])
 const currentId = ref('')
+const inspectorOpen = ref(false)
 const members = ref(['林', '周', '陈'])
 const dwellOptions = ref({ xAxis: { type: 'category', data: ['待确认', '备货', '发货', '签收'] }, yAxis: { type: 'value' }, series: [{ type: 'bar', data: [6, 18, 9, 3] }] })
 
@@ -164,6 +166,7 @@ const current = computed(() => cards.value.find((card) => card.id === currentId.
 
 function openCard(card) {
   currentId.value = card.id
+  inspectorOpen.value = true
 }
 
 /** @fill 换成真实请求；三态由请求结果决定 */

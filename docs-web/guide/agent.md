@@ -29,8 +29,11 @@ npx @wil-works/evoke-agent plan --recipe product-landing --task task.json --out 
 # 3. 从专属骨架起步
 npx @wil-works/evoke-agent scaffold --plan plan.json --out src/pages/ProductLanding.vue
 
-# 4. 验收（Vue SFC 编译 + 必需区块结构 + 配方标记）
+# 4. 验收（Vue SFC 编译 + AST 必需区块与槽位 + 配方标记）
 npx @wil-works/evoke-agent verify src/pages/ProductLanding.vue --plan plan.json --json
+
+# 存量页面迁移：先提取计划与结构缺口
+npx @wil-works/evoke-agent adopt src/pages/OldLanding.vue --out plan.json
 ```
 
 ## task.json 示例
@@ -55,7 +58,7 @@ npx @wil-works/evoke-agent verify src/pages/ProductLanding.vue --plan plan.json 
 
 ## 诊断与门禁
 
-`verify --json` 输出 `{ ok, summary, diagnostics }`，诊断包含 `rule / file / line / message / expected / actual / fix`；`ok: false` 退出码为 1，可直接用于 CI / hook 门禁。
+`verify --json` 输出 `{ ok, summary, diagnostics }`，诊断包含 `rule / file / line / message / expected / actual / fix`；`ok: false` 退出码为 1，可直接用于 CI / hook 门禁。`summary` 标明 `scope / planValidated / unchecked / partial`：不带 `--plan` 时仅校验页面范围；`<template lang="pug">` 会报 `pug-template` 需转 HTML 模板；确有配方外偏离时在 `plan.deviations` 或 `<!-- deviation: 组件 | 原因 -->` 写明原因（warning 不阻断），存量页面可先 `evoke adopt <旧页面.vue> --out plan.json` 提取计划与结构缺口。
 
 ```json
 {

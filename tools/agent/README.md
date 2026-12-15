@@ -21,6 +21,9 @@ pnpm agent scaffold --plan plan.json --out src/pages/MembersPage.vue
 
 # 5. 验收（契约 + 结构 + 令牌/样式，输出结构化诊断）
 pnpm agent verify src/pages/MembersPage.vue --plan plan.json --json
+
+# 存量页面迁移：提取计划与结构缺口，再 scaffold 到新页并搬迁业务逻辑
+pnpm agent adopt src/pages/OldPage.vue --out plan.json
 ```
 
 常用子命令：
@@ -33,7 +36,9 @@ pnpm agent verify src/pages/MembersPage.vue --plan plan.json --json
 | `recipes audit [--max-age 180] [--now YYYY-MM-DD] [--write] [--json]` | 配方治理审计：过期复核提醒、重复配方、共享骨架、骨架/声明组件漂移、选型与配方覆盖率 |
 | `plan --recipe <id> --task <task.json> --out plan.json` | 生成结构化计划并校验数据形态与状态覆盖 |
 | `scaffold --plan plan.json --out <文件.vue> [--force]` | 从配方骨架生成页面；可替换 `[[key]]` 文案占位 |
-| `verify <文件/目录> [--plan plan.json] [--json]` | 页面验收：Vue SFC 编译检查 + 配方结构 + chartType 语义；`business-ui` 复用现有 `spec` 校验内核 |
+| `verify <文件/目录> [--plan plan.json] [--json]` | 页面验收：Vue SFC 编译 + AST 配方结构与槽位 + chartType 语义；`business-ui` 优先从安装包加载随包发布的 `./spec` 深度校验内核 |
+| `adopt <页面.vue> [--recipe <id>] [--out plan.json] [--json]` | 存量页面迁移：从现有页面提取 plan 与结构缺口，给出搬迁步骤 |
+| `migrate-tokens <文件或目录...> [--write] [--json]` | 批量迁移旧 `--eb-ng-*` → `--eb-*`、`eb-ng-*` → `eb-*` 命名（默认预演） |
 | `manifest [--write\|--check]` | 生成或检查 `generated/agent-manifest.json` |
 
 根脚本别名：`pnpm agent`、`pnpm agent:manifest`、`pnpm agent:check`（配方契约 + manifest 同步）。
@@ -51,7 +56,7 @@ packages/<包>/contracts/
 
 当前覆盖：
 
-- `business-ui`：12 个配方（workspace-list / workspace-detail / workspace-board / dashboard-overview / order-approval / step-form / settings-form / audit-log / kpi-card / progress-ring / ranking / trend-widget），复用现有 155 个组件的契约与完整静态校验。**配方直接覆盖 32/155（21%），叠加 `selection.json` 单点选型后合计 105/155（68%）**；其余长尾基础控件继续由选型矩阵承担，页面级场景按原型持续补配方。
+- `business-ui`：12 个配方（workspace-list / workspace-detail / workspace-board / dashboard-overview / order-approval / step-form / settings-form / audit-log / kpi-card / progress-ring / ranking / trend-widget），复用现有 155 个组件的契约与完整静态校验。**配方直接覆盖 32/155（21%），叠加 `selection.json` 单点选型后合计 106/155（68%）**；其余长尾基础控件继续由选型矩阵承担，页面级场景按原型持续补配方。
 - `charts`：32 个图型注册表 `chart-types.json`、10 组选型矩阵 `selection.json`、18 个图表配方（趋势 / 类别对比 / 构成占比 / 层级 / 漏斗 / KPI 状态 / 散点 / 散点矩阵 / 热力 / 日历热力 / 瀑布 / 双轴混合 / 流向关系 / 韦恩 / 甘特 / 排名变化 / 直方 / 分组分布）及骨架，**32 种图型全部被至少一个配方的 `chartSelection.allowedTypes` 覆盖**。
 - `ui`：区块选型矩阵 `selection.json` 与 2 个整页配方（`product-landing` 产品落地页 / `case-showcase` 客户案例页），覆盖官网导航、首屏、Logo 墙、Bento 能力、定价、FAQ、客户评价与 CTA 收口。
 
@@ -76,6 +81,7 @@ packages/<包>/contracts/
 - `states` 必须覆盖配方 `stateMatrix` 的状态；
 - `content` 用于文案替换与图表选型理由，`scaffold` 会替换骨架中的 `[[key]]` 占位（不碰 Vue 的 `{{ }}` 插值）。
 - 带 `chartSelection` 的图表配方必须在 `content` 提供 `chartType`（需在 allowedTypes 内）与非空 `chartRationale`。
+- `structure[].requiredWhen.fields` 支持条件必需（如 `settings-form` 仅在存在枚举字段时要求 `EbSelect`）；显式偏离写在 `plan.deviations` / `task.deviations` 或页面模板 `<!-- deviation: 组件或slot:槽位 | 原因 -->`，原因必填，`verify` 记为 warning 并保留诊断、不阻断。
 
 ## 验收诊断协议
 
@@ -136,13 +142,20 @@ Agent 按 `fix` 定向修复后重跑，直到 `ok: true`；`ok: false` 时命�
 4. **废弃**：配方不再适用时不要直接删，先标 `status: "deprecated"` 与 `replacedBy`，确认没有页面/文档引用后再移除文件与骨架。
 5. **覆盖率**：每次新增组件或发现高频场景仍靠 Agent 自创页面时，优先补配方而不是只写文档。
 
-## 当前边界
+## 当前边界与验收范围
 
-- 现有强规则验收集中在 `business-ui`（复用 `scripts/spec/lib.mjs` 的结构、令牌、反模式检查）；`charts` 与 `ui` 已做配方/计划契约、必需结构检查与 Vue SFC 编译校验，运行时截图/交互验收尚未并入本命令。
+- `business-ui` 的深度校验内核随 npm 包发布（`@wil-works/evoke-business-ui/spec` + `contracts/class-owners.json` + 令牌样式源），仅安装发布包的消费方项目即可跑完整校验（`summary.partial: false`）；仅旧版/缺内核安装环境会降级并输出 `business-spec-unavailable` warning（`summary.partial: true`）。旧版 `business-ui`（缺 `contracts/agent.json`）会给出 `legacy-package` 升级提示与 `migrate-tokens` 迁移入口。
+- `verify --json` 的 `summary` 标明 `scope / planValidated / unchecked / partial / deepRules`：不带 `--plan` 时只做页面范围校验（不校验 `dataShape`、状态矩阵与计划图型一致性），不会把页面检查说成整份配方验收；结构顺序仍由人工/评审保证并保留在 `unchecked`。
+- 结构按模板 AST 检查组件与必需槽位（注释/字符串里的标签不算数），缺必需槽位报 `recipe-slot`；`<template lang="pug">` 报 `pug-template`，请转 HTML 模板后再验收。
+- 存量页面迁移流程：`adopt` 提取计划与结构缺口 → `scaffold` 生成骨架页 → 搬迁 `<script setup>` 业务逻辑到 `@fill` → `verify --plan`；细节见 `packages/evoke-agent/README.md`。
+- `charts` 与 `ui` 已做配方/计划契约、AST 必需结构/槽位检查与 Vue SFC 编译校验，运行时截图/交互验收尚未并入本命令；工作区三个骨架已纳入运行时冒烟测试（点击行/卡片打开 Inspector、详情默认展开）。
 - 治理审计的告警不会让 `agent:check` 失败（避免阻塞正常发布），但会在 CI 日志中列出陈旧/漂移/覆盖缺口；契约错误会让检查失败。骨架与页面都会先过 Vue SFC 编译检查，语法/模板错误会以 `sfc-compile` 诊断拦截。
-- `plan` 是软前置，真正防绕过仍依赖 CI 执行 `verify` / `agent:check` 与交付附报告；
-- 共享骨架的旧配方（如 `order-approval` 复用 `workspace-detail.vue`）能通过配方契约检查，但生成页仍以骨架内的配方标记为准，后续应为这类配方拆分专属骨架。
+- `plan` 是软前置，真正防绕过仍依赖 CI 执行 `verify` / `agent:check` 与交付附报告。
 
 ## 测试
 
-`tools/agent/test/agent.test.js`（31 例）覆盖：目录发现、配方契约校验、图表 32 图型与选型矩阵闭合、18 个图表配方全量覆盖 32 图型且默认计划/骨架/验收闭环、图表契约专项校验、计划校验失败诊断、CLI 端到端闭环（business-ui 全部 12 个配方 + 官网两页 + 18 个图表配方）、`sfc-compile` 语法拦截、`chartType` 注入/越权/偏离计划拦截、缺失配方标记与缺失必需组件的拦截、manifest 同步、配方治理审计（陈旧检测、元数据/废弃/骨架一致性拦截、报告写出、CLI 审计）。
+`tools/agent/test/agent.test.js` 覆盖：目录发现、配方契约校验、图表 32 图型与选型矩阵闭合、18 个图表配方全量覆盖 32 图型且默认计划/骨架/验收闭环、图表契约专项校验、计划校验失败诊断、CLI 端到端闭环（business-ui 全部 12 个配方 + 官网两页 + 18 个图表配方）、`sfc-compile` 语法拦截、`chartType` 注入/越权/偏离计划拦截、缺失配方标记与缺失必需组件的拦截、AST 注释/字符串隔离与必需槽位（`recipe-slot`）、Pug 明确不支持诊断（`pug-template`）、`requiredWhen` 条件必需与 `plan.deviations` / 页面偏离 warning 放行、`adopt` 存量迁移提取计划与结构缺口、`verify` 无 plan 范围声明（`scope`/`unchecked`）、诊断路径按被检项目目录、manifest 同步、配方治理审计（陈旧检测、元数据/废弃/骨架一致性拦截、报告写出、CLI 审计）。
+
+`packages/evoke-agent/test/standalone.test.js` 覆盖独立安装态：从 `node_modules/@wil-works/*` 发现契约、随包 `./spec` 深度校验内核命中刻度/硬编码色/原生控件/私有宽度规则、降级路径 `summary.partial: true` 与 warning、旧版 `business-ui` 升级提示与 `migrate-tokens` codemod、`EVOKE_AGENT_ROOT` 下的诊断路径。
+
+`packages/evoke-business-ui/test/skeleton-runtime.test.js` 覆盖工作区三个骨架的真实运行时打开/收起 Inspector；`test/contract.test.js` 覆盖 Pug 诊断与契约/骨架规则。

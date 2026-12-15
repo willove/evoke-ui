@@ -15,13 +15,22 @@ const HERE = dirname(fileURLToPath(import.meta.url))
 const REPO_ROOT = resolve(HERE, '../../..')
 const BIN = resolve(HERE, '../bin/evoke-agent.mjs')
 
-/** 模拟消费方项目：只有 node_modules/@wil-works/<pkg>/contracts，没有 packages 源码与 docs */
-function consumerProject() {
+/** 模拟消费方项目：node_modules/@wil-works/<pkg>；specRuntime 控制是否带随包发布的业务校验内核 */
+function consumerProject({ specRuntime = false } = {}) {
   const dir = mkdtempSync(join(tmpdir(), 'evoke-agent-consumer-'))
   for (const pkg of ['evoke-charts', 'evoke-business-ui', 'evoke-ui']) {
     const target = join(dir, 'node_modules', '@wil-works', pkg)
     mkdirSync(target, { recursive: true })
     cpSync(join(REPO_ROOT, 'packages', pkg, 'contracts'), join(target, 'contracts'), { recursive: true })
+    cpSync(join(REPO_ROOT, 'packages', pkg, 'package.json'), join(target, 'package.json'))
+  }
+  if (specRuntime) {
+    const target = join(dir, 'node_modules', '@wil-works', 'evoke-business-ui')
+    cpSync(join(REPO_ROOT, 'packages/evoke-business-ui/scripts/spec'), join(target, 'scripts/spec'), { recursive: true })
+    mkdirSync(join(target, 'src/styles'), { recursive: true })
+    for (const file of ['variables.css', 'tokens.css']) {
+      cpSync(join(REPO_ROOT, 'packages/evoke-business-ui/src/styles', file), join(target, 'src/styles', file))
+    }
   }
   writeFileSync(join(dir, 'package.json'), JSON.stringify({ name: 'consumer-fixture', private: true, type: 'module' }))
   return dir
@@ -58,7 +67,7 @@ describe('独立包 @wil-works/evoke-agent：从已安装包的 contracts 发现
   })
 
   it('消费方项目从 node_modules/@wil-works 发现契约，并从子目录向上定位项目根', () => {
-    const dir = consumerProject()
+    const dir = consumerProject({ specRuntime: true })
     const nested = join(dir, 'src', 'pages', 'members')
     mkdirSync(nested, { recursive: true })
     expect(findCatalogRoot(nested)).toBe(dir)
@@ -73,7 +82,7 @@ describe('独立包 @wil-works/evoke-agent：从已安装包的 contracts 发现
   })
 
   it('安装场景下 plan → scaffold → verify 闭环通过，骨架从已安装包解析', () => {
-    const dir = consumerProject()
+    const dir = consumerProject({ specRuntime: true })
     const nested = join(dir, 'src', 'pages')
     mkdirSync(nested, { recursive: true })
     writeFileSync(join(nested, 'task.json'), JSON.stringify(trendTask, null, 2))
@@ -101,27 +110,111 @@ describe('独立包 @wil-works/evoke-agent：从已安装包的 contracts 发现
     expect(JSON.parse(verify.stdout).ok).toBe(true)
   })
 
-  it('安装场景业务配方可生成与验收；缺业务源码校验内核时显式 warning 降级，不误报错误', () => {
-    const dir = consumerProject()
+  it('安装场景业务配方生成与验收：随包校验内核生效，深度规则命中且 summary 完整', () => {
+    const dir = consumerProject({ specRuntime: true })
     writeFileSync(join(dir, 'btask.json'), JSON.stringify(listTask, null, 2))
     const plan = runBin(dir, ['plan', '--recipe', 'workspace-list', '--task', 'btask.json', '--out', 'bplan.json'])
     expect(plan.status, plan.stderr).toBe(0)
     const scaffold = runBin(dir, ['scaffold', '--plan', 'bplan.json', '--out', 'MembersPage.vue', '--json'])
     expect(scaffold.status, `${scaffold.stdout}\n${scaffold.stderr}`).toBe(0)
+    const memberFile = join(dir, 'MembersPage.vue')
     const verify = runBin(dir, ['verify', 'MembersPage.vue', '--plan', 'bplan.json', '--json'])
     expect(verify.status, `${verify.stdout}\n${verify.stderr}`).toBe(0)
     const report = JSON.parse(verify.stdout)
     expect(report.ok).toBe(true)
     expect(report.summary.errors).toBe(0)
+    expect(report.summary.partial).toBe(false)
+    expect(report.summary.deepRules).toBe('full')
+    expect(report.diagnostics.some((item) => item.rule === 'business-spec-unavailable')).toBe(false)
+
+    // 仅安装 npm 包（不依赖仓库源码）也能报出组件级深度规则
+    const source = readFileSync(memberFile, 'utf8')
+    const broken = source
+      .replace('<template>', '<template>\n  <input type="text" />')
+      .replace('<style scoped>', '<style scoped>\n.zz-off { padding: 18px; max-width: 960px; color: #ff0000; }')
+    writeFileSync(join(dir, 'BrokenDeep.vue'), broken)
+    const bad = runBin(dir, ['verify', 'BrokenDeep.vue', '--plan', 'bplan.json', '--json'])
+    expect(bad.status).toBe(1)
+    const badReport = JSON.parse(bad.stdout)
+    const rules = new Set(badReport.diagnostics.map((item) => item.rule))
+    expect(rules.has('raw-control')).toBe(true)
+    expect(rules.has('off-scale')).toBe(true)
+    expect(rules.has('hardcoded-color')).toBe(true)
+    expect(rules.has('private-max-width')).toBe(true)
+    expect(badReport.summary.partial).toBe(false)
+
+    // 缺少必需结构组件仍被通用规则拦截
+    writeFileSync(join(dir, 'Broken.vue'), '<template>\n  <!-- recipe: workspace-list -->\n  <div>只有壳</div>\n</template>')
+    const badStructure = runBin(dir, ['verify', 'Broken.vue', '--json'])
+    expect(badStructure.status).toBe(1)
+    expect(JSON.parse(badStructure.stdout).diagnostics.some((item) => item.rule === 'recipe-structure')).toBe(true)
+  })
+
+  it('缺随包校验内核时降级为通用校验：summary.partial=true 并保留 warning，无 plan 时标明范围', () => {
+    const dir = consumerProject({ specRuntime: false })
+    writeFileSync(join(dir, 'btask.json'), JSON.stringify(listTask, null, 2))
+    const plan = runBin(dir, ['plan', '--recipe', 'workspace-list', '--task', 'btask.json', '--out', 'bplan.json'])
+    expect(plan.status, plan.stderr).toBe(0)
+    const scaffold = runBin(dir, ['scaffold', '--plan', 'bplan.json', '--out', 'MembersPage.vue', '--json'])
+    expect(scaffold.status, `${scaffold.stdout}\n${scaffold.stderr}`).toBe(0)
+
+    const verify = runBin(dir, ['verify', 'MembersPage.vue', '--json'])
+    expect(verify.status, `${verify.stdout}\n${verify.stderr}`).toBe(0)
+    const report = JSON.parse(verify.stdout)
+    expect(report.ok).toBe(true)
+    expect(report.summary.errors).toBe(0)
+    expect(report.summary.partial).toBe(true)
+    expect(report.summary.deepRules).toBe('degraded')
+    expect(report.summary.scope).toBe('page-only')
+    expect(report.summary.unchecked).toEqual(expect.arrayContaining(['dataShape', 'states', 'structureOrder']))
     const warning = report.diagnostics.find((item) => item.rule === 'business-spec-unavailable')
     expect(warning).toBeTruthy()
     expect(warning.severity).toBe('warning')
     expect(warning.message).toContain('跳过组件级静态规则')
+  })
 
-    // 缺少必需结构组件仍被通用规则拦截
+  it('旧版 business-ui（缺 contracts/agent.json）被识别并给出升级提示与迁移入口', () => {
+    const dir = mkdtempSync(join(tmpdir(), 'evoke-agent-legacy-'))
+    const oldPkg = join(dir, 'node_modules', '@wil-works', 'evoke-business-ui')
+    mkdirSync(oldPkg, { recursive: true })
+    writeFileSync(join(oldPkg, 'package.json'), JSON.stringify({ name: '@wil-works/evoke-business-ui', version: '1.3.1', type: 'module' }))
+    writeFileSync(join(dir, 'package.json'), JSON.stringify({ name: 'legacy-fixture', private: true, type: 'module' }))
+    const list = runBin(dir, ['recipes', 'list', '--json'])
+    expect(list.status, list.stderr).toBe(0)
+    const listReport = JSON.parse(list.stdout)
+    const warning = listReport.diagnostics?.find((item) => item.rule === 'legacy-package')
+    expect(warning).toBeTruthy()
+    expect(warning.message).toContain('1.3.1')
+    expect(warning.message).toContain('≥2.2.0')
+    expect(warning.fix).toContain('migrate-tokens')
+
+    writeFileSync(join(dir, 'Legacy.vue'), '<template><div class="eb-ng-card" /></template>\n<style scoped>\n.x { color: var(--eb-ng-text); }\n</style>')
+    const verify = runBin(dir, ['verify', 'Legacy.vue', '--json'])
+    expect(verify.status).toBe(1)
+    const verifyReport = JSON.parse(verify.stdout)
+    expect(verifyReport.diagnostics.some((item) => item.rule === 'legacy-package')).toBe(true)
+
+    const migrate = runBin(dir, ['migrate-tokens', 'Legacy.vue', '--write', '--json'])
+    expect(migrate.status, migrate.stderr).toBe(0)
+    const migrateReport = JSON.parse(migrate.stdout)
+    expect(migrateReport.replacements).toBe(2)
+    const migrated = readFileSync(join(dir, 'Legacy.vue'), 'utf8')
+    expect(migrated).toContain('class="eb-card"')
+    expect(migrated).toContain('var(--eb-text)')
+  })
+
+  it('EVOKE_AGENT_ROOT 指向源码仓时，诊断文件路径仍相对被检项目 cwd', () => {
+    const dir = mkdtempSync(join(tmpdir(), 'evoke-agent-root-'))
+    writeFileSync(join(dir, 'package.json'), JSON.stringify({ name: 'root-fixture', private: true, type: 'module' }))
     writeFileSync(join(dir, 'Broken.vue'), '<template>\n  <!-- recipe: workspace-list -->\n  <div>只有壳</div>\n</template>')
-    const bad = runBin(dir, ['verify', 'Broken.vue', '--json'])
-    expect(bad.status).toBe(1)
-    expect(JSON.parse(bad.stdout).diagnostics.some((item) => item.rule === 'recipe-structure')).toBe(true)
+    const result = spawnSync(process.execPath, [BIN, 'verify', 'Broken.vue', '--json'], {
+      cwd: dir,
+      encoding: 'utf8',
+      env: { ...process.env, EVOKE_AGENT_ROOT: REPO_ROOT },
+    })
+    expect(result.status).toBe(1)
+    const report = JSON.parse(result.stdout)
+    expect(report.diagnostics.some((item) => item.file === 'Broken.vue')).toBe(true)
+    expect(report.diagnostics.every((item) => !item.file || !item.file.startsWith('..'))).toBe(true)
   })
 })

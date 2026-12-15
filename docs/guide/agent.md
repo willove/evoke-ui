@@ -9,7 +9,7 @@
 - `@wil-works/evoke-ui`：5 组官网区块选型与 2 个整页配方
 - 契约可按包路径直接读取，例如 `@wil-works/evoke-business-ui/contracts/recipes/workspace-list.json`
 
-业务配方（12 组）：`workspace-list` 列表台账 / `workspace-detail` 详情 / `workspace-board` 看板 / `dashboard-overview` 经营总览 / `order-approval` 审批工作台 / `step-form` 分步表单 / `settings-form` 设置表单 / `audit-log` 审计日志 / `kpi-card` KPI 卡 / `progress-ring` 进度环 / `ranking` 排行 / `trend-widget` 趋势卡。配方直接覆盖 32/155 个组件（21%），叠加 `selection.json` 单点选型后合计 105/155（68%）。
+业务配方（12 组）：`workspace-list` 列表台账 / `workspace-detail` 详情 / `workspace-board` 看板 / `dashboard-overview` 经营总览 / `order-approval` 审批工作台 / `step-form` 分步表单 / `settings-form` 设置表单 / `audit-log` 审计日志 / `kpi-card` KPI 卡 / `progress-ring` 进度环 / `ranking` 排行 / `trend-widget` 趋势卡。配方直接覆盖 32/155 个组件（21%），叠加 `selection.json` 单点选型后合计 106/155（68%）。
 
 ## 安装与运行
 
@@ -18,6 +18,17 @@ pnpm add -D @wil-works/evoke-agent @wil-works/evoke-business-ui @wil-works/evoke
 ```
 
 CLI 自动从当前目录向上发现项目中的 `contracts/agent.json`（支持 monorepo `packages/*` 与已安装的 `node_modules/@wil-works/*` 两种来源）。
+
+### 在线/CI 运行（发布版）
+
+消费方项目与 CI 只需从 npm 安装发布版，不依赖本仓源码或 `EVOKE_AGENT_ROOT`：
+
+```bash
+pnpm add -D @wil-works/evoke-agent@0.2.0 @wil-works/evoke-business-ui@2.2.0
+pnpm exec evoke-agent verify src/pages/MembersPage.vue --plan plan.json --json
+```
+
+`ok:false` 退出码为 1，可直接作为 CI 门禁；`business-ui@2.2.0` 随包携带 `./spec` 深度校验内核，`summary.partial:false` 即完整校验。
 
 ```bash
 # 1. 按意图找配方
@@ -30,8 +41,11 @@ npx @wil-works/evoke-agent verify --plan plan.json --json
 # 3. 从专属骨架起步（只改 @fill 处）
 npx @wil-works/evoke-agent scaffold --plan plan.json --out src/pages/MembersPage.vue
 
-# 4. 验收页面（Vue SFC 编译 + 配方结构 + 组件/令牌规则）
+# 4. 验收页面（Vue SFC 编译 + 配方结构/槽位 + 组件/令牌规则）
 npx @wil-works/evoke-agent verify src/pages/MembersPage.vue --plan plan.json --json
+
+# 存量页面迁移：提取计划与结构缺口，再按骨架搬迁业务逻辑
+npx @wil-works/evoke-agent adopt src/pages/OldPage.vue --out plan.json
 ```
 
 ## task.json 最小结构
@@ -53,16 +67,19 @@ npx @wil-works/evoke-agent verify src/pages/MembersPage.vue --plan plan.json --j
 
 - `dataShape` 必须覆盖配方 `dataShape` 的每个字段；`states` 必须覆盖 `stateMatrix` 的全部状态；
 - 图表类配方须在 `content` 提供合法 `chartType` 与非空 `chartRationale`；
-- `scaffold` 只替换骨架里的 `[[key]]` 文案占位与骨架 `chartType`，不会碰 Vue `{{ }}` 插值。
+- `scaffold` 只替换骨架里的 `[[key]]` 文案占位与骨架 `chartType`，不会碰 Vue `{{ }}` 插值；
+- 配方条目可带 `requiredWhen.fields` 条件必需（例如设置页仅在 dataShape/页面出现 `dept` 等枚举字段时才要求 `EbSelect`）；
+- 确实需要偏离配方时，在 `task.deviations` / `plan.deviations` 写 `{ component 或 slot, reason }`，或在页面模板写 `<!-- deviation: <组件 id 或 slot:槽位> | 原因 -->`（原因必填）；`verify` 记为 warning、保留诊断但不阻断；
+- 存量页面先用 `npx @wil-works/evoke-agent adopt <旧页面.vue> --out plan.json` 提取计划与结构缺口，再 `scaffold` 出新页面承接结构：把旧页面 `<script setup>` 的业务数据与逻辑搬到新页面 `@fill` 处，保留骨架顺序与槽位，最后 `verify <新页面.vue> --plan plan.json --json`。
 
 ## 验收与诊断
 
-`verify --json` 输出 `{ ok, summary, diagnostics }`；每条诊断包含 `severity / rule / file / line / message / expected / actual / fix`，Agent 按 `fix` 修复后重跑直到 `ok: true`；`ok: false` 退出码为 1，可接入 CI / hook 门禁。
+`verify --json` 输出 `{ ok, summary, diagnostics }`；每条诊断包含 `severity / rule / file / line / message / expected / actual / fix`，Agent 按 `fix` 修复后重跑直到 `ok: true`；`ok: false` 退出码为 1，可接入 CI / hook 门禁。`summary` 明确给出 `scope`（`page-only` / `plan+page` / `plan-only`）、`planValidated`、`unchecked`、`partial` 与 `deepRules`；不带 `--plan` 时只做页面校验，不校验 `dataShape`、状态矩阵与计划图型一致性。
 
-业务组件的深度静态规则（原生控件、硬编码颜色、`:deep()`、`!important`、刻度闭合等）来自 `packages/evoke-business-ui/scripts/spec/lib.mjs`：
-
-- 完整仓库环境（含业务包源码）下 `verify` 加载完整内核；
-- 仅安装发布包的项目中会降级为通用结构 + Vue 编译校验，并输出 `business-spec-unavailable` warning（不阻塞 `ok`），深度规则建议在业务仓库 CI 中执行。
+- 组件与槽位按模板 AST 检查，注释/字符串里的同名声不再算数；缺少 `recipe.structure` 中 `required: true` 的槽位（如 `#widgets`）会报 `recipe-slot`；
+- `<template lang="pug">` 模板会明确报 `pug-template`，不再误报缺组件或零组件，请转为 HTML 模板后再验收；
+- 业务组件的深度静态规则（原生控件、硬编码颜色、`:deep()`、`!important`、刻度闭合等）由随 npm 包发布的 `@wil-works/evoke-business-ui/spec` 执行，安装态项目可直接跑完整校验（`summary.partial: false`）；仅在旧版本/缺失校验内核时降级为通用结构 + Vue 编译校验，并输出 `business-spec-unavailable` warning、`summary.partial: true`；
+- 发现已安装的旧版业务包（如缺少 `contracts/agent.json` 的 1.x）会给出 `legacy-package` 升级提示（business-ui ≥2.2.0）；旧 `--eb-ng-*` / `eb-ng-*` 命名可用 `npx @wil-works/evoke-agent migrate-tokens <文件或目录> --write` 批量迁移。
 
 ## 治理与审计
 

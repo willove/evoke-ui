@@ -288,6 +288,24 @@ function validateRecipe(recipe, { componentsById, definedTokens, registry }, err
     if (!slots.has(entry.slot)) {
       issue(errors, `配方 ${recipe.id} 使用了 ${entry.component} 不存在的槽位：${entry.slot}`)
     }
+    if (entry.requiredWhen !== undefined) {
+      const when = entry.requiredWhen
+      if (!when || typeof when !== 'object' || Array.isArray(when)) {
+        issue(errors, `配方 ${recipe.id} 的 requiredWhen 必须是对象`)
+      } else {
+        if (!Array.isArray(when.fields) || !when.fields.length || when.fields.some((field) => typeof field !== 'string' || !field.trim())) {
+          issue(errors, `配方 ${recipe.id} 的 requiredWhen.fields 必须是非空字符串数组`, '写明触发必需条件的字段名，例如 ["dept", "role"]')
+        }
+        if (when.description !== undefined && (typeof when.description !== 'string' || !when.description.trim())) {
+          issue(errors, `配方 ${recipe.id} 的 requiredWhen.description 必须是非空字符串`)
+        }
+        for (const key of Object.keys(when)) {
+          if (!['fields', 'description'].includes(key)) {
+            issue(errors, `配方 ${recipe.id} 的 requiredWhen 含未定义字段 ${key}`)
+          }
+        }
+      }
+    }
   }
 
   const states = new Set((recipe.stateMatrix || []).map((entry) => entry.state))
@@ -506,7 +524,56 @@ function findNestedCard(template) {
  * 结构类反模式：刻度与颜色管的是「写错了值」，这里管的是「整页的形态就错了」。
  * 每一条都能在不合规样本上命中、在六份参考页与骨架上 0 误报，判据都写成了一句话。
  */
-function checkStructure({ file, source, template, templateOffset, styleText, styleOffset, registry, recipes, findings }) {
+function stripHtmlComments(text) {
+  return text.replace(/<!--[\s\S]*?-->/g, (comment) => comment.replace(/[^\n]/g, ' '))
+}
+
+function isPugTemplate(source) {
+  return /<template\b[^>]*\blang\s*=\s*(?:["']pug["']|pug(?=[\s>]))/i.test(source)
+}
+
+function containsFieldToken(haystack, field) {
+  const token = String(field).toLowerCase()
+  if (!token) return false
+  if (!/^[a-z0-9_-]+$/.test(token)) return haystack.includes(token)
+  const escaped = token.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+  return new RegExp(`(?:^|[^a-z0-9_-])${escaped}(?:$|[^a-z0-9_-])`, 'i').test(haystack)
+}
+
+export function isRecipeEntryRequired(entry, { dataShapeText = '', source = '' } = {}) {
+  if (!entry?.required) return false
+  const when = entry.requiredWhen
+  if (!when) return true
+  const fields = Array.isArray(when.fields) ? when.fields : []
+  if (!fields.length) return true
+  const haystack = `${dataShapeText}\n${source}`
+  return fields.some((field) => containsFieldToken(haystack, field))
+}
+
+export function parsePageDeviations(source) {
+  const deviations = []
+  const regex = /<!--\s*deviation:\s*([^\s|>]+)\s*\|\s*([\s\S]*?)\s*-->/g
+  for (const match of String(source).matchAll(regex)) {
+    const target = match[1].trim()
+    const reason = match[2].trim()
+    if (target.startsWith('slot:')) deviations.push({ slot: target.slice(5), reason })
+    else if (target.startsWith('component:')) deviations.push({ component: target.slice(10), reason })
+    else deviations.push({ component: target, reason })
+  }
+  return deviations
+}
+
+function findDeviation(deviations, { componentId = '', candidates = [], slot = '' }) {
+  if (!Array.isArray(deviations)) return null
+  return deviations.find((item) => {
+    if (!item || typeof item !== 'object' || typeof item.reason !== 'string' || !item.reason.trim()) return false
+    if (item.component && (item.component === componentId || candidates.includes(item.component))) return true
+    if (item.slot && slot && item.slot === slot) return true
+    return false
+  }) || null
+}
+
+function checkStructure({ file, source, template, templateOffset, styleText, styleOffset, registry, recipes, findings, pugTemplate = false, options = {} }) {
   for (const match of styleText.matchAll(/\b(linear|radial|conic)-gradient\b/g)) {
     pushFinding(
       findings,
@@ -533,6 +600,8 @@ function checkStructure({ file, source, template, templateOffset, styleText, sty
       '确认不是等大卡片阵列；多条记录优先 EbDataTable 或 EbBoard',
     )
   }
+
+  if (pugTemplate) return
 
   /* 通栏容器里的表格：容器把内距归零后，表格首列只剩单元格自带的
      --eb-cell-pad-x(8px)，会贴着容器壁，与容器标题的 20px 差出一截。
@@ -623,7 +692,7 @@ function checkStructure({ file, source, template, templateOffset, styleText, sty
 
   // 页面自报家门：声明配方后，配方里必需的结构组件必须真的在
   if (!template.includes('eb-data-workspace')) return
-  const declared = /<!--\s*recipe:\s*([a-z0-9-]+)\s*-->/.exec(template)
+  const declared = /<!--\s*recipe:\s*([a-z0-9-]+)\s*-->/.exec(options.rawTemplate || template)
   if (!declared) {
     pushFinding(
       findings,
@@ -651,21 +720,31 @@ function checkStructure({ file, source, template, templateOffset, styleText, sty
     )
     return
   }
-  const required = [...new Set((recipe.structure || []).filter((entry) => entry.required).map((entry) => entry.component))]
+  if (options.skipRecipeStructure) return
+  const deviations = [...parsePageDeviations(source), ...(Array.isArray(options.deviations) ? options.deviations : [])]
+  const required = [...new Set(
+    (recipe.structure || [])
+      .filter((entry) => isRecipeEntryRequired(entry, { dataShapeText: options.dataShapeText || '', source }))
+      .map((entry) => entry.component),
+  )]
   for (const id of required) {
     const component = (registry.components || []).find((item) => item.id === id)
     if (!component) continue
     const kebab = toKebab(component.name)
     if (template.includes(`<${kebab}`) || template.includes(`<${component.name}`)) continue
+    const deviation = findDeviation(deviations, { componentId: id, candidates: [component.name, kebab] })
+    const message = deviation
+      ? `配方 ${recipe.id} 要求的 ${component.name} 没有出现在模板里（已声明偏离：${deviation.reason}）`
+      : `配方 ${recipe.id} 要求的 ${component.name} 没有出现在模板里`
     pushFinding(
       findings,
       'recipe-declared',
-      'error',
+      deviation ? 'warning' : 'error',
       file,
       source,
       templateOffset,
-      `配方 ${recipe.id} 要求的 ${component.name} 没有出现在模板里`,
-      '要么补上该结构，要么换一个匹配的配方',
+      message,
+      deviation ? '偏离已记录；确认页面确实不需要该结构，或按 recipe.structure 补齐' : '要么补上该结构，要么换一个匹配的配方',
     )
   }
 }
@@ -761,7 +840,15 @@ function extractTemplate(source) {
 let recipesCache = null
 
 function getRecipes() {
-  if (!recipesCache) recipesCache = loadContract().recipes
+  if (!recipesCache) {
+    const recipeDir = join(CONTRACT_ROOT, 'recipes')
+    recipesCache = existsSync(recipeDir)
+      ? readdirSync(recipeDir)
+          .filter((name) => name.endsWith('.json'))
+          .sort()
+          .map((name) => readJson(join(recipeDir, name)))
+      : []
+  }
   return recipesCache
 }
 
@@ -793,11 +880,10 @@ function baseOfClass(token) {
   return token.split('__')[0].replace(/--.*$/, '')
 }
 
-function componentClassOwners() {
-  if (classOwnerCache) return classOwnerCache
+function computeComponentClassOwners() {
   const owners = new Map()
   const indexFile = join(PKG_ROOT, 'src/index.js')
-  if (!existsSync(indexFile)) return (classOwnerCache = owners)
+  if (!existsSync(indexFile)) return owners
   const indexSource = readFileSync(indexFile, 'utf8')
 
   const entries = []
@@ -856,71 +942,103 @@ function componentClassOwners() {
     }
     if (best && best.count >= 2) owners.set(base, best.name)
   }
-  classOwnerCache = owners
   return owners
 }
 
-export function checkVueSource(file, source, registry) {
+/** 供发布包携带：消费方没有业务源码时直接从 contracts/class-owners.json 读归属表 */
+export function buildClassOwnersData() {
+  return Object.fromEntries([...computeComponentClassOwners().entries()].sort(([a], [b]) => a.localeCompare(b)))
+}
+
+function componentClassOwners() {
+  if (classOwnerCache) return classOwnerCache
+  const precomputed = join(CONTRACT_ROOT, 'class-owners.json')
+  if (existsSync(precomputed)) {
+    classOwnerCache = new Map(Object.entries(readJson(precomputed)))
+    return classOwnerCache
+  }
+  classOwnerCache = computeComponentClassOwners()
+  return classOwnerCache
+}
+
+export function checkVueSource(file, source, registry, options = {}) {
   const findings = []
   const tagMap = registryTagMap(registry)
-  const { text: template, offset: templateOffset } = extractTemplate(source)
+  const pugTemplate = isPugTemplate(source)
+  const { text: rawTemplate, offset: templateOffset } = extractTemplate(source)
+  const template = stripHtmlComments(rawTemplate)
   const styles = [...source.matchAll(/<style[^>]*>([\s\S]*?)<\/style>/g)]
   const styleText = styles.map((match) => match[1]).join('\n')
   const styleOffset = styles.length ? source.indexOf(styleText) : 0
 
+  if (pugTemplate && !options.skipPugFinding) {
+    pushFinding(
+      findings,
+      'pug-template',
+      'error',
+      file,
+      source,
+      0,
+      '页面使用 <template lang="pug">，静态检查暂不支持 Pug 模板结构',
+      '把模板转为标准 HTML 模板后再验收；可参考配方骨架 contracts/skeletons/<配方>.vue',
+    )
+  }
+
   const tagRe = /<(eb-[a-z0-9-]+|Eb[A-Z][A-Za-z0-9]+)\b/g
   const seenUnknown = new Set()
   const usedTags = new Set()
-  for (const match of template.matchAll(tagRe)) {
-    const tag = match[1]
-    usedTags.add(tag.toLowerCase())
-    const registeredName = tagMap.get(tag)
-    if (registeredName) usedTags.add(registeredName.toLowerCase())
-    if (!tagMap.has(tag) && !seenUnknown.has(tag)) {
-      seenUnknown.add(tag)
+  if (!pugTemplate) {
+    for (const match of template.matchAll(tagRe)) {
+      const tag = match[1]
+      usedTags.add(tag.toLowerCase())
+      const registeredName = tagMap.get(tag)
+      if (registeredName) usedTags.add(registeredName.toLowerCase())
+      if (!tagMap.has(tag) && !seenUnknown.has(tag)) {
+        seenUnknown.add(tag)
+        pushFinding(
+          findings,
+          'unknown-component',
+          'error',
+          file,
+          source,
+          templateOffset + match.index,
+          `组件 <${tag}> 未在 contracts/components.json 登记`,
+          '先在注册表登记组件用途、槽位与状态',
+        )
+      }
+    }
+
+    // 手写组件类名：模板或样式里写了 eb-* 内部类名，模板里却没有对应组件。
+    // 这不是「样式复用」，是照着组件重画了一遍——组件库有能力却被绕开。
+    const owners = componentClassOwners()
+    const reportedClasses = new Set()
+    const classUses = []
+    for (const match of template.matchAll(/class="([^"]*)"/g)) {
+      for (const token of match[1].match(EB_CLASS_RE) || []) {
+        classUses.push({ token, index: templateOffset + match.index })
+      }
+    }
+    for (const match of styleText.matchAll(/\.(eb-[a-z0-9-]+)/g)) {
+      classUses.push({ token: match[1], index: styleOffset + match.index })
+    }
+    for (const { token, index } of classUses) {
+      const base = baseOfClass(token)
+      if (reportedClasses.has(base)) continue
+      const ownerName = owners.get(base)
+      if (!ownerName) continue
+      if (usedTags.has(base) || usedTags.has(ownerName.toLowerCase())) continue
+      reportedClasses.add(base)
       pushFinding(
         findings,
-        'unknown-component',
-        'error',
+        'hand-rolled',
+        'warning',
         file,
         source,
-        templateOffset + match.index,
-        `组件 <${tag}> 未在 contracts/components.json 登记`,
-        '先在注册表登记组件用途、槽位与状态',
+        index,
+        `手写组件类名 ${base}，但模板里没有用 ${ownerName}`,
+        `改用 <${ownerName.replace(/([a-z0-9])([A-Z])/g, '$1-$2').toLowerCase()}>；确实要自定义结构时就别复用组件的类名`,
       )
     }
-  }
-
-  // 手写组件类名：模板或样式里写了 eb-* 内部类名，模板里却没有对应组件。
-  // 这不是「样式复用」，是照着组件重画了一遍——组件库有能力却被绕开。
-  const owners = componentClassOwners()
-  const reportedClasses = new Set()
-  const classUses = []
-  for (const match of template.matchAll(/class="([^"]*)"/g)) {
-    for (const token of match[1].match(EB_CLASS_RE) || []) {
-      classUses.push({ token, index: templateOffset + match.index })
-    }
-  }
-  for (const match of styleText.matchAll(/\.(eb-[a-z0-9-]+)/g)) {
-    classUses.push({ token: match[1], index: styleOffset + match.index })
-  }
-  for (const { token, index } of classUses) {
-    const base = baseOfClass(token)
-    if (reportedClasses.has(base)) continue
-    const ownerName = owners.get(base)
-    if (!ownerName) continue
-    if (usedTags.has(base) || usedTags.has(ownerName.toLowerCase())) continue
-    reportedClasses.add(base)
-    pushFinding(
-      findings,
-      'hand-rolled',
-      'warning',
-      file,
-      source,
-      index,
-      `手写组件类名 ${base}，但模板里没有用 ${ownerName}`,
-      `改用 <${ownerName.replace(/([a-z0-9])([A-Z])/g, '$1-$2').toLowerCase()}>；确实要自定义结构时就别复用组件的类名`,
-    )
   }
 
   for (const match of source.matchAll(/:deep\s*\(/g)) {
@@ -1008,45 +1126,35 @@ export function checkVueSource(file, source, registry) {
     registry,
     recipes: getRecipes(),
     findings,
+    pugTemplate,
+    options: { ...options, rawTemplate },
   })
 
-  for (const match of template.matchAll(/<button\b[^>]*>/g)) {
-    const tag = match[0]
-    if (!/icon-btn/.test(tag)) continue
-    if (!/aria-label=|title=/.test(tag)) {
-      pushFinding(
-        findings,
-        'icon-button-name',
-        'error',
-        file,
-        source,
-        templateOffset + match.index,
-        '图标按钮缺少可访问名称',
-        '补充 aria-label 或 title',
-      )
+  if (!pugTemplate) {
+    for (const match of template.matchAll(/<button\b[^>]*>/g)) {
+      const tag = match[0]
+      if (!/icon-btn/.test(tag)) continue
+      if (!/aria-label=|title=/.test(tag)) {
+        pushFinding(
+          findings,
+          'icon-button-name',
+          'error',
+          file,
+          source,
+          templateOffset + match.index,
+          '图标按钮缺少可访问名称',
+          '补充 aria-label 或 title',
+        )
+      }
     }
-  }
 
-  if (/v-html\s*=/.test(template)) {
-    const index = template.indexOf('v-html')
-    pushFinding(findings, 'v-html', 'error', file, source, templateOffset + index, '模板使用 v-html', '改为结构化组件或显式清洗')
-  }
-
-  if (template.includes('eb-data-workspace')) {
-    if (!/:state\s*=/.test(template)) {
-      pushFinding(
-        findings,
-        'workspace-state',
-        'error',
-        file,
-        source,
-        templateOffset,
-        'EbDataWorkspace 未绑定 :state',
-        '显式提供 default/loading/empty/error',
-      )
+    if (/v-html\s*=/.test(template)) {
+      const index = template.indexOf('v-html')
+      pushFinding(findings, 'v-html', 'error', file, source, templateOffset + index, '模板使用 v-html', '改为结构化组件或显式清洗')
     }
-    for (const state of ['loading', 'empty', 'error']) {
-      if (!new RegExp(`['"\`]${state}['"\`]`).test(source)) {
+
+    if (template.includes('eb-data-workspace')) {
+      if (!/:state\s*=/.test(template)) {
         pushFinding(
           findings,
           'workspace-state',
@@ -1054,83 +1162,97 @@ export function checkVueSource(file, source, registry) {
           file,
           source,
           templateOffset,
-          `EbDataWorkspace 缺少 ${state} 状态处理`,
-          '在状态计算或模板中覆盖该状态',
+          'EbDataWorkspace 未绑定 :state',
+          '显式提供 default/loading/empty/error',
+        )
+      }
+      for (const state of ['loading', 'empty', 'error']) {
+        if (!new RegExp(`['"\`]${state}['"\`]`).test(source)) {
+          pushFinding(
+            findings,
+            'workspace-state',
+            'error',
+            file,
+            source,
+            templateOffset,
+            `EbDataWorkspace 缺少 ${state} 状态处理`,
+            '在状态计算或模板中覆盖该状态',
+          )
+        }
+      }
+      if (!/@retry\s*=/.test(template)) {
+        pushFinding(
+          findings,
+          'workspace-retry',
+          'error',
+          file,
+          source,
+          templateOffset,
+          'EbDataWorkspace 异常态未接 @retry',
+          '错误状态必须提供可执行恢复入口',
+        )
+      }
+      if (/<table\b/.test(template)) {
+        const index = template.search(/<table\b/)
+        pushFinding(
+          findings,
+          'raw-table',
+          'error',
+          file,
+          source,
+          templateOffset + index,
+          '默认外观工作区直接使用原生 <table>',
+          '使用 EbDataTable 或 EbTable 以保留键盘与列能力',
         )
       }
     }
-    if (!/@retry\s*=/.test(template)) {
+
+    const formFields = (template.match(/<eb-input\b|<eb-textarea\b|<select\b/g) || []).length
+    if (formFields > 8) {
       pushFinding(
         findings,
-        'workspace-retry',
-        'error',
+        'form-density',
+        'warning',
         file,
         source,
         templateOffset,
-        'EbDataWorkspace 异常态未接 @retry',
-        '错误状态必须提供可执行恢复入口',
+        `页面包含 ${formFields} 个可输入控件`,
+        '超过 8 个字段时分组、分步或折叠高级选项',
       )
     }
-    if (/<table\b/.test(template)) {
-      const index = template.search(/<table\b/)
+
+    /* 对话框里的主按钮属于对话框自己那一屏，不计入页面同屏数量；
+       条件槽位（选择后、空态、Inspector）里的主按钮仍计入。静态计数分不清上下文，
+       使用方确认过各主按钮不会同屏后，可在根模板里写
+       <!-- primary-audit: 各主按钮所属上下文 --> 说明，写明后不再提示 */
+    const pageTemplate = template.replace(/<eb-dialog\b[^>]*>([\s\S]*?)<\/eb-dialog>/g, '')
+    // 原理 2：提示写成文字（页头摘要、行尾注记、下一步卡片），不横贯页面。Alert 只属于对话框内部。
+    for (const match of pageTemplate.matchAll(/<eb-alert\b/g)) {
       pushFinding(
         findings,
-        'raw-table',
-        'error',
+        'page-alert',
+        'warning',
         file,
         source,
-        templateOffset + index,
-        '默认外观工作区直接使用原生 <table>',
-        '使用 EbDataTable 或 EbTable 以保留键盘与列能力',
+        templateOffset + match.index,
+        '页面直接使用 EbAlert',
+        '摘要写页头 description，告警写筛选行尾注记，解释写详情页的下一步；Alert 只用在对话框里',
       )
     }
-  }
-
-  const formFields = (template.match(/<eb-input\b|<eb-textarea\b|<select\b/g) || []).length
-  if (formFields > 8) {
-    pushFinding(
-      findings,
-      'form-density',
-      'warning',
-      file,
-      source,
-      templateOffset,
-      `页面包含 ${formFields} 个可输入控件`,
-      '超过 8 个字段时分组、分步或折叠高级选项',
-    )
-  }
-
-  /* 对话框里的主按钮属于对话框自己那一屏，不计入页面同屏数量；
-     条件槽位（选择后、空态、Inspector）里的主按钮仍计入。静态计数分不清上下文，
-     使用方确认过各主按钮不会同屏后，可在根模板里写
-     <!-- primary-audit: 各主按钮所属上下文 --> 说明，写明后不再提示 */
-  const pageTemplate = template.replace(/<eb-dialog\b[^>]*>([\s\S]*?)<\/eb-dialog>/g, '')
-  // 原理 2：提示写成文字（页头摘要、行尾注记、下一步卡片），不横贯页面。Alert 只属于对话框内部。
-  for (const match of pageTemplate.matchAll(/<eb-alert\b/g)) {
-    pushFinding(
-      findings,
-      'page-alert',
-      'warning',
-      file,
-      source,
-      templateOffset + match.index,
-      '页面直接使用 EbAlert',
-      '摘要写页头 description，告警写筛选行尾注记，解释写详情页的下一步；Alert 只用在对话框里',
-    )
-  }
-  const primaryActions = (pageTemplate.match(/<eb-button\b[^>]*type="primary"/g) || []).length
-  const audited = /<!--\s*primary-audit:\s*\S/.test(template)
-  if (primaryActions > 3 && !audited) {
-    pushFinding(
-      findings,
-      'primary-actions',
-      'warning',
-      file,
-      source,
-      templateOffset,
-      `对话框之外有 ${primaryActions} 处 primary 按钮`,
-      '确认任意一屏同时可见的强调主操作不超过 2 个',
-    )
+    const primaryActions = (pageTemplate.match(/<eb-button\b[^>]*type="primary"/g) || []).length
+    const audited = /<!--\s*primary-audit:\s*\S/.test(rawTemplate)
+    if (primaryActions > 3 && !audited) {
+      pushFinding(
+        findings,
+        'primary-actions',
+        'warning',
+        file,
+        source,
+        templateOffset,
+        `对话框之外有 ${primaryActions} 处 primary 按钮`,
+        '确认任意一屏同时可见的强调主操作不超过 2 个',
+      )
+    }
   }
 
   for (const match of source.matchAll(/console\.(log|debug)\s*\(/g)) {
@@ -1249,7 +1371,12 @@ export function renderRecipeMarkdown(recipe, registry) {
   lines.push('', '## 结构', '', '| 顺序 | 槽位 | 组件 | 必需 | 规则 |', '| --- | --- | --- | --- | --- |')
   for (const entry of recipe.structure) {
     const component = byId.get(entry.component)
-    lines.push(`| ${entry.order} | \`${entry.slot}\` | \`${component?.name || entry.component}\` | ${entry.required ? '是' : '否'} | ${entry.rule} |`)
+    const required = entry.required
+      ? entry.requiredWhen
+        ? `条件（${entry.requiredWhen.description || entry.requiredWhen.fields?.join('/') || ''}）`
+        : '是'
+      : '否'
+    lines.push(`| ${entry.order} | \`${entry.slot}\` | \`${component?.name || entry.component}\` | ${required} | ${entry.rule} |`)
   }
   lines.push('', '## 状态矩阵', '', '| 状态 | 行为 |', '| --- | --- |')
   for (const entry of recipe.stateMatrix) lines.push(`| ${entry.state} | ${entry.behavior} |`)

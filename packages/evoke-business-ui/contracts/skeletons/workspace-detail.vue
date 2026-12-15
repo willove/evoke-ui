@@ -12,6 +12,7 @@
     description="SO-2081 · 华南区域补货"
     :state="state"
     :framed="true"
+    v-model:inspector-open="inspectorOpen"
     :inspector-title="'审批上下文'"
     :inspector-subtitle="'提交于 2 天前 · 采购部'"
     @retry="load"

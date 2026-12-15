@@ -12,6 +12,7 @@
     description="共 128 位会员 · 待审核 6 位"
     :state="state"
     :framed="view === 'table'"
+    v-model:inspector-open="inspectorOpen"
     :selection-count="selection.length"
     :inspector-title="current?.name || ''"
     :inspector-subtitle="current ? `编号 ${current.id}` : ''"
@@ -170,6 +171,7 @@ const pageSize = ref(10)
 const total = ref(128)
 const selection = ref([])
 const currentId = ref('')
+const inspectorOpen = ref(false)
 const members = ref(['林', '周', '陈'])
 const chartOptions = ref({ xAxis: { type: 'category', data: ['一', '二', '三', '四', '五', '六', '日'] }, yAxis: { type: 'value' }, series: [{ type: 'line', data: [8, 12, 9, 15, 11, 6, 4] }] })
 
@@ -201,6 +203,7 @@ const current = computed(() => rows.value.find((row) => row.id === currentId.val
 
 function openRow(row) {
   currentId.value = row.id
+  inspectorOpen.value = true
 }
 function clearFilter() {
   statusFilter.value = 'all'

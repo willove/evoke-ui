@@ -2,11 +2,14 @@
 import { existsSync } from 'node:fs'
 import { resolve } from 'node:path'
 import {
+  adoptExistingPage,
   auditRecipes,
   checkManifest,
   createPlan,
   getRecipeEntry,
+  legacyPackageDiagnostics,
   loadCatalog,
+  migrateLegacyTokens,
   readJson,
   RECIPE_AUDIT_PATH,
   scaffoldFromPlan,
@@ -66,6 +69,11 @@ function cmdRecipes(catalog, { positionals, flags }) {
   const sub = positionals[0] || 'list'
   if (sub === 'verify') {
     const report = validateAllRecipeContracts(catalog)
+    const legacy = legacyPackageDiagnostics(catalog)
+    if (legacy.length) {
+      report.diagnostics.unshift(...legacy)
+      report.summary.warnings += legacy.length
+    }
     emit(report, {
       json: flags.json,
       human: (r) => {
@@ -87,6 +95,11 @@ function cmdRecipes(catalog, { positionals, flags }) {
       process.exit(2)
     }
     const report = auditRecipes(catalog, { maxAgeDays, now })
+    const legacy = legacyPackageDiagnostics(catalog)
+    if (legacy.length) {
+      report.diagnostics.unshift(...legacy)
+      report.summary.warnings += legacy.length
+    }
     if (flags.write) writeRecipeAudit(report, { root: catalog.root })
     emit(report, {
       json: flags.json,
@@ -148,7 +161,8 @@ function cmdRecipes(catalog, { positionals, flags }) {
     const includeDeprecated = Boolean(flags.all)
     const entries = searchRecipes(catalog, query, { includeDeprecated })
     const filtered = flags.package ? entries.filter((entry) => entry.pkg.id === flags.package) : entries
-    emit({ ok: true, count: filtered.length, recipes: filtered.map((entry) => ({ package: entry.pkg.id, recipe: entry.recipe, ...(entry.matched ? { matched: entry.matched } : {}) })) }, {
+    const diagnostics = legacyPackageDiagnostics(catalog)
+    emit({ ok: true, count: filtered.length, recipes: filtered.map((entry) => ({ package: entry.pkg.id, recipe: entry.recipe, ...(entry.matched ? { matched: entry.matched } : {}) })), ...(diagnostics.length ? { diagnostics } : {}) }, {
       json: flags.json,
       human: (r) => {
         if (!r.count) console.log('没有匹配配方；可用 evoke-agent recipes list 查看全部')
@@ -156,6 +170,7 @@ function cmdRecipes(catalog, { positionals, flags }) {
           console.log(`${item.recipe.id}@${item.recipe.version}  [${item.package}]  ${item.recipe.title}${item.recipe.status === 'deprecated' ? '（已废弃）' : ''}`)
           console.log(`  ${item.recipe.intent}`)
         }
+        printDiagnostics(r.diagnostics || [])
       },
     })
   }
@@ -267,24 +282,36 @@ async function cmdVerify(catalog, { positionals, flags }) {
   if (positionals.length) {
     const inputPaths = positionals.map((item) => resolve(WORKDIR, item))
     if (plan && !diagnostics.some((item) => item.severity === 'error')) {
-      fileReport = await verifyRecipeFiles(catalog, inputPaths, { plan })
+      fileReport = await verifyRecipeFiles(catalog, inputPaths, { plan, displayRoot: WORKDIR })
       diagnostics.push(...fileReport.diagnostics)
     } else if (!plan) {
-      fileReport = await verifyRecipeFiles(catalog, inputPaths)
+      fileReport = await verifyRecipeFiles(catalog, inputPaths, { displayRoot: WORKDIR })
       diagnostics.push(...fileReport.diagnostics)
     }
   } else if (!plan) {
     console.error('用法: evoke verify <页面.vue|目录> [--plan plan.json] [--json]')
     process.exit(2)
   }
+  if (!fileReport) diagnostics.push(...legacyPackageDiagnostics(catalog))
   const errors = diagnostics.filter((item) => item.severity === 'error')
   const warnings = diagnostics.filter((item) => item.severity !== 'error')
+  const scope = fileReport ? (plan ? 'plan+page' : 'page-only') : 'plan-only'
+  const unchecked = scope === 'page-only'
+    ? ['dataShape', 'states', 'structureOrder', 'planChartSelection']
+    : scope === 'plan-only'
+      ? ['pageFiles', 'recipeStructure', 'recipeSlots', 'structureOrder', 'deepRules']
+      : ['structureOrder']
   const report = {
     ok: errors.length === 0,
     summary: {
       errors: errors.length,
       warnings: warnings.length,
-      ...(fileReport ? { files: fileReport.summary.files } : {}),
+      scope,
+      planValidated: Boolean(plan),
+      partial: fileReport ? Boolean(fileReport.summary.partial) : false,
+      deepRules: fileReport ? fileReport.summary.deepRules : 'not-applicable',
+      unchecked,
+      ...(fileReport ? { files: fileReport.summary.files, recipeScan: fileReport.summary.recipeScan } : {}),
       ...(plan ? { recipe: plan.recipe } : {}),
     },
     diagnostics,
@@ -294,7 +321,70 @@ async function cmdVerify(catalog, { positionals, flags }) {
     human: (r) => {
       if (r.ok) console.log(`✓ 验收通过：${r.summary.errors} 错误 / ${r.summary.warnings} 警告${r.summary.files !== undefined ? ` · ${r.summary.files} 个文件` : ''}`)
       else console.error(`✗ 验收未通过：${r.summary.errors} 错误 / ${r.summary.warnings} 警告`)
+      if (r.summary.scope === 'page-only') {
+        console.log('  范围：仅页面校验（SFC 编译 + 配方结构/槽位 + 静态规则）；未校验 dataShape 覆盖、状态矩阵、结构顺序与计划图型一致性。')
+      }
+      if (r.summary.partial) console.log('  注意：业务 UI 深度规则未执行，本次为降级校验（partial）。')
       printDiagnostics(r.diagnostics)
+    },
+  })
+}
+
+async function cmdAdopt(catalog, { positionals, flags }) {
+  const page = positionals[0]
+  if (!page) {
+    console.error('用法: evoke adopt <页面.vue> [--recipe <配方 id>] [--out plan.json] [--json]')
+    process.exit(2)
+  }
+  const result = adoptExistingPage(catalog, resolve(WORKDIR, page), {
+    recipeId: flags.recipe ? String(flags.recipe) : '',
+    displayRoot: WORKDIR,
+  })
+  if (!result.ok) {
+    emit({ ok: false, diagnostics: result.diagnostics }, {
+      json: flags.json,
+      human: () => {
+        console.error('✗ 存量页面计划提取失败：')
+        printDiagnostics(result.diagnostics)
+      },
+    })
+  }
+  if (flags.out) {
+    const outFile = resolve(WORKDIR, flags.out)
+    const { mkdirSync, writeFileSync } = await import('node:fs')
+    const { dirname } = await import('node:path')
+    mkdirSync(dirname(outFile), { recursive: true })
+    writeFileSync(outFile, `${JSON.stringify(result.plan, null, 2)}\n`)
+  }
+  emit({ ok: true, plan: result.plan, migration: result.migration, out: flags.out ? flags.out : undefined }, {
+    json: flags.json,
+    human: (r) => {
+      console.log(`✓ 已从存量页面提取计划：${r.migration.sourceFile}（配方 ${r.migration.recipe}@${r.migration.recipeVersion}）`)
+      if (flags.out) console.log(`  计划已写入：${flags.out}`)
+      console.log(`  模板语言：${r.migration.templateLanguage}`)
+      const missingParts = [
+        ...r.migration.missing.components.map((id) => `组件 ${id}`),
+        ...r.migration.missing.slots.map((item) => `${item.component}#${item.slot}`),
+      ]
+      console.log(`  结构缺口：${missingParts.length ? missingParts.join('、') : '无'}`)
+      console.log('  存量迁移步骤：')
+      for (const [index, step] of r.migration.nextSteps.entries()) console.log(`    ${index + 1}. ${step}`)
+    },
+  })
+}
+
+async function cmdMigrateTokens({ positionals, flags }) {
+  if (!positionals.length) {
+    console.error('用法: evoke migrate-tokens <文件或目录...> [--write] [--json]')
+    process.exit(2)
+  }
+  const result = migrateLegacyTokens(positionals, { root: WORKDIR, write: Boolean(flags.write) })
+  emit(result, {
+    json: flags.json,
+    human: (r) => {
+      console.log(`${r.write ? '✓ 已迁移' : 'ℹ 预演'}：扫描 ${r.filesScanned} 个文件，${r.changedFiles} 个文件共 ${r.replacements} 处旧命名`)
+      for (const file of r.files) console.log(`  ${file.file}: ${file.replacements} 处`)
+      if (!r.write && r.replacements) console.log('  加 --write 应用改动')
     },
   })
 }
@@ -324,6 +414,12 @@ async function dispatch(catalog, command, parsed) {
       break
     case 'verify':
       await cmdVerify(catalog, parsed)
+      break
+    case 'adopt':
+      await cmdAdopt(catalog, parsed)
+      break
+    case 'migrate-tokens':
+      await cmdMigrateTokens(parsed)
       break
     case 'manifest': {
       const { buildManifest } = await import('./core.mjs')
@@ -356,10 +452,13 @@ async function dispatch(catalog, command, parsed) {
   evoke-agent scaffold --plan <plan.json> --out <页面.vue> [--force] [--json]
   evoke-agent verify <页面.vue|目录> [--plan plan.json] [--json]
   evoke-agent verify --plan <plan.json> [--json]
+  evoke-agent adopt <页面.vue> [--recipe <id>] [--out plan.json] [--json]
+  evoke-agent migrate-tokens <文件或目录...> [--write] [--json]
   evoke-agent manifest [--write|--check]
 
 工作流:
   recipes list → plan → verify plan → scaffold → 填充 @fill → verify 页面 → 修复到 ok:true → 交付时附 verify 报告
+  存量迁移: adopt 提取计划 → scaffold 到新页面 → 搬迁业务逻辑 → verify --plan（偏离写在 plan.deviations 或 <!-- deviation: 组件 | 原因 -->）
   `)
       break
     default:

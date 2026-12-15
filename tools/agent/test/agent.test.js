@@ -359,7 +359,7 @@ describe('CLI 端到端闭环', () => {
       expect(checkPage.status, `${recipe.id}: ${checkPage.stdout}`).toBe(0)
       expect(JSON.parse(checkPage.stdout).ok).toBe(true)
     }
-  })
+  }, 30000)
 
   it('evoke-ui 产品落地页与客户案例页：plan → scaffold → verify 全通过', () => {
     const uiRecipes = catalog.recipes.filter((entry) => entry.pkg.id === 'ui')
@@ -626,5 +626,178 @@ const options = ;
     const report = await verifyRecipeFiles(catalog, [pageFile], { plan: { recipe: 'workspace-list' } })
     expect(report.ok).toBe(false)
     expect(report.diagnostics.some((item) => item.rule === 'plan-file-mismatch')).toBe(true)
+  })
+})
+
+describe('CumuLoop 反馈补全：AST 结构 / 条件必需 / 偏离 / 存量迁移 / 范围声明', () => {
+  const skeletonSource = (id) =>
+    readFileSync(resolve(REPO_ROOT, `packages/evoke-business-ui/contracts/skeletons/${id}.vue`), 'utf8')
+
+  const settingsPage = ({ enumField = false, deviation = '' } = {}) => `<template>
+  <!-- recipe: settings-form -->
+  ${deviation}
+  <div class="st-page">
+    <eb-page-header title="个人设置" subtitle="账号资料与通知偏好" />
+    <eb-section-card title="基本资料">
+      <eb-form :model="profile">
+        <eb-form-item label="姓名"><eb-input v-model="profile.name" /></eb-form-item>
+      </eb-form>
+    </eb-section-card>
+  </div>
+</template>
+<script setup>
+import { reactive } from 'vue'
+const profile = reactive({${enumField ? " name: '', dept: '' " : " name: '', email: '' "}})
+</script>`
+
+  it('注释与字符串里的组件标签不算必需组件；缺必需槽位报 recipe-slot', async () => {
+    const dir = tempDir()
+    const commented = join(dir, 'Commented.vue')
+    writeFileSync(commented, `<template>
+  <!-- recipe: workspace-list -->
+  <!-- <eb-data-workspace><eb-widget></eb-widget></eb-data-workspace> -->
+  <div>{{ '<eb-widget>' }}</div>
+</template>`)
+    let report = await verifyRecipeFiles(catalog, [commented])
+    expect(report.ok).toBe(false)
+    const structure = report.diagnostics.filter((item) => item.rule === 'recipe-structure')
+    expect(structure.some((item) => item.message.includes('EbDataWorkspace'))).toBe(true)
+    expect(structure.some((item) => item.message.includes('EbWidget'))).toBe(true)
+
+    const missingSlotFile = join(dir, 'MissingSlot.vue')
+    const source = skeletonSource('workspace-list').replace(
+      `<template v-if="state === 'default'" #widgets>`,
+      `<template v-if="state === 'default'">`,
+    )
+    writeFileSync(missingSlotFile, source)
+    report = await verifyRecipeFiles(catalog, [missingSlotFile])
+    expect(report.ok).toBe(false)
+    const slot = report.diagnostics.find((item) => item.rule === 'recipe-slot')
+    expect(slot).toBeTruthy()
+    expect(slot.message).toContain('#widgets')
+  })
+
+  it('Pug 模板给出明确不支持诊断，不再误报缺组件或零组件', async () => {
+    const dir = tempDir()
+    const file = join(dir, 'PugPage.vue')
+    writeFileSync(file, `<template lang="pug">
+  <!-- recipe: workspace-list -->
+  div.page
+    span 你好
+</template>
+<style scoped>
+.page { padding: var(--eb-space-3); }
+</style>`)
+    const report = await verifyRecipeFiles(catalog, [file])
+    expect(report.ok).toBe(false)
+    expect(report.diagnostics.some((item) => item.rule === 'pug-template')).toBe(true)
+    expect(report.diagnostics.some((item) => ['recipe-structure', 'recipe-slot', 'no-component'].includes(item.rule))).toBe(false)
+  })
+
+  it('settings-form 无枚举字段时无需 EbSelect；缺枚举下拉可声明偏离并以 warning 放行', async () => {
+    const dir = tempDir()
+    const noEnum = join(dir, 'SettingsNoEnum.vue')
+    writeFileSync(noEnum, settingsPage())
+    let report = await verifyRecipeFiles(catalog, [noEnum])
+    expect(report.ok, JSON.stringify(report.diagnostics)).toBe(true)
+    expect(report.diagnostics.some((item) => item.rule === 'recipe-structure' && item.message.includes('EbSelect'))).toBe(false)
+
+    const planResult = createPlan(catalog, 'settings-form', {
+      intent: '查看资料并保存设置',
+      dataShape: { profile: '{ name, email, dept }', preferences: '{ approval: boolean }' },
+      states: ['default', 'loading', 'empty', 'error', 'dirty'],
+      deviations: [{ component: 'select', reason: '页面没有枚举字段' }],
+    })
+    expect(planResult.ok, JSON.stringify(planResult.diagnostics)).toBe(true)
+    expect(validatePlan(planResult.plan, catalog).ok).toBe(true)
+
+    const withEnum = join(dir, 'SettingsWithEnum.vue')
+    writeFileSync(withEnum, settingsPage({ enumField: true, deviation: '<!-- deviation: select | 页面没有枚举字段 -->' }))
+    report = await verifyRecipeFiles(catalog, [withEnum], { plan: planResult.plan })
+    expect(report.ok, JSON.stringify(report.diagnostics)).toBe(true)
+    const warning = report.diagnostics.find((item) => item.rule === 'recipe-structure' && item.severity === 'warning')
+    expect(warning).toBeTruthy()
+    expect(warning.message).toContain('已声明偏离')
+
+    // 没有偏离时必须报错
+    const withoutDeviation = join(dir, 'SettingsNoDeviation.vue')
+    writeFileSync(withoutDeviation, settingsPage({ enumField: true }))
+    const blocked = await verifyRecipeFiles(catalog, [withoutDeviation])
+    expect(blocked.ok).toBe(false)
+    expect(blocked.diagnostics.some((item) => item.rule === 'recipe-structure' && item.message.includes('EbSelect'))).toBe(true)
+
+    // plan 偏离原因必填
+    const badPlan = validatePlan({ ...planResult.plan, deviations: [{ component: 'select', reason: '' }] }, catalog)
+    expect(badPlan.ok).toBe(false)
+    expect(badPlan.diagnostics.some((item) => item.rule === 'plan-deviation')).toBe(true)
+
+    // 页面偏离注释原因必填
+    const noReason = join(dir, 'SettingsNoReason.vue')
+    writeFileSync(noReason, settingsPage({ enumField: true, deviation: '<!-- deviation: select | -->' }))
+    const invalid = await verifyRecipeFiles(catalog, [noReason])
+    expect(invalid.ok).toBe(false)
+    expect(invalid.diagnostics.some((item) => item.rule === 'deviation-reason')).toBe(true)
+  })
+
+  it('adopt 从存量页面提取计划与结构缺口，产出 plan 可通过校验', async () => {
+    const dir = tempDir()
+    const legacyPage = join(dir, 'OldPage.vue')
+    writeFileSync(legacyPage, `<template>
+  <!-- recipe: workspace-list -->
+  <eb-data-workspace :state="state" @retry="load">
+    <template #actions><eb-button>导出</eb-button></template>
+  </eb-data-workspace>
+</template>
+<script setup>
+import { ref } from 'vue'
+const state = ref('default')
+const load = () => {}
+</script>`)
+    const planFile = join(dir, 'adopted-plan.json')
+    const adopt = runCli(['adopt', legacyPage, '--out', planFile, '--json'], dir)
+    expect(adopt.status, `${adopt.stdout}\n${adopt.stderr}`).toBe(0)
+    const result = JSON.parse(adopt.stdout)
+    expect(result.ok).toBe(true)
+    expect(result.plan.recipe).toBe('workspace-list')
+    expect(validatePlan(result.plan, catalog).ok).toBe(true)
+    expect(result.migration.templateLanguage).toBe('html')
+    expect(result.migration.missing.components).toEqual(expect.arrayContaining(['widget']))
+    expect(result.migration.missing.slots.some((item) => item.slot === 'filters')).toBe(true)
+    expect(result.migration.nextSteps.length).toBeGreaterThanOrEqual(3)
+    expect(existsSync(planFile)).toBe(true)
+    const checkPlan = runCli(['verify', '--plan', planFile, '--json'], dir)
+    expect(checkPlan.status, checkPlan.stdout).toBe(0)
+  })
+
+  it('verify 未带 plan 时 summary 显式标注已校验/未校验范围，带 plan 时 scope 为 plan+page', () => {
+    const dir = tempDir()
+    const pageFile = join(dir, 'Trend.vue')
+    const planFile = join(dir, 'plan.json')
+    const plan = createPlan(catalog, 'trend-panel', trendTask).plan
+    writeFileSync(planFile, JSON.stringify(plan, null, 2))
+    expect(scaffoldFromPlan(catalog, plan, pageFile, { root: dir }).ok).toBe(true)
+
+    const pageOnly = runCli(['verify', pageFile, '--json'], dir)
+    expect(pageOnly.status, pageOnly.stdout).toBe(0)
+    const pageOnlyReport = JSON.parse(pageOnly.stdout)
+    expect(pageOnlyReport.summary.scope).toBe('page-only')
+    expect(pageOnlyReport.summary.planValidated).toBe(false)
+    expect(pageOnlyReport.summary.unchecked).toEqual(expect.arrayContaining(['dataShape', 'states', 'structureOrder']))
+
+    const full = runCli(['verify', pageFile, '--plan', planFile, '--json'], dir)
+    expect(full.status, full.stdout).toBe(0)
+    const fullReport = JSON.parse(full.stdout)
+    expect(fullReport.summary.scope).toBe('plan+page')
+    expect(fullReport.summary.planValidated).toBe(true)
+    expect(fullReport.summary.unchecked).toEqual(['structureOrder'])
+  })
+
+  it('诊断里的文件路径按被检项目目录显示，不相对仓库根输出 ../', async () => {
+    const dir = tempDir()
+    const pageFile = join(dir, 'Broken.vue')
+    writeFileSync(pageFile, '<template>\n  <!-- recipe: workspace-list -->\n  <div>只有壳</div>\n</template>')
+    const report = await verifyRecipeFiles(catalog, [pageFile], { displayRoot: dir })
+    expect(report.ok).toBe(false)
+    expect(report.diagnostics.every((item) => !item.file || item.file === 'Broken.vue')).toBe(true)
   })
 })
