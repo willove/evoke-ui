@@ -1,0 +1,96 @@
+{
+  "schemaVersion": 1,
+  "id": "hierarchy-panel",
+  "version": "1.0.0",
+  "title": "层级构成图卡",
+  "status": "reference",
+  "intent": "看层级数据的从属关系与各层占比，识别主要分组与下钻路径。",
+  "primaryTask": "看顶层分组 → 比较面积/环层占比 → 悬停读层级路径与数值",
+  "reference": "docs-charts/chart/treemap.md",
+  "skeleton": "packages/evoke-charts/contracts/skeletons/hierarchy-panel.vue",
+  "components": [
+    {
+      "id": "chart",
+      "role": "层级构成主图（treemap / sunburst）"
+    }
+  ],
+  "structure": [
+    {
+      "order": 1,
+      "slot": "default",
+      "component": "chart",
+      "required": true,
+      "rule": "主图只放一个层级图；面积比较优先 treemap，2–3 层路径构成用 sunburst"
+    }
+  ],
+  "dataShape": {
+    "treeData": "Array<{ name: string, value?: number, children?: TreeNode[] }>（叶子必须有 value）"
+  },
+  "chartSelection": {
+    "dataShape": "hierarchy",
+    "defaultType": "treemap",
+    "allowedTypes": [
+      "treemap",
+      "sunburst"
+    ]
+  },
+  "stateMatrix": [
+    {
+      "state": "default",
+      "behavior": "渲染主图，支持悬浮与键盘查看"
+    },
+    {
+      "state": "loading",
+      "behavior": "标题保留，图表区域替换为加载提示并标记 aria-busy"
+    },
+    {
+      "state": "empty",
+      "behavior": "无数据时显示空态文案与操作槽位，不画空坐标轴"
+    },
+    {
+      "state": "error",
+      "behavior": "显示失败说明与重新加载按钮，触发 retry 事件"
+    }
+  ],
+  "keyboard": [
+    {
+      "keys": "Tab",
+      "behavior": "聚焦图表画布"
+    },
+    {
+      "keys": "← / →",
+      "behavior": "逐项巡历数据项并播报名称与数值"
+    },
+    {
+      "keys": "Esc",
+      "behavior": "清除当前巡历焦点"
+    }
+  ],
+  "tokens": [
+    "--ev-bg-color",
+    "--ev-text-color-primary",
+    "--ev-text-color-secondary",
+    "--ev-border-color",
+    "--ev-fill-color-light",
+    "--ev-color-series-1"
+  ],
+  "forbidden": [
+    "用层级图展示扁平非层级数据（改用 pie / bar）",
+    "层级超过 3 层仍用 sunburst（改用 treemap）",
+    "叶子节点缺少 value 仍渲染面积",
+    "在页面里写死颜色值或绕过 EvChart 手绘 Canvas"
+  ],
+  "acceptance": [
+    "图型从 chartSelection.allowedTypes 选择并在 plan.task.content.chartRationale 写明依据",
+    "层级深度与每层类目数符合选型（sunburst 2–3 层、每层 3–6 个）",
+    "叶子节点 value 为正数，父节点数值可由子节点汇总",
+    "悬浮可读到完整层级路径与数值，不被截断",
+    "颜色只走 --ev-* 令牌或 EvChart 内置主题"
+  ],
+  "verification": {
+    "contract": "node tools/agent/cli.mjs recipes verify",
+    "plan": "node tools/agent/cli.mjs verify --plan plan.json",
+    "page": "node tools/agent/cli.mjs verify <页面.vue> --json",
+    "tests": "pnpm test"
+  }
+}

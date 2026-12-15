@@ -1,0 +1,95 @@
+{
+  "schemaVersion": 1,
+  "id": "funnel-panel",
+  "version": "1.0.0",
+  "title": "转化漏斗图卡",
+  "status": "reference",
+  "intent": "看流程逐级转化，定位流失最大的阶段与整体转化率。",
+  "primaryTask": "看阶段顺序 → 对比各层数值 → 定位流失节点 → 悬停读转化率",
+  "reference": "docs-charts/chart/funnel.md",
+  "skeleton": "packages/evoke-charts/contracts/skeletons/funnel-panel.vue",
+  "components": [
+    {
+      "id": "chart",
+      "role": "转化漏斗主图"
+    }
+  ],
+  "structure": [
+    {
+      "order": 1,
+      "slot": "default",
+      "component": "chart",
+      "required": true,
+      "rule": "主图只放一个漏斗，阶段必须按流程先后排列"
+    }
+  ],
+  "dataShape": {
+    "stages": "Array<{ label: string, value: number }>（按流程顺序，数值非负）"
+  },
+  "chartSelection": {
+    "dataShape": "ordered-conversion",
+    "defaultType": "funnel",
+    "allowedTypes": [
+      "funnel"
+    ]
+  },
+  "stateMatrix": [
+    {
+      "state": "default",
+      "behavior": "渲染主图，支持悬浮与键盘查看"
+    },
+    {
+      "state": "loading",
+      "behavior": "标题保留，图表区域替换为加载提示并标记 aria-busy"
+    },
+    {
+      "state": "empty",
+      "behavior": "无数据时显示空态文案与操作槽位，不画空坐标轴"
+    },
+    {
+      "state": "error",
+      "behavior": "显示失败说明与重新加载按钮，触发 retry 事件"
+    }
+  ],
+  "keyboard": [
+    {
+      "keys": "Tab",
+      "behavior": "聚焦图表画布"
+    },
+    {
+      "keys": "← / →",
+      "behavior": "逐项巡历数据项并播报名称与数值"
+    },
+    {
+      "keys": "Esc",
+      "behavior": "清除当前巡历焦点"
+    }
+  ],
+  "tokens": [
+    "--ev-bg-color",
+    "--ev-text-color-primary",
+    "--ev-text-color-secondary",
+    "--ev-border-color",
+    "--ev-fill-color-light",
+    "--ev-color-series-1"
+  ],
+  "forbidden": [
+    "用漏斗表达无先后关系的占比对比（改用 composition-panel）",
+    "阶段顺序随手打乱或省略首尾阶段",
+    "阶段过多导致标签不可读",
+    "在页面里写死颜色值或绕过 EvChart 手绘 Canvas"
+  ],
+  "acceptance": [
+    "阶段按真实流程顺序排列，首阶段为总入口",
+    "每阶段数值非负且逐级递减（或明确说明口径）",
+    "悬浮可读各阶段数值、占比与相邻转化率",
+    "空态与错误态不绘制空漏斗",
+    "颜色只走 --ev-* 令牌或 EvChart 内置主题"
+  ],
+  "verification": {
+    "contract": "node tools/agent/cli.mjs recipes verify",
+    "plan": "node tools/agent/cli.mjs verify --plan plan.json",
+    "page": "node tools/agent/cli.mjs verify <页面.vue> --json",
+    "tests": "pnpm test"
+  }
+}

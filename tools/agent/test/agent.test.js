@@ -54,7 +54,7 @@ const trendTask = {
 describe('agent 契约目录', () => {
   it('发现 business-ui 与 charts 两个包的配方', () => {
     expect(catalog.packages.map((pkg) => pkg.id)).toEqual(['business-ui', 'charts'])
-    expect(catalog.recipes.length).toBe(11)
+    expect(catalog.recipes.length).toBe(15)
     expect(getRecipeEntry(catalog, 'workspace-list')).toBeTruthy()
     const trend = getRecipeEntry(catalog, 'trend-panel')
     expect(trend.pkg.id).toBe('charts')
@@ -207,6 +207,35 @@ describe('CLI 端到端闭环', () => {
     expect(report.summary.files).toBe(1)
   })
 
+  it('business-ui 经营总览看板：plan → scaffold → verify 全通过', () => {
+    const dir = tempDir()
+    const taskFile = join(dir, 'task.json')
+    const planFile = join(dir, 'plan.json')
+    const pageFile = join(dir, 'DashboardPage.vue')
+    const task = {
+      intent: '一屏看核心经营指标、趋势与渠道构成，并跟进重点客户',
+      dataShape: {
+        kpis: 'Array<{ label, value, unit, trend, tone? }>：成交总额 / 支付订单 / 新增会员 / 退款率',
+        trend: '{ labels: string[], series: [{ name, data: number[] }] }：近 30 天成交额与目标',
+        channels: '{ labels: string[], data: number[] }：线上 / 门店 / 分销',
+        rows: 'Array<{ id, name, level, owner, amount, stage }>',
+        columns: 'Array<{ prop, label }>',
+      },
+      content: { title: '经营总览' },
+    }
+    writeFileSync(taskFile, JSON.stringify(task, null, 2))
+    const plan = runCli(['plan', '--recipe', 'dashboard-overview', '--task', taskFile, '--out', planFile])
+    expect(plan.status, plan.stderr).toBe(0)
+    const checkPlan = runCli(['verify', '--plan', planFile, '--json'])
+    expect(checkPlan.status, checkPlan.stderr).toBe(0)
+    const scaffold = runCli(['scaffold', '--plan', planFile, '--out', pageFile, '--json'])
+    expect(scaffold.status, scaffold.stderr).toBe(0)
+    expect(readFileSync(pageFile, 'utf8')).toContain('<!-- recipe: dashboard-overview -->')
+    const checkPage = runCli(['verify', pageFile, '--plan', planFile, '--json'])
+    expect(checkPage.status, checkPage.stderr).toBe(0)
+    expect(JSON.parse(checkPage.stdout).ok).toBe(true)
+  })
+
   it('charts 趋势图卡：plan → scaffold → verify 全通过', () => {
     const dir = tempDir()
     const taskFile = join(dir, 'task.json')
@@ -260,6 +289,50 @@ describe('CLI 端到端闭环', () => {
       expect(scaffold.status, scaffold.stderr).toBe(0)
       const source = readFileSync(pageFile, 'utf8')
       expect(source).toContain(`chartType: { type: String, default: '${item.task.content.chartType}' }`)
+      const check = runCli(['verify', pageFile, '--plan', planFile, '--json'])
+      expect(check.status, check.stderr).toBe(0)
+      expect(JSON.parse(check.stdout).ok).toBe(true)
+    }
+  })
+
+  it('charts 层级 / 漏斗 / KPI 状态配方：plan → scaffold → verify 全通过', () => {
+    const cases = [
+      {
+        recipe: 'hierarchy-panel',
+        task: {
+          intent: '看研发成本按事业群/部门的层级拆解',
+          dataShape: { treeData: 'Array<{ name, value?, children? }>：平台研发 → 基础架构 / 数据平台' },
+          content: { chartType: 'treemap', chartRationale: '两级成本构成，按面积比较各分组大小' },
+        },
+      },
+      {
+        recipe: 'funnel-panel',
+        task: {
+          intent: '看注册转化各阶段流失情况',
+          dataShape: { stages: 'Array<{ label, value }>：访问 → 注册 → 激活 → 付费' },
+          content: { chartType: 'funnel', chartRationale: '阶段有明确先后顺序，看逐级转化' },
+        },
+      },
+      {
+        recipe: 'kpi-status-panel',
+        task: {
+          intent: '一屏看各区域季度目标达成情况',
+          dataShape: { metrics: 'Array<{ name, value, target?, max?, unit? }>：营收 / 新增客户 / 续费率' },
+          content: { chartType: 'bullet', chartRationale: '多个 KPI 同时带目标线，子弹图密度高于仪表盘' },
+        },
+      },
+    ]
+    for (const item of cases) {
+      const dir = tempDir()
+      const taskFile = join(dir, 'task.json')
+      const planFile = join(dir, 'plan.json')
+      const pageFile = join(dir, 'ChartPanel.vue')
+      writeFileSync(taskFile, JSON.stringify(item.task, null, 2))
+      const plan = runCli(['plan', '--recipe', item.recipe, '--task', taskFile, '--out', planFile])
+      expect(plan.status, `${item.recipe}: ${plan.stderr}`).toBe(0)
+      const scaffold = runCli(['scaffold', '--plan', planFile, '--out', pageFile, '--json'])
+      expect(scaffold.status, scaffold.stderr).toBe(0)
+      expect(readFileSync(pageFile, 'utf8')).toContain(`chartType: { type: String, default: '${item.task.content.chartType}' }`)
       const check = runCli(['verify', pageFile, '--plan', planFile, '--json'])
       expect(check.status, check.stderr).toBe(0)
       expect(JSON.parse(check.stdout).ok).toBe(true)

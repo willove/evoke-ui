@@ -48,8 +48,8 @@ packages/<包>/contracts/
 
 当前覆盖：
 
-- `business-ui`：8 个配方（workspace-list / workspace-detail / workspace-board / order-approval / kpi-card / progress-ring / ranking / trend-widget），复用现有 155 个组件的契约与完整静态校验。
-- `charts`：32 个图型注册表 `chart-types.json`、10 组选型矩阵 `selection.json`、3 个图表配方（`trend-panel` 趋势 / `comparison-panel` 类别对比 / `composition-panel` 构成占比）及骨架。
+- `business-ui`：9 个配方（workspace-list / workspace-detail / workspace-board / dashboard-overview / order-approval / kpi-card / progress-ring / ranking / trend-widget），复用现有 155 个组件的契约与完整静态校验。
+- `charts`：32 个图型注册表 `chart-types.json`、10 组选型矩阵 `selection.json`、6 个图表配方（`trend-panel` 趋势 / `comparison-panel` 类别对比 / `composition-panel` 构成占比 / `hierarchy-panel` 层级构成 / `funnel-panel` 转化漏斗 / `kpi-status-panel` KPI 达成状态）及骨架。
 
 ## task.json 最小结构
 
@@ -107,4 +107,4 @@ Agent 按 `fix` 定向修复后重跑，直到 `ok: true`；`ok: false` 时命�
 
 ## 测试
 
-`tools/agent/test/agent.test.js` 覆盖：目录发现、配方契约校验、图表 32 图型与选型矩阵闭合、图表契约专项校验、计划校验失败诊断、CLI 端到端闭环（业务列表 + 三个图表配方）、`chartType` 注入/越权/偏离计划拦截、缺失配方标记与缺失必需组件的拦截、manifest 同步。
+`tools/agent/test/agent.test.js` 覆盖：目录发现、配方契约校验、图表 32 图型与选型矩阵闭合、图表契约专项校验、计划校验失败诊断、CLI 端到端闭环（业务列表 + 经营总览看板 + 六个图表配方）、`chartType` 注入/越权/偏离计划拦截、缺失配方标记与缺失必需组件的拦截、manifest 同步。

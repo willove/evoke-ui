@@ -1,0 +1,96 @@
+{
+  "schemaVersion": 1,
+  "id": "kpi-status-panel",
+  "version": "1.0.0",
+  "title": "KPI 达成状态图卡",
+  "status": "reference",
+  "intent": "看单个核心指标的完成度，或一屏多个指标的实际值与目标线达成情况。",
+  "primaryTask": "看当前值/条长 → 对比目标或阈值 → 识别未达标项",
+  "reference": "docs-charts/chart/gauge.md",
+  "skeleton": "packages/evoke-charts/contracts/skeletons/kpi-status-panel.vue",
+  "components": [
+    {
+      "id": "chart",
+      "role": "KPI 仪表盘 / 子弹图主图"
+    }
+  ],
+  "structure": [
+    {
+      "order": 1,
+      "slot": "default",
+      "component": "chart",
+      "required": true,
+      "rule": "单核心 KPI 带量程用 gauge（只取首个指标）；多指标带目标线用 bullet"
+    }
+  ],
+  "dataShape": {
+    "metrics": "Array<{ name: string, value: number, target?: number, max?: number, unit?: string }>"
+  },
+  "chartSelection": {
+    "dataShape": "kpi-progress",
+    "defaultType": "gauge",
+    "allowedTypes": [
+      "gauge",
+      "bullet"
+    ]
+  },
+  "stateMatrix": [
+    {
+      "state": "default",
+      "behavior": "渲染主图，支持悬浮与键盘查看"
+    },
+    {
+      "state": "loading",
+      "behavior": "标题保留，图表区域替换为加载提示并标记 aria-busy"
+    },
+    {
+      "state": "empty",
+      "behavior": "无数据时显示空态文案与操作槽位，不画空坐标轴"
+    },
+    {
+      "state": "error",
+      "behavior": "显示失败说明与重新加载按钮，触发 retry 事件"
+    }
+  ],
+  "keyboard": [
+    {
+      "keys": "Tab",
+      "behavior": "聚焦图表画布"
+    },
+    {
+      "keys": "← / →",
+      "behavior": "逐项巡历数据项并播报名称与数值"
+    },
+    {
+      "keys": "Esc",
+      "behavior": "清除当前巡历焦点"
+    }
+  ],
+  "tokens": [
+    "--ev-bg-color",
+    "--ev-text-color-primary",
+    "--ev-text-color-secondary",
+    "--ev-border-color",
+    "--ev-fill-color-light",
+    "--ev-color-series-1"
+  ],
+  "forbidden": [
+    "用仪表盘堆一屏多个指标（改用 bullet）",
+    "没有目标值时仍用 bullet",
+    "刻度范围未按指标量纲设置",
+    "在页面里写死颜色值或绕过 EvChart 手绘 Canvas"
+  ],
+  "acceptance": [
+    "gauge 只展示一个核心指标，明确 min/max 量程与单位",
+    "bullet 展示多个指标，每条带实际值；有目标时画目标线",
+    "指标名称、数值与单位可读，不截断关键信息",
+    "空态与错误态不绘制空表盘",
+    "颜色只走 --ev-* 令牌或 EvChart 内置主题"
+  ],
+  "verification": {
+    "contract": "node tools/agent/cli.mjs recipes verify",
+    "plan": "node tools/agent/cli.mjs verify --plan plan.json",
+    "page": "node tools/agent/cli.mjs verify <页面.vue> --json",
+    "tests": "pnpm test"
+  }
+}

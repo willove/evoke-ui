@@ -12,10 +12,40 @@
       "selection": "selection.json",
       "counts": {
         "registryItems": 155,
-        "recipes": 8,
+        "recipes": 9,
         "selectionGroups": 16
       },
       "recipes": [
+        {
+          "id": "dashboard-overview",
+          "version": "1.0.0",
+          "title": "经营总览看板",
+          "status": "reference",
+          "intent": "一屏看核心经营指标、趋势与渠道构成，并跟进重点客户。",
+          "primaryTask": "看顶部 KPI → 看趋势 / 渠道图 → 切时间范围与渠道 → 跟进重点客户",
+          "components": [
+            "data-workspace",
+            "widget",
+            "chart",
+            "segmented",
+            "data-table",
+            "empty-state"
+          ],
+          "states": [
+            "default",
+            "loading",
+            "empty",
+            "error"
+          ],
+          "dataShape": [
+            "kpis",
+            "trend",
+            "channels",
+            "rows",
+            "columns"
+          ],
+          "skeleton": "packages/evoke-business-ui/contracts/skeletons/dashboard-overview.vue"
+        },
         {
           "id": "kpi-card",
           "version": "1.0.0",
@@ -261,7 +291,7 @@
       "selection": "selection.json",
       "counts": {
         "registryItems": 32,
-        "recipes": 3,
+        "recipes": 6,
         "selectionGroups": 10
       },
       "recipes": [
@@ -308,6 +338,69 @@
             "series"
           ],
           "skeleton": "packages/evoke-charts/contracts/skeletons/composition-panel.vue"
+        },
+        {
+          "id": "funnel-panel",
+          "version": "1.0.0",
+          "title": "转化漏斗图卡",
+          "status": "reference",
+          "intent": "看流程逐级转化，定位流失最大的阶段与整体转化率。",
+          "primaryTask": "看阶段顺序 → 对比各层数值 → 定位流失节点 → 悬停读转化率",
+          "components": [
+            "chart"
+          ],
+          "states": [
+            "default",
+            "loading",
+            "empty",
+            "error"
+          ],
+          "dataShape": [
+            "stages"
+          ],
+          "skeleton": "packages/evoke-charts/contracts/skeletons/funnel-panel.vue"
+        },
+        {
+          "id": "hierarchy-panel",
+          "version": "1.0.0",
+          "title": "层级构成图卡",
+          "status": "reference",
+          "intent": "看层级数据的从属关系与各层占比，识别主要分组与下钻路径。",
+          "primaryTask": "看顶层分组 → 比较面积/环层占比 → 悬停读层级路径与数值",
+          "components": [
+            "chart"
+          ],
+          "states": [
+            "default",
+            "loading",
+            "empty",
+            "error"
+          ],
+          "dataShape": [
+            "treeData"
+          ],
+          "skeleton": "packages/evoke-charts/contracts/skeletons/hierarchy-panel.vue"
+        },
+        {
+          "id": "kpi-status-panel",
+          "version": "1.0.0",
+          "title": "KPI 达成状态图卡",
+          "status": "reference",
+          "intent": "看单个核心指标的完成度，或一屏多个指标的实际值与目标线达成情况。",
+          "primaryTask": "看当前值/条长 → 对比目标或阈值 → 识别未达标项",
+          "components": [
+            "chart"
+          ],
+          "states": [
+            "default",
+            "loading",
+            "empty",
+            "error"
+          ],
+          "dataShape": [
+            "metrics"
+          ],
+          "skeleton": "packages/evoke-charts/contracts/skeletons/kpi-status-panel.vue"
         },
         {
           "id": "trend-panel",
