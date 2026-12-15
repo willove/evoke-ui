@@ -11,15 +11,19 @@ import EvChart from '../src/chart.vue'
 const flush = () => new Promise((r) => setTimeout(r, 40))
 
 describe('a11y 收尾', () => {
-  it('巡历图型（bar）画布可聚焦，非巡历图型（pie）不可聚焦', async () => {
+  it('全部巡历图型（含饼族 / 关系图）画布可聚焦', async () => {
     const bar = mount(EvChart, { props: { options: { type: 'bar', labels: ['一', '二'], series: [{ name: 'A', data: [1, 2] }] } }, attachTo: document.body })
     await flush()
     expect(bar.find('canvas').attributes('tabindex')).toBe('0')
     bar.unmount()
     const pie = mount(EvChart, { props: { options: { type: 'pie', pieData: [{ name: '甲', value: 50 }, { name: '乙', value: 50 }] } }, attachTo: document.body })
     await flush()
-    expect(pie.find('canvas').attributes('tabindex')).toBe('-1')
+    expect(pie.find('canvas').attributes('tabindex')).toBe('0')
     pie.unmount()
+    const sankey = mount(EvChart, { props: { options: { type: 'sankey', sankeyData: { nodes: [{ name: 'A' }, { name: 'B' }], links: [{ source: 'A', target: 'B', value: 1 }] } } }, attachTo: document.body })
+    await flush()
+    expect(sankey.find('canvas').attributes('tabindex')).toBe('0')
+    sankey.unmount()
   })
 
   it('aria-live 区不在 role=img 元素内部（规范要求 role=img 后代为展示性内容）', async () => {

@@ -130,6 +130,7 @@ import {
   computeArcLayout,
   computeVennLayout,
   computeBumpRanks,
+  computeKeyNavTargets,
   resetTimeAxisCache
 } from "./renderer";
 import { DEFAULT_I18N_ZH, UP_COLOR, DOWN_COLOR } from "./types";
@@ -2405,6 +2406,8 @@ function showTooltipAt(clientX, clientY) {
 }
 function handlePointerMove(e, fromKeyboard = false) {
   if (destroyed) return;
+  // 真实指针接管后键盘游标失效，下次方向键从当前项重新步进
+  if (!fromKeyboard) keyNavIndex = -1;
   const canvas = canvasRef.value;
   if (canvas) {
     const rect = canvas.getBoundingClientRect();
@@ -2668,6 +2671,9 @@ function updateCursor(e) {
   if (next !== cursorStyle.value) cursorStyle.value = next;
 }
 function clearTransientState() {
+  keyNavIndex = -1;
+  keyboardClientX = -1;
+  keyboardClientY = -1;
   if (tooltipRafId !== null) {
     cancelAnimationFrame(tooltipRafId);
     tooltipRafId = null;
@@ -2706,17 +2712,53 @@ function handleEscapeKey(e) {
     ariaLiveText.value = "";
   }
 }
-// 键盘巡历（DESIGN §13.7 期 1–2）：画布聚焦后，直角系类目图用方向键在类目间
+// 键盘巡历（DESIGN §13.7 期 1–4）：画布聚焦后，直角系类目图用方向键在类目间
 // 步进悬浮（横向图 ↑/↓，其余 ←/→），Home / End 跳首末；合成坐标直接走指针
 // 悬浮同一管线——准线、tooltip、aria-live 播报与 hover 事件全通道一致
-const KEYNAV_TYPES = /* @__PURE__ */ new Set(["line", "area", "bar", "stacked-bar", "waterfall", "mixed", "horizontal-bar", "bump", "streamgraph", "violin"]);
+const KEYNAV_TYPES = /* @__PURE__ */ new Set([
+  // 直角系类目图（按 labels 类目步进）
+  "line", "area", "bar", "stacked-bar", "waterfall", "mixed",
+  "horizontal-bar", "bump", "streamgraph", "violin",
+  // 其余图型（按数据项几何落点步进，见 renderer/keynav.js）
+  "pie", "doughnut", "rose", "radar", "scatter", "scatter-matrix",
+  "funnel", "gauge", "heatmap", "calendar-heatmap", "candle", "bin",
+  "bullet", "treemap", "sparkline", "boxplot", "sunburst", "sankey",
+  "venn", "chord", "arc", "gantt"
+]);
+const CATEGORY_KEYNAV_TYPES = /* @__PURE__ */ new Set([
+  "line", "area", "bar", "stacked-bar", "waterfall", "mixed",
+  "horizontal-bar", "bump", "streamgraph", "violin"
+]);
 // 键盘巡历的合成坐标（供 Enter / Space 触发 click 时复用同一次命中）
 let keyboardClientX = -1;
 let keyboardClientY = -1;
+// 几何落点图型的键盘游标（与 hoverIndex 解耦：重叠点 / 同格多记录时仍能逐项推进）
+let keyNavIndex = -1;
+let keyNavTargetsCache = null;
+function keyNavTargetsFor(plotArea, options, theme, isDark) {
+  const c = keyNavTargetsCache;
+  if (
+    c && c.options === options && c.dark === isDark && c.hidden === hiddenSeries.value &&
+    c.px === plotArea.x && c.py === plotArea.y && c.pw === plotArea.width && c.ph === plotArea.height
+  ) {
+    return c.targets;
+  }
+  const targets = computeKeyNavTargets(plotArea, options, theme, hiddenSeries.value);
+  keyNavTargetsCache = {
+    options, dark: isDark, hidden: hiddenSeries.value,
+    px: plotArea.x, py: plotArea.y, pw: plotArea.width, ph: plotArea.height,
+    targets
+  };
+  return targets;
+}
 function handleChartKeydown(e) {
   if (destroyed) return;
   const options = props.options;
   if (!KEYNAV_TYPES.has(options.type)) return;
+  if (!CATEGORY_KEYNAV_TYPES.has(options.type)) {
+    handleTargetKeyNav(e, effectiveOptions.value);
+    return;
+  }
   // dataZoom 缩窗时悬浮命中共用切片后的 effectiveOptions，hoverIndex 是切片内索引：
   // 巡历的 count 与坐标合成必须用切片 labels，否则步进越过窗口末端丢悬浮、Home/End 落窗口外
   const labels = effectiveOptions.value.labels || [];
@@ -2762,6 +2804,55 @@ function handleChartKeydown(e) {
   mouseX = clientX - rect.left;
   mouseY = clientY - rect.top;
   // fromKeyboard：步进后的每次索引变化都重播 aria-live（指针悬浮不刷）
+  handlePointerMove({ clientX, clientY, pointerType: "mouse" }, true);
+}
+// 非直角系图型：方向键在几何落点间步进（→/↓ 下一项、←/↑ 上一项），Home/End 首末，
+// Enter / Space 在当前落点触发 click；←/→ 与 ↑/↓ 等价，便于各图型统一操作
+function handleTargetKeyNav(e, options) {
+  if (e.key === "Enter" || e.key === " ") {
+    e.preventDefault();
+    if (keyNavIndex < 0 || keyboardClientX < 0) return;
+    const result = getHoveredData(keyboardClientX, keyboardClientY);
+    if (result) {
+      const params = Array.isArray(result.params) ? result.params[0] : result.params;
+      emit("click", params);
+    }
+    return;
+  }
+  const isNext = e.key === "ArrowRight" || e.key === "ArrowDown";
+  const isPrev = e.key === "ArrowLeft" || e.key === "ArrowUp";
+  const isEdge = e.key === "Home" || e.key === "End";
+  if (!isNext && !isPrev && !isEdge) return;
+  const canvas = canvasRef.value;
+  if (!canvas) return;
+  const rect = canvas.getBoundingClientRect();
+  const padding = paddingFor(options, rect.width);
+  const plotArea = {
+    x: padding.left,
+    y: padding.top,
+    width: rect.width - padding.left - padding.right,
+    height: rect.height - padding.top - padding.bottom
+  };
+  const isDark = document.documentElement.classList.contains("dark");
+  const theme = getTheme(isDark, options.theme, options.palette);
+  const targets = keyNavTargetsFor(plotArea, options, theme, isDark);
+  if (targets.length === 0) return;
+  e.preventDefault();
+  const base = keyNavIndex >= targets.length ? -1 : keyNavIndex;
+  let i = base;
+  if (e.key === "Home") i = 0;
+  else if (e.key === "End") i = targets.length - 1;
+  else if (isNext) i = base < 0 ? 0 : Math.min(targets.length - 1, base + 1);
+  else if (isPrev) i = base < 0 ? 0 : Math.max(0, base - 1);
+  if (i === base && base >= 0) return;
+  keyNavIndex = i;
+  const target = targets[i];
+  const clientX = rect.left + target.x;
+  const clientY = rect.top + target.y;
+  keyboardClientX = clientX;
+  keyboardClientY = clientY;
+  mouseX = target.x;
+  mouseY = target.y;
   handlePointerMove({ clientX, clientY, pointerType: "mouse" }, true);
 }
 // 焦点离开即清态：不留键盘悬浮残留（与指针离开画布同一出口）
@@ -3168,6 +3259,10 @@ function invalidateHitCaches() {
   chordLayoutCache = null;
   arcLayoutCache = null;
   chordMappedCache = null;
+  keyNavTargetsCache = null;
+  keyNavIndex = -1;
+  keyboardClientX = -1;
+  keyboardClientY = -1;
   resetTimeAxisCache();
 }
 defineExpose({

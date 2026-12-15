@@ -81,6 +81,7 @@ import { getHeatmapCategories } from "./charts-advanced";
 import { computeBins, squarifyTreemap } from "./charts-special";
 import { layoutSunburst, computeSunburstDepth, computeSunburstGeometry, sunburstValue } from "./charts-extra";
 import { getDataZoomConfig, getSliderGeometry, zoomToSlice, windowToX, xToPercent } from "./dataZoom";
+import { computeKeyNavTargets } from "./keynav";
 import { createSvgRecorder } from "./svgRecorder";
 // 图层逃逸口：宿主/AI 的自定义绘制按锚点插入渲染管线（draw(ctx, renderCtx)）
 function runLayers(renderCtx, at) {
@@ -468,6 +469,7 @@ export {
   computeFunnelGeometry,
   computeGanttLayout,
   computeLegendLayout,
+  computeKeyNavTargets,
   computeMatrixCells,
   computePieMaxRadius,
   computeSankeyLayout,
