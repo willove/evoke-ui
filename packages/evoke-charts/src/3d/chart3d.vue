@@ -147,6 +147,11 @@ const cameraState = shallowRef(null)
 const lastResult = shallowRef(null)
 const hiddenSeries = ref(new Set())
 const hoverKey = ref(null)
+// 悬浮强调量（3D 饼/漏斗上浮用）：键 → 0..1，按 220ms 缓动插值。
+// 切换扇区/层时旧键缓退、新键缓进同时进行，不再瞬间弹回 / 弹起
+let hoverAmounts = new Map()
+let hoverAmountRafId = 0
+let hoverAmountKeys = []
 
 const dpr = computed(() => {
   if (Number.isFinite(props.devicePixelRatio) && props.devicePixelRatio > 0) return props.devicePixelRatio
@@ -294,6 +299,7 @@ function render(optionsOverride) {
       camera: cameraState.value,
       hiddenSeries: hiddenSeries.value,
       hoverKey: hoverKey.value,
+      hoverAmounts,
       theme: currentTheme(),
       autoFit,
     })
@@ -579,6 +585,80 @@ function positionTooltip(cx, cy) {
 
 const tooltipStyle = computed(() => ({ left: `${tooltipX.value}px`, top: `${tooltipY.value}px` }))
 
+function stopHoverAmount() {
+  if (hoverAmountRafId) {
+    cancelAnimationFrame(hoverAmountRafId)
+    hoverAmountRafId = 0
+  }
+  hoverAmounts = new Map()
+  hoverAmountKeys = []
+}
+/**
+ * 把悬浮强调量缓动到目标键（key 为命中键，null 表示全部收回）：
+ * 旧键从当前值缓退、目标键缓进，两者同时插值。animation 关闭 / 减弱动效时瞬切。
+ */
+function animateHoverAmount(key) {
+  const cfg = animationConfig()
+  const keys = new Set(hoverAmounts.keys())
+  if (key) keys.add(key)
+  const from = new Map()
+  const to = new Map()
+  let changed = false
+  keys.forEach((k) => {
+    const start = hoverAmounts.get(k) ?? 0
+    const target = k === key ? 1 : 0
+    from.set(k, start)
+    to.set(k, target)
+    if (Math.abs(start - target) > 1e-3) changed = true
+  })
+  const snap = () => {
+    const final = new Map()
+    keys.forEach((k) => {
+      if (to.get(k) > 0) final.set(k, to.get(k))
+    })
+    hoverAmounts = final
+    hoverAmountKeys = []
+    render()
+  }
+  if (cfg.enabled === false || prefersReducedMotion() || !changed) {
+    stopHoverAmount()
+    const final = new Map()
+    keys.forEach((k) => {
+      if (to.get(k) > 0) final.set(k, to.get(k))
+    })
+    hoverAmounts = final
+    render()
+    return
+  }
+  if (hoverAmountRafId) return // 已有循环在跑：目标表已更新，下一帧自动改向
+  hoverAmountKeys = [...keys]
+  const startTime = Date.now()
+  const duration = 220
+  const step = () => {
+    hoverAmountRafId = 0
+    const t = Math.min(1, (Date.now() - startTime) / duration)
+    const eased = 1 - Math.pow(1 - t, 3)
+    const next = new Map()
+    hoverAmountKeys.forEach((k) => {
+      const j = from.get(k) + (to.get(k) - from.get(k)) * eased
+      if (j > 0.002) next.set(k, j)
+    })
+    hoverAmounts = next
+    render()
+    if (t < 1) {
+      hoverAmountRafId = requestAnimationFrame(step)
+    } else {
+      const final = new Map()
+      hoverAmountKeys.forEach((k) => {
+        if (to.get(k) > 0) final.set(k, to.get(k))
+      })
+      hoverAmounts = final
+      hoverAmountKeys = []
+      hoverAmountRafId = 0
+    }
+  }
+  hoverAmountRafId = requestAnimationFrame(step)
+}
 function setHover(key, hit, cx, cy) {
   const changed = key !== hoverKey.value
   if (!hit && hoverKey.value) {
@@ -586,7 +666,7 @@ function setHover(key, hit, cx, cy) {
     tooltipVisible.value = false
     ariaLiveText.value = ''
     emit('unhover')
-    render()
+    animateHoverAmount(null)
     return
   }
   if (!hit) return
@@ -594,9 +674,9 @@ function setHover(key, hit, cx, cy) {
   if (changed) {
     ariaLiveText.value = describeHit(hit.meta)
     emit('hover', { ...hit.meta, x: cx, y: cy })
+    animateHoverAmount(key)
   }
   updateTooltip(hit, cx, cy)
-  if (changed) render()
 }
 
 function describeHit(meta) {
@@ -741,7 +821,7 @@ function handleClickAt(p) {
   if (hit) {
     emit('click', { ...hit.meta, x: p.x, y: p.y })
     hoverKey.value = hit.meta.key
-    render()
+    animateHoverAmount(hit.meta.key)
   }
 }
 
@@ -889,6 +969,7 @@ watch(() => props.options, () => {
   if (cameraState.value.autoRotate) ensureAutoRotate()
   userTouchedCamera = false
   hoverKey.value = null
+  stopHoverAmount()
   emit('data-update', { from: 'options', to: 'options' })
   // 结构没变、只是数值变了 → 补间过渡；结构变了才重放进场
   if (startTweenIfNeeded()) return
@@ -921,6 +1002,7 @@ function destroy() {
   stopAutoRotate()
   stopInertia()
   stopTween()
+  stopHoverAmount()
   if (animRafId) {
     cancelAnimationFrame(animRafId)
     animRafId = 0

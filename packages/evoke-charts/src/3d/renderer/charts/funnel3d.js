@@ -28,7 +28,7 @@ function arcPoints(cx, cy, r, segments, z) {
 }
 
 export function buildFunnel3dScene(rc) {
-  const { options, theme, hiddenSeries, progress, hoverKey } = rc
+  const { options, theme, hiddenSeries, progress, hoverKey, hoverAmounts } = rc
   const scene = createScene()
 
   const funnelData = Array.isArray(options.funnelData)
@@ -80,16 +80,22 @@ export function buildFunnel3dScene(rc) {
     const v = Number(d.value)
     const ratio = maxValue > 0 ? Math.sqrt(v / maxValue) : 0.3
     const r = maxRadius * ratio
-    const isHover = hoverKey === `funnel:${di}`
+    const key = `funnel:${di}`
+    const isHover = hoverKey === key
     // 悬浮上浮（文档承诺「悬浮该层上浮，离开后回到原位」）：整层沿 z 抬 lift，
     // 用拾取几何 pickPoints 锁定「未上浮」的位置——上浮只做视觉强调，不改变命中区，
     // 否则上浮后指针原地可能被相邻层接管，层与层之间来回跳（同 3D 饼图）。
-    const liftDz = isHover ? lift : 0
+    // 上浮量按帧插值（hoverAmounts 逐键 0..1），单帧直接调用未传表时按命中即满量
+    const amount = hoverAmounts
+      ? Math.max(0, Math.min(1, hoverAmounts.get(key) ?? 0))
+      : (isHover ? 1 : 0)
+    const liftDz = amount * lift
     const zTop = totalHeight - di * (thickness + 0.004)
     const zBot = zTop - thickness * p
     const zMid = (zTop + zBot) / 2
     const segments = 48
-    const addLayerFace = (pts, opts) => addFace(scene, pts.map(([x, y, z]) => [x, y, z + liftDz]), liftDz > 0
+    const pickLift = isHover ? lift : 0
+    const addLayerFace = (pts, opts) => addFace(scene, pts.map(([x, y, z]) => [x, y, z + liftDz]), pickLift > 0 || liftDz > 0
       ? { ...opts, pickPoints: pts }
       : opts)
     const layerMeta = {

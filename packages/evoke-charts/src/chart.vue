@@ -104,6 +104,8 @@ import {
   computeSunburstGeometry,
   sunburstValue,
   funnelStepColor,
+  buildPieSlices,
+  collectLegendItems,
   pieHitTest,
   getToolboxBounds,
   createSvgRecorder,
@@ -275,6 +277,14 @@ let hoverIndex = -1;
 let hoverAnimProgress = 0;
 let hoverAnimFrameId = null;
 let hoverAnimDone = null;
+// 饼族逐扇区悬浮量（sourceIndex → 0..1）：切换扇区时旧扇区缓退、新扇区缓进，不再硬切
+let pieHoverAmounts = /* @__PURE__ */ new Map();
+let pieHoverFrameId = null;
+let pieHoverDone = null;
+// 图例点选补间（饼族）：隐藏项缓缩到 0、显示项缓长回原位；不重放整图入场动画
+let legendTweenState = null;
+let legendTweenFrameId = null;
+const EMPTY_HIDDEN = /* @__PURE__ */ new Set();
 const hiddenSeries = ref(/* @__PURE__ */ new Set());
 const focusSeries = ref(null);
 // 显式 emphasis 焦点（系列名或索引）：优先于图例悬浮强调
@@ -291,6 +301,8 @@ const emphasisSeriesName = computed(() => {
   }
   return em.series || null;
 });
+// 逐系列淡化档位（系列名 → 0..1，1 = 全淡化）：图例悬浮从 A 切到 B 时 A 缓退、B 缓进
+let focusDim = { base: 0, overrides: /* @__PURE__ */ new Map() };
 const hoveredToolbox = ref(null);
 let mouseX = -1;
 let mouseY = -1;
@@ -547,9 +559,12 @@ function render(animate = true, animOverride = null) {
     };
     stopAnimation();
     stopHoverAnimation();
+    stopPieHoverAnimation();
+    stopLegendTween();
     stopTweenAnimation();
     isEnterAnimating = false;
     hoverAnimProgress = 0;
+    pieHoverAmounts = /* @__PURE__ */ new Map();
     lastWidth = width;
     lastHeight = height;
     canvas.width = width * dpr.value;
@@ -597,6 +612,30 @@ function render(animate = true, animOverride = null) {
   }
 }
 function buildRenderParams(progress, optionsOverride) {
+  const pieLike = isPieFamilyType(props.options.type);
+  // 图例点选补间进行中：数据按补间值渲染、隐藏集暂按空（草稿项随值缩到 0 自然消失），
+  // 图例自身仍按目标隐藏态显示；其余重绘路径（指针移动等）因此无需各自绕开补间
+  if (legendTweenState && !optionsOverride) {
+    return {
+      options: legendTweenOverride(),
+      dpr: dpr.value,
+      progress,
+      hoverIndex: -1,
+      hiddenSeries: EMPTY_HIDDEN,
+      legendHiddenSeries: legendTweenState.nextHidden,
+      mouseX,
+      mouseY,
+      showCrosshair: false,
+      hoverAnimProgress: 0,
+      focusAnimProgress,
+      focusDim,
+      pieHoverAmounts: null,
+      zoomRange: isZoomEnabled() ? zoomRange.value : void 0,
+      brushRect: brushRect.value,
+      focusSeries: focusSeries.value,
+      hoveredToolbox: hoveredToolbox.value
+    };
+  }
   return {
     options: optionsOverride || effectiveOptions.value,
     dpr: dpr.value,
@@ -608,38 +647,109 @@ function buildRenderParams(progress, optionsOverride) {
     showCrosshair: hoverIndex >= 0,
     hoverAnimProgress,
     focusAnimProgress,
+    focusDim,
+    pieHoverAmounts: pieLike ? pieHoverAmounts : null,
     zoomRange: isZoomEnabled() ? zoomRange.value : void 0,
     brushRect: brushRect.value,
     focusSeries: focusSeries.value,
     hoveredToolbox: hoveredToolbox.value
   };
 }
-// ─── 焦点淡化缓动：图例悬浮 / emphasis 的 22% 淡化随 180ms 缓入（DESIGN §13.2）───
-// 初始值跟 options.emphasis 对齐：挂载即配置焦点时首帧就是终态，不再等第一次交互
+/** 补间中的 options：用 legendTweenState.values 的当前值替换 pieData[].value */
+function legendTweenOverride() {
+  const opt = effectiveOptions.value;
+  const data = Array.isArray(opt.pieData) ? opt.pieData : [];
+  const values = legendTweenState.values;
+  const keyOf = (d, i) => d.name ?? d.label ?? `#${i}`;
+  const pieData = data.map((d, i) => {
+    const v = values.get(keyOf(d, i));
+    return { ...d, value: v !== undefined ? v : Number(d.value) || 0 };
+  });
+  return { ...opt, pieData };
+}
+function isPieFamilyType(t) {
+  return t === "pie" || t === "doughnut" || t === "rose";
+}
+// ─── 焦点淡化缓动：图例悬浮 / emphasis 的 22% 淡化（DESIGN §13.2）───
+// 逐系列档位交叉过渡：图例从 A 切到 B 时 A 缓退、B 缓进（各自从当前档位出发），
+// 不再出现「A 瞬间复原、B 瞬间压暗」的硬切。focusAnimProgress 保留为最大档位（兼容旧读法）。
 let focusAnimProgress = emphasisSeriesName.value ? 1 : 0;
 let focusAnimFrameId = null;
+function focusSeriesNames() {
+  const opt = effectiveOptions.value;
+  const isDark = document.documentElement.classList.contains("dark");
+  const theme = getTheme(isDark, opt.theme, opt.palette);
+  try {
+    const names = collectLegendItems(opt, theme, hiddenSeries.value).map((it) => it.name);
+    if (names.length) return names;
+  } catch { /* 落回数据名 */ }
+  return [
+    ...(opt.series || []).map((s) => s.name),
+    ...(opt.pieData || []).map((d) => d.name ?? d.label),
+    ...(opt.funnelData || []).map((d) => d.label),
+  ].filter((n) => n !== undefined && n !== null);
+}
+function focusDimAt(name) {
+  return focusDim.overrides.has(name) ? focusDim.overrides.get(name) : focusDim.base;
+}
+/** 直接落到目标焦点态（挂载首帧 / setSpec / 关闭动画时） */
+function snapFocusDim(targetName) {
+  const names = new Set(focusSeriesNames());
+  if (targetName) names.add(targetName);
+  const overrides = /* @__PURE__ */ new Map();
+  names.forEach((n) => overrides.set(n, targetName ? (n === targetName ? 0 : 1) : 0));
+  focusDim = { base: targetName ? 1 : 0, overrides };
+  focusAnimProgress = targetName ? 1 : 0;
+}
 function animateFocusProgress() {
+  animateFocusDim(focusSeries.value);
+}
+function animateFocusDim(targetName) {
   if (focusAnimFrameId !== null) {
     cancelAnimationFrame(focusAnimFrameId);
     focusAnimFrameId = null;
   }
-  const target = focusSeries.value ? 1 : 0;
-  if (props.options.animation?.enabled === false || target === focusAnimProgress) {
-    focusAnimProgress = target;
+  const names = focusSeriesNames();
+  if (targetName) names.push(targetName);
+  const unique = [...new Set(names)];
+  const startBase = focusDim.base;
+  const targetBase = targetName ? 1 : 0;
+  const from = new Map();
+  const to = new Map();
+  let changed = false;
+  unique.forEach((n) => {
+    const s = focusDimAt(n);
+    const t = targetName ? (n === targetName ? 0 : 1) : 0;
+    from.set(n, s);
+    to.set(n, t);
+    if (Math.abs(s - t) > 1e-3) changed = true;
+  });
+  if (Math.abs(startBase - targetBase) > 1e-3) changed = true;
+  const disabled = props.options.animation?.enabled === false || prefersReducedMotion();
+  if (disabled || !changed) {
+    focusDim = {
+      base: targetBase,
+      overrides: new Map(unique.map((n) => [n, to.get(n)])),
+    };
+    focusAnimProgress = targetBase;
     redraw();
     return;
   }
-  const start = focusAnimProgress;
   const startTime = performance.now();
   const duration = 180;
   function frame(now) {
     const tRaw = Math.min((now - startTime) / duration, 1);
-    focusAnimProgress = start + (target - start) * (1 - Math.pow(1 - tRaw, 3));
+    const eased = 1 - Math.pow(1 - tRaw, 3);
+    const overrides = new Map();
+    unique.forEach((n) => overrides.set(n, from.get(n) + (to.get(n) - from.get(n)) * eased));
+    focusDim = { base: startBase + (targetBase - startBase) * eased, overrides };
+    focusAnimProgress = Math.max(focusDim.base, ...overrides.values());
     redraw();
     if (tRaw < 1) {
       focusAnimFrameId = requestAnimationFrame(frame);
     } else {
       focusAnimFrameId = null;
+      focusDim = { base: targetBase, overrides: new Map(unique.map((n) => [n, to.get(n)])) };
     }
   }
   focusAnimFrameId = requestAnimationFrame(frame);
@@ -856,11 +966,17 @@ function animatesHoverEnter() {
     "boxplot", "candle", "heatmap", "calendar-heatmap", "funnel", "gantt",
   ].includes(t);
 }
-// 清空悬浮焦点：缓动类型保留 hoverIndex 播完出场动画再清索引（透明度随 progress 回落），
+// 清空悬浮焦点：缓动类型保留 hoverIndex 播完出场动画再清索引（透明度 / 抽出量随进度回落），
 // 其余直接回原色（焦点一没就没有淡化对象）
 function clearHover() {
   if (hoverIndex === -1) return false;
-  if (animatesHoverEnter()) {
+  if (isPieFamilyType(props.options.type)) {
+    animatePieHover(-1, () => {
+      hoverIndex = -1;
+      pieHoverAmounts = /* @__PURE__ */ new Map();
+      redraw();
+    });
+  } else if (animatesHoverEnter()) {
     startHoverAnimation(-1, () => {
       hoverIndex = -1;
       redraw();
@@ -872,6 +988,87 @@ function clearHover() {
     redraw();
   }
   return true;
+}
+function stopPieHoverAnimation() {
+  if (pieHoverFrameId !== null) {
+    cancelAnimationFrame(pieHoverFrameId);
+    pieHoverFrameId = null;
+  }
+  pieHoverDone = null;
+}
+/**
+ * 饼族逐扇区悬浮（抽出）动画：切换扇区时旧扇区从当前抽出量缓退、新扇区缓进，
+ * 两者同时插值——不再出现「旧扇区瞬间弹回、新扇区从 0.35 猛然弹出」的硬切。
+ * targetIndex = -1 表示全部收回（出场）。
+ */
+function animatePieHover(targetIndex, onDone) {
+  const slices = buildPieSlices(effectiveOptions.value, hiddenSeries.value);
+  const targetSource = targetIndex >= 0 ? slices[targetIndex]?.sourceIndex ?? null : null;
+  const keys = new Set(pieHoverAmounts.keys());
+  if (targetSource !== null) keys.add(targetSource);
+  const from = /* @__PURE__ */ new Map();
+  const to = /* @__PURE__ */ new Map();
+  let changed = false;
+  keys.forEach((k) => {
+    const s = pieHoverAmounts.get(k) ?? 0;
+    const t = k === targetSource ? 1 : 0;
+    from.set(k, s);
+    to.set(k, t);
+    if (Math.abs(s - t) > 1e-3) changed = true;
+  });
+  const snap = () => {
+    const final = /* @__PURE__ */ new Map();
+    keys.forEach((k) => {
+      if (to.get(k) > 0) final.set(k, to.get(k));
+    });
+    pieHoverAmounts = final;
+    redraw();
+  };
+  if (props.options.animation?.enabled === false || prefersReducedMotion() || !changed) {
+    stopPieHoverAnimation();
+    snap();
+    if (onDone) onDone();
+    return;
+  }
+  stopPieHoverAnimation();
+  stopHoverAnimation();
+  pieHoverDone = onDone || null;
+  const startTime = performance.now();
+  const duration = 220;
+  function frame(now) {
+    const tRaw = Math.min((now - startTime) / duration, 1);
+    const eased = 1 - Math.pow(1 - tRaw, 3);
+    const next = /* @__PURE__ */ new Map();
+    keys.forEach((k) => {
+      const v = from.get(k) + (to.get(k) - from.get(k)) * eased;
+      if (v > 0.002) next.set(k, v);
+    });
+    pieHoverAmounts = next;
+    if (isEnterAnimating) {
+      stopAnimation();
+      isEnterAnimating = false;
+    }
+    try {
+      renderChart(canvasRef.value, buildRenderParams(1));
+    } catch (err) {
+      handleRenderError(err);
+      return;
+    }
+    if (tRaw < 1) {
+      pieHoverFrameId = requestAnimationFrame(frame);
+    } else {
+      pieHoverFrameId = null;
+      const final = /* @__PURE__ */ new Map();
+      keys.forEach((k) => {
+        if (to.get(k) > 0) final.set(k, to.get(k));
+      });
+      pieHoverAmounts = final;
+      const done = pieHoverDone;
+      pieHoverDone = null;
+      if (done) done();
+    }
+  }
+  pieHoverFrameId = requestAnimationFrame(frame);
 }
 function startHoverAnimation(dir, onDone) {
   if (!animatesHoverEnter()) {
@@ -909,6 +1106,97 @@ function startHoverAnimation(dir, onDone) {
     }
   }
   hoverAnimFrameId = requestAnimationFrame(frame);
+}
+function stopLegendTween() {
+  if (legendTweenFrameId !== null) {
+    cancelAnimationFrame(legendTweenFrameId);
+    legendTweenFrameId = null;
+  }
+  legendTweenState = null;
+}
+/**
+ * 饼族图例点选补间：隐藏项缓缩到 0、显示项缓长回原位；不重放整图入场动画。
+ * prevHidden 为变更前的隐藏集（取当前显示值的起点），nextHidden 为变更后的目标。
+ */
+function startLegendTween(prevHidden, nextHidden) {
+  const opt = effectiveOptions.value;
+  if (!isPieFamilyType(opt.type)) return false;
+  const data = Array.isArray(opt.pieData) ? opt.pieData : [];
+  if (data.length === 0) return false;
+  const keyOf = (d, i) => d.name ?? d.label ?? `#${i}`;
+  const prevTween = legendTweenState;
+  stopLegendTween();
+  stopPieHoverAnimation();
+  hoverIndex = -1;
+  pieHoverAmounts = /* @__PURE__ */ new Map();
+  const from = /* @__PURE__ */ new Map();
+  const to = /* @__PURE__ */ new Map();
+  data.forEach((d, i) => {
+    const key = keyOf(d, i);
+    const base = Number(d.value);
+    const value = Number.isFinite(base) ? base : 0;
+    const startValue = prevTween && prevTween.values.has(key) ? prevTween.values.get(key) : (prevHidden.has(key) ? 0 : value);
+    from.set(key, startValue);
+    to.set(key, nextHidden.has(key) ? 0 : value);
+  });
+  let changed = false;
+  from.forEach((v, k) => {
+    if (Math.abs(v - to.get(k)) > 1e-3) changed = true;
+  });
+  if (!changed) {
+    legendTweenState = null;
+    redraw();
+    return true;
+  }
+  const snap = () => {
+    legendTweenState = null;
+    redraw();
+  };
+  if (props.options.animation?.enabled === false || prefersReducedMotion()) {
+    snap();
+    return true;
+  }
+  const tween = { values: from, nextHidden };
+  legendTweenState = tween;
+  const startTime = performance.now();
+  const duration = 240;
+  function frame(now) {
+    const tRaw = Math.min((now - startTime) / duration, 1);
+    const eased = 1 - Math.pow(1 - tRaw, 3);
+    const values = /* @__PURE__ */ new Map();
+    data.forEach((d, i) => {
+      const key = keyOf(d, i);
+      values.set(key, from.get(key) + (to.get(key) - from.get(key)) * eased);
+    });
+    tween.values = values;
+    if (isEnterAnimating) {
+      stopAnimation();
+      isEnterAnimating = false;
+    }
+    try {
+      renderChart(canvasRef.value, buildRenderParams(1));
+    } catch (err) {
+      handleRenderError(err);
+      legendTweenState = null;
+      return;
+    }
+    if (tRaw < 1) {
+      legendTweenFrameId = requestAnimationFrame(frame);
+    } else {
+      legendTweenFrameId = null;
+      legendTweenState = null;
+      redraw();
+    }
+  }
+  legendTweenFrameId = requestAnimationFrame(frame);
+  return true;
+}
+/** 切换隐藏集并按类型选择过渡：饼族走值补间，其余保持原入场动画 */
+function applyHiddenToggle(newSet, animate = true) {
+  const prev = hiddenSeries.value;
+  hiddenSeries.value = newSet;
+  if (animate && isPieFamilyType(effectiveOptions.value.type) && startLegendTween(prev, newSet)) return;
+  render(true);
 }
 let renderTimer = null;
 function debouncedRender(animate = true) {
@@ -1019,7 +1307,9 @@ function getHoveredData(x, y) {
   const isDark = document.documentElement.classList.contains("dark");
   const theme = getTheme(isDark, options.theme, options.palette);
   if (isPieLike) {
-    const hit = pieHitTest(plotArea, options, theme, hiddenSeries.value, canvasX, canvasY, hoverIndex, hoverAnimProgress);
+    // 图例点选补间期间不命中：补间值来自完整数据、隐藏集与索引不在同一口径
+    if (legendTweenState) return null;
+    const hit = pieHitTest(plotArea, options, theme, hiddenSeries.value, canvasX, canvasY, hoverIndex, hoverAnimProgress, pieHoverAmounts);
     if (!hit) return null;
     const slice = hit.slice.data;
     return {
@@ -1600,11 +1890,10 @@ function handleClickCore(clientX, clientY) {
       } else {
         newSet.add(legendName);
       }
-      hiddenSeries.value = newSet;
       emit("legend-click", legendName, newSet.has(legendName));
       const group = props.options.connectGroup;
       if (group) broadcastConnect(group, connectorSelf, (t) => t.toggleSeries(legendName, newSet.has(legendName)));
-      render(true);
+      applyHiddenToggle(newSet);
     }
     return;
   }
@@ -1854,10 +2143,12 @@ function handlePointerMove(e, fromKeyboard = false) {
     // 显式 emphasis 生效期间，图例悬浮不得抢占或清除焦点
   } else {
     const hoverEmphasis = props.options.legend?.hoverEmphasis !== false;
-    const nextFocus = hoverEmphasis && legendName ? legendName : null;
+    // 悬浮在已隐藏的图例项上不设焦点：焦点项本身不画，其余全被淡化会整盘发灰
+    const legendVisible = legendName && !hiddenSeries.value.has(legendName) && !(legendTweenState && legendTweenState.nextHidden.has(legendName));
+    const nextFocus = hoverEmphasis && legendVisible ? legendName : null;
     if (nextFocus !== focusSeries.value) {
       focusSeries.value = nextFocus;
-      animateFocusProgress();
+      animateFocusDim(nextFocus);
     }
   }
   if (legendName) {
@@ -1873,7 +2164,10 @@ function handlePointerMove(e, fromKeyboard = false) {
     if (newIndex !== hoverIndex) {
       const prevIndex = hoverIndex;
       hoverIndex = newIndex;
-      if (enterAnimated) {
+      if (isPieFamilyType(props.options.type)) {
+        // 饼族：逐扇区缓动（旧扇区缓退、新扇区缓进同时进行），不再瞬间弹回 / 从 0.35 起跳
+        animatePieHover(newIndex);
+      } else if (enterAnimated) {
         if (prevIndex === -1) {
           startHoverAnimation(1);
         } else {
@@ -1905,6 +2199,11 @@ function handlePointerMove(e, fromKeyboard = false) {
         // （指针移动驱动的后续变化不刷，避免读屏噪音）
         ariaLiveText.value = `${emitParams.seriesName}: ${formatTooltipValue(emitParams.value)}`;
       }
+    } else if (isPieFamilyType(props.options.type)) {
+      // 饼族：同扇区回指时若抽出量未满，续播到 1（不重播）
+      const slice = buildPieSlices(effectiveOptions.value, hiddenSeries.value)[newIndex];
+      const key = slice?.sourceIndex;
+      if (key !== undefined && (pieHoverAmounts.get(key) ?? 0) < 1) animatePieHover(newIndex);
     } else if (enterAnimated && hoverAnimProgress < 1) {
       // 出场动画进行中指针又回到了同一元素：掉头播入场
       startHoverAnimation(1);
@@ -2084,7 +2383,10 @@ function clearTransientState() {
   tooltipVisible.value = false;
   mouseX = -1;
   mouseY = -1;
-  if (focusSeries.value !== null && !emphasisSeriesName.value) focusSeries.value = null;
+  if (focusSeries.value !== null && !emphasisSeriesName.value) {
+    focusSeries.value = null;
+    animateFocusDim(null);
+  }
   if (hoveredToolbox.value !== null) hoveredToolbox.value = null;
   if (dragMode === "brush") {
     brushRect.value = null;
@@ -2265,8 +2567,10 @@ watch(
     // 运行中通过 options 增删 emphasis 时补播淡化缓动（无变化不重绘）
     if (focusSeries.value !== emphasisSeriesName.value) {
       focusSeries.value = emphasisSeriesName.value;
-      animateFocusProgress();
+      animateFocusDim(emphasisSeriesName.value);
     }
+    // 图例补间是按「当前饼数据」做的：宿主改了 options 立即收尾，不让旧补间值残留
+    if (legendTweenState) stopLegendTween();
     syncScenes();
     const zoom = getDataZoomConfig(props.options);
     const zoomKey = zoom ? JSON.stringify({ e: zoom.enabled, s: zoom.start, e2: zoom.end, p: zoom.position, h: zoom.height }) : "";
@@ -2312,14 +2616,14 @@ const connectorSelf = {
     if (hidden) newSet.add(name);
     else newSet.delete(name);
     if (newSet.size === hiddenSeries.value.size) return;
-    hiddenSeries.value = newSet;
-    render(true);
+    applyHiddenToggle(newSet);
   }
 };
 let unregisterConnector = null;
 onMounted(() => {
   // options.emphasis 挂载即生效（watch 非 immediate，首帧前手动对齐一次）
   focusSeries.value = emphasisSeriesName.value;
+  snapFocusDim(emphasisSeriesName.value);
   render(true);
   syncScenes();
   setupResizeObserver();
@@ -2342,6 +2646,8 @@ onUnmounted(() => {
   }
   stopAnimation();
   stopHoverAnimation();
+  stopPieHoverAnimation();
+  stopLegendTween();
   stopTweenAnimation();
   stopSceneTimer();
   stopFocusAnimation();
@@ -2468,6 +2774,8 @@ defineExpose({
     }
     stopAnimation();
     stopHoverAnimation();
+    stopPieHoverAnimation();
+    stopLegendTween();
     stopTweenAnimation();
     stopSceneTimer();
     stopFocusAnimation();
@@ -2487,8 +2795,7 @@ defineExpose({
     } else {
       newSet.add(name);
     }
-    hiddenSeries.value = newSet;
-    render(true);
+    applyHiddenToggle(newSet);
   },
   getHiddenSeries() {
     return Array.from(hiddenSeries.value);
@@ -2507,14 +2814,12 @@ defineExpose({
       opt.series.forEach((s) => {
         if (s.name !== name) newSet.add(s.name);
       });
-      hiddenSeries.value = newSet;
-      render(true);
+      applyHiddenToggle(newSet);
     }
   },
   // @since v0.1 — 清除系列高亮
   clearHighlight() {
-    hiddenSeries.value = /* @__PURE__ */ new Set();
-    render(true);
+    applyHiddenToggle(/* @__PURE__ */ new Set());
   },
   // @since v0.1 — 获取数据极值
   getDataExtent() {
@@ -2619,6 +2924,10 @@ defineExpose({
     assignSpec(props.options, next);
     hiddenSeries.value = new Set();
     focusSeries.value = null;
+    snapFocusDim(emphasisSeriesName.value);
+    stopPieHoverAnimation();
+    stopLegendTween();
+    pieHoverAmounts = /* @__PURE__ */ new Map();
     brushRect.value = null;
     hoverIndex = -1;
     mouseX = -1;

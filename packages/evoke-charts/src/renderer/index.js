@@ -74,7 +74,7 @@ import {
   formatTimeTick,
   layoutLabelsAvoidOverlap
 } from "./core";
-import { getLegendBounds, computeLegendLayout, getToolboxBounds } from "./legend";
+import { collectLegendItems, getLegendBounds, computeLegendLayout, getToolboxBounds } from "./legend";
 import { xToCategoryIndex, categoryToX, isCategoryCentered, timeToX, xToTimeIndex } from "./axes";
 import { buildPieSlices, renderScatterTrendline as renderScatterTrendline2, computePieMaxRadius, pieHitTest, pieGeometry, pieSliceColor } from "./charts-basic";
 import { getHeatmapCategories } from "./charts-advanced";
@@ -102,6 +102,9 @@ function renderChart(canvas, params) {
     hoverAnimProgress = 1,
     focusAnimProgress = 1,
     hiddenSeries = /* @__PURE__ */ new Set(),
+    legendHiddenSeries = null,
+    pieHoverAmounts = null,
+    focusDim = null,
     mouseX = -1,
     mouseY = -1,
     showCrosshair = false,
@@ -147,6 +150,9 @@ function renderChart(canvas, params) {
     hoverAnimProgress,
     focusAnimProgress,
     hiddenSeries,
+    legendHiddenSeries,
+    pieHoverAmounts,
+    focusDim,
     valueFormatter,
     mouseX,
     mouseY,
@@ -432,6 +438,7 @@ function renderChart(canvas, params) {
 }
 export {
   applyLogTransform2 as applyLogTransform,
+  collectLegendItems,
   computeBumpRanks,
   boxplotHitTest,
   buildPieSlices,

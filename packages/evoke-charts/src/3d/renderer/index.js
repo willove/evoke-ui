@@ -142,6 +142,7 @@ export function render3d(canvas, params) {
   const progress = params && Number.isFinite(params.progress) ? Math.max(0, Math.min(1, params.progress)) : 1
   const hiddenSeries = (params && params.hiddenSeries) || new Set()
   const hoverKey = (params && params.hoverKey) || null
+  const hoverAmounts = params && params.hoverAmounts instanceof Map ? params.hoverAmounts : null
 
   const theme = params && params.theme
     ? params.theme
@@ -186,6 +187,7 @@ export function render3d(canvas, params) {
     hiddenSeries,
     progress,
     hoverKey,
+    hoverAmounts,
     mvp: matrices.mvp,
     eye: matrices.eye,
     basis,

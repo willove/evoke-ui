@@ -132,10 +132,20 @@ function resolveConnectNulls(options, series) {
   return series?.connectNulls ?? options.connectNulls ?? false;
 }
 function focusAlpha(ctx, seriesName) {
-  if (!ctx.focusSeries || ctx.focusSeries === seriesName) return 1;
-  // 焦点淡化随 focusAnimProgress 缓入（图例悬浮 180ms；缺省 1 = 即时，兼容无壳渲染）
-  const t = ctx.focusAnimProgress === undefined ? 1 : ctx.focusAnimProgress;
-  return 1 - (1 - INTERACTION.focusDimAlpha) * t;
+  const dim = INTERACTION.focusDimAlpha;
+  let t;
+  if (ctx.focusDim) {
+    // 逐系列淡化档位（0 = 焦点原样，1 = 完全淡化）：交叉过渡时新旧两个焦点
+    // 各自插值，旧焦点缓退、新焦点缓进，不出现瞬间硬切
+    const { base = 0, overrides } = ctx.focusDim;
+    t = overrides && typeof overrides.get === 'function' && overrides.has(seriesName) ? overrides.get(seriesName) : base;
+  } else {
+    if (!ctx.focusSeries || ctx.focusSeries === seriesName) return 1;
+    // 旧口径：单一焦点 + 进度（缺省 1 = 即时，兼容无壳渲染与直接调用）
+    t = ctx.focusAnimProgress === undefined ? 1 : ctx.focusAnimProgress;
+  }
+  const degree = Math.max(0, Math.min(1, Number.isFinite(t) ? t : 0));
+  return 1 - (1 - dim) * degree;
 }
 function drawSymbol(canvasCtx, symbol, x, y, r) {
   canvasCtx.beginPath();

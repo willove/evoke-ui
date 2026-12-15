@@ -19,7 +19,7 @@ EvChart 的交互能力开箱即用：图例点选、tooltip、dataZoom 缩放�
 
 ## 图例：点选显隐与悬浮强调
 
-多系列图表自动出现图例。`legend.interactive` 控制点选显隐（默认开启），`position` 支持 `top` / `bottom`，`hoverEmphasis` 控制悬浮时强调对应系列。
+多系列图表自动出现图例。`legend.interactive` 控制点选显隐（默认开启），`position` 支持 `top` / `bottom`，`hoverEmphasis` 控制悬浮时强调对应系列。图例悬浮的焦点淡化为逐系列交叉过渡（从一项移到另一项时旧项缓退、新项缓进）；饼族点选显隐走值补间（隐藏项缓缩到 0、显示项缓长回原位），不重放整图入场动画。
 
 <DemoBlock>
   <ev-chart

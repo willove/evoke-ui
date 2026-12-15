@@ -196,7 +196,7 @@ function estimateWidth(text) {
   return estimateTextWidth(text, 12);
 }
 function renderLegend(ctx) {
-  const { ctx: canvasCtx, theme, options, hiddenSeries, width, height, plotArea } = ctx;
+  const { ctx: canvasCtx, theme, options, hiddenSeries, legendHiddenSeries, width, height, plotArea } = ctx;
   const legendConfig = options.legend || {};
   if (legendConfig.show === false) return [];
   const layout = computeLegendLayout(canvasCtx, options, plotArea, width, height, theme, hiddenSeries);
@@ -205,7 +205,7 @@ function renderLegend(ctx) {
   canvasCtx.font = "12px Inter, sans-serif";
   items.forEach((item, i) => {
     const bound = bounds[i];
-    const isHidden = item.hidden;
+    const isHidden = legendHiddenSeries ? legendHiddenSeries.has(item.name) : item.hidden;
     const icon = legendConfig.icon || "roundRect";
     canvasCtx.save();
     canvasCtx.globalAlpha = isHidden ? INTERACTION.legendHiddenAlpha.icon : 1;
@@ -307,6 +307,7 @@ function renderToolbox(ctx, hoveredFeature) {
   });
 }
 export {
+  collectLegendItems,
   computeLegendLayout,
   getLegendBounds,
   getToolboxBounds,

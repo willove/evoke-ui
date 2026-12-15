@@ -36,7 +36,7 @@ function annulusTop(cx, cy, rOut, rIn, a0, a1, segments, z) {
 }
 
 export function buildPie3dScene(rc) {
-  const { options, theme, hiddenSeries, progress, hoverKey } = rc
+  const { options, theme, hiddenSeries, progress, hoverKey, hoverAmounts } = rc
   const scene = createScene()
   const { items, total } = normalizePie(options, theme, hiddenSeries)
 
@@ -75,8 +75,14 @@ export function buildPie3dScene(rc) {
     if (s1 - s0 < 1e-4) return
 
     const segments = Math.max(2, Math.ceil((s1 - s0) / (TAU / 72)))
-    const isHover = hoverKey === `pie:${d.__index}`
-    const zBase = 0.0016 + (isHover ? lift : 0)
+    const key = `pie:${d.__index}`
+    const isHover = hoverKey === key
+    // 悬浮上浮量 0..1：组件按帧插值传入逐键表 hoverAmounts（切换扇区时旧键缓退、
+    // 新键缓进）；单帧直接调用（测试 / 导出）未传表时按命中即满量
+    const amount = hoverAmounts
+      ? Math.max(0, Math.min(1, hoverAmounts.get(key) ?? 0))
+      : (isHover ? 1 : 0)
+    const zBase = 0.0016 + lift * amount
     const h = thickness * thickProgress
     const zTop = zBase + h
 
@@ -106,9 +112,12 @@ export function buildPie3dScene(rc) {
     // 拾取几何固定在「未上浮」位置：上浮只是视觉强调，拾取不跟着动。
     // 否则扇区一上浮，指针原地可能落到被让出来的邻扇区上，邻扇区上浮、自己落回——
     // 两个扇区来回跳（实测网格扫描能扫出 pie:0↔pie:2 的循环）。
-    const liftDz = isHover ? lift : 0
-    const addSliceFace = (pts, opts) => addFace(scene, pts, liftDz > 0
-      ? { ...opts, pickPoints: pts.map(([x, y, z]) => [x, y, z - liftDz]) }
+    // 注意用目标的 isHover 锁原位数（而不是动画中的 amount）：动画进行中的扇区
+    // 指针原地仍命中它自己，不会因为只浮了一半而被邻扇区抢走。
+    const liftDz = amount * lift
+    const pickDz = isHover ? lift : 0
+    const addSliceFace = (pts, opts) => addFace(scene, pts, pickDz > 0 || liftDz > 0
+      ? { ...opts, pickPoints: pts.map(([x, y, z]) => [x, y, z - (pickDz || liftDz)]) }
       : opts)
 
     addSliceFace(top, faceOpts)
