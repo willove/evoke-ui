@@ -817,7 +817,7 @@ export async function verifyRecipeFiles(catalog, paths, { plan = null } = {}) {
         }))
       }
     }
-    if (pkg.kind === 'components' || pkg.id === 'business-ui') {
+    if (pkg.id === 'business-ui') {
       if (!businessLib) {
         const libUrl = pathToFileURL(join(root, 'packages/evoke-business-ui/scripts/spec/lib.mjs')).href
         businessLib = await import(libUrl)

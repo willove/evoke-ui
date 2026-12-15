@@ -53,8 +53,8 @@ const trendTask = {
 
 describe('agent 契约目录', () => {
   it('发现 business-ui 与 charts 两个包的配方', () => {
-    expect(catalog.packages.map((pkg) => pkg.id)).toEqual(['business-ui', 'charts'])
-    expect(catalog.recipes.length).toBe(27)
+    expect(catalog.packages.map((pkg) => pkg.id)).toEqual(['business-ui', 'charts', 'ui'])
+    expect(catalog.recipes.length).toBe(29)
     expect(getRecipeEntry(catalog, 'workspace-list')).toBeTruthy()
     const trend = getRecipeEntry(catalog, 'trend-panel')
     expect(trend.pkg.id).toBe('charts')
@@ -238,6 +238,29 @@ describe('CLI 端到端闭环', () => {
     const checkPage = runCli(['verify', pageFile, '--plan', planFile, '--json'])
     expect(checkPage.status, checkPage.stderr).toBe(0)
     expect(JSON.parse(checkPage.stdout).ok).toBe(true)
+  })
+
+  it('evoke-ui 产品落地页与客户案例页：plan → scaffold → verify 全通过', () => {
+    const uiRecipes = catalog.recipes.filter((entry) => entry.pkg.id === 'ui')
+    expect(uiRecipes.map((entry) => entry.recipe.id).sort()).toEqual(['case-showcase', 'product-landing'])
+    for (const entry of uiRecipes) {
+      const recipe = entry.recipe
+      const dataShape = Object.fromEntries(
+        Object.entries(recipe.dataShape).map(([key, desc]) => [key, `示例 ${desc}`]),
+      )
+      const dir = tempDir()
+      const taskFile = join(dir, 'task.json')
+      const planFile = join(dir, 'plan.json')
+      const pageFile = join(dir, `${recipe.id}.vue`)
+      writeFileSync(taskFile, JSON.stringify({ intent: recipe.intent, dataShape }, null, 2))
+      const plan = runCli(['plan', '--recipe', recipe.id, '--task', taskFile, '--out', planFile])
+      expect(plan.status, `${recipe.id}: ${plan.stderr}`).toBe(0)
+      const scaffold = runCli(['scaffold', '--plan', planFile, '--out', pageFile, '--json'])
+      expect(scaffold.status, scaffold.stderr).toBe(0)
+      const check = runCli(['verify', pageFile, '--plan', planFile, '--json'])
+      expect(check.status, `${recipe.id}: ${check.stdout}${check.stderr}`).toBe(0)
+      expect(JSON.parse(check.stdout).ok).toBe(true)
+    }
   })
 
   it('charts 趋势图卡：plan → scaffold → verify 全通过', () => {
@@ -444,6 +467,20 @@ describe('verify 偏离拦截', () => {
     const report = await verifyRecipeFiles(catalog, [file])
     expect(report.ok).toBe(false)
     expect(report.diagnostics.some((item) => item.rule === 'raw-control')).toBe(true)
+  })
+
+  it('官网配方缺少必需区块时被 recipe-structure 拦截', async () => {
+    const dir = tempDir()
+    const file = join(dir, 'PartialLanding.vue')
+    writeFileSync(file, `<template>
+  <!-- recipe: product-landing -->
+  <div><EvNavbar /><EvHero /></div>
+</template>`)
+    const report = await verifyRecipeFiles(catalog, [file])
+    expect(report.ok).toBe(false)
+    const missing = report.diagnostics.filter((item) => item.rule === 'recipe-structure')
+    expect(missing.some((item) => item.message.includes('EvBento'))).toBe(true)
+    expect(missing.some((item) => item.message.includes('EvFooter'))).toBe(true)
   })
 
   it('模板/脚本语法错误被 sfc-compile 拦截', async () => {

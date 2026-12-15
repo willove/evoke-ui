@@ -1,0 +1,194 @@
+{
+  "schemaVersion": 1,
+  "id": "case-showcase",
+  "version": "1.0.0",
+  "title": "客户案例页",
+  "status": "reference",
+  "intent": "用真实客户故事、量化结果与客户引言建立信任，并引导访客浏览案例或预约演示。",
+  "primaryTask": "看案例价值 → 浏览精选故事 → 看交付路径 → 读客户评价 → 预约演示",
+  "reference": "docs-web/cases/index.md",
+  "skeleton": "packages/evoke-ui/contracts/skeletons/case-showcase.vue",
+  "components": [
+    {
+      "id": "navbar",
+      "role": "顶部导航与案例入口"
+    },
+    {
+      "id": "hero",
+      "role": "案例页标题与主次动作"
+    },
+    {
+      "id": "logo-cloud",
+      "role": "服务客户品牌墙"
+    },
+    {
+      "id": "section",
+      "role": "统一区块容器与宽度档"
+    },
+    {
+      "id": "card",
+      "role": "客户案例卡片"
+    },
+    {
+      "id": "bento",
+      "role": "交付路径步骤"
+    },
+    {
+      "id": "quote",
+      "role": "客户原话与署名"
+    },
+    {
+      "id": "cta",
+      "role": "页面尾部预约演示收口"
+    },
+    {
+      "id": "footer",
+      "role": "页脚链接与版权"
+    }
+  ],
+  "structure": [
+    {
+      "order": 1,
+      "slot": "default",
+      "component": "navbar",
+      "required": true,
+      "rule": "顶部导航，右侧保留一个主操作"
+    },
+    {
+      "order": 2,
+      "slot": "default",
+      "component": "hero",
+      "required": true,
+      "rule": "首屏说明案例页价值与筛选视角，不放客户 Logo 长列表"
+    },
+    {
+      "order": 3,
+      "slot": "default",
+      "component": "logo-cloud",
+      "required": false,
+      "rule": "客户品牌墙紧接首屏建立覆盖面"
+    },
+    {
+      "order": 4,
+      "slot": "default",
+      "component": "section",
+      "required": true,
+      "rule": "所有标准区块用 EvSection 定宽档，标题与主体同一容器"
+    },
+    {
+      "order": 5,
+      "slot": "default",
+      "component": "card",
+      "required": true,
+      "rule": "精选案例卡片 3–6 个，首个 featured 强调主案例，其余保持节奏差异"
+    },
+    {
+      "order": 6,
+      "slot": "default",
+      "component": "bento",
+      "required": true,
+      "rule": "交付路径 3 步，用跨列或色调区分步骤不摊成等大卡片"
+    },
+    {
+      "order": 7,
+      "slot": "default",
+      "component": "quote",
+      "required": true,
+      "rule": "客户引言带姓名、角色与公司，不匿名"
+    },
+    {
+      "order": 8,
+      "slot": "default",
+      "component": "cta",
+      "required": true,
+      "rule": "页面尾部单一行动，主按钮只一个强调"
+    },
+    {
+      "order": 9,
+      "slot": "default",
+      "component": "footer",
+      "required": true,
+      "rule": "页脚分栏链接 + 品牌语 + 版权"
+    }
+  ],
+  "dataShape": {
+    "brand": "{ name: string, slogan: string, copyright: string }",
+    "nav": "Array<{ label: string, href: string }>",
+    "hero": "{ badge: string, title: string, description: string, primaryAction: string, secondaryAction: string }",
+    "clients": "string[]",
+    "cases": "Array<{ industry: string, title: string, desc: string, tone?: string, metrics: Array<{ value: string, label: string }> }>",
+    "deliverySteps": "Array<{ eyebrow: string, title: string, desc: string, icon?: string, tone?: string, span?: number }>",
+    "testimonial": "{ quote: string, author: string, role: string }",
+    "footer": "Array<{ title: string, links: Array<{ label: string, href: string }> }>"
+  },
+  "stateMatrix": [
+    {
+      "state": "default",
+      "behavior": "正常渲染完整页面，各区块按顺序呈现"
+    },
+    {
+      "state": "loading",
+      "behavior": "数据区块显示骨架/占位，不改变页面区块顺序"
+    },
+    {
+      "state": "empty",
+      "behavior": "无案例或方案数据时隐藏对应列表并保留一句引导与主操作"
+    },
+    {
+      "state": "error",
+      "behavior": "显示加载失败说明与重试入口，页头与页脚保留"
+    }
+  ],
+  "keyboard": [
+    {
+      "keys": "Tab",
+      "behavior": "按导航 → 首屏动作 → 案例卡片 → 交付步骤 → CTA → 页脚顺序移动"
+    },
+    {
+      "keys": "Space / Enter",
+      "behavior": "激活当前按钮、链接或案例卡片"
+    },
+    {
+      "keys": "Esc",
+      "behavior": "关闭浮层并还焦点到触发元素"
+    }
+  ],
+  "tokens": [
+    "--ev-color-primary",
+    "--ev-bg-container",
+    "--ev-text-primary",
+    "--ev-text-secondary",
+    "--ev-border-color",
+    "--ev-border-color-light",
+    "--ev-radius-sm",
+    "--ev-radius-lg",
+    "--ev-space-1",
+    "--ev-space-2",
+    "--ev-space-3",
+    "--ev-space-4",
+    "--ev-font-size-xs",
+    "--ev-font-size-sm",
+    "--ev-font-size-lg",
+    "--ev-font-weight-medium"
+  ],
+  "forbidden": [
+    "页面私写像素 max-width 或出现第三条容器边界",
+    "案例卡片等大同构连续平铺没有主次与节奏变化",
+    "客户引言匿名或没有公司与角色",
+    "案例数字没有口径说明",
+    "首屏出现三个及以上等权强调按钮"
+  ],
+  "acceptance": [
+    "首屏 5 秒内说清本页是客户案例与能获得什么",
+    "案例卡片首个为主案例（featured），内容含行业、结果数字与入口",
+    "所有标准区块使用 EvSection width 档，标题与主体左边缘对齐",
+    "客户评价与交付路径区块齐全，FAQ 不需要硬塞",
+    "文案具体、可核对，案例数据与真实交付一致"
+  ],
+  "verification": {
+    "contract": "node tools/agent/cli.mjs recipes verify",
+    "plan": "node tools/agent/cli.mjs verify --plan plan.json",
+    "page": "node tools/agent/cli.mjs verify <页面.vue> --json",
+    "tests": "pnpm test"
+  }
+}

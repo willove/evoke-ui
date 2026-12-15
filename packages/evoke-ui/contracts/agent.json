@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "id": "ui",
+  "title": "Evoke UI",
+  "package": "@wil-works/evoke-ui",
+  "kind": "site",
+  "selection": "selection.json",
+  "recipesDir": "recipes",
+  "skeletonsDir": "skeletons",
+  "tagMap": {
+    "navbar": ["EvNavbar", "ev-navbar"],
+    "hero": ["EvHero", "ev-hero"],
+    "section": ["EvSection", "ev-section"],
+    "bento": ["EvBento", "ev-bento"],
+    "feature-grid": ["EvFeatureGrid", "ev-feature-grid"],
+    "logo-cloud": ["EvLogoCloud", "ev-logo-cloud"],
+    "pricing-card": ["EvPricingCard", "ev-pricing-card"],
+    "faq": ["EvFaq", "ev-faq"],
+    "cta": ["EvCta", "ev-cta"],
+    "footer": ["EvFooter", "ev-footer"],
+    "card": ["EvCard", "ev-card"],
+    "quote": ["EvQuote", "ev-quote"],
+    "statistic": ["EvStatistic", "ev-statistic"],
+    "button": ["EvButton", "ev-button"],
+    "tag": ["EvTag", "ev-tag"],
+    "icon": ["EvIcon", "ev-icon"]
+  }
+}

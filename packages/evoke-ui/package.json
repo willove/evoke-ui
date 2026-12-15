@@ -16,13 +16,15 @@
       "types": "./dist/types/entries/*.d.ts",
       "default": "./dist/*.mjs"
     },
-    "./package.json": "./package.json"
+    "./package.json": "./package.json",
+    "./contracts/*": "./contracts/*"
   },
   "sideEffects": [
     "**/*.css"
   ],
   "files": [
-    "dist"
+    "dist",
+    "contracts"
   ],
   "scripts": {
     "dev": "vite build --watch",

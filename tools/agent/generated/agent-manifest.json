@@ -682,6 +682,94 @@
           "skeleton": "packages/evoke-charts/contracts/skeletons/waterfall-panel.vue"
         }
       ]
+    },
+    {
+      "id": "ui",
+      "title": "Evoke UI",
+      "package": "@wil-works/evoke-ui",
+      "kind": "site",
+      "contractsDir": "packages/evoke-ui/contracts",
+      "registry": null,
+      "selection": "selection.json",
+      "counts": {
+        "registryItems": 0,
+        "recipes": 2,
+        "selectionGroups": 5
+      },
+      "recipes": [
+        {
+          "id": "case-showcase",
+          "version": "1.0.0",
+          "title": "客户案例页",
+          "status": "reference",
+          "intent": "用真实客户故事、量化结果与客户引言建立信任，并引导访客浏览案例或预约演示。",
+          "primaryTask": "看案例价值 → 浏览精选故事 → 看交付路径 → 读客户评价 → 预约演示",
+          "components": [
+            "navbar",
+            "hero",
+            "logo-cloud",
+            "section",
+            "card",
+            "bento",
+            "quote",
+            "cta",
+            "footer"
+          ],
+          "states": [
+            "default",
+            "loading",
+            "empty",
+            "error"
+          ],
+          "dataShape": [
+            "brand",
+            "nav",
+            "hero",
+            "clients",
+            "cases",
+            "deliverySteps",
+            "testimonial",
+            "footer"
+          ],
+          "skeleton": "packages/evoke-ui/contracts/skeletons/case-showcase.vue"
+        },
+        {
+          "id": "product-landing",
+          "version": "1.0.0",
+          "title": "产品落地页",
+          "status": "reference",
+          "intent": "用一句价值主张和清晰主次动作介绍产品，展示能力、定价与常见问题并收口转化。",
+          "primaryTask": "看首屏价值 → 看能力 → 比方案 → 消除疑虑 → 点击试用/预约",
+          "components": [
+            "navbar",
+            "hero",
+            "logo-cloud",
+            "section",
+            "bento",
+            "pricing-card",
+            "faq",
+            "cta",
+            "footer"
+          ],
+          "states": [
+            "default",
+            "loading",
+            "empty",
+            "error"
+          ],
+          "dataShape": [
+            "brand",
+            "nav",
+            "hero",
+            "clients",
+            "features",
+            "plans",
+            "faqs",
+            "footer"
+          ],
+          "skeleton": "packages/evoke-ui/contracts/skeletons/product-landing.vue"
+        }
+      ]
     }
   ]
 }

@@ -50,6 +50,7 @@ packages/<包>/contracts/
 
 - `business-ui`：9 个配方（workspace-list / workspace-detail / workspace-board / dashboard-overview / order-approval / kpi-card / progress-ring / ranking / trend-widget），复用现有 155 个组件的契约与完整静态校验。
 - `charts`：32 个图型注册表 `chart-types.json`、10 组选型矩阵 `selection.json`、18 个图表配方（趋势 / 类别对比 / 构成占比 / 层级 / 漏斗 / KPI 状态 / 散点 / 散点矩阵 / 热力 / 日历热力 / 瀑布 / 双轴混合 / 流向关系 / 韦恩 / 甘特 / 排名变化 / 直方 / 分组分布）及骨架，**32 种图型全部被至少一个配方的 `chartSelection.allowedTypes` 覆盖**。
+- `ui`：区块选型矩阵 `selection.json` 与 2 个整页配方（`product-landing` 产品落地页 / `case-showcase` 客户案例页），覆盖官网导航、首屏、Logo 墙、Bento 能力、定价、FAQ、客户评价与 CTA 收口。
 
 ## task.json 最小结构
 
@@ -107,4 +108,4 @@ Agent 按 `fix` 定向修复后重跑，直到 `ok: true`；`ok: false` 时命�
 
 ## 测试
 
-`tools/agent/test/agent.test.js` 覆盖：目录发现、配方契约校验、图表 32 图型与选型矩阵闭合、18 个图表配方全量覆盖 32 图型且默认计划/骨架/验收闭环、图表契约专项校验、计划校验失败诊断、CLI 端到端闭环（业务列表 + 经营总览看板）、`sfc-compile` 语法拦截、`chartType` 注入/越权/偏离计划拦截、缺失配方标记与缺失必需组件的拦截、manifest 同步。
+`tools/agent/test/agent.test.js` 覆盖：目录发现、配方契约校验、图表 32 图型与选型矩阵闭合、18 个图表配方全量覆盖 32 图型且默认计划/骨架/验收闭环、图表契约专项校验、计划校验失败诊断、CLI 端到端闭环（业务列表 + 经营总览看板 + 官网两页）、`sfc-compile` 语法拦截、`chartType` 注入/越权/偏离计划拦截、缺失配方标记与缺失必需组件的拦截、manifest 同步。

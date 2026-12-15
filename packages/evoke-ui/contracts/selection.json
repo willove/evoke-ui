@@ -1,0 +1,67 @@
+{
+  "schemaVersion": 1,
+  "id": "ui-selection",
+  "version": "1.0.0",
+  "intent": "官网 / 落地页 / 案例页的区块选型：先定页面任务，再按区块顺序组合。",
+  "howToUse": [
+    "整页任务直接选 recipes（product-landing / case-showcase），不要从空白页堆组件",
+    "单区块按 groups 的问题顺序对照 when，取第一个成立的 option",
+    "宽度只使用 EvSection width 档位（narrow / default / wide / full）；标题与主体共用同一容器，禁止页面私写 max-width",
+    "出血大件才用 width=\"full\"：跑马灯、整宽图表、分屏滚动场景、出血大图"
+  ],
+  "groups": [
+    {
+      "id": "hero",
+      "question": "首屏怎么定气质与主任务",
+      "rule": "先明确唯一主路径：产品偶像是按钮动作 → EvHero + actions；首屏就要试用交互 → Hero default 放交互大件",
+      "misuse": ["首屏同时放三个等权主按钮", "用大段说明文替代一句价值主张"],
+      "options": [
+        { "component": "hero", "when": "首屏需要价值主张 + 主次动作；支持 badge / actions / aside / default 插槽" }
+      ]
+    },
+    {
+      "id": "features",
+      "question": "怎么展示产品能力",
+      "rule": "能力有主次、想做出节奏 → EvBento（跨列/跨行）；能力同质、条目短 → EvFeatureGrid；需要自由图文卡片 → EvCard 网格",
+      "misuse": ["六张等大卡片平铺成模板脸", "用表格展示产品能力"],
+      "options": [
+        { "component": "bento", "when": "2–6 个能力模块，有主次或图文混排，需要跨列节奏" },
+        { "component": "feature-grid", "when": "同质、短句能力清单，强调扫描效率" },
+        { "component": "card", "when": "案例、文章或需要自定义内部结构的内容卡" }
+      ]
+    },
+    {
+      "id": "social-proof",
+      "question": "怎么建立可信度",
+      "rule": "客户品牌墙 → EvLogoCloud；客户原话 → EvQuote；可量化成果 → EvStatistic；完整客户故事 → EvCard 案例卡",
+      "misuse": ["只放数字不放口径", "把 Logo 墙做成轮播干扰阅读"],
+      "options": [
+        { "component": "logo-cloud", "when": "展示已合作客户品牌或生态伙伴" },
+        { "component": "quote", "when": "用客户原话与署名建立情感信任" },
+        { "component": "statistic", "when": "展示可量化成果指标（延迟、可用性、客户数等）" }
+      ]
+    },
+    {
+      "id": "conversion",
+      "question": "怎么承接转化",
+      "rule": "需要比较方案 → EvPricingCard；单一转化动作 → EvCta；两者可组合，但主操作只留一个强调样式",
+      "misuse": ["一屏出现多个不同颜色的主按钮", "定价卡没有说明适用对象"],
+      "options": [
+        { "component": "pricing-card", "when": "2–4 个方案对比，含主推档（featured）" },
+        { "component": "cta", "when": "页面尾部收口，强调单一行动" },
+        { "component": "faq", "when": "转化前的疑虑澄清，3–6 个高频问题" }
+      ]
+    },
+    {
+      "id": "page-frame",
+      "question": "页面外壳与区块容器怎么选",
+      "rule": "导航用 EvNavbar，区块统一用 EvSection 包裹定宽档，页脚用 EvFooter；不要自写通栏容器宽度",
+      "misuse": ["页面私写 max-width 像素", "标题通栏、主体居中形成两条左边界"],
+      "options": [
+        { "component": "navbar", "when": "页面顶部导航与全局动作" },
+        { "component": "section", "when": "所有标准内容区块的容器（宽度走 width 档）" },
+        { "component": "footer", "when": "页脚链接栏、品牌语与版权" }
+      ]
+    }
+  ]
+}

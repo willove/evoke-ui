@@ -1,0 +1,194 @@
+{
+  "schemaVersion": 1,
+  "id": "product-landing",
+  "version": "1.0.0",
+  "title": "产品落地页",
+  "status": "reference",
+  "intent": "用一句价值主张和清晰主次动作介绍产品，展示能力、定价与常见问题并收口转化。",
+  "primaryTask": "看首屏价值 → 看能力 → 比方案 → 消除疑虑 → 点击试用/预约",
+  "reference": "docs-web/cases/corporate.md",
+  "skeleton": "packages/evoke-ui/contracts/skeletons/product-landing.vue",
+  "components": [
+    {
+      "id": "navbar",
+      "role": "顶部导航与全局动作"
+    },
+    {
+      "id": "hero",
+      "role": "首屏价值主张、主次动作与产品展示"
+    },
+    {
+      "id": "logo-cloud",
+      "role": "客户品牌信任背书"
+    },
+    {
+      "id": "section",
+      "role": "统一区块容器与宽度档"
+    },
+    {
+      "id": "bento",
+      "role": "能力模块节奏排布"
+    },
+    {
+      "id": "pricing-card",
+      "role": "方案对比与主推档"
+    },
+    {
+      "id": "faq",
+      "role": "转化前高频疑虑澄清"
+    },
+    {
+      "id": "cta",
+      "role": "页面尾部单一行动收口"
+    },
+    {
+      "id": "footer",
+      "role": "页脚链接与版权"
+    }
+  ],
+  "structure": [
+    {
+      "order": 1,
+      "slot": "default",
+      "component": "navbar",
+      "required": true,
+      "rule": "顶部导航，右侧只放登录与一个主操作"
+    },
+    {
+      "order": 2,
+      "slot": "default",
+      "component": "hero",
+      "required": true,
+      "rule": "首屏一句价值主张 + 主次两个动作；只保留一处渐变/强调"
+    },
+    {
+      "order": 3,
+      "slot": "default",
+      "component": "logo-cloud",
+      "required": false,
+      "rule": "客户品牌墙放在首屏之后建立信任"
+    },
+    {
+      "order": 4,
+      "slot": "default",
+      "component": "section",
+      "required": true,
+      "rule": "所有标准区块用 EvSection 定宽档；标题与主体共用同一个容器"
+    },
+    {
+      "order": 5,
+      "slot": "default",
+      "component": "bento",
+      "required": true,
+      "rule": "能力模块 2–6 个，用跨列/跨行与色调做出节奏，不摊成等大卡片"
+    },
+    {
+      "order": 6,
+      "slot": "default",
+      "component": "pricing-card",
+      "required": true,
+      "rule": "2–4 个方案，只有一个 featured 主推档"
+    },
+    {
+      "order": 7,
+      "slot": "default",
+      "component": "faq",
+      "required": true,
+      "rule": "3–6 个高频问题，默认展开第一条"
+    },
+    {
+      "order": 8,
+      "slot": "default",
+      "component": "cta",
+      "required": true,
+      "rule": "页面尾部单一行动收口，主按钮不超过两个且只一个强调"
+    },
+    {
+      "order": 9,
+      "slot": "default",
+      "component": "footer",
+      "required": true,
+      "rule": "页脚分栏链接 + 品牌语 + 版权"
+    }
+  ],
+  "dataShape": {
+    "brand": "{ name: string, slogan: string, copyright: string }",
+    "nav": "Array<{ label: string, href: string }>",
+    "hero": "{ badge: string, title: string, description: string, primaryAction: string, secondaryAction: string }",
+    "clients": "string[]",
+    "features": "Array<{ title: string, desc: string, icon?: string, tone?: string, span?: number }>",
+    "plans": "Array<{ title: string, description: string, price: string, badge?: string, featured?: boolean, features: string[], actionText: string }>",
+    "faqs": "Array<{ question: string, answer: string }>",
+    "footer": "Array<{ title: string, links: Array<{ label: string, href: string }> }>"
+  },
+  "stateMatrix": [
+    {
+      "state": "default",
+      "behavior": "正常渲染完整页面，各区块按顺序呈现"
+    },
+    {
+      "state": "loading",
+      "behavior": "数据区块显示骨架/占位，不改变页面区块顺序"
+    },
+    {
+      "state": "empty",
+      "behavior": "无案例或方案数据时隐藏对应列表并保留一句引导与主操作"
+    },
+    {
+      "state": "error",
+      "behavior": "显示加载失败说明与重试入口，页头与页脚保留"
+    }
+  ],
+  "keyboard": [
+    {
+      "keys": "Tab",
+      "behavior": "按导航 → 首屏动作 → 能力 → 定价 → FAQ → CTA → 页脚顺序移动"
+    },
+    {
+      "keys": "Space / Enter",
+      "behavior": "激活当前按钮、链接或折叠项"
+    },
+    {
+      "keys": "Esc",
+      "behavior": "关闭浮层并还焦点到触发元素"
+    }
+  ],
+  "tokens": [
+    "--ev-color-primary",
+    "--ev-bg-container",
+    "--ev-text-primary",
+    "--ev-text-secondary",
+    "--ev-border-color",
+    "--ev-border-color-light",
+    "--ev-radius-sm",
+    "--ev-radius-lg",
+    "--ev-space-1",
+    "--ev-space-2",
+    "--ev-space-3",
+    "--ev-space-4",
+    "--ev-font-size-xs",
+    "--ev-font-size-sm",
+    "--ev-font-size-lg",
+    "--ev-font-weight-medium"
+  ],
+  "forbidden": [
+    "页面私写像素 max-width 或出现第三条容器边界",
+    "标题通栏、主体单独居中形成两条左边界",
+    "首屏出现三个及以上等权强调按钮",
+    "能力模块摊成等大卡片阵列没有主次",
+    "用纯渐变卡片/无业务含义的装饰替内容"
+  ],
+  "acceptance": [
+    "首屏 5 秒内能说出产品做什么与下一步点哪里",
+    "全页只有内容容器边界与出血大件边界两种，标题与主体左边缘对齐",
+    "所有标准区块使用 EvSection 的 width 档，不出现页面级像素宽度",
+    "能力 / 定价 / FAQ / CTA 区块顺序完整，主推档只有一个",
+    "所有文案具体说人话，按钮不超过 4 字优先，无占位 lorem"
+  ],
+  "verification": {
+    "contract": "node tools/agent/cli.mjs recipes verify",
+    "plan": "node tools/agent/cli.mjs verify --plan plan.json",
+    "page": "node tools/agent/cli.mjs verify <页面.vue> --json",
+    "tests": "pnpm test"
+  }
+}

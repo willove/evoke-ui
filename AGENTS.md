@@ -32,7 +32,7 @@
 
 ## evoke-ui 整页组装硬规则
 
-用 evoke-ui 拼整页（官网/落地页/案例页）时，除上述规范外还守：
+用 evoke-ui 拼整页（官网/落地页/案例页）时，优先走配方 `product-landing` / `case-showcase`：`node tools/agent/cli.mjs recipes list --package ui` → `plan` → `verify --plan` → `scaffold`（只填业务数据）→ `verify <页面.vue> --json`，同时遵守：
 
 - **EvSection 默认定宽居中**（`width` 档：narrow 920 / default 1152 / wide 1360）；通栏 `width="full"` 仅限出血大件——跑马灯、整宽图表、分屏滚动场景、出血大图，且要能说出哪个子元素是出血大件。
 - **标题与主体共用同一个容器**：区块的左右边界对整个区块生效一次。禁止只给主体内层 `div` 手写 `max-width`——那会让标题通栏、卡片居中，同一区块出现两条左边界。
