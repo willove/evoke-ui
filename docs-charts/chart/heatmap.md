@@ -73,27 +73,31 @@
 
 `type: 'calendar-heatmap'` 是热力图的时间轴特化（GitHub 活动热力同款）：列 = 周、行 = 星期，一天一格，回答「**哪段时间活跃、活跃了多少天**」。数据字段 `calendarData`（`{ date, value }`），`calendar.start` / `end` 缺省取数据极值并对齐周边界。
 
-工作日密、周末疏的节律，月份标签一压，三个月的投入节奏直接可读；今日格主色描边，右下「少 — 多」色阶随明暗主题换挡。格子是 ECharts 日历同款**方块格**（边长取可用空间较小值、默认上限 26px，网格居中，宽画布上不会被拉成长条；`calendar.cellSize` 可调上限），`calendar.granularity` 支持 `day` / `week` / `month` 三档视角切换（周/月为求和聚合）。
+整年 365 天铺满 53 周、12 个月份标签一字排开：工作日密、周末疏的节律，整年的投入节奏直接可读；今日格主色描边，右下「少 — 多」色阶随明暗主题换挡。格子是 ECharts 日历同款**方块格**（边长取可用空间较小值、默认上限 26px，网格居中，宽画布上不会被拉成长条；`calendar.cellSize` 可调上限），`calendar.granularity` 支持 `day` / `week` / `month` 三档视角（周/月为求和聚合）：整年切成 53 周或 12 个月，月份标签按区间内实际月份的首列标注并自动避让防叠字（跨年时 1 月带年份）。
 
 <script setup>
 import { ref, computed } from 'vue'
 
-// 生成近三个月的模拟活跃数据（工作日密、周末疏）
+// 整个自然年（2025-01-01 ～ 2025-12-31，365 天）的模拟活跃数据：
+// 工作日密、周末疏，再叠加冬春低 / 夏秋高的季节波，切换周/月视角也能看出起伏
 const calData = []
 let seed = 11
-for (let ts = Date.parse('2026-06-15'); ts <= Date.parse('2026-09-14'); ts += 864e5) {
+const calStart = Date.parse('2025-01-01')
+const calEnd = Date.parse('2025-12-31')
+for (let ts = calStart; ts <= calEnd; ts += 864e5) {
   seed = (seed * 9301 + 49297) % 233280
   const r = seed / 233280
   const dow = new Date(ts).getDay()
-  const v = dow === 0 || dow === 6 ? Math.round(r * 6) : Math.round(r * 30 + 4)
-  calData.push({ date: new Date(ts).toISOString().slice(0, 10), value: v })
+  const wave = 0.5 + 0.5 * Math.sin(((ts - calStart) / (calEnd - calStart)) * Math.PI * 2 - 1.2)
+  const base = dow === 0 || dow === 6 ? r * 6 : r * 30 + 4
+  calData.push({ date: new Date(ts).toISOString().slice(0, 10), value: Math.round(base * (0.35 + 0.65 * wave)) })
 }
 const calGran = ref('day')
 const calendarOptions = computed(() => ({
   type: 'calendar-heatmap',
-  title: 'Token 活动（' + { day: '每日', week: '每周', month: '累计' }[calGran.value] + '）',
+  title: 'Token 活动（' + { day: '每日', week: '每周', month: '每月' }[calGran.value] + '）',
   calendarData: calData,
-  calendar: { start: '2026-06-15', end: '2026-09-14', today: '2026-09-14', granularity: calGran.value },
+  calendar: { start: '2025-01-01', end: '2025-12-31', today: '2025-12-31', granularity: calGran.value },
 }))
 </script>
 
@@ -101,9 +105,9 @@ const calendarOptions = computed(() => ({
 <div style="margin-bottom:12px;">
   <ev-button size="small" :type="calGran === 'day' ? 'primary' : 'default'" @click="calGran = 'day'">每日</ev-button>
   <ev-button size="small" :type="calGran === 'week' ? 'primary' : 'default'" style="margin-left:8px;" @click="calGran = 'week'">每周</ev-button>
-  <ev-button size="small" :type="calGran === 'month' ? 'primary' : 'default'" style="margin-left:8px;" @click="calGran = 'month'">累计</ev-button>
+  <ev-button size="small" :type="calGran === 'month' ? 'primary' : 'default'" style="margin-left:8px;" @click="calGran = 'month'">每月</ev-button>
 </div>
-<ev-chart :options="calendarOptions" :height="180" />
+<ev-chart :options="calendarOptions" :height="200" />
 </DemoBlock>
 
 悬浮任意格子读取日期与数值；`calendar.weekdayLabels` / `showAllWeekdays` 控制左列星期标签，`calendar.colors` 可整列替换色阶（5 色，第 1 位为空档色）。

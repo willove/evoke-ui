@@ -354,7 +354,7 @@ function calendarPad(n) {
  * 日历热力布局：start/end 缺省取数据极值并对齐周边界（weekStart 默认周一）；
  * 数值等宽分 4 档色阶（0/缺测为空档）；granularity: 'day'（列=周 行=星期，
  * 默认）/ 'week' / 'month'（聚合为单行周合计 / 月合计，求和口径）；
- * 格子为矩形，横向铺满绘图区（宽高独立自适应）。
+ * 格子为方块，边长受可用空间与方形上限约束并居中（整年 53 周同款）。
  */
 function computeCalendarLayout(plotArea, options, theme) {
   const data = options.calendarData || [];
@@ -395,6 +395,8 @@ function computeCalendarLayout(plotArea, options, theme) {
     }
     buckets.push({ label, col, row, value: typeof value === "number" ? value : null, today: tsList.includes(todayTs) });
   };
+  let bucketLabels = [];
+  let rows = 1;
   if (gran === "day") {
     const shift = (new Date(startTs).getDay() - weekStart + 7) % 7;
     const firstWeek = startTs - shift * CALENDAR_DAY;
@@ -402,14 +404,8 @@ function computeCalendarLayout(plotArea, options, theme) {
     const lastWeek = endTs + (6 - tailShift) * CALENDAR_DAY;
     const cols = Math.round((lastWeek - firstWeek) / CALENDAR_DAY / 7);
     if (cols <= 0) return null;
-    let prevMonth = -1;
-    const monthLabels = [];
+    rows = 7;
     for (let col = 0; col < cols; col++) {
-      const firstDay = new Date(firstWeek + col * 7 * CALENDAR_DAY);
-      if (firstDay.getMonth() !== prevMonth) {
-        if (col > 0 || firstDay.getDate() <= 7) monthLabels.push({ label: `${firstDay.getMonth() + 1}月`, col });
-        prevMonth = firstDay.getMonth();
-      }
       for (let row = 0; row < 7; row++) {
         const ts = firstWeek + (col * 7 + row) * CALENDAR_DAY;
         if (ts < startTs || ts > endTs) continue;
@@ -417,12 +413,30 @@ function computeCalendarLayout(plotArea, options, theme) {
         pushBucket(`${d.getFullYear()}-${calendarPad(d.getMonth() + 1)}-${calendarPad(d.getDate())}`, [ts], col, row);
       }
     }
-    var bucketLabels = monthLabels;
-    var rows = 7;
+    // 月份标签按区间内实际出现的月份、在其首格所在列标注（不看列首的周一起点，
+    // 避免整年从 1 月 1 日（非周一）起步时在首列误标上一年 12 月）
+    const months = [];
+    const seenMonth = /* @__PURE__ */ new Set();
+    buckets.forEach((b) => {
+      const m = /^(\d{4})-(\d{2})-\d{2}$/.exec(b.label);
+      if (!m) return;
+      const key = `${m[1]}-${m[2]}`;
+      if (seenMonth.has(key)) return;
+      seenMonth.add(key);
+      months.push({ col: b.col, year: Number(m[1]), month: Number(m[2]) });
+    });
+    const multiYear = new Set(months.map((m) => m.year)).size > 1;
+    bucketLabels = months.map((m) => ({
+      label: multiYear && m.month === 1 ? `${m.year}年1月` : `${m.month}月`,
+      col: m.col,
+    }));
   } else {
     // 周 / 月桶：顺序扫描日期区间，按桶键求和
     const order = [];
+    const indexByKey = /* @__PURE__ */ new Map();
     const sums = /* @__PURE__ */ new Map();
+    const monthMarks = [];
+    const seenMonth = /* @__PURE__ */ new Set();
     for (let ts = startTs; ts <= endTs; ts += CALENDAR_DAY) {
       const d = new Date(ts);
       let key;
@@ -437,9 +451,17 @@ function computeCalendarLayout(plotArea, options, theme) {
         key = `m${d.getFullYear()}-${d.getMonth()}`;
         label = `${d.getFullYear()}-${calendarPad(d.getMonth() + 1)}`;
       }
-      if (!sums.has(key)) {
+      if (!indexByKey.has(key)) {
+        indexByKey.set(key, order.length);
         sums.set(key, null);
         order.push({ key, label });
+      }
+      // 月份标记：某月首个实际日期所在的桶（周桶=该天所在周，月桶=该月），
+      // 与日粒度同口径——整年 1 月落在首列，不会因该周从上年 12 月起步而误标 12 月
+      const monthKey = `${d.getFullYear()}-${d.getMonth()}`;
+      if (!seenMonth.has(monthKey)) {
+        seenMonth.add(monthKey);
+        monthMarks.push({ col: indexByKey.get(key), year: d.getFullYear(), month: d.getMonth() + 1 });
       }
       const v = valueMap.get(ts);
       if (v !== undefined) {
@@ -451,12 +473,13 @@ function computeCalendarLayout(plotArea, options, theme) {
       const value = sums.get(b.key);
       buckets.push({ label: b.label, col: i, row: 0, value: typeof value === "number" ? value : null, today: false });
     });
-    bucketLabels = gran === "month"
-      ? order.map((b, i) => ({ label: b.label, col: i }))
-      : order
-          .map((b, i) => ({ label: b.label, col: i, month: parseInt(b.label, 10) }))
-          .filter((b, i, arr) => i === 0 || b.month !== arr[i - 1].month);
-    rows = 1;
+    const multiYear = new Set(monthMarks.map((m) => m.year)).size > 1;
+    // 顶部月份标记统一用「N月」短标签（周桶的 tooltip 仍是「M月D日周」），
+    // 整年 12 个月一列排开不叠字；跨年时 1 月带年份以区分
+    bucketLabels = monthMarks.map((m) => ({
+      label: multiYear && m.month === 1 ? `${m.year}年1月` : `${m.month}月`,
+      col: m.col,
+    }));
   }
   let vMax = 0;
   buckets.forEach((b) => {
@@ -508,6 +531,21 @@ function computeCalendarLayout(plotArea, options, theme) {
       }
     }
   }
+  // 月份标签按文字估算宽度避让：前一个标签放不下就跳过当前标签（窄画布/密集列不叠字）
+  const labelStep = cellW + gap;
+  const labelTextWidth = (text) => {
+    let w = 0;
+    for (const ch of String(text)) w += ch.charCodeAt(0) > 255 ? 11 : 6.2;
+    return w;
+  };
+  const monthLabels = [];
+  let labelRight = -Infinity;
+  bucketLabels.forEach((m) => {
+    const x = originX + m.col * labelStep;
+    if (x < labelRight + 4) return;
+    monthLabels.push({ label: m.label, x });
+    labelRight = x + labelTextWidth(m.label);
+  });
   return {
     cells,
     cols,
@@ -516,7 +554,7 @@ function computeCalendarLayout(plotArea, options, theme) {
     cellH,
     gap,
     granularity: gran,
-    monthLabels: bucketLabels.map((m) => ({ label: m.label, x: originX + m.col * (cellW + gap) })),
+    monthLabels,
     showRows,
     ramps,
     originX,

@@ -115,6 +115,73 @@ describe('日历热力布局（列=周 / 行=星期 / 月标签 / 今日）', ()
   })
 })
 
+describe('整年日历热力（53 周 / 12 个月标签）', () => {
+  const YEAR_OPTS = (calendar = {}, dataOverride) => ({
+    type: 'calendar-heatmap',
+    calendarData: dataOverride || data('2025-01-01', '2025-12-31'),
+    calendar: { start: '2025-01-01', end: '2025-12-31', weekStart: 1, today: '2025-12-31', ...calendar },
+  })
+  const estWidth = (text) => [...String(text)].reduce((sum, ch) => sum + (ch.charCodeAt(0) > 255 ? 11 : 6.2), 0)
+
+  it('365 天铺满 53 周；月份标签 1月…12月，首列从 1 月起（不误标上一年 12 月）', () => {
+    const geo = computeCalendarLayout(PLOT, YEAR_OPTS(), THEME)
+    expect(geo.cols).toBe(53)
+    expect(geo.cells.length).toBe(365)
+    expect(geo.monthLabels.map((m) => m.label)).toEqual([
+      '1月', '2月', '3月', '4月', '5月', '6月',
+      '7月', '8月', '9月', '10月', '11月', '12月',
+    ])
+    // 2025-01-01 是周三：落在首列第 3 行（row 2），首个月份标签贴首列
+    expect(geo.cells.find((c) => c.label === '2025-01-01').row).toBe(2)
+    expect(geo.monthLabels[0].x).toBe(geo.originX)
+  })
+
+  it('月粒度整年输出 12 格并改用短标签，避免 "2026-01" 叠字', () => {
+    const geo = computeCalendarLayout(PLOT, YEAR_OPTS({ granularity: 'month' }), THEME)
+    expect(geo.cols).toBe(12)
+    expect(geo.cells.length).toBe(12)
+    expect(geo.monthLabels.map((m) => m.label)).toEqual([
+      '1月', '2月', '3月', '4月', '5月', '6月',
+      '7月', '8月', '9月', '10月', '11月', '12月',
+    ])
+    // 标签两两不重叠（按 11px 字号估算宽度）
+    for (let i = 1; i < geo.monthLabels.length; i++) {
+      expect(geo.monthLabels[i].x - geo.monthLabels[i - 1].x).toBeGreaterThanOrEqual(
+        estWidth(geo.monthLabels[i - 1].label) + 4 - 1e-6,
+      )
+    }
+  })
+
+  it('周粒度整年输出 53 周，顶部仍按实际月份首日标注 1月…12月', () => {
+    const geo = computeCalendarLayout(PLOT, YEAR_OPTS({ granularity: 'week' }), THEME)
+    expect(geo.cols).toBe(53)
+    expect(geo.cells.length).toBe(53)
+    expect(geo.monthLabels.map((m) => m.label)).toEqual([
+      '1月', '2月', '3月', '4月', '5月', '6月',
+      '7月', '8月', '9月', '10月', '11月', '12月',
+    ])
+    // 桶自身 label 仍写明周起始日，用于悬浮提示
+    expect(geo.cells[0].label).toBe('12月30日周')
+    expect(geo.monthLabels[0].x).toBe(geo.originX)
+  })
+
+  it('窄画布上月份标签自动跳过放不下的项，不叠字；跨年时 1 月带年份', () => {
+    const narrow = computeCalendarLayout({ x: 0, y: 0, width: 260, height: 220 }, YEAR_OPTS({ granularity: 'month' }), THEME)
+    expect(narrow.monthLabels.length).toBeLessThan(12)
+    for (let i = 1; i < narrow.monthLabels.length; i++) {
+      expect(narrow.monthLabels[i].x - narrow.monthLabels[i - 1].x).toBeGreaterThanOrEqual(
+        estWidth(narrow.monthLabels[i - 1].label) + 4 - 1e-6,
+      )
+    }
+    const cross = computeCalendarLayout(PLOT, {
+      type: 'calendar-heatmap',
+      calendarData: data('2025-12-01', '2026-01-31'),
+      calendar: { start: '2025-12-01', end: '2026-01-31', weekStart: 1, today: '2026-01-15' },
+    }, THEME)
+    expect(cross.monthLabels.map((m) => m.label)).toEqual(['12月', '2026年1月'])
+  })
+})
+
 describe('日历热力渲染与命中同口径', () => {
   it('命中格子返回日期 + 数值；格间空隙不命中', () => {
     const geo = computeCalendarLayout(PLOT, OPTS(), THEME)

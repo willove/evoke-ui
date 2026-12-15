@@ -297,13 +297,14 @@
   极值并对齐周边界；**格子为方块（ECharts 日历 / GitHub 贡献图同款）**——边长取
   可用宽高与方形上限（`calendar.cellSize`，默认 26px）的较小值，网格在可用区内
   居中，宽画布上不再拉成长条（圆角 2，间隙默认 3）；`granularity: 'week' | 'month'`
-  聚合为单行周合计 / 月合计（求和口径），配合外置按钮可做「每日 / 每周 / 累计」视角切换；
+  聚合为单行周合计 / 月合计（求和口径），配合外置按钮可做「每日 / 每周 / 每月」视角切换；
 - **色阶**：数值等宽分 4 档 + 空档（0/缺测画空色）——浅色主题用 GitHub 绿阶
   （#ebedf0→#216e39），暗色同构提亮；`calendar.colors` 可整列覆写（5 色）；
-- **chrome**：顶部月份标签（11px 次要色，月份变化处标注）、左列星期标签
-  （默认只标一/三/五，`showAllWeekdays` 全显）、右下「少 — 多」色阶
-  （`showScale: false` 关）；**今日**用主色描边格（`calendar.today` 覆写，
-  缺省取当天且在范围内才画）；
+- **chrome**：顶部月份标签（11px 次要色，按区间内实际月份的首格所在列标注，整年
+  输出 1月…12月；月粒度同年用「N月」短标签、跨年 1 月带年份；按文字估算宽度
+  自动跳过放不下的标签防叠字）、左列星期标签（默认只标一/三/五，`showAllWeekdays` 全显）、
+  右下「少 — 多」色阶（`showScale: false` 关）；**今日**用主色描边格
+  （`calendar.today` 覆写，缺省取当天且在范围内才画）；
 - 入场按列序弹出；悬浮格子加深一档 + tooltip（日期 + 数值）；
 - 数据字段 `calendarData: [{ date, value }]`，`calendar: { start, end,
   weekStart, colors, cellGap, cellSize, today, weekdayLabels, showScale,
