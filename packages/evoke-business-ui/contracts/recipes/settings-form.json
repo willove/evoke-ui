@@ -1,0 +1,166 @@
+{
+  "schemaVersion": 1,
+  "id": "settings-form",
+  "version": "1.0.0",
+  "updatedAt": "2026-12-15",
+  "title": "资料与偏好设置页",
+  "status": "reference",
+  "intent": "查看当前账号资料与偏好，按分组修改字段，离开前明确保存或放弃。",
+  "primaryTask": "查看资料 → 修改字段/开关 → 识别未保存改动 → 保存并得到结果",
+  "reference": "examples/ebui-admin-scaffold/src/pages/ProfileForm.vue",
+  "skeleton": "packages/evoke-business-ui/contracts/skeletons/settings-form.vue",
+  "components": [
+    {
+      "id": "page-header",
+      "role": "设置页标题与说明"
+    },
+    {
+      "id": "section-card",
+      "role": "资料与偏好的分组容器"
+    },
+    {
+      "id": "form",
+      "role": "字段容器与统一校验"
+    },
+    {
+      "id": "form-item",
+      "role": "字段标签与错误提示"
+    },
+    {
+      "id": "input",
+      "role": "文本/邮箱输入"
+    },
+    {
+      "id": "select",
+      "role": "部门等枚举选择"
+    },
+    {
+      "id": "option",
+      "role": "下拉选项"
+    },
+    {
+      "id": "textarea",
+      "role": "多行简介"
+    },
+    {
+      "id": "switch",
+      "role": "偏好开关"
+    },
+    {
+      "id": "empty-state",
+      "role": "资料未开通或加载失败的兜底"
+    },
+    {
+      "id": "button",
+      "role": "放弃修改与保存设置"
+    }
+  ],
+  "structure": [
+    {
+      "order": 1,
+      "slot": "default",
+      "component": "page-header",
+      "required": true,
+      "rule": "页头说明设置范围，不重复放保存按钮"
+    },
+    {
+      "order": 2,
+      "slot": "default",
+      "component": "section-card",
+      "required": true,
+      "rule": "基本资料与偏好按块分组，一屏不超过两块"
+    },
+    {
+      "order": 3,
+      "slot": "default",
+      "component": "form",
+      "required": true,
+      "rule": "字段用 EbForm 统一校验；标签宽度一致"
+    },
+    {
+      "order": 4,
+      "slot": "default",
+      "component": "select",
+      "required": true,
+      "rule": "可枚举选项超过 3 个用 EbSelect，不铺平 radio"
+    }
+  ],
+  "dataShape": {
+    "profile": "{ name: string, email: string, dept: string, bio?: string }",
+    "preferences": "{ approval: boolean, weekly: boolean }"
+  },
+  "stateMatrix": [
+    {
+      "state": "default",
+      "behavior": "渲染资料表单、偏好开关与保存栏"
+    },
+    {
+      "state": "loading",
+      "behavior": "标题保留，区块替换为加载提示并标记 aria-busy"
+    },
+    {
+      "state": "empty",
+      "behavior": "账号未初始化资料时显示说明与返回出口，不渲染空表单"
+    },
+    {
+      "state": "error",
+      "behavior": "加载失败显示重试入口，不覆盖已有资料"
+    },
+    {
+      "state": "dirty",
+      "behavior": "有未保存改动时提示并启用保存/放弃按钮"
+    }
+  ],
+  "keyboard": [
+    {
+      "keys": "Tab",
+      "behavior": "按字段顺序移动，保存栏位于表单之后"
+    },
+    {
+      "keys": "Enter",
+      "behavior": "在输入框内触发字段校验，不直接提交整页"
+    },
+    {
+      "keys": "Esc",
+      "behavior": "关闭下拉或浮层并还原焦点"
+    }
+  ],
+  "tokens": [
+    "--eb-surface",
+    "--eb-surface-subtle",
+    "--eb-text",
+    "--eb-text-secondary",
+    "--eb-text-muted",
+    "--eb-border",
+    "--eb-radius-control",
+    "--eb-radius-panel",
+    "--eb-space-1",
+    "--eb-space-2",
+    "--eb-space-3",
+    "--eb-space-4",
+    "--eb-font-small",
+    "--eb-font-body",
+    "--eb-space-5",
+    "--eb-warning"
+  ],
+  "forbidden": [
+    "一屏平铺超过 8 个输入控件",
+    "没有未保存提示或放弃入口",
+    "保存成功后不更新快照导致 dirty 一直为真",
+    "用原生 input/select 绕过校验组件",
+    "写死颜色或页面级 max-width 像素"
+  ],
+  "acceptance": [
+    "资料与偏好分组清晰，同屏输入控件不超过 8 个",
+    "校验失败定位到具体字段并给出提示，不提交",
+    "有改动才启用保存/放弃；保存成功刷新快照并清除未保存提示",
+    "加载中/失败/空态不展示不可用表单，失败不覆盖已有值",
+    "颜色与间距只用 --eb-* 令牌"
+  ],
+  "verification": {
+    "contract": "node tools/agent/cli.mjs recipes verify",
+    "plan": "node tools/agent/cli.mjs verify --plan plan.json",
+    "page": "node tools/agent/cli.mjs verify <页面.vue> --json",
+    "tests": "pnpm test"
+  }
+}

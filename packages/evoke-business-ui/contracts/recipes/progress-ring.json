@@ -2,11 +2,13 @@
   "schemaVersion": 1,
   "id": "progress-ring",
   "version": "1.0.0",
+  "updatedAt": "2026-12-15",
   "title": "进度环",
   "status": "reference",
   "intent": "看单个指标的完成百分比。",
   "primaryTask": "看百分比 → 看标签确认指标名",
   "reference": "docs/components/progress.md",
+  "skeleton": "packages/evoke-business-ui/contracts/skeletons/progress-ring.vue",
   "components": [
     {
       "id": "progress",

@@ -13,6 +13,8 @@
 
 配方源在各包 `contracts/`（`agent.json` 描述入口、`recipes/*.json` 为配方、`skeletons/*.vue` 可运行骨架）；图表选型矩阵在 `packages/evoke-charts/contracts/selection.json`，图型注册表在 `chart-types.json`。机器可读总清单由 `pnpm agent:manifest` 生成，禁止手改 `tools/agent/generated/agent-manifest.json`。
 
+**配方治理**：配方必须带 `version` / `updatedAt` / `status`（`draft|reference|stable|deprecated`）与专属骨架；不再维护的配方标 `deprecated` 并写 `replacedBy`，不得继续满足于无骨架或共享骨架。修改配方内容时同步更新 `updatedAt`；`pnpm agent:audit` 会报告超过 180 天未复核、组件/骨架漂移、重复配方与覆盖缺口，具体规则与生命周期见 `tools/agent/README.md`。`pnpm agent:check`（契约校验 + 治理审计 + manifest 同步）必须通过。
+
 ## UI 与文案任务必走规范
 
 - 任何"写页面/组件布局/工具面板/落地页"的任务：开工前先读 `.agents/skills/frontend-ui-ux/SKILL.md`（定调三问 → 功能披露 → 截图自验证）。
@@ -25,7 +27,7 @@
 
 1. **先选型**：`packages/evoke-business-ui/contracts/selection.json`（可读版 `docs/specs/generated/selection.md`）。按任务意图找到对应的一组，按 `options` 的先后顺序逐个对照 `when`，取第一个成立的条件；每个组都带 `rule`（判断顺序）与 `misuse`（常见错配）。
 2. **再看单组件**：同目录 `components.json` 里读该组件的 `useWhen` / `avoidWhen` / `slots` / `forbidden`，确认没有用反。`avoidWhen` 一律写明替代组件。
-3. **整页按配方起步**：`contracts/recipes/*.json` 给出结构顺序、状态矩阵与验收项；骨架代码在 `contracts/skeletons/*.vue`，直接复制改，不要从空白页开始拼。
+3. **整页按配方起步**：`contracts/recipes/*.json` 给出结构顺序、状态矩阵与验收项；骨架代码在 `contracts/skeletons/*.vue`，直接复制改，不要从空白页开始拼。当前业务配方覆盖列表/详情/看板/总览/审批/分步表单/设置/审计与挂件卡；找不到合适配方时先评估补配方，而不是自造整页。
 4. **都不合适才手写**：在手写处写注释说明为什么既有组件不满足。组件库已有能力却自己重写一遍，视同缺陷。
 
 契约由 `pnpm spec:verify` 把关：用了未登记组件、通栏容器里直接放表格、出现刻度外像素值、卡片套卡片等都会被拦下。改契约后跑 `pnpm spec:docs` 重新生成 `docs/specs/generated/`。

@@ -2,6 +2,7 @@
   "schemaVersion": 1,
   "id": "bump-panel",
   "version": "1.0.0",
+  "updatedAt": "2026-12-15",
   "title": "排名变化图卡",
   "status": "reference",
   "intent": "看多个对象在不同时期的排名升降与交叉变化。",

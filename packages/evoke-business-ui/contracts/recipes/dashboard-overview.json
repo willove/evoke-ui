@@ -2,6 +2,7 @@
   "schemaVersion": 1,
   "id": "dashboard-overview",
   "version": "1.0.0",
+  "updatedAt": "2026-12-15",
   "title": "经营总览看板",
   "status": "reference",
   "intent": "一屏看核心经营指标、趋势与渠道构成，并跟进重点客户。",
@@ -9,23 +10,95 @@
   "reference": "examples/ebui-example-dashboard/src/pages/app/DashboardPage.vue",
   "skeleton": "packages/evoke-business-ui/contracts/skeletons/dashboard-overview.vue",
   "components": [
-    { "id": "data-workspace", "role": "页面骨架与四态" },
-    { "id": "widget", "role": "核心指标与图表挂件" },
-    { "id": "chart", "role": "趋势与渠道构成图" },
-    { "id": "segmented", "role": "时间范围与渠道筛选" },
-    { "id": "data-table", "role": "重点客户跟进表" },
-    { "id": "empty-state", "role": "筛选无结果与整体空态" }
+    {
+      "id": "data-workspace",
+      "role": "页面骨架与四态"
+    },
+    {
+      "id": "widget",
+      "role": "核心指标与图表挂件"
+    },
+    {
+      "id": "chart",
+      "role": "趋势与渠道构成图"
+    },
+    {
+      "id": "segmented",
+      "role": "时间范围与渠道筛选"
+    },
+    {
+      "id": "data-table",
+      "role": "重点客户跟进表"
+    },
+    {
+      "id": "empty-state",
+      "role": "筛选无结果与整体空态"
+    }
   ],
   "structure": [
-    { "order": 1, "slot": "aside", "component": "data-workspace", "required": false, "rule": "页头右侧放协作成员或状态摘要，不放操作按钮" },
-    { "order": 2, "slot": "actions", "component": "data-workspace", "required": true, "rule": "页头只放次操作；强调主操作经应用壳 topbar-primary 传入" },
-    { "order": 3, "slot": "widgets", "component": "data-workspace", "required": true, "rule": "四个 KPI 挂件 + 两块 is-wide 图表挂件（趋势、渠道构成）" },
-    { "order": 4, "slot": "views", "component": "data-workspace", "required": true, "rule": "时间范围切换放在视图行" },
-    { "order": 5, "slot": "filters", "component": "data-workspace", "required": true, "rule": "渠道筛选与结果计数，最多一组" },
-    { "order": 6, "slot": "default", "component": "data-workspace", "required": true, "rule": "重点客户跟进表，筛选无果时替换成空态" },
-    { "order": 7, "slot": "empty", "component": "data-workspace", "required": true, "rule": "整体无数据时给接入数据源或切换时间范围的下一步" },
-    { "order": 8, "slot": "default", "component": "widget", "required": true, "rule": "KPI 挂件只放核心数值与一句趋势，不塞操作按钮" },
-    { "order": 9, "slot": "default", "component": "chart", "required": true, "rule": "趋势图用 line / area，渠道构成用 pie / doughnut；选项不写死颜色" }
+    {
+      "order": 1,
+      "slot": "aside",
+      "component": "data-workspace",
+      "required": false,
+      "rule": "页头右侧放协作成员或状态摘要，不放操作按钮"
+    },
+    {
+      "order": 2,
+      "slot": "actions",
+      "component": "data-workspace",
+      "required": true,
+      "rule": "页头只放次操作；强调主操作经应用壳 topbar-primary 传入"
+    },
+    {
+      "order": 3,
+      "slot": "widgets",
+      "component": "data-workspace",
+      "required": true,
+      "rule": "四个 KPI 挂件 + 两块 is-wide 图表挂件（趋势、渠道构成）"
+    },
+    {
+      "order": 4,
+      "slot": "views",
+      "component": "data-workspace",
+      "required": true,
+      "rule": "时间范围切换放在视图行"
+    },
+    {
+      "order": 5,
+      "slot": "filters",
+      "component": "data-workspace",
+      "required": true,
+      "rule": "渠道筛选与结果计数，最多一组"
+    },
+    {
+      "order": 6,
+      "slot": "default",
+      "component": "data-workspace",
+      "required": true,
+      "rule": "重点客户跟进表，筛选无果时替换成空态"
+    },
+    {
+      "order": 7,
+      "slot": "empty",
+      "component": "data-workspace",
+      "required": true,
+      "rule": "整体无数据时给接入数据源或切换时间范围的下一步"
+    },
+    {
+      "order": 8,
+      "slot": "default",
+      "component": "widget",
+      "required": true,
+      "rule": "KPI 挂件只放核心数值与一句趋势，不塞操作按钮"
+    },
+    {
+      "order": 9,
+      "slot": "default",
+      "component": "chart",
+      "required": true,
+      "rule": "趋势图用 line / area，渠道构成用 pie / doughnut；选项不写死颜色"
+    }
   ],
   "dataShape": {
     "kpis": "Array<{ label, value, unit, trend, tone? }>",
@@ -35,15 +108,36 @@
     "columns": "Array<{ prop, label }>"
   },
   "stateMatrix": [
-    { "state": "default", "behavior": "挂件、图表、筛选与跟进表同时可用" },
-    { "state": "loading", "behavior": "主内容替换为加载态，页面标题与骨架保留" },
-    { "state": "empty", "behavior": "无经营数据时替换为空态，给接入数据源或切换时间范围出口" },
-    { "state": "error", "behavior": "显示失败原因与重新加载，筛选与时间范围保留" }
+    {
+      "state": "default",
+      "behavior": "挂件、图表、筛选与跟进表同时可用"
+    },
+    {
+      "state": "loading",
+      "behavior": "主内容替换为加载态，页面标题与骨架保留"
+    },
+    {
+      "state": "empty",
+      "behavior": "无经营数据时替换为空态，给接入数据源或切换时间范围出口"
+    },
+    {
+      "state": "error",
+      "behavior": "显示失败原因与重新加载，筛选与时间范围保留"
+    }
   ],
   "keyboard": [
-    { "keys": "Tab", "behavior": "按页头操作 → 范围切换 → 渠道筛选 → 跟进表顺序移动" },
-    { "keys": "← / →", "behavior": "在范围或渠道选项之间切换" },
-    { "keys": "Esc", "behavior": "关闭浮层并还原焦点" }
+    {
+      "keys": "Tab",
+      "behavior": "按页头操作 → 范围切换 → 渠道筛选 → 跟进表顺序移动"
+    },
+    {
+      "keys": "← / →",
+      "behavior": "在范围或渠道选项之间切换"
+    },
+    {
+      "keys": "Esc",
+      "behavior": "关闭浮层并还原焦点"
+    }
   ],
   "tokens": [
     "--eb-surface",

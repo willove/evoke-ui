@@ -1,6 +1,6 @@
 # 订单审批工作台
 
-配方：`order-approval` · 版本：0.3.0 · 状态：`reference`
+配方：`order-approval` · 版本：0.4.0 · 状态：`reference`
 
 让业务操作员在同一个视野内识别待处理订单、查看上下文并完成审批。
 
@@ -12,53 +12,41 @@
 
 | 组件 | 角色 |
 | --- | --- |
-| `EbAppShell` | 应用壳、分组导航与顶栏主操作 |
-| `EbDataWorkspace` | 任务页结构与状态容器 |
-| `EbWidget` | 待审批、待审金额、平均用时与近两周走势挂件 |
-| `EbBoard` | 四阶段看板 |
+| `EbAppShell` | 应用壳、菜单与顶栏主操作 |
+| `EbDataWorkspace` | 任务页结构、四态与 Inspector 上下文 |
+| `EbWidget` | 待审批数量与近两周走势挂件 |
+| `EbBoard` | 按审批阶段分列的订单看板 |
 | `EbBoardCard` | 订单卡片 |
-| `EbInspector` | 订单上下文与审批操作 |
-| `EbCommandPalette` | 全局命令 |
-| `EbDataTable` | 表格视图的订单列表 |
-| `EbChart` | 近两周每日提交与通过走势图 |
-| `EbSegmented` | 视图切换与状态筛选 |
-| `EbDropdown` | 视图菜单、列菜单与挂件菜单 |
-| `EbPopover` | 挂件显隐与筛选 |
-| `EbButton` | 操作入口 |
-| `EbDialog` | 新建、退回与邀请 |
-| `EbPopconfirm` | 审批二次确认 |
-| `EbEmptyState` | 空态与异常 |
-| `EbMessage` | 操作结果反馈 |
+| `EbInspector` | 单笔订单审批上下文 |
+| `EbInspectorSection` | 审批判据与字段分段 |
+| `EbChart` | 近两周提交与通过走势图 |
+| `EbSegmented` | 看板与表格视图切换 |
+| `EbTag` | 优先级与状态标记 |
+| `EbEmptyState` | 筛选无结果与整体空态 |
+| `EbButton` | 页头次操作与 Inspector 审批动作 |
 
 ## 结构
 
 | 顺序 | 槽位 | 组件 | 必需 | 规则 |
 | --- | --- | --- | --- | --- |
-| 1 | `menu` | `EbAppShell` | 是 | 按职能分组，当前分组的子项带各级计数，点子项进入对应筛选 |
-| 2 | `topbar-actions` | `EbAppShell` | 否 | 视图、分享等弱化操作，更多命令收进下拉 |
-| 3 | `topbar-primary` | `EbAppShell` | 是 | 页面唯一的强调主操作：新建 |
-| 4 | `aside` | `EbDataWorkspace` | 否 | 页头右侧放参与成员，每个头像的字都要读得全，末尾是邀请入口 |
-| 5 | `widgets` | `EbDataWorkspace` | 是 | 一行定高挂件：三块数值挂件各配一个微图形，图表挂件占两格；行高不随内容变 |
-| 6 | `views` | `EbDataWorkspace` | 是 | 表格与看板两个已实现视图，未实现的置灰 |
-| 7 | `views-actions` | `EbDataWorkspace` | 是 | 挂件显隐与筛选收进气泡，筛选生效时按钮带标记 |
-| 8 | `default` | `EbDataWorkspace` | 是 | 看板视图用 board 加 board-card，一排放得下的列数由宽度决定，多出的列整列滚动；表格视图用 data-table，行内只保留查看入口 |
-| 9 | `inspector` | `EbDataWorkspace` | 是 | 订单上下文：状态与金额、关键字段、风险说明、审批进度 |
-| 10 | `inspector-footer` | `EbDataWorkspace` | 是 | 退回 + 通过，通过需确认且文案带订单号 |
-| 11 | `selection-actions` | `EbDataWorkspace` | 否 | 表格视图选择后出现批量通过与取消选择 |
+| 1 | `menu` | `EbAppShell` | 是 | 审批中心导航，只放与审批相关的分组 |
+| 2 | `topbar-primary` | `EbAppShell` | 是 | 强调主操作「新建订单」放应用壳顶栏，页头不再重复 |
+| 3 | `widgets` | `EbDataWorkspace` | 是 | 待审批数量挂件 + 近两周走势挂件，两块即可 |
+| 4 | `views` | `EbDataWorkspace` | 是 | 看板与表格视图切换 |
+| 5 | `views-actions` | `EbDataWorkspace` | 是 | 只放结果计数或排序说明，不放第二个主操作 |
+| 6 | `default` | `EbDataWorkspace` | 是 | 按审批阶段分列的订单看板；筛选无结果改为工作区内空态 |
+| 7 | `inspector` | `EbDataWorkspace` | 是 | 选中订单的判据与风险在前、字段在后 |
+| 8 | `inspector-footer` | `EbDataWorkspace` | 是 | 退回 / 通过动作，仅在选中订单时出现 |
 
 ## 状态矩阵
 
 | 状态 | 行为 |
 | --- | --- |
-| default | 看板四列与挂件区同屏，Inspector 关闭，强调主操作只有顶栏新建 |
-| loading | 主区显示加载状态，Inspector 不打开 |
-| empty | 一句说明 + 新建入口，Inspector 不打开 |
-| error | 说明失败原因 + 重新加载，保留筛选条件 |
-| selected | 卡片标出选中，Inspector 停靠右侧；页头、挂件与看板在面板左侧重新排开，视野里只有完整的内容；窄屏面板是抽屉，内容不动 |
-| batch-selected | 表格视图显示已选数量与批量通过，允许取消选择 |
-| approved | 卡片移入已通过列，列计数、侧栏计数与按钮状态同步 |
-| rejected | 退回原因必填，卡片移回待提交列，原因写入风险说明 |
-| widget-expanded | 被放大的挂件独占整行，其余挂件隐藏，还原后恢复 |
+| default | 渲染挂件、阶段看板与当前选中订单的 Inspector |
+| loading | 标题保留，主内容替换为加载提示并标记 aria-busy |
+| empty | 无订单时显示空态与新建入口，不绘制空阶段列 |
+| error | 显示失败说明与重新加载，触发 retry 事件 |
+| selected | 选中订单时 Inspector 展示判据与审批动作 |
 
 ## 键盘路径
 
@@ -110,7 +98,7 @@ pnpm spec:check
 
 ## 骨架
 
-可直接复制：`packages/evoke-business-ui/contracts/skeletons/workspace-detail.vue`
+可直接复制：`packages/evoke-business-ui/contracts/skeletons/order-approval.vue`
 
 骨架自己也要过 `pnpm spec:check`：它是被抄写的样板。
 

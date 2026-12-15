@@ -2,11 +2,13 @@
   "schemaVersion": 1,
   "id": "trend-widget",
   "version": "1.0.0",
+  "updatedAt": "2026-12-15",
   "title": "迷你趋势卡",
   "status": "reference",
   "intent": "看一条折线或柱状的近期走势。",
   "primaryTask": "看走势方向 → 可选悬浮看数值",
   "reference": "examples/ebui-example-approval/src/pages/app/OrderApprovalPage.vue",
+  "skeleton": "packages/evoke-business-ui/contracts/skeletons/trend-widget.vue",
   "components": [
     {
       "id": "chart",

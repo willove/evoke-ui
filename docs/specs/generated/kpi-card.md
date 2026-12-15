@@ -1,6 +1,6 @@
 # KPI 指标卡
 
-配方：`kpi-card` · 版本：1.0.0 · 状态：`reference`
+配方：`kpi-card` · 版本：1.1.0 · 状态：`reference`
 
 看一个核心数值及其同比或环比变化，可选迷你趋势。
 
@@ -14,6 +14,7 @@
 | --- | --- |
 | `EbStatistic` | 大数字 |
 | `EbWidget` | 卡片壳 |
+| `EbChart` | 迷你趋势（sparkline / line） |
 
 ## 结构
 
@@ -56,5 +57,11 @@
 pnpm spec:contract
 pnpm spec:check
 ```
+
+## 骨架
+
+可直接复制：`packages/evoke-business-ui/contracts/skeletons/kpi-card.vue`
+
+骨架自己也要过 `pnpm spec:check`：它是被抄写的样板。
 
 参考实现：`examples/ebui-example-dashboard/src/pages/app/DashboardPage.vue`

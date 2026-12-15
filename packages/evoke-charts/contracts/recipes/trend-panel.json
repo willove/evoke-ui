@@ -2,6 +2,7 @@
   "schemaVersion": 1,
   "id": "trend-panel",
   "version": "1.0.0",
+  "updatedAt": "2026-12-15",
   "title": "趋势分析图卡",
   "status": "reference",
   "intent": "看一个或多个指标随时间的变化，识别拐点、峰谷与趋势差异。",
@@ -9,10 +10,19 @@
   "reference": "docs-charts/chart/line.md",
   "skeleton": "packages/evoke-charts/contracts/skeletons/trend-panel.vue",
   "components": [
-    { "id": "chart", "role": "趋势主图，承载时间序列与系列对比" }
+    {
+      "id": "chart",
+      "role": "趋势主图，承载时间序列与系列对比"
+    }
   ],
   "structure": [
-    { "order": 1, "slot": "default", "component": "chart", "required": true, "rule": "主图只放一个时间序列趋势图，图型按图表选型矩阵从 line / area / stacked-bar / streamgraph / sparkline / candle 中选" }
+    {
+      "order": 1,
+      "slot": "default",
+      "component": "chart",
+      "required": true,
+      "rule": "主图只放一个时间序列趋势图，图型按图表选型矩阵从 line / area / stacked-bar / streamgraph / sparkline / candle 中选"
+    }
   ],
   "dataShape": {
     "labels": "Array<string>（按时间递增的时间点或类目）",
@@ -21,18 +31,46 @@
   "chartSelection": {
     "dataShape": "time-series",
     "defaultType": "line",
-    "allowedTypes": ["line", "area", "stacked-bar", "streamgraph", "sparkline", "candle"]
+    "allowedTypes": [
+      "line",
+      "area",
+      "stacked-bar",
+      "streamgraph",
+      "sparkline",
+      "candle"
+    ]
   },
   "stateMatrix": [
-    { "state": "default", "behavior": "渲染趋势图，多系列时显示图例并支持悬浮/键盘逐点查看" },
-    { "state": "loading", "behavior": "标题保留，图表区域替换为加载提示并标记 aria-busy" },
-    { "state": "empty", "behavior": "无数据时显示「暂无趋势数据」与空态操作槽位，不画空坐标轴" },
-    { "state": "error", "behavior": "显示失败说明与重新加载按钮，触发 retry 事件" }
+    {
+      "state": "default",
+      "behavior": "渲染趋势图，多系列时显示图例并支持悬浮/键盘逐点查看"
+    },
+    {
+      "state": "loading",
+      "behavior": "标题保留，图表区域替换为加载提示并标记 aria-busy"
+    },
+    {
+      "state": "empty",
+      "behavior": "无数据时显示「暂无趋势数据」与空态操作槽位，不画空坐标轴"
+    },
+    {
+      "state": "error",
+      "behavior": "显示失败说明与重新加载按钮，触发 retry 事件"
+    }
   ],
   "keyboard": [
-    { "keys": "Tab", "behavior": "聚焦图表画布" },
-    { "keys": "← / →", "behavior": "逐项巡历数据点并播报系列与数值" },
-    { "keys": "Esc", "behavior": "清除当前巡历焦点" }
+    {
+      "keys": "Tab",
+      "behavior": "聚焦图表画布"
+    },
+    {
+      "keys": "← / →",
+      "behavior": "逐项巡历数据点并播报系列与数值"
+    },
+    {
+      "keys": "Esc",
+      "behavior": "清除当前巡历焦点"
+    }
   ],
   "tokens": [
     "--ev-bg-color",

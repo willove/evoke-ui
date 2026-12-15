@@ -2,6 +2,7 @@
   "schemaVersion": 1,
   "id": "case-showcase",
   "version": "1.0.0",
+  "updatedAt": "2026-12-15",
   "title": "客户案例页",
   "status": "reference",
   "intent": "用真实客户故事、量化结果与客户引言建立信任，并引导访客浏览案例或预约演示。",

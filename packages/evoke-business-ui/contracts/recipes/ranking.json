@@ -1,12 +1,14 @@
 {
   "schemaVersion": 1,
   "id": "ranking",
-  "version": "1.0.0",
+  "version": "1.1.0",
+  "updatedAt": "2026-12-15",
   "title": "排行榜",
   "status": "reference",
   "intent": "看多个类目的数值排序与差距。",
   "primaryTask": "看排名 → 比较条形长度 → 找头部与尾部",
   "reference": "examples/ebui-example-crud-list/src/pages/app/CrudListPage.vue",
+  "skeleton": "packages/evoke-business-ui/contracts/skeletons/ranking.vue",
   "components": [
     {
       "id": "chart",
@@ -34,8 +36,7 @@
     }
   ],
   "dataShape": {
-    "labels": "string[]",
-    "series": "object[]"
+    "items": "Array<{ name: string, value: number }>（按数值从大到小排列）"
   },
   "stateMatrix": [
     {

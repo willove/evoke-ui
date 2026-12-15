@@ -4,8 +4,12 @@ import { existsSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 import {
+  auditRecipes,
   buildManifest,
   checkManifest,
+  RECIPE_AUDIT_PATH,
+  validateRecipeContract,
+  writeRecipeAudit,
   createPlan,
   getRecipeEntry,
   loadCatalog,
@@ -54,7 +58,9 @@ const trendTask = {
 describe('agent 契约目录', () => {
   it('发现 business-ui 与 charts 两个包的配方', () => {
     expect(catalog.packages.map((pkg) => pkg.id)).toEqual(['business-ui', 'charts', 'ui'])
-    expect(catalog.recipes.length).toBe(29)
+    expect(catalog.recipes.length).toBe(32)
+    const businessRecipes = catalog.recipes.filter((entry) => entry.pkg.id === 'business-ui')
+    expect(businessRecipes.length).toBe(12)
     expect(getRecipeEntry(catalog, 'workspace-list')).toBeTruthy()
     const trend = getRecipeEntry(catalog, 'trend-panel')
     expect(trend.pkg.id).toBe('charts')
@@ -121,6 +127,94 @@ describe('agent 契约目录', () => {
     const charts = manifest.packages.find((pkg) => pkg.id === 'charts')
     expect(charts.counts.registryItems).toBe(32)
     expect(charts.recipes.map((recipe) => recipe.id)).toContain('trend-panel')
+  })
+
+  it('配方治理审计在当前时点无告警，并能识别陈旧配方与覆盖缺口', () => {
+    const fresh = auditRecipes(catalog, { now: new Date('2026-12-15T00:00:00Z'), maxAgeDays: 180 })
+    expect(fresh.ok).toBe(true)
+    expect(fresh.summary.stale).toBe(0)
+    expect(fresh.summary.missingSkeleton).toBe(0)
+    expect(fresh.summary.warnings).toBe(0)
+    expect(fresh.diagnostics).toEqual([])
+    const chartsCoverage = fresh.coverage.find((item) => item.package === 'charts')
+    expect(chartsCoverage.coverageRatio).toBe(1)
+    const businessCoverage = fresh.coverage.find((item) => item.package === 'business-ui')
+    expect(businessCoverage.coverageRatio).toBeGreaterThanOrEqual(0.67)
+    expect(businessCoverage.coveredByRecipes).toBeGreaterThanOrEqual(32)
+    expect(businessCoverage.recipeCoverageRatio).toBeGreaterThan(businessCoverage.coverageRatio - 0.55)
+
+    const later = auditRecipes(catalog, { now: new Date('2027-12-15T00:00:00Z'), maxAgeDays: 180 })
+    expect(later.ok).toBe(true)
+    expect(later.summary.stale).toBe(32)
+    expect(later.diagnostics.filter((item) => item.rule === 'recipe-stale').length).toBe(32)
+    for (const item of later.diagnostics) {
+      expect(item.severity).toBe('warning')
+      expect(item.fix).toBeTruthy()
+    }
+  })
+
+  it('配方元数据校验能拦住缺骨架、过期日期、非法状态与废弃缺替代', () => {
+    const entry = getRecipeEntry(catalog, 'workspace-list')
+    const missingSkeleton = validateRecipeContract({ ...entry, recipe: { ...entry.recipe, skeleton: undefined } }, REPO_ROOT, catalog)
+    expect(missingSkeleton.some((item) => item.rule === 'recipe-skeleton')).toBe(true)
+
+    const badDate = validateRecipeContract({ ...entry, recipe: { ...entry.recipe, updatedAt: '2026/12/15' } }, REPO_ROOT, catalog)
+    expect(badDate.some((item) => item.message.includes('updatedAt'))).toBe(true)
+
+    const badStatus = validateRecipeContract({ ...entry, recipe: { ...entry.recipe, status: 'legacy' } }, REPO_ROOT, catalog)
+    expect(badStatus.some((item) => item.message.includes('status'))).toBe(true)
+
+    const deprecatedNoReplacement = validateRecipeContract({
+      ...entry,
+      recipe: { ...entry.recipe, status: 'deprecated' },
+    }, REPO_ROOT, catalog)
+    expect(deprecatedNoReplacement.some((item) => item.message.includes('replacedBy'))).toBe(true)
+
+    const deprecatedUnknown = validateRecipeContract({
+      ...entry,
+      recipe: { ...entry.recipe, status: 'deprecated', replacedBy: 'not-a-recipe' },
+    }, REPO_ROOT, catalog)
+    expect(deprecatedUnknown.some((item) => item.message.includes('replacedBy'))).toBe(true)
+
+    const wrongSkeleton = validateRecipeContract({
+      ...entry,
+      recipe: {
+        ...entry.recipe,
+        skeleton: 'packages/evoke-business-ui/contracts/skeletons/workspace-detail.vue',
+      },
+    }, REPO_ROOT, catalog)
+    expect(wrongSkeleton.some((item) => item.rule === 'recipe-skeleton' && item.message.includes('不一致'))).toBe(true)
+  })
+
+  it('审计报告可写出且包含逐配方元数据', () => {
+    const dir = tempDir()
+    const report = auditRecipes(catalog, { now: new Date('2026-12-15T00:00:00Z') })
+    const file = writeRecipeAudit(report, { root: dir })
+    expect(file.endsWith(RECIPE_AUDIT_PATH)).toBe(true)
+    const saved = JSON.parse(readFileSync(file, 'utf8'))
+    expect(saved.summary.recipes).toBe(32)
+    expect(saved.recipes.find((item) => item.id === 'step-form')).toMatchObject({
+      package: 'business-ui',
+      status: 'reference',
+      updatedAt: '2026-12-15',
+      stale: false,
+    })
+    expect(saved.recipes.find((item) => item.id === 'order-approval').skeleton).toContain('order-approval.vue')
+  })
+
+  it('CLI 审计命令在当前时点通过，未来时点报告陈旧但退出码仍为 0', () => {
+    const current = runCli(['recipes', 'audit', '--json', '--now', '2026-12-15'])
+    expect(current.status, current.stderr).toBe(0)
+    const currentReport = JSON.parse(current.stdout)
+    expect(currentReport.ok).toBe(true)
+    expect(currentReport.summary.stale).toBe(0)
+    expect(currentReport.summary.recipes).toBe(32)
+
+    const future = runCli(['recipes', 'audit', '--json', '--now', '2027-12-15'])
+    expect(future.status, future.stderr).toBe(0)
+    const futureReport = JSON.parse(future.stdout)
+    expect(futureReport.ok).toBe(true)
+    expect(futureReport.summary.stale).toBe(32)
   })
 
   it('按意图检索能命中列表工作台与趋势图卡', () => {
@@ -238,6 +332,33 @@ describe('CLI 端到端闭环', () => {
     const checkPage = runCli(['verify', pageFile, '--plan', planFile, '--json'])
     expect(checkPage.status, checkPage.stderr).toBe(0)
     expect(JSON.parse(checkPage.stdout).ok).toBe(true)
+  })
+
+  it('business-ui 全部 12 个业务配方：plan → scaffold → verify 全通过', () => {
+    const businessRecipes = catalog.recipes.filter((entry) => entry.pkg.id === 'business-ui')
+    expect(businessRecipes.length).toBe(12)
+    for (const entry of businessRecipes) {
+      const recipe = entry.recipe
+      const dataShape = Object.fromEntries(
+        Object.entries(recipe.dataShape).map(([key, desc]) => [key, `示例 ${desc}`]),
+      )
+      const dir = tempDir()
+      const taskFile = join(dir, 'task.json')
+      const planFile = join(dir, 'plan.json')
+      const pageFile = join(dir, `${recipe.id}.vue`)
+      writeFileSync(taskFile, JSON.stringify({ intent: recipe.intent, dataShape, content: { title: recipe.title } }, null, 2))
+      const plan = runCli(['plan', '--recipe', recipe.id, '--task', taskFile, '--out', planFile])
+      expect(plan.status, `${recipe.id}: ${plan.stderr}`).toBe(0)
+      const checkPlan = runCli(['verify', '--plan', planFile, '--json'])
+      expect(checkPlan.status, `${recipe.id}: ${checkPlan.stdout}`).toBe(0)
+      const scaffold = runCli(['scaffold', '--plan', planFile, '--out', pageFile, '--json'])
+      expect(scaffold.status, `${recipe.id}: ${scaffold.stderr}`).toBe(0)
+      const source = readFileSync(pageFile, 'utf8')
+      expect(source).toContain(`<!-- recipe: ${recipe.id} -->`)
+      const checkPage = runCli(['verify', pageFile, '--plan', planFile, '--json'])
+      expect(checkPage.status, `${recipe.id}: ${checkPage.stdout}`).toBe(0)
+      expect(JSON.parse(checkPage.stdout).ok).toBe(true)
+    }
   })
 
   it('evoke-ui 产品落地页与客户案例页：plan → scaffold → verify 全通过', () => {

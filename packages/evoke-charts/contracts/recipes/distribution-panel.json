@@ -2,6 +2,7 @@
   "schemaVersion": 1,
   "id": "distribution-panel",
   "version": "1.0.0",
+  "updatedAt": "2026-12-15",
   "title": "分组分布图卡",
   "status": "reference",
   "intent": "比较多个类目的分布形状、中位数、四分位距与离群点。",

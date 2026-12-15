@@ -1,29 +1,30 @@
 {
   "schemaVersion": 1,
   "id": "order-approval",
-  "version": "0.3.0",
+  "version": "0.4.0",
+  "updatedAt": "2026-12-15",
   "title": "订单审批工作台",
   "status": "reference",
   "intent": "让业务操作员在同一个视野内识别待处理订单、查看上下文并完成审批。",
   "primaryTask": "进入工作台 → 看挂件掌握全局 → 在看板里找到待处理订单 → 点开查看上下文 → 通过或退回 → 看到结果",
   "reference": "examples/ebui-example-approval/src/pages/app/OrderApprovalPage.vue",
-  "skeleton": "packages/evoke-business-ui/contracts/skeletons/workspace-detail.vue",
+  "skeleton": "packages/evoke-business-ui/contracts/skeletons/order-approval.vue",
   "components": [
     {
       "id": "app-shell",
-      "role": "应用壳、分组导航与顶栏主操作"
+      "role": "应用壳、菜单与顶栏主操作"
     },
     {
       "id": "data-workspace",
-      "role": "任务页结构与状态容器"
+      "role": "任务页结构、四态与 Inspector 上下文"
     },
     {
       "id": "widget",
-      "role": "待审批、待审金额、平均用时与近两周走势挂件"
+      "role": "待审批数量与近两周走势挂件"
     },
     {
       "id": "board",
-      "role": "四阶段看板"
+      "role": "按审批阶段分列的订单看板"
     },
     {
       "id": "board-card",
@@ -31,51 +32,31 @@
     },
     {
       "id": "inspector",
-      "role": "订单上下文与审批操作"
+      "role": "单笔订单审批上下文"
     },
     {
-      "id": "command-palette",
-      "role": "全局命令"
-    },
-    {
-      "id": "data-table",
-      "role": "表格视图的订单列表"
+      "id": "inspector-section",
+      "role": "审批判据与字段分段"
     },
     {
       "id": "chart",
-      "role": "近两周每日提交与通过走势图"
+      "role": "近两周提交与通过走势图"
     },
     {
       "id": "segmented",
-      "role": "视图切换与状态筛选"
+      "role": "看板与表格视图切换"
     },
     {
-      "id": "dropdown",
-      "role": "视图菜单、列菜单与挂件菜单"
-    },
-    {
-      "id": "popover",
-      "role": "挂件显隐与筛选"
-    },
-    {
-      "id": "button",
-      "role": "操作入口"
-    },
-    {
-      "id": "dialog",
-      "role": "新建、退回与邀请"
-    },
-    {
-      "id": "popconfirm",
-      "role": "审批二次确认"
+      "id": "tag",
+      "role": "优先级与状态标记"
     },
     {
       "id": "empty-state",
-      "role": "空态与异常"
+      "role": "筛选无结果与整体空态"
     },
     {
-      "id": "message",
-      "role": "操作结果反馈"
+      "id": "button",
+      "role": "页头次操作与 Inspector 审批动作"
     }
   ],
   "structure": [
@@ -84,131 +65,82 @@
       "slot": "menu",
       "component": "app-shell",
       "required": true,
-      "rule": "按职能分组，当前分组的子项带各级计数，点子项进入对应筛选"
+      "rule": "审批中心导航，只放与审批相关的分组"
     },
     {
       "order": 2,
-      "slot": "topbar-actions",
-      "component": "app-shell",
-      "required": false,
-      "rule": "视图、分享等弱化操作，更多命令收进下拉"
-    },
-    {
-      "order": 3,
       "slot": "topbar-primary",
       "component": "app-shell",
       "required": true,
-      "rule": "页面唯一的强调主操作：新建"
+      "rule": "强调主操作「新建订单」放应用壳顶栏，页头不再重复"
     },
     {
-      "order": 4,
-      "slot": "aside",
-      "component": "data-workspace",
-      "required": false,
-      "rule": "页头右侧放参与成员，每个头像的字都要读得全，末尾是邀请入口"
-    },
-    {
-      "order": 5,
+      "order": 3,
       "slot": "widgets",
       "component": "data-workspace",
       "required": true,
-      "rule": "一行定高挂件：三块数值挂件各配一个微图形，图表挂件占两格；行高不随内容变"
+      "rule": "待审批数量挂件 + 近两周走势挂件，两块即可"
     },
     {
-      "order": 6,
+      "order": 4,
       "slot": "views",
       "component": "data-workspace",
       "required": true,
-      "rule": "表格与看板两个已实现视图，未实现的置灰"
+      "rule": "看板与表格视图切换"
     },
     {
-      "order": 7,
+      "order": 5,
       "slot": "views-actions",
       "component": "data-workspace",
       "required": true,
-      "rule": "挂件显隐与筛选收进气泡，筛选生效时按钮带标记"
+      "rule": "只放结果计数或排序说明，不放第二个主操作"
     },
     {
-      "order": 8,
+      "order": 6,
       "slot": "default",
       "component": "data-workspace",
       "required": true,
-      "rule": "看板视图用 board 加 board-card，一排放得下的列数由宽度决定，多出的列整列滚动；表格视图用 data-table，行内只保留查看入口"
+      "rule": "按审批阶段分列的订单看板；筛选无结果改为工作区内空态"
     },
     {
-      "order": 9,
+      "order": 7,
       "slot": "inspector",
       "component": "data-workspace",
       "required": true,
-      "rule": "订单上下文：状态与金额、关键字段、风险说明、审批进度"
+      "rule": "选中订单的判据与风险在前、字段在后"
     },
     {
-      "order": 10,
+      "order": 8,
       "slot": "inspector-footer",
       "component": "data-workspace",
       "required": true,
-      "rule": "退回 + 通过，通过需确认且文案带订单号"
-    },
-    {
-      "order": 11,
-      "slot": "selection-actions",
-      "component": "data-workspace",
-      "required": false,
-      "rule": "表格视图选择后出现批量通过与取消选择"
+      "rule": "退回 / 通过动作，仅在选中订单时出现"
     }
   ],
   "dataShape": {
-    "id": "string",
-    "customer": "string",
-    "contact": "string",
-    "amount": "number",
-    "status": "draft | pending | risk | approved",
-    "submittedAt": "string",
-    "channel": "string",
-    "owner": "string",
-    "project": "string",
-    "priority": "urgent | normal | low",
-    "due": "string",
-    "assignees": "string[]",
-    "comments": "number",
-    "risk": "string"
+    "orders": "Array<{ id, title, customer, amount, priority, status, owner, due, risk }>（status 与阶段列 key 对齐）",
+    "columns": "Array<{ key, label, icon, tone }>（审批阶段列，按流程顺序）"
   },
   "stateMatrix": [
     {
       "state": "default",
-      "behavior": "看板四列与挂件区同屏，Inspector 关闭，强调主操作只有顶栏新建"
+      "behavior": "渲染挂件、阶段看板与当前选中订单的 Inspector"
     },
     {
       "state": "loading",
-      "behavior": "主区显示加载状态，Inspector 不打开"
+      "behavior": "标题保留，主内容替换为加载提示并标记 aria-busy"
     },
     {
       "state": "empty",
-      "behavior": "一句说明 + 新建入口，Inspector 不打开"
+      "behavior": "无订单时显示空态与新建入口，不绘制空阶段列"
     },
     {
       "state": "error",
-      "behavior": "说明失败原因 + 重新加载，保留筛选条件"
+      "behavior": "显示失败说明与重新加载，触发 retry 事件"
     },
     {
       "state": "selected",
-      "behavior": "卡片标出选中，Inspector 停靠右侧；页头、挂件与看板在面板左侧重新排开，视野里只有完整的内容；窄屏面板是抽屉，内容不动"
-    },
-    {
-      "state": "batch-selected",
-      "behavior": "表格视图显示已选数量与批量通过，允许取消选择"
-    },
-    {
-      "state": "approved",
-      "behavior": "卡片移入已通过列，列计数、侧栏计数与按钮状态同步"
-    },
-    {
-      "state": "rejected",
-      "behavior": "退回原因必填，卡片移回待提交列，原因写入风险说明"
-    },
-    {
-      "state": "widget-expanded",
-      "behavior": "被放大的挂件独占整行，其余挂件隐藏，还原后恢复"
+      "behavior": "选中订单时 Inspector 展示判据与审批动作"
     }
   ],
   "keyboard": [

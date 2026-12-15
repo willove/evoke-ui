@@ -2,6 +2,7 @@
   "schemaVersion": 1,
   "id": "kpi-status-panel",
   "version": "1.0.0",
+  "updatedAt": "2026-12-15",
   "title": "KPI 达成状态图卡",
   "status": "reference",
   "intent": "看单个核心指标的完成度，或一屏多个指标的实际值与目标线达成情况。",

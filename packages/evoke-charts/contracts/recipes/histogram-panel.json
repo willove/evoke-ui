@@ -2,6 +2,7 @@
   "schemaVersion": 1,
   "id": "histogram-panel",
   "version": "1.0.0",
+  "updatedAt": "2026-12-15",
   "title": "直方分布图卡",
   "status": "reference",
   "intent": "看连续数值样本的分布形态、集中区间与偏态。",

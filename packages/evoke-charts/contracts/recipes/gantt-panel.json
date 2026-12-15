@@ -2,6 +2,7 @@
   "schemaVersion": 1,
   "id": "gantt-panel",
   "version": "1.0.0",
+  "updatedAt": "2026-12-15",
   "title": "任务排期甘特图卡",
   "status": "reference",
   "intent": "看任务起止排期、进度与依赖，快速发现排期冲突。",

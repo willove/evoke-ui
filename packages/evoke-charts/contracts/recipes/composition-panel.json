@@ -2,6 +2,7 @@
   "schemaVersion": 1,
   "id": "composition-panel",
   "version": "1.0.0",
+  "updatedAt": "2026-12-15",
   "title": "构成占比图卡",
   "status": "reference",
   "intent": "看整体由哪些部分组成、各占多少，识别主要贡献项与长尾。",

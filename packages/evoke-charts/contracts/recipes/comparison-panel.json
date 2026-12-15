@@ -2,6 +2,7 @@
   "schemaVersion": 1,
   "id": "comparison-panel",
   "version": "1.0.0",
+  "updatedAt": "2026-12-15",
   "title": "类别对比图卡",
   "status": "reference",
   "intent": "比较不同类目的大小、排名或多维画像，快速看出差异与领先项。",

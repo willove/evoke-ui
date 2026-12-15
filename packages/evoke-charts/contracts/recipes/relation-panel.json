@@ -2,6 +2,7 @@
   "schemaVersion": 1,
   "id": "relation-panel",
   "version": "1.0.0",
+  "updatedAt": "2026-12-15",
   "title": "流向与关系图卡",
   "status": "reference",
   "intent": "看多节点流向/连接结构与权重，识别主要来源去向或关联。",

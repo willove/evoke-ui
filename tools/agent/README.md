@@ -11,7 +11,7 @@ pnpm agent recipes list --intent "列表 批量 筛选"
 # 2. 准备 task.json 并生成计划（计划不过不得写页面）
 pnpm agent plan --recipe workspace-list --task task.json --out plan.json
 
-# 3. 校验计划
+# 2.5 校验计划
 pnpm agent verify --plan plan.json
 
 # 4. 从骨架起步（只改 @fill 处）
@@ -27,7 +27,8 @@ pnpm agent verify src/pages/MembersPage.vue --plan plan.json --json
 | --- | --- |
 | `recipes list [--intent <关键词>] [--package <id>] [--json]` | 跨包检索配方与匹配理由 |
 | `recipes show <id> [--json]` | 查看单个配方的意图、结构、状态、验收项 |
-| `recipes verify [--json]` | 校验所有配方的契约完整性、骨架存在性与配方标记 |
+| `recipes verify [--json]` | 校验所有配方的契约完整性、骨架存在性、配方标记、必需结构漂移、参考路径与元数据 |
+| `recipes audit [--max-age 180] [--now YYYY-MM-DD] [--write] [--json]` | 配方治理审计：过期复核提醒、重复配方、共享骨架、骨架/声明组件漂移、选型与配方覆盖率 |
 | `plan --recipe <id> --task <task.json> --out plan.json` | 生成结构化计划并校验数据形态与状态覆盖 |
 | `scaffold --plan plan.json --out <文件.vue> [--force]` | 从配方骨架生成页面；可替换 `[[key]]` 文案占位 |
 | `verify <文件/目录> [--plan plan.json] [--json]` | 页面验收：Vue SFC 编译检查 + 配方结构 + chartType 语义；`business-ui` 复用现有 `spec` 校验内核 |
@@ -48,7 +49,7 @@ packages/<包>/contracts/
 
 当前覆盖：
 
-- `business-ui`：9 个配方（workspace-list / workspace-detail / workspace-board / dashboard-overview / order-approval / kpi-card / progress-ring / ranking / trend-widget），复用现有 155 个组件的契约与完整静态校验。
+- `business-ui`：12 个配方（workspace-list / workspace-detail / workspace-board / dashboard-overview / order-approval / step-form / settings-form / audit-log / kpi-card / progress-ring / ranking / trend-widget），复用现有 155 个组件的契约与完整静态校验。**配方直接覆盖 32/155（21%），叠加 `selection.json` 单点选型后合计 105/155（68%）**；其余长尾基础控件继续由选型矩阵承担，页面级场景按原型持续补配方。
 - `charts`：32 个图型注册表 `chart-types.json`、10 组选型矩阵 `selection.json`、18 个图表配方（趋势 / 类别对比 / 构成占比 / 层级 / 漏斗 / KPI 状态 / 散点 / 散点矩阵 / 热力 / 日历热力 / 瀑布 / 双轴混合 / 流向关系 / 韦恩 / 甘特 / 排名变化 / 直方 / 分组分布）及骨架，**32 种图型全部被至少一个配方的 `chartSelection.allowedTypes` 覆盖**。
 - `ui`：区块选型矩阵 `selection.json` 与 2 个整页配方（`product-landing` 产品落地页 / `case-showcase` 客户案例页），覆盖官网导航、首屏、Logo 墙、Bento 能力、定价、FAQ、客户评价与 CTA 收口。
 
@@ -100,12 +101,46 @@ Agent 按 `fix` 定向修复后重跑，直到 `ok: true`；`ok: false` 时命�
 3. 运行 `pnpm agent:manifest` 更新机器可读总清单。
 4. 用 `plan → verify → scaffold → verify` 自测一遍，确保骨架本身能过一次验收。
 
+## 配方治理：防止配方过期与不合理
+
+配方是活资产，不是写完就冻结的文档。所有配方必须带元数据，并由审计命令持续检查：
+
+- `updatedAt`（必填，`YYYY-MM-DD`）：最近一次复核/变更日期；内容变化必须同步更新。
+- `version`：`x.y.z` 语义化版本；破坏性变更（数据形态、结构顺序、槽位）升 major 并写迁移说明。
+- `status`：`draft` / `reference` / `stable` / `deprecated`；不再维护的配方标 `deprecated` 并填写 `replacedBy` 指向替代配方。`recipes list` 默认不展示已废弃配方（`--all` 才显示）。
+- `skeleton`：所有非废弃配方必须提供专属骨架，标记必须与配方 id 一致；多个配方共享同一骨架会被审计点名。
+- `reference`：参考页/示例路径必须存在，已迁移的示例要同步更新。
+
+`pnpm agent:audit`（或 `node tools/agent/cli.mjs recipes audit`）检查：
+
+| 规则 | 级别 | 触发条件 | 处理建议 |
+| --- | --- | --- | --- |
+| `recipe-stale` | warning | `updatedAt` 超过 `--max-age`（默认 180 天）未复核 | 对照组件注册表、示例与骨架复核后更新 `updatedAt` |
+| `recipe-skeleton-drift` | warning | `recipe.components` 声明的组件骨架未使用 | 更新组件角色说明或骨架，保持契约与页面一致 |
+| `recipe-overlap` | warning | 同包两个配方组件组成、数据形态与图型集合完全一致 | 合并或用数据形态/约束拉开差异 |
+| `recipe-shared-skeleton` | warning | 多个配方共用同一骨架文件 | 为每个配方提供专属骨架 |
+| `recipe-deprecated` | warning | 配方标记为 `deprecated` | 确认无引用后从配方与骨架中移除 |
+| `selection-stale` | warning | 选型矩阵 `selection.json` 的 `updatedAt` 超过阈值 | 核对候选顺序与组件状态后更新 |
+| `recipe-coverage` | warning | 业务组件「配方 + 选型」合计覆盖率低于 20% | 按真实页面原型补配方 |
+| 契约错误（`recipe-contract` / `recipe-skeleton` / `recipe-reference` / `recipe-skeleton-drift`） | error | `recipes verify` / `agent:check` | 必须修复，否则 CI 失败 |
+
+`recipes audit --write` 会把逐配方元数据、陈旧天数、覆盖率和告警写到 `tools/agent/generated/recipe-audit.json` 供排查；该文件不是 CI 比对基准，以 `agent:check` 实时运行结果为准。
+
+### 配方生命周期
+
+1. **新增**：先确认是否已有配方覆盖同一意图，避免重复；补 `recipes/<id>.json`、专属 `skeletons/<id>.vue`、参考页路径与任务样例，并把 `updatedAt` 写成当天。
+2. **修改**：只改文案/示例不改变契约可升 patch；新增可选字段或放宽约束升 minor；改变数据形态键、必需结构或槽位升 major 并在 CHANGELOG 说明迁移。
+3. **复核**：每 180 天内至少复核一次（与组件注册表、真实示例、骨架和 `spec:check` 结果对齐）；复核后更新 `updatedAt`，必要时补新配方。
+4. **废弃**：配方不再适用时不要直接删，先标 `status: "deprecated"` 与 `replacedBy`，确认没有页面/文档引用后再移除文件与骨架。
+5. **覆盖率**：每次新增组件或发现高频场景仍靠 Agent 自创页面时，优先补配方而不是只写文档。
+
 ## 当前边界
 
-- 现有强规则验收集中在 `business-ui`（复用 `scripts/spec/lib.mjs` 的结构、令牌、反模式检查）；`charts` 已做配方/计划契约、`chartType` 注入与越权/偏离计划校验、必需结构检查，运行时截图/交互验收尚未并入本命令。骨架与页面都会先过 Vue SFC 编译检查，语法/模板错误会以 `sfc-compile` 诊断拦截。
+- 现有强规则验收集中在 `business-ui`（复用 `scripts/spec/lib.mjs` 的结构、令牌、反模式检查）；`charts` 与 `ui` 已做配方/计划契约、必需结构检查与 Vue SFC 编译校验，运行时截图/交互验收尚未并入本命令。
+- 治理审计的告警不会让 `agent:check` 失败（避免阻塞正常发布），但会在 CI 日志中列出陈旧/漂移/覆盖缺口；契约错误会让检查失败。骨架与页面都会先过 Vue SFC 编译检查，语法/模板错误会以 `sfc-compile` 诊断拦截。
 - `plan` 是软前置，真正防绕过仍依赖 CI 执行 `verify` / `agent:check` 与交付附报告；
 - 共享骨架的旧配方（如 `order-approval` 复用 `workspace-detail.vue`）能通过配方契约检查，但生成页仍以骨架内的配方标记为准，后续应为这类配方拆分专属骨架。
 
 ## 测试
 
-`tools/agent/test/agent.test.js` 覆盖：目录发现、配方契约校验、图表 32 图型与选型矩阵闭合、18 个图表配方全量覆盖 32 图型且默认计划/骨架/验收闭环、图表契约专项校验、计划校验失败诊断、CLI 端到端闭环（业务列表 + 经营总览看板 + 官网两页）、`sfc-compile` 语法拦截、`chartType` 注入/越权/偏离计划拦截、缺失配方标记与缺失必需组件的拦截、manifest 同步。
+`tools/agent/test/agent.test.js`（31 例）覆盖：目录发现、配方契约校验、图表 32 图型与选型矩阵闭合、18 个图表配方全量覆盖 32 图型且默认计划/骨架/验收闭环、图表契约专项校验、计划校验失败诊断、CLI 端到端闭环（business-ui 全部 12 个配方 + 官网两页 + 18 个图表配方）、`sfc-compile` 语法拦截、`chartType` 注入/越权/偏离计划拦截、缺失配方标记与缺失必需组件的拦截、manifest 同步、配方治理审计（陈旧检测、元数据/废弃/骨架一致性拦截、报告写出、CLI 审计）。

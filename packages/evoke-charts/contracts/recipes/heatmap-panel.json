@@ -2,6 +2,7 @@
   "schemaVersion": 1,
   "id": "heatmap-panel",
   "version": "1.0.0",
+  "updatedAt": "2026-12-15",
   "title": "矩阵热力图卡",
   "status": "reference",
   "intent": "看行 × 列交叉的数值强度、时段分布与热区模式。",

@@ -2,6 +2,7 @@
   "schemaVersion": 1,
   "id": "calendar-heatmap-panel",
   "version": "1.0.0",
+  "updatedAt": "2026-12-15",
   "title": "日历热力图卡",
   "status": "reference",
   "intent": "看一年内按日指标的活动节律、连续空档与周期性。",

@@ -2,17 +2,20 @@
 import { existsSync } from 'node:fs'
 import { resolve } from 'node:path'
 import {
+  auditRecipes,
   checkManifest,
   createPlan,
   getRecipeEntry,
   loadCatalog,
   readJson,
+  RECIPE_AUDIT_PATH,
   scaffoldFromPlan,
   searchRecipes,
   validateAllRecipeContracts,
   validatePlanFile,
   verifyRecipeFiles,
   writeManifest,
+  writeRecipeAudit,
   REPO_ROOT,
 } from './lib/core.mjs'
 
@@ -68,6 +71,37 @@ function cmdRecipes(catalog, { positionals, flags }) {
       },
     })
   }
+  if (sub === 'audit') {
+    const maxAgeDays = flags['max-age'] !== undefined ? Number(flags['max-age']) : 180
+    if (!Number.isFinite(maxAgeDays) || maxAgeDays <= 0) {
+      console.error('--max-age 必须是正数（天）')
+      process.exit(2)
+    }
+    const now = flags.now ? new Date(flags.now) : new Date()
+    if (Number.isNaN(now.getTime())) {
+      console.error('--now 必须是可解析的日期')
+      process.exit(2)
+    }
+    const report = auditRecipes(catalog, { maxAgeDays, now })
+    if (flags.write) writeRecipeAudit(report, { root: catalog.root })
+    emit(report, {
+      json: flags.json,
+      human: (r) => {
+        const header = r.ok
+          ? `✓ 配方治理审计完成：${r.summary.recipes} 个配方 · ${r.summary.warnings} 条告警`
+          : `✗ 配方治理审计失败：${r.summary.errors} 个错误 · ${r.summary.warnings} 条告警`
+        if (r.ok) console.log(header)
+        else console.error(header)
+        console.log(`  陈旧(>${r.thresholds.maxAgeDays}天): ${r.summary.stale} · 废弃: ${r.summary.deprecated} · 缺骨架: ${r.summary.missingSkeleton}`)
+        for (const item of r.coverage) {
+          const recipePct = Math.round((item.recipeCoverageRatio ?? item.coverageRatio) * 100)
+          console.log(`  覆盖 ${item.package}: 配方直接覆盖 ${item.coveredByRecipes}/${item.registryItems} (${recipePct}%)` + (item.covered !== undefined ? `，含选型合计 ${item.covered}/${item.registryItems} (${Math.round(item.coverageRatio * 100)}%)` : ''))
+        }
+        printDiagnostics(r.diagnostics)
+        if (flags.write) console.log(`  报告已写入：${RECIPE_AUDIT_PATH}`)
+      },
+    })
+  }
   if (sub === 'show') {
     const id = positionals[1] || flags.id
     if (!id) {
@@ -89,6 +123,7 @@ function cmdRecipes(catalog, { positionals, flags }) {
       json: flags.json,
       human: () => {
         console.log(`${recipe.id}@${recipe.version} · ${recipe.title}  [${pkg.id}]`)
+        console.log(`状态：${recipe.status} · 复核于 ${recipe.updatedAt || '(未记录)'}${recipe.replacedBy ? ` · 替代：${recipe.replacedBy}` : ''}`)
         console.log(`意图：${recipe.intent}`)
         console.log(`主任务：${recipe.primaryTask}`)
         console.log(`状态：${(recipe.stateMatrix || []).map((s) => s.state).join(' / ')}`)
@@ -106,14 +141,15 @@ function cmdRecipes(catalog, { positionals, flags }) {
   }
   if (sub === 'list') {
     const query = flags.intent || flags.q || ''
-    const entries = query ? searchRecipes(catalog, query) : catalog.recipes
+    const includeDeprecated = Boolean(flags.all)
+    const entries = searchRecipes(catalog, query, { includeDeprecated })
     const filtered = flags.package ? entries.filter((entry) => entry.pkg.id === flags.package) : entries
     emit({ ok: true, count: filtered.length, recipes: filtered.map((entry) => ({ package: entry.pkg.id, recipe: entry.recipe, ...(entry.matched ? { matched: entry.matched } : {}) })) }, {
       json: flags.json,
       human: (r) => {
         if (!r.count) console.log('没有匹配配方；可用 node tools/agent/cli.mjs recipes list 查看全部')
         for (const item of r.recipes) {
-          console.log(`${item.recipe.id}@${item.recipe.version}  [${item.package}]  ${item.recipe.title}`)
+          console.log(`${item.recipe.id}@${item.recipe.version}  [${item.package}]  ${item.recipe.title}${item.recipe.status === 'deprecated' ? '（已废弃）' : ''}`)
           console.log(`  ${item.recipe.intent}`)
         }
       },
@@ -302,6 +338,7 @@ async function main() {
   node tools/agent/cli.mjs recipes list [--intent <关键词>] [--package <包>] [--json]
   node tools/agent/cli.mjs recipes show <配方 id> [--json]
   node tools/agent/cli.mjs recipes verify [--json]
+  node tools/agent/cli.mjs recipes audit [--max-age 180] [--now YYYY-MM-DD] [--write] [--json]
   node tools/agent/cli.mjs plan --recipe <id> --task <task.json> [--out plan.json] [--json]
   node tools/agent/cli.mjs scaffold --plan <plan.json> --out <页面.vue> [--force] [--json]
   node tools/agent/cli.mjs verify <页面.vue|目录> [--plan plan.json] [--json]

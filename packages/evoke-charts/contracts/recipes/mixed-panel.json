@@ -2,6 +2,7 @@
   "schemaVersion": 1,
   "id": "mixed-panel",
   "version": "1.0.0",
+  "updatedAt": "2026-12-15",
   "title": "双轴混合图卡",
   "status": "reference",
   "intent": "看同一时间轴上数量规模与比率等不同量纲指标的走势关系。",

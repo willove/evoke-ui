@@ -2,6 +2,7 @@
   "schemaVersion": 1,
   "id": "venn-panel",
   "version": "1.0.0",
+  "updatedAt": "2026-12-15",
   "title": "集合重叠图卡",
   "status": "reference",
   "intent": "看 2–3 个集合的独有与交集规模，识别重叠关系。",

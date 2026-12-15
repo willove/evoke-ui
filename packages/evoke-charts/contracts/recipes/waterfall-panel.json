@@ -2,6 +2,7 @@
   "schemaVersion": 1,
   "id": "waterfall-panel",
   "version": "1.0.0",
+  "updatedAt": "2026-12-15",
   "title": "增减拆解瀑布图卡",
   "status": "reference",
   "intent": "解释从期初到期末的增减构成，定位主要贡献项。",

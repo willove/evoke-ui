@@ -1,12 +1,14 @@
 {
   "schemaVersion": 1,
   "id": "kpi-card",
-  "version": "1.0.0",
+  "version": "1.1.0",
+  "updatedAt": "2026-12-15",
   "title": "KPI 指标卡",
   "status": "reference",
   "intent": "看一个核心数值及其同比或环比变化，可选迷你趋势。",
   "primaryTask": "看数值 → 看涨跌徽标 → 确认趋势",
   "reference": "examples/ebui-example-dashboard/src/pages/app/DashboardPage.vue",
+  "skeleton": "packages/evoke-business-ui/contracts/skeletons/kpi-card.vue",
   "components": [
     {
       "id": "statistic",
@@ -15,6 +17,10 @@
     {
       "id": "widget",
       "role": "卡片壳"
+    },
+    {
+      "id": "chart",
+      "role": "迷你趋势（sparkline / line）"
     }
   ],
   "structure": [

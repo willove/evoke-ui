@@ -2,6 +2,7 @@
   "schemaVersion": 1,
   "id": "scatter-matrix-panel",
   "version": "1.0.0",
+  "updatedAt": "2026-12-15",
   "title": "散点矩阵图卡",
   "status": "reference",
   "intent": "一次查看多个连续数值维度之间的两两关系与离群样本。",

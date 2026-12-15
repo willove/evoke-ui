@@ -6,11 +6,13 @@ import { createRequire } from 'node:module'
 const HERE = dirname(fileURLToPath(import.meta.url))
 export const REPO_ROOT = resolve(HERE, '../../..')
 export const MANIFEST_PATH = 'tools/agent/generated/agent-manifest.json'
-
+export const RECIPE_AUDIT_PATH = 'tools/agent/generated/recipe-audit.json'
+export const RECIPE_STATUSES = ['draft', 'reference', 'stable', 'deprecated']
 const RECIPE_REQUIRED_FIELDS = [
   'schemaVersion',
   'id',
   'version',
+  'updatedAt',
   'title',
   'status',
   'intent',
@@ -206,13 +208,16 @@ function recipeTokens(recipe) {
   return [recipe.title, recipe.intent, recipe.primaryTask, ...(recipe.forbidden || []), ...(recipe.components || []).map((item) => item.role || item.id)].join(' ')
 }
 
-export function searchRecipes(catalog, query) {
+export function searchRecipes(catalog, query, { includeDeprecated = false } = {}) {
   const terms = String(query || '')
     .split(/[\s,，、/|]+/)
     .map((term) => term.trim().toLowerCase())
     .filter((term) => term.length >= 2)
-  if (!terms.length) return catalog.recipes.slice()
-  return catalog.recipes
+  const pool = includeDeprecated
+    ? catalog.recipes
+    : catalog.recipes.filter((entry) => entry.recipe.status !== 'deprecated')
+  if (!terms.length) return pool.slice()
+  return pool
     .map((entry) => {
       const haystack = recipeTokens(entry.recipe).toLowerCase()
       const matched = terms.filter((term) => haystack.includes(term))
@@ -254,6 +259,45 @@ export function validateRecipeContract(entry, root = REPO_ROOT, catalog = null) 
   if (recipe.id && !/^[a-z0-9][a-z0-9-]*$/.test(recipe.id)) {
     diagnostics.push(makeDiagnostic({ rule: 'recipe-contract', message: `${prefix} 的 id 只能使用小写字母、数字与连字符`, fix: '改为 kebab-case id' }))
   }
+  if (recipe.version !== undefined && !/^\d+\.\d+\.\d+$/.test(String(recipe.version))) {
+    diagnostics.push(makeDiagnostic({
+      rule: 'recipe-contract',
+      message: `${prefix} 的 version 必须为 x.y.z 语义化版本`,
+      fix: '改为 1.0.0 形式；破坏性变更升 major 并在 CHANGELOG 写明迁移',
+    }))
+  }
+  if (recipe.status !== undefined && !RECIPE_STATUSES.includes(recipe.status)) {
+    diagnostics.push(makeDiagnostic({
+      rule: 'recipe-contract',
+      message: `${prefix} 的 status 非法：${recipe.status}`,
+      fix: `status 只能是 ${RECIPE_STATUSES.join(' / ')}；不再维护的配方标 deprecated 并写 replacedBy`,
+    }))
+  }
+  if (recipe.updatedAt !== undefined) {
+    const validDate = typeof recipe.updatedAt === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(recipe.updatedAt) && !Number.isNaN(Date.parse(`${recipe.updatedAt}T00:00:00Z`))
+    if (!validDate) {
+      diagnostics.push(makeDiagnostic({
+        rule: 'recipe-contract',
+        message: `${prefix} 的 updatedAt 必须是 YYYY-MM-DD 日期`,
+        fix: '写入本次复核/变更日期；修改配方内容时同步更新，供 recipes audit 判断是否陈旧',
+      }))
+    }
+  }
+  if (recipe.status === 'deprecated') {
+    if (!recipe.replacedBy) {
+      diagnostics.push(makeDiagnostic({
+        rule: 'recipe-contract',
+        message: `${prefix} 已标记 deprecated 但缺少 replacedBy`,
+        fix: '写入替代配方 id；没有替代品时把配方改为 stable 并继续维护',
+      }))
+    } else if (catalog && !catalog.recipes.some((item) => item.recipe.id === recipe.replacedBy && item.recipe.id !== recipe.id)) {
+      diagnostics.push(makeDiagnostic({
+        rule: 'recipe-contract',
+        message: `${prefix} 的 replacedBy 指向不存在的配方：${recipe.replacedBy}`,
+        fix: '改为当前存在的配方 id，或把废弃配方从 recipes 移除',
+      }))
+    }
+  }
   const componentIds = new Set([
     ...(recipe.components || []).map((item) => item.id),
     ...registryItems(pkg).map((item) => item.id),
@@ -277,7 +321,22 @@ export function validateRecipeContract(entry, root = REPO_ROOT, catalog = null) 
       }))
     }
   }
-  if (recipe.skeleton) {
+  if (recipe.reference && !existsSync(resolve(root, recipe.reference))) {
+    diagnostics.push(makeDiagnostic({
+      rule: 'recipe-reference',
+      message: `${prefix} 的 reference 不存在：${recipe.reference}`,
+      fix: '更新为仍有效的示例页/文档路径；参考页已迁移时同步改配方说明',
+    }))
+  }
+  if (!recipe.skeleton) {
+    if (recipe.status !== 'deprecated') {
+      diagnostics.push(makeDiagnostic({
+        rule: 'recipe-skeleton',
+        message: `${prefix} 缺少可复制骨架 skeleton`,
+        fix: '在 contracts/skeletons 下提供专属骨架并在模板内写 <!-- recipe: <id> -->；不再维护的配方标 deprecated 并写 replacedBy',
+      }))
+    }
+  } else {
     const skeletonFile = resolve(root, recipe.skeleton)
     if (!existsSync(skeletonFile)) {
       diagnostics.push(makeDiagnostic({
@@ -297,18 +356,29 @@ export function validateRecipeContract(entry, root = REPO_ROOT, catalog = null) 
           fix: '在骨架模板首行补上配方标记，保证 scaffold 产物可回验',
         }))
       } else if (declaredMarker[1] !== recipe.id) {
-        const shared = (catalog?.recipes || []).some(
-          (item) => item.recipe.id === declaredMarker[1] && item.recipe.skeleton === recipe.skeleton,
-        )
-        if (!shared) {
+        diagnostics.push(makeDiagnostic({
+          rule: 'recipe-skeleton',
+          file: recipe.skeleton,
+          message: `骨架声明的是配方 ${declaredMarker[1]}，与 ${recipe.id} 不一致`,
+          fix: '为配方提供专属骨架并在模板内写 <!-- recipe: <id> -->；不要复用其他配方的骨架冒充归属',
+        }))
+      }
+      const requiredComponents = [...new Set((recipe.structure || []).filter((item) => item.required).map((item) => item.component))]
+      for (const componentId of requiredComponents) {
+        const candidates = componentTagCandidates(componentId, pkg)
+        if (!candidates.length) continue
+        if (!candidates.some((tag) => skeletonSource.includes(`<${tag}`))) {
           diagnostics.push(makeDiagnostic({
-            rule: 'recipe-skeleton',
+            rule: 'recipe-skeleton-drift',
             file: recipe.skeleton,
-            message: `骨架声明的是配方 ${declaredMarker[1]}，与 ${recipe.id} 不一致且未共享骨架`,
-            fix: '为配方提供专属骨架并在模板内写 <!-- recipe: <id> -->',
+            message: `配方 ${recipe.id} 要求必需组件 ${componentId}（候选标签 ${candidates.join(' / ')}），但骨架模板里没有`,
+            expected: `骨架包含 <${candidates.join('> 或 <')}>`,
+            actual: '缺失必需结构组件',
+            fix: '补齐骨架中的必需结构，或同步调整 recipe.structure 的 required 标记；保持配方与骨架一致',
           }))
         }
-      }    }
+      }
+    }
   }
   return diagnostics
 }
@@ -459,6 +529,227 @@ export function validateAllRecipeContracts(catalog) {
     diagnostics.push(...validateRecipeContract(entry, catalog.root, catalog))
   }
   return summarize(diagnostics, { recipes: catalog.recipes.length, packages: catalog.packages.length })
+}
+
+export function auditRecipes(catalog, { maxAgeDays = 180, now = new Date() } = {}) {
+  const diagnostics = []
+  const recipeInfo = []
+  const nowMs = now instanceof Date ? now.getTime() : new Date(now).getTime()
+  const skeletonUsers = new Map()
+
+  for (const entry of catalog.recipes) {
+    const { recipe, pkg } = entry
+    const info = {
+      id: recipe.id,
+      package: pkg.id,
+      version: recipe.version,
+      status: recipe.status,
+      updatedAt: recipe.updatedAt || null,
+      ageDays: null,
+      stale: false,
+      skeleton: recipe.skeleton || null,
+      components: (recipe.components || []).length,
+    }
+    if (recipe.updatedAt && /^\d{4}-\d{2}-\d{2}$/.test(recipe.updatedAt)) {
+      const stamp = Date.parse(`${recipe.updatedAt}T00:00:00Z`)
+      if (!Number.isNaN(stamp)) {
+        const ageDays = Math.floor((nowMs - stamp) / 86400000)
+        info.ageDays = ageDays
+        if (ageDays > maxAgeDays) {
+          info.stale = true
+          diagnostics.push(makeDiagnostic({
+            rule: 'recipe-stale',
+            severity: 'warning',
+            message: `配方 ${recipe.id}@${recipe.version} 已 ${ageDays} 天未复核（阈值 ${maxAgeDays} 天，updatedAt=${recipe.updatedAt}）`,
+            expected: `近 ${maxAgeDays} 天内复核并更新 updatedAt`,
+            actual: `${recipe.updatedAt}（${ageDays} 天前）`,
+            fix: '对照 contracts/components.json、当前示例与骨架复核：组件/槽位/数据形态/禁用项是否仍成立；确认或修改后把 updatedAt 更新为复核日期，再跑 pnpm agent:check',
+          }))
+        }
+      }
+    }
+    for (const field of ['title', 'intent']) {
+      if (!recipe[field]) {
+        diagnostics.push(makeDiagnostic({
+          rule: 'recipe-meta',
+          severity: 'warning',
+          message: `配方 ${recipe.id} 缺少 ${field}`,
+          fix: '补全配方定位与意图，避免 Agent 选型时只凭 id 猜测',
+        }))
+      }
+    }
+    if (recipe.status === 'deprecated') {
+      diagnostics.push(makeDiagnostic({
+        rule: 'recipe-deprecated',
+        severity: 'warning',
+        message: `配方 ${recipe.id} 已废弃${recipe.replacedBy ? `，替代配方：${recipe.replacedBy}` : ''}`,
+        fix: '仅保留历史说明；新页面不要再选它，确认无引用后可从 recipes 与骨架中删除',
+      }))
+    }
+    if (recipe.skeleton) {
+      const list = skeletonUsers.get(recipe.skeleton) || []
+      list.push(recipe.id)
+      skeletonUsers.set(recipe.skeleton, list)
+    }
+
+    if (recipe.skeleton && existsSync(resolve(catalog.root, recipe.skeleton))) {
+      const skeletonSource = readFileSync(resolve(catalog.root, recipe.skeleton), 'utf8')
+      const declaredMissing = []
+      for (const component of recipe.components || []) {
+        if (!component || !component.id) continue
+        const candidates = componentTagCandidates(component.id, pkg)
+        if (!candidates.length) continue
+        if (!candidates.some((tag) => skeletonSource.includes(`<${tag}`))) declaredMissing.push(component.id)
+      }
+      if (declaredMissing.length) {
+        diagnostics.push(makeDiagnostic({
+          rule: 'recipe-skeleton-drift',
+          severity: 'warning',
+          message: `配方 ${recipe.id} 声明了组件角色但骨架未使用：${declaredMissing.join('、')}`,
+          expected: 'recipe.components 与骨架实际使用的组件一致',
+          actual: `骨架 ${recipe.skeleton} 未见 ${declaredMissing.join(' / ')}`,
+          fix: '把骨架里实际用到的组件补进 recipe.components，或从 recipe.components 删除已过期的角色说明',
+        }))
+      }
+    }
+
+    recipeInfo.push(info)
+  }
+
+  for (const pkg of catalog.packages) {
+    const updatedAt = pkg.selection?.updatedAt
+    if (updatedAt && /^\d{4}-\d{2}-\d{2}$/.test(updatedAt)) {
+      const ageDays = Math.floor((nowMs - Date.parse(`${updatedAt}T00:00:00Z`)) / 86400000)
+      if (ageDays > maxAgeDays) {
+        diagnostics.push(makeDiagnostic({
+          rule: 'selection-stale',
+          severity: 'warning',
+          message: `${pkg.id} 的选型矩阵已 ${ageDays} 天未复核（updatedAt=${updatedAt}，阈值 ${maxAgeDays} 天）`,
+          expected: '选型矩阵与组件状态、配方覆盖保持一致',
+          actual: `${updatedAt}（${ageDays} 天前）`,
+          fix: '核对 selection.json 的候选顺序、when 与已废弃组件，必要时同步更新 updatedAt',
+        }))
+      }
+    }
+  }
+
+  for (const [skeleton, ids] of skeletonUsers) {
+    if (ids.length > 1) {
+      diagnostics.push(makeDiagnostic({
+        rule: 'recipe-shared-skeleton',
+        severity: 'warning',
+        message: `多个配方共用同一骨架 ${skeleton}：${ids.join('、')}`,
+        fix: '为每个配方提供专属骨架；共享骨架会掩盖结构与角色差异，让配方契约与实际页面脱节',
+      }))
+    }
+  }
+
+  for (const pkg of catalog.packages) {
+    const pkgRecipes = catalog.recipes.filter((entry) => entry.pkg.id === pkg.id)
+    for (let i = 0; i < pkgRecipes.length; i += 1) {
+      for (let j = i + 1; j < pkgRecipes.length; j += 1) {
+        const a = pkgRecipes[i].recipe
+        const b = pkgRecipes[j].recipe
+        if (a.skeleton && b.skeleton && a.skeleton === b.skeleton) continue
+        const aComponents = (a.components || []).map((item) => item.id).sort().join(',')
+        const bComponents = (b.components || []).map((item) => item.id).sort().join(',')
+        const aShape = Object.keys(a.dataShape || {}).sort().join(',')
+        const bShape = Object.keys(b.dataShape || {}).sort().join(',')
+        const aTypes = (a.chartSelection?.allowedTypes || []).slice().sort().join(',')
+        const bTypes = (b.chartSelection?.allowedTypes || []).slice().sort().join(',')
+        if (aComponents === bComponents && aShape === bShape && aTypes === bTypes && aComponents) {
+          diagnostics.push(makeDiagnostic({
+            rule: 'recipe-overlap',
+            severity: 'warning',
+            message: `配方 ${a.id} 与 ${b.id} 的组件组成和数据形态完全一致，存在重复维护风险`,
+            fix: '合并为一个配方并用 dataShape/变体区分，或拉开两者差异（不同组件组合、数据形态或约束）后同步更新骨架与参考页',
+          }))
+        }
+      }
+    }
+  }
+
+  const coverage = []
+  for (const pkg of catalog.packages) {
+    const items = registryItems(pkg)
+    if (!items.length) continue
+    const recipeUsed = new Set()
+    for (const entry of catalog.recipes.filter((item) => item.pkg.id === pkg.id)) {
+      const recipe = entry.recipe
+      for (const component of recipe.components || []) recipeUsed.add(component.id)
+      for (const item of recipe.structure || []) if (item.component) recipeUsed.add(item.component)
+      if (recipe.chartSelection) for (const type of recipe.chartSelection.allowedTypes || []) recipeUsed.add(type)
+    }
+    const selectionUsed = new Set()
+    for (const group of pkg.selection?.groups || []) {
+      for (const opt of group.options || []) {
+        if (typeof opt === 'string') selectionUsed.add(opt)
+        else if (opt?.component) selectionUsed.add(opt.component)
+        else if (opt?.type) selectionUsed.add(opt.type)
+      }
+    }
+    const coveredIds = new Set([...recipeUsed, ...selectionUsed])
+    const unused = items.map((item) => item.id).filter((id) => !coveredIds.has(id))
+    const recipeCovered = items.filter((item) => recipeUsed.has(item.id)).length
+    const entry = {
+      package: pkg.id,
+      registryItems: items.length,
+      coveredByRecipes: recipeCovered,
+      recipeCoverageRatio: items.length ? Number((recipeCovered / items.length).toFixed(3)) : 1,
+      coveredBySelection: items.filter((item) => selectionUsed.has(item.id)).length,
+      covered: items.length - unused.length,
+      coverageRatio: items.length ? Number(((items.length - unused.length) / items.length).toFixed(3)) : 1,
+      unusedCount: unused.length,
+      unused,
+    }
+    if (unused.length) {
+      const byCategory = {}
+      for (const item of items) {
+        if (!unused.includes(item.id)) continue
+        const category = item.category || item.family || 'other'
+        byCategory[category] = (byCategory[category] || 0) + 1
+      }
+      entry.unusedByCategory = byCategory
+      if (pkg.id === 'business-ui' && entry.coverageRatio < 0.2) {
+        diagnostics.push(makeDiagnostic({
+          rule: 'recipe-coverage',
+          severity: 'warning',
+          message: `业务配方与选型仅覆盖 ${entry.covered}/${entry.registryItems} 个登记项（${Math.round(entry.coverageRatio * 100)}%）`,
+          expected: '高频页面骨架与区块组件至少有参考配方或单点选型入口',
+          actual: `未进入任何配方/选型：${unused.length} 项`,
+          fix: '按真实页面原型补配方（表单、设置、列表、详情、看板、移动端等）；纯基础控件保持由 selection.json 承担选型',
+        }))
+      }
+    }
+    coverage.push(entry)
+  }
+
+  const errors = diagnostics.filter((item) => item.severity === 'error')
+  const warnings = diagnostics.filter((item) => item.severity !== 'error')
+  return {
+    ok: errors.length === 0,
+    generatedAt: new Date(nowMs).toISOString(),
+    thresholds: { maxAgeDays },
+    summary: {
+      recipes: catalog.recipes.length,
+      packages: catalog.packages.length,
+      errors: errors.length,
+      warnings: warnings.length,
+      stale: recipeInfo.filter((item) => item.stale).length,
+      deprecated: recipeInfo.filter((item) => item.status === 'deprecated').length,
+      missingSkeleton: recipeInfo.filter((item) => !item.skeleton).length,
+    },
+    coverage,
+    recipes: recipeInfo,
+    diagnostics,
+  }
+}
+
+export function writeRecipeAudit(report, { root = REPO_ROOT } = {}) {
+  const file = resolve(root, RECIPE_AUDIT_PATH)
+  mkdirSync(dirname(file), { recursive: true })
+  writeFileSync(file, `${JSON.stringify(report, null, 2)}\n`)
+  return file
 }
 
 function summarize(diagnostics, extra = {}) {
@@ -867,8 +1158,10 @@ export function buildManifest(catalog) {
         .map((recipe) => ({
           id: recipe.id,
           version: recipe.version,
+          updatedAt: recipe.updatedAt || null,
           title: recipe.title,
           status: recipe.status,
+          ...(recipe.replacedBy ? { replacedBy: recipe.replacedBy } : {}),
           intent: recipe.intent,
           primaryTask: recipe.primaryTask,
           components: (recipe.components || []).map((item) => item.id),

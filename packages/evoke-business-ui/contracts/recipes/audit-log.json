@@ -1,0 +1,153 @@
+{
+  "schemaVersion": 1,
+  "id": "audit-log",
+  "version": "1.0.0",
+  "updatedAt": "2026-12-15",
+  "title": "操作审计日志页",
+  "status": "reference",
+  "intent": "查看谁在什么时候改了什么，按操作类型筛选并展开变更前后值，复核高风险操作。",
+  "primaryTask": "看审计总览 → 按类型筛选 → 展开变更前后值 → 定位高风险操作",
+  "reference": "docs/components/audit-timeline.md",
+  "skeleton": "packages/evoke-business-ui/contracts/skeletons/audit-log.vue",
+  "components": [
+    {
+      "id": "data-workspace",
+      "role": "页面结构、四态与筛选区"
+    },
+    {
+      "id": "widget",
+      "role": "审计事件与高风险操作计数"
+    },
+    {
+      "id": "segmented",
+      "role": "按操作类型筛选"
+    },
+    {
+      "id": "audit-timeline",
+      "role": "按时间倒序的操作记录与字段级 diff"
+    },
+    {
+      "id": "empty-state",
+      "role": "筛选无结果与整体无记录"
+    },
+    {
+      "id": "button",
+      "role": "刷新与空态下一步"
+    }
+  ],
+  "structure": [
+    {
+      "order": 1,
+      "slot": "actions",
+      "component": "data-workspace",
+      "required": true,
+      "rule": "页头只放刷新等次操作"
+    },
+    {
+      "order": 2,
+      "slot": "widgets",
+      "component": "data-workspace",
+      "required": true,
+      "rule": "审计事件总数与高风险操作数两块挂件"
+    },
+    {
+      "order": 3,
+      "slot": "views",
+      "component": "data-workspace",
+      "required": true,
+      "rule": "操作类型筛选用一组 Segmented"
+    },
+    {
+      "order": 4,
+      "slot": "filters",
+      "component": "data-workspace",
+      "required": true,
+      "rule": "只放结果计数或范围说明，不再叠加第二组筛选"
+    },
+    {
+      "order": 5,
+      "slot": "default",
+      "component": "data-workspace",
+      "required": true,
+      "rule": "审计记录用 EbAuditTimeline 按时间倒序；有 diff 时允许展开"
+    },
+    {
+      "order": 6,
+      "slot": "empty",
+      "component": "data-workspace",
+      "required": true,
+      "rule": "整体无记录时给前往权限设置的下一步"
+    }
+  ],
+  "dataShape": {
+    "records": "Array<{ id, operator, action, createdAt, detail?, category?: string, diff?: Array<{ field, before, after }> }>",
+    "scope": "\"all\" | \"high-risk\" | \"config\""
+  },
+  "stateMatrix": [
+    {
+      "state": "default",
+      "behavior": "渲染挂件、筛选与审计时间线；筛选无结果显示工作区内空态"
+    },
+    {
+      "state": "loading",
+      "behavior": "标题保留，记录区替换为加载提示并标记 aria-busy"
+    },
+    {
+      "state": "empty",
+      "behavior": "无任何记录时显示说明与前往权限设置的出口"
+    },
+    {
+      "state": "error",
+      "behavior": "加载失败显示说明与重试入口，保留当前筛选值"
+    }
+  ],
+  "keyboard": [
+    {
+      "keys": "Tab",
+      "behavior": "按筛选 → 展开变更 → 刷新顺序移动"
+    },
+    {
+      "keys": "Enter / Space",
+      "behavior": "切换筛选或展开/收起变更前后值"
+    },
+    {
+      "keys": "Esc",
+      "behavior": "关闭浮层并还原焦点"
+    }
+  ],
+  "tokens": [
+    "--eb-surface",
+    "--eb-surface-subtle",
+    "--eb-text",
+    "--eb-text-secondary",
+    "--eb-text-muted",
+    "--eb-border",
+    "--eb-radius-control",
+    "--eb-radius-panel",
+    "--eb-space-1",
+    "--eb-space-2",
+    "--eb-space-3",
+    "--eb-font-small",
+    "--eb-font-number",
+    "--eb-warning"
+  ],
+  "forbidden": [
+    "把审计记录做成纯文本列表丢掉变更前后值",
+    "operator / action / createdAt 缺失仍展示为空记录",
+    "用原生 table 重写时间线",
+    "写死颜色或页面级 max-width 像素"
+  ],
+  "acceptance": [
+    "每条记录至少包含操作者、动作与时间；无操作者显示「系统」",
+    "仅当存在 diff 时允许展开，before 为空时显示（空）而非 undefined",
+    "高风险操作数量可一眼看到，筛选后计数与列表一致",
+    "筛选无结果与整体无记录文案不同，各有下一步",
+    "颜色与间距只用 --eb-* 令牌"
+  ],
+  "verification": {
+    "contract": "node tools/agent/cli.mjs recipes verify",
+    "plan": "node tools/agent/cli.mjs verify --plan plan.json",
+    "page": "node tools/agent/cli.mjs verify <页面.vue> --json",
+    "tests": "pnpm test"
+  }
+}

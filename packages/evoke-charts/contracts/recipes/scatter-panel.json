@@ -2,6 +2,7 @@
   "schemaVersion": 1,
   "id": "scatter-panel",
   "version": "1.0.0",
+  "updatedAt": "2026-12-15",
   "title": "散点相关图卡",
   "status": "reference",
   "intent": "看两个连续数值变量的相关性、聚类与离群点。",

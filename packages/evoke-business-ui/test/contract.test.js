@@ -60,7 +60,7 @@ describe('设计契约 — 注册表与配方', () => {
     expect(recipeDoc).toContain('状态矩阵')
     expect(recipeDoc).toContain('pnpm spec:check')
     // 页面级配方要在文档里给出可复制骨架的路径
-    expect(recipeDoc).toContain('contracts/skeletons/workspace-detail.vue')
+    expect(recipeDoc).toContain('contracts/skeletons/order-approval.vue')
   })
 
   it('页面级配方都给了骨架，骨架能编译且自己过页面规则', () => {

@@ -12,13 +12,42 @@
       "selection": "selection.json",
       "counts": {
         "registryItems": 155,
-        "recipes": 9,
+        "recipes": 12,
         "selectionGroups": 16
       },
       "recipes": [
         {
+          "id": "audit-log",
+          "version": "1.0.0",
+          "updatedAt": "2026-12-15",
+          "title": "操作审计日志页",
+          "status": "reference",
+          "intent": "查看谁在什么时候改了什么，按操作类型筛选并展开变更前后值，复核高风险操作。",
+          "primaryTask": "看审计总览 → 按类型筛选 → 展开变更前后值 → 定位高风险操作",
+          "components": [
+            "data-workspace",
+            "widget",
+            "segmented",
+            "audit-timeline",
+            "empty-state",
+            "button"
+          ],
+          "states": [
+            "default",
+            "loading",
+            "empty",
+            "error"
+          ],
+          "dataShape": [
+            "records",
+            "scope"
+          ],
+          "skeleton": "packages/evoke-business-ui/contracts/skeletons/audit-log.vue"
+        },
+        {
           "id": "dashboard-overview",
           "version": "1.0.0",
+          "updatedAt": "2026-12-15",
           "title": "经营总览看板",
           "status": "reference",
           "intent": "一屏看核心经营指标、趋势与渠道构成，并跟进重点客户。",
@@ -48,14 +77,16 @@
         },
         {
           "id": "kpi-card",
-          "version": "1.0.0",
+          "version": "1.1.0",
+          "updatedAt": "2026-12-15",
           "title": "KPI 指标卡",
           "status": "reference",
           "intent": "看一个核心数值及其同比或环比变化，可选迷你趋势。",
           "primaryTask": "看数值 → 看涨跌徽标 → 确认趋势",
           "components": [
             "statistic",
-            "widget"
+            "widget",
+            "chart"
           ],
           "states": [
             "default",
@@ -68,11 +99,12 @@
             "unit",
             "delta"
           ],
-          "skeleton": null
+          "skeleton": "packages/evoke-business-ui/contracts/skeletons/kpi-card.vue"
         },
         {
           "id": "order-approval",
-          "version": "0.3.0",
+          "version": "0.4.0",
+          "updatedAt": "2026-12-15",
           "title": "订单审批工作台",
           "status": "reference",
           "intent": "让业务操作员在同一个视野内识别待处理订单、查看上下文并完成审批。",
@@ -84,50 +116,30 @@
             "board",
             "board-card",
             "inspector",
-            "command-palette",
-            "data-table",
+            "inspector-section",
             "chart",
             "segmented",
-            "dropdown",
-            "popover",
-            "button",
-            "dialog",
-            "popconfirm",
+            "tag",
             "empty-state",
-            "message"
+            "button"
           ],
           "states": [
             "default",
             "loading",
             "empty",
             "error",
-            "selected",
-            "batch-selected",
-            "approved",
-            "rejected",
-            "widget-expanded"
+            "selected"
           ],
           "dataShape": [
-            "id",
-            "customer",
-            "contact",
-            "amount",
-            "status",
-            "submittedAt",
-            "channel",
-            "owner",
-            "project",
-            "priority",
-            "due",
-            "assignees",
-            "comments",
-            "risk"
+            "orders",
+            "columns"
           ],
-          "skeleton": "packages/evoke-business-ui/contracts/skeletons/workspace-detail.vue"
+          "skeleton": "packages/evoke-business-ui/contracts/skeletons/order-approval.vue"
         },
         {
           "id": "progress-ring",
           "version": "1.0.0",
+          "updatedAt": "2026-12-15",
           "title": "进度环",
           "status": "reference",
           "intent": "看单个指标的完成百分比。",
@@ -146,11 +158,12 @@
             "percent",
             "label"
           ],
-          "skeleton": null
+          "skeleton": "packages/evoke-business-ui/contracts/skeletons/progress-ring.vue"
         },
         {
           "id": "ranking",
-          "version": "1.0.0",
+          "version": "1.1.0",
+          "updatedAt": "2026-12-15",
           "title": "排行榜",
           "status": "reference",
           "intent": "看多个类目的数值排序与差距。",
@@ -166,14 +179,86 @@
             "error"
           ],
           "dataShape": [
-            "labels",
-            "series"
+            "items"
           ],
-          "skeleton": null
+          "skeleton": "packages/evoke-business-ui/contracts/skeletons/ranking.vue"
+        },
+        {
+          "id": "settings-form",
+          "version": "1.0.0",
+          "updatedAt": "2026-12-15",
+          "title": "资料与偏好设置页",
+          "status": "reference",
+          "intent": "查看当前账号资料与偏好，按分组修改字段，离开前明确保存或放弃。",
+          "primaryTask": "查看资料 → 修改字段/开关 → 识别未保存改动 → 保存并得到结果",
+          "components": [
+            "page-header",
+            "section-card",
+            "form",
+            "form-item",
+            "input",
+            "select",
+            "option",
+            "textarea",
+            "switch",
+            "empty-state",
+            "button"
+          ],
+          "states": [
+            "default",
+            "loading",
+            "empty",
+            "error",
+            "dirty"
+          ],
+          "dataShape": [
+            "profile",
+            "preferences"
+          ],
+          "skeleton": "packages/evoke-business-ui/contracts/skeletons/settings-form.vue"
+        },
+        {
+          "id": "step-form",
+          "version": "1.0.0",
+          "updatedAt": "2026-12-15",
+          "title": "分步创建表单",
+          "status": "reference",
+          "intent": "把一个复杂创建任务拆成 2–4 步，每步只填一组字段，汇总确认后提交并展示结果。",
+          "primaryTask": "开始创建 → 逐步填写并校验 → 汇总确认 → 提交 → 看结果与凭证",
+          "components": [
+            "page-header",
+            "section-card",
+            "steps",
+            "form",
+            "form-item",
+            "input",
+            "radio-group",
+            "checkbox-group",
+            "input-number",
+            "switch",
+            "textarea",
+            "detail-descriptions",
+            "result",
+            "empty-state",
+            "button"
+          ],
+          "states": [
+            "default",
+            "loading",
+            "empty",
+            "error",
+            "submitted"
+          ],
+          "dataShape": [
+            "steps",
+            "fields"
+          ],
+          "skeleton": "packages/evoke-business-ui/contracts/skeletons/step-form.vue"
         },
         {
           "id": "trend-widget",
           "version": "1.0.0",
+          "updatedAt": "2026-12-15",
           "title": "迷你趋势卡",
           "status": "reference",
           "intent": "看一条折线或柱状的近期走势。",
@@ -192,11 +277,12 @@
             "labels",
             "series"
           ],
-          "skeleton": null
+          "skeleton": "packages/evoke-business-ui/contracts/skeletons/trend-widget.vue"
         },
         {
           "id": "workspace-board",
           "version": "1.0.0",
+          "updatedAt": "2026-12-15",
           "title": "看板工作台",
           "status": "reference",
           "intent": "一屏看状态流转，按列推进卡片：谁在等、谁卡住、接下来推哪一张。",
@@ -225,6 +311,7 @@
         {
           "id": "workspace-detail",
           "version": "1.0.0",
+          "updatedAt": "2026-12-15",
           "title": "单据详情与审批",
           "status": "reference",
           "intent": "看一条记录做决定：单据正文在左，判据与审批动作在右，两边不重复。",
@@ -252,6 +339,7 @@
         {
           "id": "workspace-list",
           "version": "1.0.0",
+          "updatedAt": "2026-12-15",
           "title": "列表工作台",
           "status": "reference",
           "intent": "一屏管多条记录：看汇总、按状态筛选、批量修改、点开一行看详情。",
@@ -298,6 +386,7 @@
         {
           "id": "bump-panel",
           "version": "1.0.0",
+          "updatedAt": "2026-12-15",
           "title": "排名变化图卡",
           "status": "reference",
           "intent": "看多个对象在不同时期的排名升降与交叉变化。",
@@ -320,6 +409,7 @@
         {
           "id": "calendar-heatmap-panel",
           "version": "1.0.0",
+          "updatedAt": "2026-12-15",
           "title": "日历热力图卡",
           "status": "reference",
           "intent": "看一年内按日指标的活动节律、连续空档与周期性。",
@@ -341,6 +431,7 @@
         {
           "id": "comparison-panel",
           "version": "1.0.0",
+          "updatedAt": "2026-12-15",
           "title": "类别对比图卡",
           "status": "reference",
           "intent": "比较不同类目的大小、排名或多维画像，快速看出差异与领先项。",
@@ -363,6 +454,7 @@
         {
           "id": "composition-panel",
           "version": "1.0.0",
+          "updatedAt": "2026-12-15",
           "title": "构成占比图卡",
           "status": "reference",
           "intent": "看整体由哪些部分组成、各占多少，识别主要贡献项与长尾。",
@@ -385,6 +477,7 @@
         {
           "id": "distribution-panel",
           "version": "1.0.0",
+          "updatedAt": "2026-12-15",
           "title": "分组分布图卡",
           "status": "reference",
           "intent": "比较多个类目的分布形状、中位数、四分位距与离群点。",
@@ -406,6 +499,7 @@
         {
           "id": "funnel-panel",
           "version": "1.0.0",
+          "updatedAt": "2026-12-15",
           "title": "转化漏斗图卡",
           "status": "reference",
           "intent": "看流程逐级转化，定位流失最大的阶段与整体转化率。",
@@ -427,6 +521,7 @@
         {
           "id": "gantt-panel",
           "version": "1.0.0",
+          "updatedAt": "2026-12-15",
           "title": "任务排期甘特图卡",
           "status": "reference",
           "intent": "看任务起止排期、进度与依赖，快速发现排期冲突。",
@@ -448,6 +543,7 @@
         {
           "id": "heatmap-panel",
           "version": "1.0.0",
+          "updatedAt": "2026-12-15",
           "title": "矩阵热力图卡",
           "status": "reference",
           "intent": "看行 × 列交叉的数值强度、时段分布与热区模式。",
@@ -469,6 +565,7 @@
         {
           "id": "hierarchy-panel",
           "version": "1.0.0",
+          "updatedAt": "2026-12-15",
           "title": "层级构成图卡",
           "status": "reference",
           "intent": "看层级数据的从属关系与各层占比，识别主要分组与下钻路径。",
@@ -490,6 +587,7 @@
         {
           "id": "histogram-panel",
           "version": "1.0.0",
+          "updatedAt": "2026-12-15",
           "title": "直方分布图卡",
           "status": "reference",
           "intent": "看连续数值样本的分布形态、集中区间与偏态。",
@@ -511,6 +609,7 @@
         {
           "id": "kpi-status-panel",
           "version": "1.0.0",
+          "updatedAt": "2026-12-15",
           "title": "KPI 达成状态图卡",
           "status": "reference",
           "intent": "看单个核心指标的完成度，或一屏多个指标的实际值与目标线达成情况。",
@@ -532,6 +631,7 @@
         {
           "id": "mixed-panel",
           "version": "1.0.0",
+          "updatedAt": "2026-12-15",
           "title": "双轴混合图卡",
           "status": "reference",
           "intent": "看同一时间轴上数量规模与比率等不同量纲指标的走势关系。",
@@ -554,6 +654,7 @@
         {
           "id": "relation-panel",
           "version": "1.0.0",
+          "updatedAt": "2026-12-15",
           "title": "流向与关系图卡",
           "status": "reference",
           "intent": "看多节点流向/连接结构与权重，识别主要来源去向或关联。",
@@ -576,6 +677,7 @@
         {
           "id": "scatter-matrix-panel",
           "version": "1.0.0",
+          "updatedAt": "2026-12-15",
           "title": "散点矩阵图卡",
           "status": "reference",
           "intent": "一次查看多个连续数值维度之间的两两关系与离群样本。",
@@ -598,6 +700,7 @@
         {
           "id": "scatter-panel",
           "version": "1.0.0",
+          "updatedAt": "2026-12-15",
           "title": "散点相关图卡",
           "status": "reference",
           "intent": "看两个连续数值变量的相关性、聚类与离群点。",
@@ -619,6 +722,7 @@
         {
           "id": "trend-panel",
           "version": "1.0.0",
+          "updatedAt": "2026-12-15",
           "title": "趋势分析图卡",
           "status": "reference",
           "intent": "看一个或多个指标随时间的变化，识别拐点、峰谷与趋势差异。",
@@ -641,6 +745,7 @@
         {
           "id": "venn-panel",
           "version": "1.0.0",
+          "updatedAt": "2026-12-15",
           "title": "集合重叠图卡",
           "status": "reference",
           "intent": "看 2–3 个集合的独有与交集规模，识别重叠关系。",
@@ -662,6 +767,7 @@
         {
           "id": "waterfall-panel",
           "version": "1.0.0",
+          "updatedAt": "2026-12-15",
           "title": "增减拆解瀑布图卡",
           "status": "reference",
           "intent": "解释从期初到期末的增减构成，定位主要贡献项。",
@@ -700,6 +806,7 @@
         {
           "id": "case-showcase",
           "version": "1.0.0",
+          "updatedAt": "2026-12-15",
           "title": "客户案例页",
           "status": "reference",
           "intent": "用真实客户故事、量化结果与客户引言建立信任，并引导访客浏览案例或预约演示。",
@@ -736,6 +843,7 @@
         {
           "id": "product-landing",
           "version": "1.0.0",
+          "updatedAt": "2026-12-15",
           "title": "产品落地页",
           "status": "reference",
           "intent": "用一句价值主张和清晰主次动作介绍产品，展示能力、定价与常见问题并收口转化。",

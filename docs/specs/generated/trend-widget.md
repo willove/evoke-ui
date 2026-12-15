@@ -56,4 +56,10 @@ pnpm spec:contract
 pnpm spec:check
 ```
 
+## 骨架
+
+可直接复制：`packages/evoke-business-ui/contracts/skeletons/trend-widget.vue`
+
+骨架自己也要过 `pnpm spec:check`：它是被抄写的样板。
+
 参考实现：`examples/ebui-example-approval/src/pages/app/OrderApprovalPage.vue`

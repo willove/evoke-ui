@@ -2,6 +2,7 @@
   "schemaVersion": 1,
   "id": "workspace-list",
   "version": "1.0.0",
+  "updatedAt": "2026-12-15",
   "title": "列表工作台",
   "status": "reference",
   "intent": "一屏管多条记录：看汇总、按状态筛选、批量修改、点开一行看详情。",
@@ -9,26 +10,116 @@
   "reference": "examples/ebui-example-crud-list/src/pages/app/CrudListPage.vue",
   "skeleton": "packages/evoke-business-ui/contracts/skeletons/workspace-list.vue",
   "components": [
-    { "id": "data-workspace", "role": "页面骨架与四态" },
-    { "id": "widget", "role": "汇总挂件，三数值加一块图表" },
-    { "id": "data-table", "role": "主内容表格，带选择与分页" },
-    { "id": "segmented", "role": "视图切换与状态筛选" },
-    { "id": "empty-state", "role": "空态与筛选无结果" },
-    { "id": "popover", "role": "列设置的渐进披露入口" }
+    {
+      "id": "data-workspace",
+      "role": "页面骨架与四态"
+    },
+    {
+      "id": "widget",
+      "role": "汇总挂件，三数值加一块图表"
+    },
+    {
+      "id": "data-table",
+      "role": "主内容表格，带选择与分页"
+    },
+    {
+      "id": "segmented",
+      "role": "视图切换与状态筛选"
+    },
+    {
+      "id": "empty-state",
+      "role": "空态与筛选无结果"
+    },
+    {
+      "id": "popover",
+      "role": "列设置的渐进披露入口"
+    }
   ],
   "structure": [
-    { "order": 1, "slot": "aside", "component": "data-workspace", "required": false, "rule": "页头右侧放协作成员或状态摘要，不放操作按钮" },
-    { "order": 2, "slot": "actions", "component": "data-workspace", "required": true, "rule": "页头只放次操作；强调主操作经应用壳的 topbar-primary 传入" },
-    { "order": 3, "slot": "widgets", "component": "data-workspace", "required": true, "rule": "一行定高挂件，图表挂件加 .is-wide 占两格" },
-    { "order": 4, "slot": "views", "component": "data-workspace", "required": true, "rule": "表格与看板之间切换" },
-    { "order": 5, "slot": "views-actions", "component": "data-workspace", "required": false, "rule": "列设置这类低频入口收进工具位" },
-    { "order": 6, "slot": "filters", "component": "data-workspace", "required": true, "rule": "当前视图内的一组高频筛选加结果计数" },
-    { "order": 7, "slot": "selection-actions", "component": "data-workspace", "required": true, "rule": "勾选后浮现，不压内容" },
-    { "order": 8, "slot": "default", "component": "data-workspace", "required": true, "rule": "表格为主内容，筛选无果时替换成空态" },
-    { "order": 9, "slot": "empty", "component": "data-workspace", "required": true, "rule": "一条记录都没有时的空态，要给出下一步" },
-    { "order": 10, "slot": "inspector", "component": "data-workspace", "required": true, "rule": "点行后停靠的详情，一层淡底承托，内部不画分隔线" },
-    { "order": 11, "slot": "inspector-footer", "component": "data-workspace", "required": true, "rule": "详情侧的编辑与删除，主操作不超过一个" },
-    { "order": 12, "slot": "default", "component": "widget", "required": true, "rule": "一个挂件只放一个核心数值加一句趋势" }
+    {
+      "order": 1,
+      "slot": "aside",
+      "component": "data-workspace",
+      "required": false,
+      "rule": "页头右侧放协作成员或状态摘要，不放操作按钮"
+    },
+    {
+      "order": 2,
+      "slot": "actions",
+      "component": "data-workspace",
+      "required": true,
+      "rule": "页头只放次操作；强调主操作经应用壳的 topbar-primary 传入"
+    },
+    {
+      "order": 3,
+      "slot": "widgets",
+      "component": "data-workspace",
+      "required": true,
+      "rule": "一行定高挂件，图表挂件加 .is-wide 占两格"
+    },
+    {
+      "order": 4,
+      "slot": "views",
+      "component": "data-workspace",
+      "required": true,
+      "rule": "表格与看板之间切换"
+    },
+    {
+      "order": 5,
+      "slot": "views-actions",
+      "component": "data-workspace",
+      "required": false,
+      "rule": "列设置这类低频入口收进工具位"
+    },
+    {
+      "order": 6,
+      "slot": "filters",
+      "component": "data-workspace",
+      "required": true,
+      "rule": "当前视图内的一组高频筛选加结果计数"
+    },
+    {
+      "order": 7,
+      "slot": "selection-actions",
+      "component": "data-workspace",
+      "required": true,
+      "rule": "勾选后浮现，不压内容"
+    },
+    {
+      "order": 8,
+      "slot": "default",
+      "component": "data-workspace",
+      "required": true,
+      "rule": "表格为主内容，筛选无果时替换成空态"
+    },
+    {
+      "order": 9,
+      "slot": "empty",
+      "component": "data-workspace",
+      "required": true,
+      "rule": "一条记录都没有时的空态，要给出下一步"
+    },
+    {
+      "order": 10,
+      "slot": "inspector",
+      "component": "data-workspace",
+      "required": true,
+      "rule": "点行后停靠的详情，一层淡底承托，内部不画分隔线"
+    },
+    {
+      "order": 11,
+      "slot": "inspector-footer",
+      "component": "data-workspace",
+      "required": true,
+      "rule": "详情侧的编辑与删除，主操作不超过一个"
+    },
+    {
+      "order": 12,
+      "slot": "default",
+      "component": "widget",
+      "required": true,
+      "rule": "一个挂件只放一个核心数值加一句趋势"
+    }
   ],
   "dataShape": {
     "rows": "Array<{ id, name, status, statusLabel, owner, dept, balance }>",
@@ -38,17 +129,44 @@
     "total": "number"
   },
   "stateMatrix": [
-    { "state": "default", "behavior": "挂件、筛选、表格与详情同时可用" },
-    { "state": "loading", "behavior": "主内容替换为加载态，挂件与筛选保留结构" },
-    { "state": "empty", "behavior": "一条记录都没有，给新建与导入两个出口" },
-    { "state": "error", "behavior": "显示失败原因与重新加载，筛选条件保留" }
+    {
+      "state": "default",
+      "behavior": "挂件、筛选、表格与详情同时可用"
+    },
+    {
+      "state": "loading",
+      "behavior": "主内容替换为加载态，挂件与筛选保留结构"
+    },
+    {
+      "state": "empty",
+      "behavior": "一条记录都没有，给新建与导入两个出口"
+    },
+    {
+      "state": "error",
+      "behavior": "显示失败原因与重新加载，筛选条件保留"
+    }
   ],
   "keyboard": [
-    { "keys": "Tab", "behavior": "按页头操作 → 筛选 → 表格 → 详情顺序移动" },
-    { "keys": "↑ / ↓", "behavior": "表格内逐行移动当前行" },
-    { "keys": "Space", "behavior": "勾选当前行" },
-    { "keys": "Enter", "behavior": "打开当前行详情" },
-    { "keys": "Esc", "behavior": "关闭详情面板并把焦点还给触发行" }
+    {
+      "keys": "Tab",
+      "behavior": "按页头操作 → 筛选 → 表格 → 详情顺序移动"
+    },
+    {
+      "keys": "↑ / ↓",
+      "behavior": "表格内逐行移动当前行"
+    },
+    {
+      "keys": "Space",
+      "behavior": "勾选当前行"
+    },
+    {
+      "keys": "Enter",
+      "behavior": "打开当前行详情"
+    },
+    {
+      "keys": "Esc",
+      "behavior": "关闭详情面板并把焦点还给触发行"
+    }
   ],
   "tokens": [
     "--eb-surface",

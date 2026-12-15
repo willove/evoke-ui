@@ -2,6 +2,7 @@
   "schemaVersion": 1,
   "id": "hierarchy-panel",
   "version": "1.0.0",
+  "updatedAt": "2026-12-15",
   "title": "层级构成图卡",
   "status": "reference",
   "intent": "看层级数据的从属关系与各层占比，识别主要分组与下钻路径。",

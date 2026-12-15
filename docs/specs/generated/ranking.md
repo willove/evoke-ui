@@ -1,6 +1,6 @@
 # 排行榜
 
-配方：`ranking` · 版本：1.0.0 · 状态：`reference`
+配方：`ranking` · 版本：1.1.0 · 状态：`reference`
 
 看多个类目的数值排序与差距。
 
@@ -55,5 +55,11 @@
 pnpm spec:contract
 pnpm spec:check
 ```
+
+## 骨架
+
+可直接复制：`packages/evoke-business-ui/contracts/skeletons/ranking.vue`
+
+骨架自己也要过 `pnpm spec:check`：它是被抄写的样板。
 
 参考实现：`examples/ebui-example-crud-list/src/pages/app/CrudListPage.vue`

@@ -2,6 +2,7 @@
   "schemaVersion": 1,
   "id": "product-landing",
   "version": "1.0.0",
+  "updatedAt": "2026-12-15",
   "title": "产品落地页",
   "status": "reference",
   "intent": "用一句价值主张和清晰主次动作介绍产品，展示能力、定价与常见问题并收口转化。",

@@ -2,6 +2,7 @@
   "schemaVersion": 1,
   "id": "funnel-panel",
   "version": "1.0.0",
+  "updatedAt": "2026-12-15",
   "title": "转化漏斗图卡",
   "status": "reference",
   "intent": "看流程逐级转化，定位流失最大的阶段与整体转化率。",
