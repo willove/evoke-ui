@@ -75,6 +75,29 @@ function drawHierarchyLabel(canvasCtx, text, x, y) {
   canvasCtx.fillStyle = HIERARCHY_LABEL_COLOR;
   canvasCtx.fillText(text, x, y);
 }
+/**
+ * 色块内文字适配（树图 / 旭日 / 韦恩 / 热力图 / 漏斗等块上文本共用口径）：
+ * 文字宽于可用空间时按字素二分截断并补省略号；连「至少一字 + 省略号」都放不下
+ * 返回空串，调用方直接不画（交给 tooltip），绝不溢出到邻近色块。
+ */
+function fitTextInBlock(ctx, text, maxWidth) {
+  const value = text == null ? "" : String(text);
+  if (!value || !(maxWidth > 0)) return "";
+  if (ctx.measureText(value).width <= maxWidth) return value;
+  const ellipsis = "\u2026";
+  const ellipsisWidth = ctx.measureText(ellipsis).width;
+  if (ellipsisWidth > maxWidth) return "";
+  const chars = Array.from(value);
+  let lo = 0;
+  let hi = chars.length;
+  while (lo < hi) {
+    const mid = Math.ceil((lo + hi) / 2);
+    if (ctx.measureText(chars.slice(0, mid).join("") + ellipsis).width <= maxWidth) lo = mid;
+    else hi = mid - 1;
+  }
+  if (lo <= 0) return "";
+  return chars.slice(0, lo).join("") + ellipsis;
+}
 /** 颜色向 target 混合（ratio 0-1），返回 `#rrggbb`：同色系逐层提亮/压暗用 */
 function mixColor(color, ratio, target) {
   const from = parseColorChannels(color);
@@ -864,6 +887,7 @@ export {
   drawSymbol,
   easings,
   estimateTextWidth,
+  fitTextInBlock,
   focusAlpha,
   hoverAmountAt,
   formatLogTick,

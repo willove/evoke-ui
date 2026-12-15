@@ -1,4 +1,4 @@
-import { estimateTextWidth, getContrastText, isLightColor, mixColor, buildSeriesColorIndex, isMissingValue, focusAlpha, truncateLabel, waterfallSteps, hoverAmountAt, hierarchyDepthColor, drawHierarchyLabel } from "./core";
+import { estimateTextWidth, getContrastText, isLightColor, mixColor, buildSeriesColorIndex, isMissingValue, focusAlpha, truncateLabel, fitTextInBlock, waterfallSteps, hoverAmountAt, hierarchyDepthColor, drawHierarchyLabel } from "./core";
 import { UP_COLOR, DOWN_COLOR } from "../types";
 import { INTERACTION } from "../interactions";
 import { renderLineChart } from "./charts-basic";
@@ -483,8 +483,6 @@ function renderSunburstChart(ctx) {
     const chord = midR * span;
     if (ringWidth < 12 || chord < 11) return;
     const value = showValues && ringWidth >= 26 ? valueFormatter(seg.value) : null;
-    const textWidth = Math.max(estimateTextWidth(name, 11), value ? estimateTextWidth(value, 10) : 0);
-    if (textWidth > ringWidth + 20) return;
     labels.push({
       x: centerX + Math.cos(seg.midAngle) * midR,
       y: centerY + Math.sin(seg.midAngle) * midR,
@@ -496,22 +494,40 @@ function renderSunburstChart(ctx) {
     });
   });
   canvasCtx.restore();
-  // 段内标签（本身就在盘内，不受圆盘裁剪影响）
+  // 段内标签（本身就在盘内，不受圆盘裁剪影响）：名称按环厚可用宽省略号截断，
+  // 数值行完整放得下才堆叠；两行都放不下整段不画，交给 tooltip
   labels.forEach((l) => {
     canvasCtx.save();
     canvasCtx.globalAlpha = l.alpha;
-    canvasCtx.font = l.bold ? "bold 11px Inter, sans-serif" : "11px Inter, sans-serif";
     canvasCtx.textAlign = "center";
     canvasCtx.textBaseline = "middle";
     canvasCtx.translate(l.x, l.y);
     let rot = l.midAngle;
     if (rot > Math.PI / 2 || rot < -Math.PI / 2) rot += Math.PI;
     canvasCtx.rotate(rot);
-    // 统一白字 + 深色描边，所有环带同一套标签色（不再黑白混搭）
-    drawHierarchyLabel(canvasCtx, l.name, 0, l.value ? -7 : 0);
+    const nameFont = l.bold ? "bold 11px Inter, sans-serif" : "11px Inter, sans-serif";
+    // 沿半径文字允许与旧口径一致的少量越界（环厚 + 20px），超长才省略号截断；
+    // 完全限制在环厚内会把「平台研发」等 4 字名挤成「平…」反而不可读
+    const maxW = Math.max(0, ringWidth + 20);
+    canvasCtx.font = nameFont;
+    const label = fitTextInBlock(canvasCtx, l.name, maxW);
+    let value = null;
     if (l.value) {
       canvasCtx.font = "10px Inter, sans-serif";
-      drawHierarchyLabel(canvasCtx, l.value, 0, 7);
+      if (canvasCtx.measureText(l.value).width <= maxW) value = l.value;
+    }
+    if (!label && !value) {
+      canvasCtx.restore();
+      return;
+    }
+    // 统一白字 + 深色描边，所有环带同一套标签色（不再黑白混搭）
+    if (label) {
+      canvasCtx.font = nameFont;
+      drawHierarchyLabel(canvasCtx, label, 0, value ? -7 : 0);
+    }
+    if (value) {
+      canvasCtx.font = "10px Inter, sans-serif";
+      drawHierarchyLabel(canvasCtx, value, 0, label ? 7 : 0);
     }
     canvasCtx.restore();
   });

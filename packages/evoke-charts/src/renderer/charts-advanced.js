@@ -1,5 +1,5 @@
 import { CHART_COLORS, UP_COLOR, DOWN_COLOR, VOLUME_SERIES_NAME } from "../types";
-import { roundRect, getContrastText, isLightColor, mixColor, hoverAmountAt } from "./core";
+import { roundRect, getContrastText, isLightColor, mixColor, hoverAmountAt, fitTextInBlock } from "./core";
 import { maxOf, minOf } from "../extent";
 import { parseDateLike } from "../dates";
 
@@ -131,9 +131,11 @@ function renderFunnelChart(ctx) {
     }
     canvasCtx.restore();
   });
-  // 外侧引线标签：右对齐两行，纵向最小间距 36px 防重叠
+  // 外侧引线标签：右对齐两行，纵向最小间距 36px 防重叠；超宽按绘图区可用宽
+  // 省略号截断（名称可截断，数值完整放得下才画），必要时整体略过不叠画
   outsideLabels.sort((a, b) => a.labelY - b.labelY);
   const textX = plotArea.x + plotArea.width - 4;
+  const maxOuterW = Math.max(0, plotArea.width - 12);
   let lastBottom = -Infinity;
   const placed = outsideLabels.map((o) => {
     const top = Math.max(o.labelY - 13, lastBottom + 2);
@@ -143,25 +145,41 @@ function renderFunnelChart(ctx) {
   placed.forEach((o) => {
     canvasCtx.save();
     canvasCtx.globalAlpha = labelAlpha;
+    canvasCtx.font = "bold 12px Inter, sans-serif";
+    const label = fitTextInBlock(canvasCtx, o.label, maxOuterW);
+    const labelW = label ? canvasCtx.measureText(label).width : 0;
+    canvasCtx.font = "11px Inter, sans-serif";
+    const hasValue = canvasCtx.measureText(o.valueText).width <= maxOuterW;
+    const valueW = hasValue ? canvasCtx.measureText(o.valueText).width : 0;
+    const textWidth = Math.max(labelW, valueW);
+    if (!label && !hasValue) {
+      canvasCtx.restore();
+      return;
+    }
     // 外侧引线跟该层漏斗同色（与图例色块一致），不再统一灰虚线
     canvasCtx.strokeStyle = o.color || theme.textColorSecondary;
     canvasCtx.lineWidth = 1.2;
     canvasCtx.setLineDash([3, 3]);
     canvasCtx.beginPath();
     canvasCtx.moveTo(o.lineEndX, o.labelY);
-    canvasCtx.lineTo(textX - o.labelTextWidth - 10, o.top + 12);
+    canvasCtx.lineTo(textX - textWidth - 10, o.top + 12);
     canvasCtx.stroke();
     canvasCtx.setLineDash([]);
     const nameY = o.top + 12;
-    canvasCtx.fillStyle = theme.textColor;
-    canvasCtx.font = "bold 12px Inter, sans-serif";
-    canvasCtx.textAlign = "right";
-    canvasCtx.textBaseline = "bottom";
-    canvasCtx.fillText(o.label, textX, nameY);
-    canvasCtx.font = "11px Inter, sans-serif";
-    canvasCtx.fillStyle = theme.textColorSecondary;
-    canvasCtx.textBaseline = "top";
-    canvasCtx.fillText(o.valueText, textX, nameY + 2);
+    if (label) {
+      canvasCtx.fillStyle = theme.textColor;
+      canvasCtx.font = "bold 12px Inter, sans-serif";
+      canvasCtx.textAlign = "right";
+      canvasCtx.textBaseline = "bottom";
+      canvasCtx.fillText(label, textX, nameY);
+    }
+    if (hasValue) {
+      canvasCtx.font = "11px Inter, sans-serif";
+      canvasCtx.fillStyle = theme.textColorSecondary;
+      canvasCtx.textAlign = "right";
+      canvasCtx.textBaseline = "top";
+      canvasCtx.fillText(o.valueText, textX, nameY + 2);
+    }
     canvasCtx.restore();
   });
 }
@@ -735,11 +753,15 @@ function renderHeatmapChart(ctx) {
     }
     if (heatmapConfig.showValues && progress > 0.8) {
       const formatter = heatmapConfig.formatter || ((v) => Number.isInteger(v) ? v.toString() : parseFloat(v.toFixed(2)).toString());
-      canvasCtx.fillStyle = getContrastText(color);
+      const text = formatter(point.value);
+      // 格内数值完整放得下才画：窄格/矮格直接留白（tooltip 仍有值），不溢出邻格
       canvasCtx.font = "11px Inter, sans-serif";
-      canvasCtx.textAlign = "center";
-      canvasCtx.textBaseline = "middle";
-      canvasCtx.fillText(formatter(point.value), x + cellWidth / 2, y + cellHeight / 2);
+      if (cellWidth >= 24 && cellHeight >= 16 && canvasCtx.measureText(text).width <= cellWidth - 8) {
+        canvasCtx.fillStyle = getContrastText(color);
+        canvasCtx.textAlign = "center";
+        canvasCtx.textBaseline = "middle";
+        canvasCtx.fillText(text, x + cellWidth / 2, y + cellHeight / 2);
+      }
     }
     canvasCtx.restore();
   });

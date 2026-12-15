@@ -234,15 +234,19 @@ function renderGanttChart(ctx) {
     // 行内进度标签：宽条内嵌（按条底色取对比色），窄条/里程碑外挂底色胶囊，不与线条打架
     if (r.progress > 0 && rowH >= 22 && progress > 0.9) {
       const text = `${Math.round(r.progress * 100)}%`;
-      if (!r.isMilestone && r.w * grow >= 46) {
-        canvasCtx.save();
-        canvasCtx.font = "600 10px Inter, sans-serif";
+      canvasCtx.save();
+      canvasCtx.font = "600 10px Inter, sans-serif";
+      // 条内标签完整放得下才内嵌（否则落外挂胶囊），不压线不出条
+      const fits = !r.isMilestone && r.w * grow >= 46 &&
+        canvasCtx.measureText(text).width <= r.w * grow - 14;
+      if (fits) {
         canvasCtx.textAlign = "right";
         canvasCtx.textBaseline = "middle";
         canvasCtx.fillStyle = getContrastText(r.color);
         canvasCtx.fillText(text, r.x + w - 7, r.cy);
         canvasCtx.restore();
       } else {
+        canvasCtx.restore();
         drawLabelWithBg(canvasCtx, text, r.x + w + 22, r.cy + 8, theme, "center");
       }
     }

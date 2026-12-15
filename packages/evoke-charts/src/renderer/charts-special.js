@@ -8,7 +8,8 @@ import {
   isMissingValue,
   hoverAmountAt,
   hierarchyDepthColor,
-  drawHierarchyLabel
+  drawHierarchyLabel,
+  fitTextInBlock
 } from "./core";
 import { INTERACTION } from "../interactions";
 import { maxOf, minOf } from "../extent";
@@ -411,17 +412,35 @@ function renderTreemapChart(ctx) {
         canvasCtx.font = "bold 11px Inter, sans-serif";
         canvasCtx.textAlign = "left";
         canvasCtx.textBaseline = "top";
-        // 统一白字 + 深色描边（与旭日同一套标签色，不再黑白混搭）
-        drawHierarchyLabel(canvasCtx, rect.node.name, ax + 8, ay + 6);
+        // 统一白字 + 深色描边（与旭日同一套标签色，不再黑白混搭）；
+        // 超宽按块内可用宽省略号截断，放不下不画，绝不溢出到相邻色块
+        const label = fitTextInBlock(canvasCtx, rect.node.name, aw - 16);
+        if (label) drawHierarchyLabel(canvasCtx, label, ax + 8, ay + 6);
       } else {
-        canvasCtx.font = rect.depth === 0 ? "bold 15px Inter, sans-serif" : "11px Inter, sans-serif";
+        // 大格保留 15px 层级字号；小格（含顶层叶）退一档 11px，避免大字号把名字挤成
+        // 只剩省略号，也让窄条里能读全 2–4 个字
+        const large = rect.depth === 0 && aw >= 96 && ah >= 48;
+        const nameFont = large ? "15px Inter, sans-serif" : (rect.depth === 0 ? "bold 11px Inter, sans-serif" : "11px Inter, sans-serif");
+        const valueFont = large ? "12px Inter, sans-serif" : "10px Inter, sans-serif";
         canvasCtx.textAlign = "center";
         canvasCtx.textBaseline = "middle";
-        drawHierarchyLabel(canvasCtx, rect.node.name, ax + aw / 2, ay + ah / 2 - 6);
-        if (ah > 36) {
-          canvasCtx.font = rect.depth === 0 ? "12px Inter, sans-serif" : "10px Inter, sans-serif";
+        canvasCtx.font = nameFont;
+        const label = fitTextInBlock(canvasCtx, rect.node.name, aw - 12);
+        let valueText = null;
+        if (label && ah > 36) {
           const percentage = (rect.node.value / totalValue * 100).toFixed(1);
-          drawHierarchyLabel(canvasCtx, `${valueFormatter(rect.node.value)} (${percentage}%)`, ax + aw / 2, ay + ah / 2 + 10);
+          const candidate = `${valueFormatter(rect.node.value)} (${percentage}%)`;
+          canvasCtx.font = valueFont;
+          // 数值行不做截断：完整放得下才画，避免半截数字造成误读
+          if (canvasCtx.measureText(candidate).width <= aw - 12) valueText = candidate;
+        }
+        if (label) {
+          canvasCtx.font = nameFont;
+          drawHierarchyLabel(canvasCtx, label, ax + aw / 2, ay + ah / 2 + (valueText ? -6 : 0));
+          if (valueText) {
+            canvasCtx.font = valueFont;
+            drawHierarchyLabel(canvasCtx, valueText, ax + aw / 2, ay + ah / 2 + 10);
+          }
         }
       }
       canvasCtx.restore();

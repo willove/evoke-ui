@@ -115,6 +115,7 @@ const calendarOptions = computed(() => ({
 ## 配置要点
 
 - 只传出现的组合即可，网格自动补齐坐标轴类目；
+- 开 `heatmap.showValues` 时格内数值完整放得下才画（窄格 / 矮格自动留白，tooltip 仍有值），不溢出邻格；
 - 悬浮读取格子坐标与数值；
 - 想看点与点的相关关系而非密度时改用[散点图](/chart/scatter)；
 - 按天粒度的时间热度用日历热力图（本页上节），交叉维度对比用 `heatmapData`。

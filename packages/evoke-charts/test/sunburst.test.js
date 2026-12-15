@@ -43,17 +43,29 @@ function geometry(data = THREE_LEVEL(), options = {}, theme = THEME) {
   return computeSunburstGeometry(PLOT, { sunburstData: data, ...options }, theme, (v) => String(v))
 }
 
-// 画布录制代理：收集绘制调用与赋值（jsdom 无 2d context）
+// 画布录制代理：收集绘制调用与赋值（jsdom 无 2d context）；
+// measureText 按当前 font 字号估宽（全角 = 字号、半角 ≈ 0.6 字号），
+// 让块内文本截断 / 数值行适配走真实宽度判定
 function recorder() {
   const calls = []
-  const target = { measureText: () => ({ width: 10 }) }
+  let font = '12px Inter, sans-serif'
+  const measure = (text) => {
+    const m = /(\d+(?:\.\d+)?)px/.exec(font)
+    const size = m ? Number(m[1]) : 12
+    let w = 0
+    for (const ch of String(text)) w += ch.codePointAt(0) > 255 ? size : size * 0.6
+    return w
+  }
+  const target = { measureText: (text) => ({ width: measure(text) }) }
   const proxy = new Proxy(target, {
     get(obj, prop) {
+      if (prop === 'font') return font
       if (prop in obj) return obj[prop]
       if (typeof prop !== 'string') return undefined
       return (...args) => calls.push({ name: prop, args })
     },
     set(obj, prop, value) {
+      if (prop === 'font') font = String(value)
       calls.push({ name: `set:${String(prop)}`, args: [value] })
       return true
     },
@@ -209,10 +221,10 @@ describe('旭日图标签排布（各环一律沿半径旋转）', () => {
     expect(name.y).toBeLessThan(value.y)
   })
 
-  it('环带放不下的长名字不画，留给 tooltip', () => {
+  it('环带放不下的长名字按环厚省略号截断（不整名溢出），完整名留给 tooltip', () => {
     const longName = '一个特别长的部门名称'
     const data = [{ name: '甲', children: [{ name: longName, value: 10 }, { name: '乙', value: 90 }] }]
-    // 矮容器 → 半径小、环带薄，长名字必然放不下
+    // 矮容器 → 半径小、环带薄，长名字必然超出环厚
     const { proxy, calls } = recorder()
     renderSunburstChart({
       ctx: proxy,
@@ -226,6 +238,8 @@ describe('旭日图标签排布（各环一律沿半径旋转）', () => {
     const shortPlot = calls.filter((c) => c.name === 'fillText').map((c) => c.args[0])
     expect(shortPlot).not.toContain(longName)
     expect(shortPlot).toContain('乙')
+    // 截断后的名字保留可读前缀 + 省略号
+    expect(shortPlot.some((t) => String(t).endsWith('…'))).toBe(true)
   })
 
   it('单层数据（环形图形态）标签同样在环带内旋转', () => {

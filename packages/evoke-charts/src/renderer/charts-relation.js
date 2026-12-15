@@ -1,4 +1,4 @@
-import { estimateTextWidth, getContrastText, isLightColor, mixColor, truncateLabel, hoverAmountAt } from "./core";
+import { estimateTextWidth, mixColor, truncateLabel, fitTextInBlock, hoverAmountAt, drawHierarchyLabel } from "./core";
 import { maxOf } from "../extent";
 
 // ─── 关系图族（桑基 / 韦恩 / 弦图 / 弧长连接图）───
@@ -446,27 +446,85 @@ function renderVennChart(ctx) {
     }
     canvasCtx.restore();
   });
-  // 集合标签：圆心上方 r×0.4；能用正文色（近黑）就用正文色，深底才反白
+  const overlap = (box, b, padX = 4, padY = 2) =>
+    box.x < b.x + b.w + padX && box.x + box.w + padX > b.x &&
+    box.y < b.y + b.h + padY && box.y + box.h + padY > b.y;
+  // 交集数值先定量（透镜包围盒适配、隐藏圆不标值），作为集合标签的避让障碍：
+  // 集合标签撞上交集值时先试另一侧锚点，而不是把交集值挤掉——交叠人数是重点读数
+  const valueEntries = [];
+  layout.intersections.forEach((it) => {
+    if (progress < 0.9 || it.value === undefined) return;
+    const a = visible.find((c) => c.name === it.sets[0]);
+    const b = visible.find((c) => c.name === it.sets[1]);
+    if (!a || !b) return;
+    const lensW = Math.min(a.x + a.r, b.x + b.r) - Math.max(a.x - a.r, b.x - b.r);
+    const lensH = Math.min(a.y + a.r, b.y + b.r) - Math.max(a.y - a.r, b.y - b.r);
+    const text = String(it.value);
+    canvasCtx.save();
+    canvasCtx.font = "11px Inter, sans-serif";
+    const width = canvasCtx.measureText(text).width;
+    canvasCtx.restore();
+    if (lensW - 8 < width || lensH < 16) return;
+    valueEntries.push({
+      it,
+      text,
+      width,
+      box: { x: it.x - width / 2 - 2, y: it.y - 8, w: width + 4, h: 16 },
+    });
+  });
+  // 集合标签：圆心上方 r×0.4；与矩形树图 / 旭日同套块内文本口径——
+  // 填充形态统一白字 + 深色细描边，空心形态无底色块用正文色；
+  // 按圆心该高度的弦宽省略号截断，放不下隐藏；上方锚点与已落位标签 / 交集值
+  // 相撞时退到圆心下方 r×0.4，仍相撞则不画（标签可读性优先，绝不叠字）。
+  const labelBoxes = [];
   visible.forEach((c) => {
     if (progress < 0.9) return;
     canvasCtx.save();
     canvasCtx.font = "600 12px Inter, sans-serif";
-    const labelColor = isLightColor(c.color) ? theme.textColor : getContrastText(c.color);
-    canvasCtx.fillStyle = layout.hollow ? theme.textColor : labelColor;
-    canvasCtx.textAlign = "center";
-    canvasCtx.textBaseline = "middle";
-    canvasCtx.fillText(c.name, c.x, c.y - c.r * 0.4);
+    // r×0.4 高度处圆的半弦宽 ≈ 0.9165r，两侧各留 5px 呼吸
+    const halfChord = c.r * Math.sqrt(1 - 0.4 * 0.4);
+    const maxW = Math.max(0, halfChord * 2 - 10);
+    const text = fitTextInBlock(canvasCtx, c.name, maxW);
+    if (!text) {
+      canvasCtx.restore();
+      return;
+    }
+    const width = canvasCtx.measureText(text).width;
+    const offsets = [-c.r * 0.4, c.r * 0.4];
+    let placedY = null;
+    for (const dy of offsets) {
+      const box = { x: c.x - width / 2 - 4, y: c.y + dy - 8, w: width + 8, h: 16 };
+      if (!labelBoxes.some((b) => overlap(box, b)) && !valueEntries.some((v) => overlap(box, v.box))) {
+        labelBoxes.push(box);
+        placedY = c.y + dy;
+        break;
+      }
+    }
+    if (placedY !== null) {
+      canvasCtx.textAlign = "center";
+      canvasCtx.textBaseline = "middle";
+      if (layout.hollow) {
+        canvasCtx.fillStyle = theme.textColor;
+        canvasCtx.fillText(text, c.x, placedY);
+      } else {
+        drawHierarchyLabel(canvasCtx, text, c.x, placedY);
+      }
+    }
     canvasCtx.restore();
   });
-  // 交集数值：透镜中心
-  layout.intersections.forEach((it) => {
-    if (progress < 0.9 || it.value === undefined) return;
+  // 交集数值：透镜中心；按两圆交叠区的包围盒适配，透镜过小不画（tooltip 仍有完整值）；
+  // 填充形态同套白字描边，空心形态用次要色
+  valueEntries.forEach(({ it, text }) => {
     canvasCtx.save();
     canvasCtx.font = "11px Inter, sans-serif";
-    canvasCtx.fillStyle = layout.hollow ? theme.textColorSecondary : getContrastText(visible[0]?.color || "#175DFF");
     canvasCtx.textAlign = "center";
     canvasCtx.textBaseline = "middle";
-    canvasCtx.fillText(String(it.value), it.x, it.y + 2);
+    if (layout.hollow) {
+      canvasCtx.fillStyle = theme.textColorSecondary;
+      canvasCtx.fillText(text, it.x, it.y);
+    } else {
+      drawHierarchyLabel(canvasCtx, text, it.x, it.y);
+    }
     canvasCtx.restore();
   });
 }
