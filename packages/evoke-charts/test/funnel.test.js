@@ -241,6 +241,127 @@ describe('漏斗渲染与几何同口径', () => {
   })
 })
 
+/** 按真实字宽模拟的录制器：measureText 可随当前 font 变化，并记录每次 fillText 时的状态 */
+function measuredRecorder(widthOf = () => 10) {
+  const calls = []
+  let font = '11px sans-serif'
+  const target = { measureText: (text) => ({ width: widthOf(String(text), font) }) }
+  const proxy = new Proxy(target, {
+    get(obj, prop) {
+      if (prop in obj) return obj[prop]
+      if (typeof prop !== 'string') return undefined
+      return (...args) => calls.push({ name: prop, args })
+    },
+    set(obj, prop, value) {
+      if (prop === 'font') font = String(value)
+      calls.push({ name: `set:${String(prop)}`, args: [value] })
+      return true
+    },
+  })
+  return { proxy, calls }
+}
+
+function fillTextStates(calls) {
+  const out = []
+  let state = {}
+  for (const c of calls) {
+    if (c.name.startsWith('set:')) state[c.name.slice(4)] = c.args[0]
+    else if (c.name === 'fillText') out.push({ text: String(c.args[0]), x: c.args[1], y: c.args[2], ...state })
+  }
+  return out
+}
+
+describe('漏斗内侧标签贴合梯形斜边（按行实测宽度与层高自适应）', () => {
+  // 映射 docs 案例画布 702×280：绘图区 662×204，层高 37.6
+  const NARROW_PLOT = { x: 0, y: 0, width: 662, height: 204 }
+  // 映射更宽画布 806×280：绘图区 766×204，层高 37.6
+  const WIDE_PLOT = { x: 0, y: 0, width: 766, height: 204 }
+  // 实际字宽（13px/11px Inter 的近似值）
+  const widthOf = (text) => {
+    if (text === '收到简历') return 52
+    if (text === '笔试通过') return 52
+    if (text.startsWith('4860')) return 62
+    if (text.startsWith('1620')) return 66
+    return 60
+  }
+  function renderAt(plotArea, data = CAMPUS()) {
+    const { proxy, calls } = measuredRecorder(widthOf)
+    renderFunnelChart({
+      ctx: proxy,
+      theme: THEME,
+      plotArea,
+      options: { funnelData: data },
+      progress: 1,
+      hoverIndex: -1,
+      hiddenSeries: new Set(),
+      valueFormatter: (v) => String(v),
+    })
+    return { calls, geo: computeFunnelGeometry(plotArea, { funnelData: data }, THEME), texts: fillTextStates(calls) }
+  }
+
+  it('窄绘图区第二层数值行在梯形下沿处放不下：整层转外侧引线，不再压斜边', () => {
+    const { calls, geo, texts } = renderAt(NARROW_PLOT)
+    const label = texts.find((t) => t.text === '笔试通过')
+    const value = texts.find((t) => t.text === '1620 (33.3%)')
+    expect(label).toBeTruthy()
+    expect(label.textAlign).toBe('right')
+    expect(label.fillStyle).toBe(THEME.textColor)
+    expect(value.fillStyle).toBe(THEME.textColorSecondary)
+    // 该层段色用于外侧虚线（层内标签不会用段色描边）
+    expect(calls.some((c) => c.name === 'set:strokeStyle' && c.args[0] === geo.steps[1].color)).toBe(true)
+    // 首层仍留在段内（空间充足），白字居中
+    const first = texts.find((t) => t.text === '收到简历')
+    expect(first.textAlign).toBe('center')
+    expect(first.fillStyle).toBe('#ffffff')
+  })
+
+  it('宽绘图区同一层两行均留足安全边距：保留段内叠加文本', () => {
+    const { calls, geo, texts } = renderAt(WIDE_PLOT)
+    const label = texts.find((t) => t.text === '笔试通过')
+    expect(label.textAlign).toBe('center')
+    expect(label.fillStyle).toBe(getContrastText(geo.steps[1].color))
+    // 第一层的段色不应出现在外侧虚线上（它留在段内）
+    expect(calls.some((c) => c.name === 'set:strokeStyle' && c.args[0] === geo.steps[0].color)).toBe(false)
+  })
+
+  it('层高偏紧时按比例收紧字号与行距，保留上下呼吸边（不顶分隔线）', () => {
+    const { texts } = renderAt(WIDE_PLOT)
+    const label = texts.find((t) => t.text === '收到简历')
+    const value = texts.find((t) => t.text === '4860 (100%)')
+    const scale = (37.6 - 5 * 2) / 30
+    expect(label.font).toBe(`bold ${13 * scale}px Inter, sans-serif`)
+    expect(value.font).toBe(`${11 * scale}px Inter, sans-serif`)
+    // 行中线间距同步收紧（±9 × scale）
+    expect(value.y - label.y).toBeCloseTo(18 * scale, 6)
+  })
+
+  it('外侧引线从该层中线处的斜边起笔，而非上沿角点（不脱开色块）', () => {
+    const data = [
+      { label: '第一层名称很长需要外侧引线展示完整名称', value: 500 },
+      { label: '第二层名称同样很长需要外侧引线展示', value: 300 },
+    ]
+    const plot = { x: 0, y: 0, width: 300, height: 220 }
+    const longLabel = data[0].label
+    const { proxy, calls } = measuredRecorder((text) => (text === longLabel ? 200 : 60))
+    renderFunnelChart({
+      ctx: proxy,
+      theme: THEME,
+      plotArea: plot,
+      options: { funnelData: data },
+      progress: 1,
+      hoverIndex: -1,
+      hiddenSeries: new Set(),
+      valueFormatter: (v) => String(v),
+    })
+    const geo = computeFunnelGeometry(plot, { funnelData: data }, THEME)
+    const step = geo.steps[0]
+    const labelY = step.y + geo.stepHeight / 2
+    const expectedX = geo.centerX + (step.topWidth + step.bottomWidth) / 4
+    const moves = calls.filter((c) => c.name === 'moveTo').map((c) => c.args)
+    expect(moves.some(([x, y]) => Math.abs(x - expectedX) < 1e-6 && Math.abs(y - labelY) < 1e-6)).toBe(true)
+  })
+})
+
 describe('漏斗外侧引线跟随层色', () => {
   it('外侧引线虚线使用该层段色（与图例色块一致），不再统一灰线', () => {
     const data = [

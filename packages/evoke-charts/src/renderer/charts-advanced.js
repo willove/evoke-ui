@@ -56,7 +56,6 @@ export function computeFunnelGeometry(plotArea, options, theme) {
       height: stepHeight,
       topWidth,
       bottomWidth,
-      bandWidth: (topWidth + bottomWidth) / 2,
     };
   });
   return { steps, maxValue, maxWidth, centerX, topY, totalHeight, stepHeight };
@@ -67,6 +66,17 @@ function funnelPercent(value, maxValue) {
   if (!maxValue) return "0%";
   return `${Math.round((value / maxValue) * 1000) / 10}%`;
 }
+
+// 段内两行标签的排版口径：名称 13 / 数值 11，行中线上下各让 9px；
+// 梯形斜边随高度收窄，必须按每行文字实际占据的垂直区间校验可用宽，
+// 不能用层平均宽度（窄层会出现文字顶到分隔线 / 压住斜边）
+const FUNNEL_LABEL_SIZE = 13;
+const FUNNEL_VALUE_SIZE = 11;
+const FUNNEL_LABEL_DY = 9;
+const FUNNEL_LABEL_PAD_X = 18;
+const FUNNEL_LABEL_PAD_Y = 5;
+const FUNNEL_LABEL_BLOCK = FUNNEL_LABEL_SIZE + FUNNEL_VALUE_SIZE + 6; // 30：两行字形高 + 行距
+const FUNNEL_LABEL_MIN_SCALE = 0.9;
 
 function renderFunnelChart(ctx) {
   const { ctx: canvasCtx, theme, plotArea, options, progress, hiddenSeries } = ctx;
@@ -79,6 +89,15 @@ function renderFunnelChart(ctx) {
   const labelAlpha = Math.min(1, Math.max(0, (progress - 0.72) / 0.28));
   const easedWidth = 1 - Math.pow(1 - progress, 3);
   const outsideLabels = [];
+  // 层高不足时按比例收字号与行距（不低于 0.9），仍放不下就转外侧引线
+  const rawScale = (stepHeight - FUNNEL_LABEL_PAD_Y * 2) / FUNNEL_LABEL_BLOCK;
+  const textScale = Math.max(FUNNEL_LABEL_MIN_SCALE, Math.min(1, rawScale));
+  const verticalFit = rawScale >= FUNNEL_LABEL_MIN_SCALE;
+  const labelFont = `bold ${FUNNEL_LABEL_SIZE * textScale}px Inter, sans-serif`;
+  const valueFont = `${FUNNEL_VALUE_SIZE * textScale}px Inter, sans-serif`;
+  const labelDy = FUNNEL_LABEL_DY * textScale;
+  const labelHalf = (FUNNEL_LABEL_SIZE * textScale) / 2;
+  const valueHalf = (FUNNEL_VALUE_SIZE * textScale) / 2;
   geo.steps.forEach((step, i) => {
     const topW = step.topWidth * easedWidth;
     const bottomW = step.bottomWidth * easedWidth;
@@ -103,26 +122,42 @@ function renderFunnelChart(ctx) {
     const label = `${step.data.label}`;
     const valueText = `${step.data.value} (${funnelPercent(step.data.value, geo.maxValue)})`;
     canvasCtx.save();
-    canvasCtx.font = "bold 13px Inter, sans-serif";
+    canvasCtx.font = labelFont;
     const labelWidth = canvasCtx.measureText(label).width;
-    canvasCtx.font = "11px Inter, sans-serif";
+    canvasCtx.font = valueFont;
     const valueWidth = canvasCtx.measureText(valueText).width;
-    const minTextWidth = Math.max(labelWidth, valueWidth) + 28;
-    // 段内两行：名称与数值行距 18px；梯形放不下（两侧各留 14px）或层高不足时转外侧引线
-    if (step.bandWidth >= minTextWidth && stepHeight >= 36) {
+    // 梯形在任意高度的宽度：上宽到下宽线性收放（金字塔反转时同样成立），
+    // 每行按自身字宽 + 两侧安全距离校验，且取该行上下沿较窄的一端
+    const widthAt = (relY) => {
+      const frac = Math.max(0, Math.min(1, relY / stepHeight));
+      return topW + (bottomW - topW) * frac;
+    };
+    const lineFits = (textWidth, relTop, relBottom) =>
+      Math.min(widthAt(relTop), widthAt(relBottom)) >= textWidth + FUNNEL_LABEL_PAD_X * 2;
+    const mid = stepHeight / 2;
+    const labelTop = mid - labelDy - labelHalf;
+    const labelBottom = mid - labelDy + labelHalf;
+    const valueTop = mid + labelDy - valueHalf;
+    const valueBottom = mid + labelDy + valueHalf;
+    const inside =
+      verticalFit &&
+      lineFits(labelWidth, labelTop, labelBottom) &&
+      lineFits(valueWidth, valueTop, valueBottom);
+    if (inside) {
       // 逐层提亮后中间调底色上白字会糊，按段底色取对比度更高的一方
       canvasCtx.globalAlpha = labelAlpha;
       canvasCtx.fillStyle = getContrastText(step.color);
-      canvasCtx.font = "bold 13px Inter, sans-serif";
       canvasCtx.textAlign = "center";
       canvasCtx.textBaseline = "middle";
-      canvasCtx.fillText(label, centerX, labelY - 9);
-      canvasCtx.font = "11px Inter, sans-serif";
-      canvasCtx.fillText(valueText, centerX, labelY + 9);
+      canvasCtx.font = labelFont;
+      canvasCtx.fillText(label, centerX, labelY - labelDy);
+      canvasCtx.font = valueFont;
+      canvasCtx.fillText(valueText, centerX, labelY + labelDy);
     } else {
       outsideLabels.push({
         labelY,
-        lineEndX: centerX + topW / 2,
+        // 引线从该层中线处的斜边起笔（不是上沿角点，避免线与色块脱开一截）
+        lineEndX: centerX + (topW + bottomW) / 4,
         label,
         valueText,
         labelTextWidth: Math.max(labelWidth, valueWidth),
