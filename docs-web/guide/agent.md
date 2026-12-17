@@ -58,7 +58,7 @@ npx @wil-works/evoke-agent adopt src/pages/OldLanding.vue --out plan.json
 
 ## 诊断与门禁
 
-`verify --json` 输出 `{ ok, summary, diagnostics }`，诊断包含 `rule / file / line / message / expected / actual / fix`；`ok: false` 退出码为 1，可直接用于 CI / hook 门禁。`summary` 标明 `scope / planValidated / unchecked / partial`：不带 `--plan` 时仅校验页面范围；`<template lang="pug">` 会报 `pug-template` 需转 HTML 模板；确有配方外偏离时在 `plan.deviations` 或 `<!-- deviation: 组件 | 原因 -->` 写明原因（warning 不阻断），存量页面可先 `evoke adopt <旧页面.vue> --out plan.json` 提取计划与结构缺口。
+`verify --json` 输出 `{ ok, summary, diagnostics }`，诊断包含 `rule / file / line / message / expected / actual / fix`；`ok: false` 退出码为 1，可直接用于 CI / hook 门禁。`summary` 标明 `scope / planValidated / unchecked / partial`：不带 `--plan` 时仅校验页面范围；结构按同一容器内的 `structure[].order` 升序检查，顺序错误报 `recipe-structure-order`；`<template lang="pug">` 会报 `pug-template` 需转 HTML 模板；确有配方外偏离时在 `plan.deviations` 或 `<!-- deviation: 组件 | 原因 -->` 写明原因（warning 不阻断），存量页面可先 `evoke adopt <旧页面.vue> --out plan.json` 提取计划与结构缺口。
 
 ```json
 {
@@ -68,6 +68,12 @@ npx @wil-works/evoke-agent adopt src/pages/OldLanding.vue --out plan.json
   "fix": "按 recipe.structure 补齐 EvFooter 槽位；不要用自绘 div 替代框架组件"
 }
 ```
+
+### 可选运行时验收
+
+静态验收不会加载浏览器。安装 `@playwright/test` 后可用 `verify <页面.vue> --plan plan.json --runtime --base-url <url> --url <path> --require-complete --json`（或外部契约 `--runtime-file runtime.json`）；配方侧命令为 `runtime --recipe <id> --base-url <url>`。运行器动态解析消费方 Playwright，只接受受控动作（`click / fill / press / hover / focus`，`click` / `hover` 可带 `position` 落点）与断言（`visible / hidden / text / count / attribute / focused / widthUnchanged / minHeight / sameLeftEdge / above / noHorizontalOverflow / canvasPainted / noPageError / noConsoleError`，`text` 支持 `notContains`；`sameLeftEdge` 验标题与主体左边缘，`above` 验区块渲染顺序），自动捕获 pageerror 与白名单外 console.error，未知字段直接报 `runtime-config`。仓库内 32 个配方（业务 12 + 图表 18 + 官网 2）已带 `verification.runtime`，由 `examples/evoke-agent-runtime/` harness（`/?recipe=<id>&state=<state>&theme=<light|dark>`，端口 4176）承接；官网骨架真实实现四态与桌面/移动视口验收。全量浏览器验收用 `pnpm test:agent-runtime`（Playwright 独立套件，CI 有独立 `agent-runtime` job）。
+
+`summary` 同时给出 `static / runtime / visual / complete` 与 `cases`；声明 runtime 未执行时 `runtime:"skipped"` 并列入 `unchecked`，`--require-complete` 会以 `runtime-incomplete` 阻断不完整报告。完整字段与示例见 [`@wil-works/evoke-agent` README](https://github.com/willove/evoke-ui/tree/main/packages/evoke-agent)。
 
 ## 相关
 

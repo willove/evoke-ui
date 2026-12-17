@@ -1,6 +1,6 @@
 # 排行榜
 
-配方：`ranking` · 版本：1.1.0 · 状态：`reference`
+配方：`ranking` · 版本：1.1.1 · 状态：`reference`
 
 看多个类目的数值排序与差距。
 

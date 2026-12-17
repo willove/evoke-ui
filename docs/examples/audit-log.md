@@ -5,13 +5,13 @@ import auditLogSource from '../../packages/evoke-business-ui/contracts/skeletons
 
 # 操作审计日志
 
-关键配置与权限变更的审计页：两块总览挂件 + 一组类型筛选 + 按时间倒序的审计时间线，有字段级 diff 时允许展开查看变更前后值。本页直接渲染业务配方 `audit-log@1.0.0` 的骨架源码，用来验证配方对工作区四态、筛选与空态的覆盖。
+关键配置与权限变更的审计页：两块总览挂件 + 一组类型筛选 + 按时间倒序的审计时间线，有字段级 diff 时允许展开查看变更前后值。本页直接渲染业务配方 `audit-log@1.1.0` 的骨架源码，用来验证配方对工作区四态、筛选与空态的覆盖。
 
 <a class="bd-live-link" href="/examples/live/audit-log">在全屏示例中心打开「操作审计日志」</a>
 
 ## 在线预览
 
-试试：切换「高风险 / 配置」筛选，观察记录数与高风险挂件是否一致；展开带 diff 的记录查看变更前后值；切换到没有记录的分类查看工作区内空态。
+试试：切换「高风险 / 配置 / 登录」筛选，观察记录数与高风险挂件是否一致；展开带 diff 的记录查看变更前后值；切换到没有记录的「登录」分类查看工作区内空态。
 
 <DocExample :code="auditLogSource">
   <AuditLog />
@@ -23,7 +23,7 @@ import auditLogSource from '../../packages/evoke-business-ui/contracts/skeletons
 | --- | --- |
 | DataWorkspace | 页面结构、四态、筛选行与空态出口 |
 | Widget | 审计事件总数与高风险操作数两块挂件 |
-| Segmented | 按操作类型（全部 / 高风险 / 配置）筛选 |
+| Segmented | 按操作类型（全部 / 高风险 / 配置 / 登录）筛选 |
 | AuditTimeline | 按时间倒序记录操作者、动作、时间与字段级 diff |
 | EmptyState | 筛选无结果与整体无记录的差异化空态 |
 | Button | 页头刷新与空态下一步 |

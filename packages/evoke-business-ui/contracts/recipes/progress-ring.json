@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
   "id": "progress-ring",
-  "version": "1.0.0",
-  "updatedAt": "2026-12-15",
+  "version": "1.0.1",
+  "updatedAt": "2026-12-17",
   "title": "进度环",
   "status": "reference",
   "intent": "看单个指标的完成百分比。",
@@ -85,6 +85,73 @@
   "verification": {
     "contract": "pnpm spec:contract",
     "static": "pnpm spec:check",
-    "tests": "pnpm test"
+    "tests": "pnpm test",
+    "runtime": {
+      "url": "/?recipe=progress-ring&state={state}&theme={theme}",
+      "ready": "#app[data-ready=\"true\"]",
+      "states": [
+        "default",
+        "loading",
+        "empty",
+        "error"
+      ],
+      "defaultState": "default",
+      "colorSchemes": [
+        "light",
+        "dark"
+      ],
+      "viewports": [
+        {
+          "name": "desktop",
+          "width": 1440,
+          "height": 900
+        }
+      ],
+      "stateAssertions": {
+        "default": [
+          {
+            "type": "attribute",
+            "target": ".progress-ring__body",
+            "name": "aria-label",
+            "value": "季度营收目标，已完成 72%"
+          },
+          {
+            "type": "text",
+            "target": ".progress-ring__label",
+            "equals": "季度营收目标"
+          },
+          {
+            "type": "noHorizontalOverflow"
+          }
+        ],
+        "loading": [
+          {
+            "type": "attribute",
+            "target": ".progress-ring",
+            "name": "aria-busy",
+            "value": "true"
+          },
+          {
+            "type": "text",
+            "target": ".progress-ring__state",
+            "equals": "正在加载进度…"
+          }
+        ],
+        "empty": [
+          {
+            "type": "text",
+            "target": ".progress-ring__state",
+            "equals": "暂无进度数据"
+          }
+        ],
+        "error": [
+          {
+            "type": "text",
+            "target": ".progress-ring__state",
+            "equals": "进度加载失败，请稍后重试。"
+          }
+        ]
+      }
+    }
   }
 }

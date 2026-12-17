@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
   "id": "order-approval",
-  "version": "0.4.1",
-  "updatedAt": "2026-12-16",
+  "version": "0.5.0",
+  "updatedAt": "2026-12-17",
   "title": "订单审批工作台",
   "status": "reference",
   "intent": "让业务操作员在同一个视野内识别待处理订单、查看上下文并完成审批。",
@@ -222,6 +222,259 @@
     "contract": "pnpm spec:contract",
     "static": "pnpm spec:check",
     "tests": "pnpm test",
-    "screenshots": "docs/specs/reference/"
+    "screenshots": "docs/specs/reference/",
+    "runtime": {
+      "url": "/?recipe=order-approval&state={state}&theme={theme}",
+      "ready": "#app[data-ready=\"true\"]",
+      "states": [
+        "default",
+        "loading",
+        "empty",
+        "error",
+        "selected"
+      ],
+      "defaultState": "default",
+      "colorSchemes": [
+        "light",
+        "dark"
+      ],
+      "viewports": [
+        {
+          "name": "desktop",
+          "width": 1440,
+          "height": 900
+        }
+      ],
+      "timeoutMs": 8000,
+      "stateAssertions": {
+        "default": [
+          {
+            "type": "text",
+            "target": ".eb-workspace__title",
+            "equals": "订单审批"
+          },
+          {
+            "type": "count",
+            "target": ".eb-board-card",
+            "equals": 3
+          },
+          {
+            "type": "canvasPainted",
+            "target": "canvas"
+          },
+          {
+            "type": "noHorizontalOverflow"
+          }
+        ],
+        "loading": [
+          {
+            "type": "attribute",
+            "target": ".eb-workspace",
+            "name": "aria-busy",
+            "value": "true"
+          },
+          {
+            "type": "text",
+            "target": ".eb-workspace__state",
+            "contains": "正在加载"
+          }
+        ],
+        "empty": [
+          {
+            "type": "text",
+            "target": ".eb-workspace__state",
+            "contains": "还没有订单"
+          },
+          {
+            "type": "visible",
+            "target": {
+              "role": "button",
+              "name": "新建订单"
+            }
+          }
+        ],
+        "error": [
+          {
+            "type": "text",
+            "target": ".eb-workspace__state",
+            "contains": "加载失败"
+          },
+          {
+            "type": "visible",
+            "target": {
+              "role": "button",
+              "name": "重新加载"
+            }
+          }
+        ],
+        "selected": [
+          {
+            "type": "visible",
+            "target": ".eb-inspector"
+          },
+          {
+            "type": "text",
+            "target": ".eb-inspector__title",
+            "equals": "华南区域补货"
+          },
+          {
+            "type": "text",
+            "target": ".eb-inspector",
+            "contains": "该单金额超出部门月度预算 12%"
+          },
+          {
+            "type": "visible",
+            "target": ".eb-inspector__footer .eb-button--primary"
+          },
+          {
+            "type": "count",
+            "target": ".eb-inspector__footer .eb-button",
+            "equals": 2
+          }
+        ]
+      },
+      "interactions": [
+        {
+          "name": "select-and-approve",
+          "steps": [
+            {
+              "type": "click",
+              "target": {
+                "role": "button",
+                "name": "门店陈列物料"
+              }
+            },
+            {
+              "type": "click",
+              "target": ".eb-inspector__footer .eb-button--primary"
+            },
+            {
+              "type": "click",
+              "target": {
+                "role": "button",
+                "name": "确认通过"
+              }
+            }
+          ],
+          "assertions": [
+            {
+              "type": "text",
+              "target": ".eb-inspector__footer",
+              "contains": "无需再次操作"
+            },
+            {
+              "type": "text",
+              "target": ".eb-inspector",
+              "contains": "已通过审批，等待仓库发货"
+            },
+            {
+              "type": "hidden",
+              "target": ".eb-inspector__footer .eb-button--primary"
+            }
+          ]
+        },
+        {
+          "name": "escape-returns-focus-to-card",
+          "steps": [
+            {
+              "type": "click",
+              "target": {
+                "role": "button",
+                "name": "华南区域补货"
+              }
+            },
+            {
+              "type": "focus",
+              "target": ".eb-inspector__close"
+            },
+            {
+              "type": "press",
+              "key": "Escape"
+            }
+          ],
+          "assertions": [
+            {
+              "type": "hidden",
+              "target": ".eb-inspector"
+            },
+            {
+              "type": "focused",
+              "target": {
+                "role": "button",
+                "name": "华南区域补货"
+              }
+            }
+          ]
+        },
+        {
+          "name": "create-order-from-empty",
+          "state": "empty",
+          "steps": [
+            {
+              "type": "click",
+              "target": ".eb-workspace__state .eb-button"
+            },
+            {
+              "type": "fill",
+              "target": "input[placeholder=\"例如：云杉科技\"]",
+              "value": "云杉科技"
+            },
+            {
+              "type": "fill",
+              "target": "input[placeholder=\"例如：¥12,000\"]",
+              "value": "¥12,000"
+            },
+            {
+              "type": "click",
+              "target": {
+                "role": "button",
+                "name": "创建订单"
+              }
+            }
+          ],
+          "assertions": [
+            {
+              "type": "count",
+              "target": ".eb-board-card",
+              "equals": 4
+            },
+            {
+              "type": "text",
+              "target": ".eb-board",
+              "contains": "云杉科技 新订单"
+            },
+            {
+              "type": "visible",
+              "target": ".eb-inspector"
+            },
+            {
+              "type": "text",
+              "target": ".eb-inspector__title",
+              "equals": "云杉科技 新订单"
+            }
+          ]
+        },
+        {
+          "name": "retry-recovers",
+          "state": "error",
+          "steps": [
+            {
+              "type": "click",
+              "target": {
+                "role": "button",
+                "name": "重新加载"
+              }
+            }
+          ],
+          "assertions": [
+            {
+              "type": "text",
+              "target": ".eb-board",
+              "contains": "华南区域补货"
+            }
+          ]
+        }
+      ]
+    }
   }
 }

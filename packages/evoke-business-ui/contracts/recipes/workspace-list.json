@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
   "id": "workspace-list",
-  "version": "1.0.0",
-  "updatedAt": "2026-12-15",
+  "version": "1.1.0",
+  "updatedAt": "2026-12-17",
   "title": "列表工作台",
   "status": "reference",
   "intent": "一屏管多条记录：看汇总、按状态筛选、批量修改、点开一行看详情。",
@@ -194,12 +194,194 @@
     "强调主操作在应用壳顶栏，工作区页头只有次操作",
     "挂件行四块版式不同，图表挂件占两格",
     "表格无结果时与彻底空态文案不同，各自给出下一步",
-    "详情面板打开时主内容整体让位，不重叠",
+    "详情以浮层叠加在右侧，打开与关闭都不改变主内容的宽度、位置、挂件与看板列结构",
     "所有间距、字号、圆角都来自 --eb-* 令牌"
   ],
   "verification": {
     "contract": "pnpm spec:contract",
     "static": "pnpm spec:check",
-    "tests": "pnpm test"
+    "tests": "pnpm test",
+    "runtime": {
+      "url": "/?recipe=workspace-list&state={state}&theme={theme}",
+      "ready": "#app[data-ready=\"true\"]",
+      "states": [
+        "default",
+        "loading",
+        "empty",
+        "error"
+      ],
+      "defaultState": "default",
+      "colorSchemes": [
+        "light",
+        "dark"
+      ],
+      "viewports": [
+        {
+          "name": "desktop",
+          "width": 1440,
+          "height": 900
+        }
+      ],
+      "timeoutMs": 8000,
+      "stateAssertions": {
+        "default": [
+          {
+            "type": "text",
+            "target": ".eb-workspace__title",
+            "equals": "会员台账"
+          },
+          {
+            "type": "count",
+            "target": ".eb-widget",
+            "equals": 4
+          },
+          {
+            "type": "text",
+            "target": ".eb-data-table",
+            "contains": "林小满"
+          },
+          {
+            "type": "canvasPainted",
+            "target": "canvas"
+          },
+          {
+            "type": "noHorizontalOverflow"
+          }
+        ],
+        "loading": [
+          {
+            "type": "attribute",
+            "target": ".eb-workspace",
+            "name": "aria-busy",
+            "value": "true"
+          },
+          {
+            "type": "text",
+            "target": ".eb-workspace__state",
+            "contains": "正在加载"
+          }
+        ],
+        "empty": [
+          {
+            "type": "text",
+            "target": ".eb-workspace__state",
+            "contains": "还没有会员记录"
+          },
+          {
+            "type": "visible",
+            "target": {
+              "role": "button",
+              "name": "新建会员"
+            }
+          },
+          {
+            "type": "visible",
+            "target": {
+              "role": "button",
+              "name": "导入台账"
+            }
+          }
+        ],
+        "error": [
+          {
+            "type": "text",
+            "target": ".eb-workspace__state",
+            "contains": "加载失败"
+          },
+          {
+            "type": "visible",
+            "target": {
+              "role": "button",
+              "name": "重新加载"
+            }
+          }
+        ]
+      },
+      "interactions": [
+        {
+          "name": "open-inspector",
+          "steps": [
+            {
+              "type": "click",
+              "target": {
+                "text": "林小满"
+              }
+            }
+          ],
+          "assertions": [
+            {
+              "type": "visible",
+              "target": ".eb-inspector"
+            },
+            {
+              "type": "text",
+              "target": ".eb-inspector__title",
+              "equals": "林小满"
+            },
+            {
+              "type": "widthUnchanged",
+              "target": ".eb-workspace__main"
+            },
+            {
+              "type": "noHorizontalOverflow"
+            }
+          ]
+        },
+        {
+          "name": "keyboard-enter-escape-returns-focus",
+          "steps": [
+            {
+              "type": "focus",
+              "target": ".eb-table__row[data-row-index=\"0\"]"
+            },
+            {
+              "type": "press",
+              "key": "Enter"
+            },
+            {
+              "type": "focus",
+              "target": ".eb-inspector__close"
+            },
+            {
+              "type": "press",
+              "key": "Escape"
+            }
+          ],
+          "assertions": [
+            {
+              "type": "hidden",
+              "target": ".eb-inspector"
+            },
+            {
+              "type": "focused",
+              "target": ".eb-table__row[data-row-index=\"0\"]"
+            }
+          ]
+        },
+        {
+          "name": "retry-recovers",
+          "state": "error",
+          "steps": [
+            {
+              "type": "click",
+              "target": {
+                "role": "button",
+                "name": "重新加载"
+              }
+            }
+          ],
+          "assertions": [
+            {
+              "type": "text",
+              "target": ".eb-data-table",
+              "contains": "林小满"
+            },
+            {
+              "type": "noHorizontalOverflow"
+            }
+          ]
+        }
+      ]
+    }
   }
 }

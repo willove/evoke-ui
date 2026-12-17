@@ -196,7 +196,7 @@ describe('agent 契约目录', () => {
     expect(saved.recipes.find((item) => item.id === 'step-form')).toMatchObject({
       package: 'business-ui',
       status: 'reference',
-      updatedAt: '2026-12-15',
+      updatedAt: '2026-12-17',
       stale: false,
     })
     expect(saved.recipes.find((item) => item.id === 'order-approval').skeleton).toContain('order-approval.vue')
@@ -739,6 +739,88 @@ const profile = reactive({${enumField ? " name: '', dept: '' " : " name: '', ema
     expect(invalid.diagnostics.some((item) => item.rule === 'deviation-reason')).toBe(true)
   })
 
+  it('structure.order 契约必须是正整数且同配方唯一', () => {
+    const entry = getRecipeEntry(catalog, 'product-landing')
+    const missing = structuredClone(entry.recipe)
+    delete missing.structure[0].order
+    const missingReport = validateRecipeContract({ recipe: missing, pkg: entry.pkg }, REPO_ROOT)
+    expect(missingReport.some((item) => item.rule === 'recipe-contract' && item.message.includes('缺少合法的 order'))).toBe(true)
+
+    const duplicate = structuredClone(entry.recipe)
+    duplicate.structure[1].order = duplicate.structure[0].order
+    const dupReport = validateRecipeContract({ recipe: duplicate, pkg: entry.pkg }, REPO_ROOT)
+    expect(dupReport.some((item) => item.rule === 'recipe-contract' && item.message.includes('structure.order 重复'))).toBe(true)
+  })
+
+  it('同父容器内槽位顺序颠倒报 recipe-structure-order，偏离声明降级为 warning', async () => {
+    const dir = tempDir()
+    const source = skeletonSource('workspace-list')
+    const widgets = source.match(/\n    <template v-if="state === 'default'" #widgets>[\s\S]*?\n    <\/template>\n/)?.[0]
+    const filters = source.match(/\n    <!-- 当前视图内的高频筛选[\s\S]*?\n    <\/template>\n/)?.[0]
+    expect(widgets && filters).toBeTruthy()
+    const swapped = source
+      .replace(widgets, '\n@@SWAP_WIDGETS@@\n')
+      .replace(filters, widgets)
+      .replace('\n@@SWAP_WIDGETS@@\n', filters)
+    const swappedFile = join(dir, 'SwapSlots.vue')
+    writeFileSync(swappedFile, swapped)
+
+    let report = await verifyRecipeFiles(catalog, [swappedFile])
+    expect(report.ok).toBe(false)
+    const orderDiag = report.diagnostics.find((item) => item.rule === 'recipe-structure-order')
+    expect(orderDiag).toBeTruthy()
+    expect(orderDiag.severity).toBe('error')
+    expect(orderDiag.line).toBeGreaterThan(1)
+    expect(orderDiag.message).toContain('结构顺序不符')
+    expect(orderDiag.expected).toContain('同一容器内的结构按 order 升序')
+    expect(orderDiag.fix).toContain('recipe.structure')
+
+    const deviated = swapped.replace(
+      '<!-- recipe: workspace-list -->',
+      '<!-- recipe: workspace-list -->\n  <!-- deviation: data-workspace | 该页面需要先展示筛选再展示挂件 -->',
+    )
+    const deviatedFile = join(dir, 'SwapSlotsDeviated.vue')
+    writeFileSync(deviatedFile, deviated)
+    report = await verifyRecipeFiles(catalog, [deviatedFile])
+    const warning = report.diagnostics.find((item) => item.rule === 'recipe-structure-order')
+    expect(warning).toBeTruthy()
+    expect(warning.severity).toBe('warning')
+    expect(warning.message).toContain('已声明偏离')
+  })
+
+  it('页面区块顺序颠倒被拦截；可选区块缺省、注释伪标签与同组件多实例不误报', async () => {
+    const dir = tempDir()
+    const source = readFileSync(resolve(REPO_ROOT, 'packages/evoke-ui/contracts/skeletons/product-landing.vue'), 'utf8')
+    const hero = source.match(/\n    <EvHero[\s\S]*?\n    <\/EvHero>\n/)?.[0]
+    const faq = source.match(/\n    <EvSection\n      id="faq"[\s\S]*?\n    <\/EvSection>\n/)?.[0]
+    expect(hero && faq).toBeTruthy()
+    const swapped = source
+      .replace(hero, '\n@@SWAP_HERO@@\n')
+      .replace(faq, hero)
+      .replace('\n@@SWAP_HERO@@\n', faq)
+    const swapFile = join(dir, 'HeroFaqSwap.vue')
+    writeFileSync(swapFile, swapped)
+    let report = await verifyRecipeFiles(catalog, [swapFile])
+    expect(report.ok).toBe(false)
+    expect(report.diagnostics.some((item) => item.rule === 'recipe-structure-order')).toBe(true)
+
+    const logoSection = source.match(/\n    <EvSection v-if="[^"]+" align="center" width="default">\n      <EvLogoCloud[\s\S]*?\n    <\/EvSection>\n/)?.[0]
+    expect(logoSection).toBeTruthy()
+    const noLogo = join(dir, 'NoOptionalLogo.vue')
+    writeFileSync(noLogo, source.replace(logoSection, '\n'))
+    report = await verifyRecipeFiles(catalog, [noLogo])
+    expect(report.ok, JSON.stringify(report.diagnostics)).toBe(true)
+
+    const commented = skeletonSource('workspace-list').replace(
+      '<!-- recipe: workspace-list -->',
+      '<!-- recipe: workspace-list -->\n  <!-- <template #inspector></template><template #actions></template> -->',
+    )
+    const commentFile = join(dir, 'CommentOrder.vue')
+    writeFileSync(commentFile, commented)
+    report = await verifyRecipeFiles(catalog, [commentFile])
+    expect(report.diagnostics.some((item) => item.rule === 'recipe-structure-order')).toBe(false)
+  })
+
   it('adopt 从存量页面提取计划与结构缺口，产出 plan 可通过校验', async () => {
     const dir = tempDir()
     const legacyPage = join(dir, 'OldPage.vue')
@@ -771,9 +853,14 @@ const load = () => {}
 
   it('verify 未带 plan 时 summary 显式标注已校验/未校验范围，带 plan 时 scope 为 plan+page', () => {
     const dir = tempDir()
-    const pageFile = join(dir, 'Trend.vue')
+    const pageFile = join(dir, 'Landing.vue')
     const planFile = join(dir, 'plan.json')
-    const plan = createPlan(catalog, 'trend-panel', trendTask).plan
+    // 32 个配方均声明 verification.runtime：不请求 --runtime 时标为 skipped 并列入 unchecked
+    const landing = catalog.recipes.find(({ recipe }) => recipe.id === 'product-landing')
+    const plan = createPlan(catalog, 'product-landing', {
+      intent: '展示产品价值主张并引导试用',
+      dataShape: Object.fromEntries(Object.keys(landing.recipe.dataShape).map((key) => [key, `${key} fixture`])),
+    }).plan
     writeFileSync(planFile, JSON.stringify(plan, null, 2))
     expect(scaffoldFromPlan(catalog, plan, pageFile, { root: dir }).ok).toBe(true)
 
@@ -782,14 +869,16 @@ const load = () => {}
     const pageOnlyReport = JSON.parse(pageOnly.stdout)
     expect(pageOnlyReport.summary.scope).toBe('page-only')
     expect(pageOnlyReport.summary.planValidated).toBe(false)
-    expect(pageOnlyReport.summary.unchecked).toEqual(expect.arrayContaining(['dataShape', 'states', 'structureOrder']))
+    expect(pageOnlyReport.summary.unchecked).toEqual(['dataShape', 'states', 'planChartSelection'])
 
     const full = runCli(['verify', pageFile, '--plan', planFile, '--json'], dir)
     expect(full.status, full.stdout).toBe(0)
     const fullReport = JSON.parse(full.stdout)
     expect(fullReport.summary.scope).toBe('plan+page')
     expect(fullReport.summary.planValidated).toBe(true)
-    expect(fullReport.summary.unchecked).toEqual(['structureOrder'])
+    expect(fullReport.summary.runtime).toBe('skipped')
+    expect(fullReport.summary.unchecked).toEqual(['runtime'])
+    expect(fullReport.summary.complete).toBe(false)
   })
 
   it('诊断里的文件路径按被检项目目录显示，不相对仓库根输出 ../', async () => {

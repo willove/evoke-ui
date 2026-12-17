@@ -7,7 +7,11 @@
 -->
 <template>
   <!-- recipe: comparison-panel -->
-  <section class="comparison-panel" :aria-busy="state === 'loading'">
+  <section
+    class="comparison-panel"
+    :aria-busy="state === 'loading'"
+    :style="{ '--panel-chart-height': typeof height === 'number' ? `${height}px` : height }"
+  >
     <header class="comparison-panel__head">
       <div class="comparison-panel__heading">
         <h3 class="comparison-panel__title">{{ title }}</h3>
@@ -65,17 +69,33 @@ const emit = defineEmits(['retry'])
 const hasData = computed(() => props.categories.length > 0 && props.series.length > 0)
 
 // @fill 数据接入后确认 chartType 仍是数据形态最适合的图型；options 不写死颜色，由 EvChart 读主题令牌
-const options = computed(() => ({
-  type: props.chartType,
-  labels: props.categories,
-  series: props.series,
-  legend: { show: props.series.length > 1, position: 'top' },
-  tooltip: { show: true, trigger: 'hover' },
-}))
+const options = computed(() => {
+  const base = { type: props.chartType, tooltip: { show: true, trigger: 'hover' } }
+  if (props.chartType === 'radar') {
+    // 雷达图复用同一组类目作指标轴：量程取各系列最大绝对值并向上取整到 10，保证各轴可比
+    const maxValue = props.series.reduce(
+      (max, item) => Math.max(max, ...item.data.filter(Number.isFinite).map(Math.abs)),
+      0,
+    )
+    const scale = maxValue > 0 ? Math.ceil(maxValue / 10) * 10 : 100
+    return {
+      ...base,
+      radarIndicators: props.categories.map((name) => ({ name, max: scale })),
+      radarSeries: props.series,
+      legend: { show: props.series.length > 1, position: 'top' },
+    }
+  }
+  return {
+    ...base,
+    labels: props.categories,
+    series: props.series,
+    legend: { show: props.series.length > 1, position: 'top' },
+  }
+})
 
 const ariaLabel = computed(() => {
   const names = props.series.map((item) => item.name).filter(Boolean).join('、')
-  return `${props.title}，props.categories.length 个类目${names ? `，系列：${names}` : ''}`
+  return `${props.title}，${props.categories.length} 个类目${names ? `，系列：${names}` : ''}`
 })
 </script>
 
@@ -126,7 +146,7 @@ const ariaLabel = computed(() => {
   align-items: center;
   justify-content: center;
   gap: 8px;
-  min-height: 160px;
+  min-height: var(--panel-chart-height, 160px);
   padding: 16px;
   font-size: 13px;
   color: var(--ev-text-color-secondary);

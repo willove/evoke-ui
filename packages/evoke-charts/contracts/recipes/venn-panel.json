@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
   "id": "venn-panel",
-  "version": "1.0.0",
-  "updatedAt": "2026-12-15",
+  "version": "1.1.0",
+  "updatedAt": "2026-12-17",
   "title": "集合重叠图卡",
   "status": "reference",
   "intent": "看 2–3 个集合的独有与交集规模，识别重叠关系。",
@@ -91,6 +91,236 @@
     "contract": "node tools/agent/cli.mjs recipes verify",
     "plan": "node tools/agent/cli.mjs verify --plan plan.json",
     "page": "node tools/agent/cli.mjs verify <页面.vue> --json",
-    "tests": "pnpm test"
+    "tests": "pnpm test",
+    "runtime": {
+      "url": "/?recipe=venn-panel&state={state}&theme={theme}",
+      "ready": "#app[data-ready=\"true\"]",
+      "timeoutMs": 8000,
+      "states": [
+        "default",
+        "loading",
+        "empty",
+        "error"
+      ],
+      "defaultState": "default",
+      "colorSchemes": [
+        "light",
+        "dark"
+      ],
+      "viewports": [
+        {
+          "name": "desktop",
+          "width": 1440,
+          "height": 900
+        }
+      ],
+      "stateAssertions": {
+        "default": [
+          {
+            "type": "text",
+            "target": ".venn-panel__title",
+            "equals": "会员与社群重叠"
+          },
+          {
+            "type": "attribute",
+            "target": ".venn-panel__chart",
+            "name": "role",
+            "value": "img"
+          },
+          {
+            "type": "attribute",
+            "target": ".venn-panel__chart",
+            "name": "aria-label",
+            "value": "会员与社群重叠，3 条集合与交集记录：会员、社群"
+          },
+          {
+            "type": "minHeight",
+            "target": ".venn-panel__chart",
+            "min": 280
+          },
+          {
+            "type": "minHeight",
+            "target": ".venn-panel canvas",
+            "min": 200
+          },
+          {
+            "type": "canvasPainted",
+            "target": ".venn-panel canvas"
+          },
+          {
+            "type": "noHorizontalOverflow"
+          }
+        ],
+        "loading": [
+          {
+            "type": "attribute",
+            "target": ".venn-panel",
+            "name": "aria-busy",
+            "value": "true"
+          },
+          {
+            "type": "text",
+            "target": ".venn-panel__title",
+            "equals": "会员与社群重叠"
+          },
+          {
+            "type": "attribute",
+            "target": ".venn-panel__state",
+            "name": "role",
+            "value": "status"
+          },
+          {
+            "type": "text",
+            "target": ".venn-panel__state",
+            "contains": "正在加载"
+          },
+          {
+            "type": "minHeight",
+            "target": ".venn-panel__state",
+            "min": 280
+          },
+          {
+            "type": "hidden",
+            "target": ".venn-panel canvas"
+          }
+        ],
+        "empty": [
+          {
+            "type": "text",
+            "target": ".venn-panel__title",
+            "equals": "会员与社群重叠"
+          },
+          {
+            "type": "text",
+            "target": ".venn-panel__state",
+            "contains": "暂无图表数据"
+          },
+          {
+            "type": "minHeight",
+            "target": ".venn-panel__state",
+            "min": 280
+          },
+          {
+            "type": "hidden",
+            "target": ".venn-panel canvas"
+          }
+        ],
+        "error": [
+          {
+            "type": "text",
+            "target": ".venn-panel__title",
+            "equals": "会员与社群重叠"
+          },
+          {
+            "type": "attribute",
+            "target": ".venn-panel__state",
+            "name": "role",
+            "value": "alert"
+          },
+          {
+            "type": "text",
+            "target": ".venn-panel__state",
+            "contains": "图表数据加载失败"
+          },
+          {
+            "type": "visible",
+            "target": {
+              "role": "button",
+              "name": "重新加载"
+            }
+          },
+          {
+            "type": "minHeight",
+            "target": ".venn-panel__state",
+            "min": 280
+          },
+          {
+            "type": "hidden",
+            "target": ".venn-panel canvas"
+          }
+        ]
+      },
+      "interactions": [
+        {
+          "name": "keyboard-tooltip",
+          "steps": [
+            {
+              "type": "focus",
+              "target": "canvas.ev-chart__canvas"
+            },
+            {
+              "type": "press",
+              "key": "ArrowRight"
+            }
+          ],
+          "assertions": [
+            {
+              "type": "visible",
+              "target": ".ev-chart__tooltip"
+            },
+            {
+              "type": "text",
+              "target": ".ev-chart__tooltip",
+              "contains": "会员"
+            },
+            {
+              "type": "text",
+              "target": ".ev-chart__sr-only",
+              "contains": "会员"
+            }
+          ]
+        },
+        {
+          "name": "hover-tooltip",
+          "steps": [
+            {
+              "type": "hover",
+              "target": "canvas.ev-chart__canvas",
+              "position": {
+                "x": "50%",
+                "y": "50%"
+              }
+            }
+          ],
+          "assertions": [
+            {
+              "type": "visible",
+              "target": ".ev-chart__tooltip"
+            },
+            {
+              "type": "text",
+              "target": ".ev-chart__tooltip",
+              "contains": "会员"
+            }
+          ]
+        },
+        {
+          "name": "retry-emits",
+          "state": "error",
+          "steps": [
+            {
+              "type": "click",
+              "target": {
+                "role": "button",
+                "name": "重新加载"
+              }
+            }
+          ],
+          "assertions": [
+            {
+              "type": "attribute",
+              "target": ".agent-runtime",
+              "name": "data-retry-count",
+              "value": "1"
+            },
+            {
+              "type": "text",
+              "target": ".venn-panel__state",
+              "contains": "图表数据加载失败"
+            }
+          ]
+        }
+      ]
+    }
   }
 }

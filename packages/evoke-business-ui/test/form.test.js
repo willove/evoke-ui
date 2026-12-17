@@ -4,6 +4,10 @@ import { defineComponent, h, ref } from 'vue'
 import EbForm from '../src/components/form/index.vue'
 import EbFormItem from '../src/components/form/item.vue'
 import EbInput from '../src/components/input/index.vue'
+import { allowExpectedConsoleWarning } from '../../../test/console-warning-guard.js'
+
+// 非法表单用例刻意触发校验失败；async-validator 会在 console.warn 打一行，属预期输出
+allowExpectedConsoleWarning({ kind: 'warn', test: /^EbForm/, message: /^async-validator:/ })
 
 /** 表单集成 Harness：model + rules + EbForm/EbFormItem/EbInput */
 function createFormHarness(model, rules, props = {}) {

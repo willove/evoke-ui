@@ -1,6 +1,6 @@
 # 迷你趋势卡
 
-配方：`trend-widget` · 版本：1.0.0 · 状态：`reference`
+配方：`trend-widget` · 版本：1.0.1 · 状态：`reference`
 
 看一条折线或柱状的近期走势。
 

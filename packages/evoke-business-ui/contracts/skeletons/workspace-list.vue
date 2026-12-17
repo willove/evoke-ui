@@ -127,11 +127,14 @@
 
     <template #empty>
       <eb-empty-state icon="team" title="还没有会员记录" description="创建第一条，或从已有台账导入。">
-        <template #actions><eb-button type="primary">新建会员</eb-button></template>
+        <template #actions>
+          <eb-button>导入台账</eb-button>
+          <eb-button type="primary">新建会员</eb-button>
+        </template>
       </eb-empty-state>
     </template>
 
-    <!-- @fill 右侧停靠详情：一段只用一段，纵向节奏由面板正文给，不自己写 gap -->
+    <!-- @fill 右侧浮层详情：一段只用一段，纵向节奏由面板正文给，不自己写 gap -->
     <template #inspector>
       <eb-inspector-section v-if="current">
         <div class="sk-detail__lead">
@@ -163,7 +166,12 @@
  */
 import { computed, ref } from 'vue'
 
-const state = ref('default')
+const props = defineProps({
+  /** 初始状态入口：仅服务状态演示与验收；默认 default 时行为不变 */
+  initialState: { type: String, default: 'default' },
+})
+
+const state = ref(props.initialState)
 const view = ref('table')
 const statusFilter = ref('all')
 const page = ref(1)
@@ -173,7 +181,12 @@ const selection = ref([])
 const currentId = ref('')
 const inspectorOpen = ref(false)
 const members = ref(['林', '周', '陈'])
-const chartOptions = ref({ xAxis: { type: 'category', data: ['一', '二', '三', '四', '五', '六', '日'] }, yAxis: { type: 'value' }, series: [{ type: 'line', data: [8, 12, 9, 15, 11, 6, 4] }] })
+const chartOptions = ref({
+  type: 'line',
+  labels: ['一', '二', '三', '四', '五', '六', '日'],
+  series: [{ name: '新增会员', data: [8, 12, 9, 15, 11, 6, 4] }],
+  tooltip: { show: true, trigger: 'hover' },
+})
 
 // @fill 换成真实数据源；不要在这个文件里发请求
 const rows = ref([

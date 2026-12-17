@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
   "id": "case-showcase",
-  "version": "1.0.0",
-  "updatedAt": "2026-12-15",
+  "version": "1.1.0",
+  "updatedAt": "2026-12-17",
   "title": "客户案例页",
   "status": "reference",
   "intent": "用真实客户故事、量化结果与客户引言建立信任，并引导访客浏览案例或预约演示。",
@@ -190,6 +190,385 @@
     "contract": "node tools/agent/cli.mjs recipes verify",
     "plan": "node tools/agent/cli.mjs verify --plan plan.json",
     "page": "node tools/agent/cli.mjs verify <页面.vue> --json",
-    "tests": "pnpm test"
+    "tests": "pnpm test",
+    "runtime": {
+      "url": "/?recipe=case-showcase&state={state}&theme={theme}",
+      "ready": "#app[data-ready=\"true\"]",
+      "timeoutMs": 8000,
+      "states": [
+        "default",
+        "loading",
+        "empty",
+        "error"
+      ],
+      "defaultState": "default",
+      "colorSchemes": [
+        "light",
+        "dark"
+      ],
+      "viewports": [
+        {
+          "name": "desktop",
+          "width": 1440,
+          "height": 900
+        },
+        {
+          "name": "mobile",
+          "width": 390,
+          "height": 844
+        }
+      ],
+      "stateAssertions": {
+        "default": [
+          {
+            "type": "attribute",
+            "target": ".cs-page",
+            "name": "data-state",
+            "value": "default"
+          },
+          {
+            "type": "attribute",
+            "target": ".cs-page",
+            "name": "aria-busy",
+            "value": "false"
+          },
+          {
+            "type": "visible",
+            "target": ".ev-navbar"
+          },
+          {
+            "type": "count",
+            "target": ".ev-navbar__nav a",
+            "equals": 3
+          },
+          {
+            "type": "text",
+            "target": ".ev-hero__title",
+            "equals": "他们如何把数据变成日常决策"
+          },
+          {
+            "type": "text",
+            "target": "#cases .ev-section__title",
+            "equals": "不同规模团队，同一套数据工作方式"
+          },
+          {
+            "type": "sameLeftEdge",
+            "target": "#cases .ev-section__title",
+            "with": "#cases .ev-section__body"
+          },
+          {
+            "type": "count",
+            "target": ".cs-case",
+            "equals": 3
+          },
+          {
+            "type": "count",
+            "target": ".cs-case.is-featured",
+            "equals": 1
+          },
+          {
+            "type": "attribute",
+            "target": ".cs-case:nth-child(1)",
+            "name": "href",
+            "value": "#case-1"
+          },
+          {
+            "type": "text",
+            "target": ".cs-case:nth-child(1) .cs-case__title",
+            "contains": "栖云智造"
+          },
+          {
+            "type": "count",
+            "target": "#delivery .ev-bento__card",
+            "equals": 3
+          },
+          {
+            "type": "text",
+            "target": ".ev-quote__name",
+            "equals": "沈知远"
+          },
+          {
+            "type": "text",
+            "target": ".ev-quote__role",
+            "contains": "南杉资本"
+          },
+          {
+            "type": "above",
+            "target": "#cases",
+            "with": "#delivery"
+          },
+          {
+            "type": "above",
+            "target": "#delivery",
+            "with": "#testimonial"
+          },
+          {
+            "type": "above",
+            "target": "#testimonial",
+            "with": ".ev-cta"
+          },
+          {
+            "type": "above",
+            "target": ".ev-cta",
+            "with": ".ev-footer"
+          },
+          {
+            "type": "text",
+            "target": ".ev-cta__title",
+            "equals": "把下一份报表交给积云数合"
+          },
+          {
+            "type": "visible",
+            "target": ".ev-footer"
+          },
+          {
+            "type": "noHorizontalOverflow"
+          },
+          {
+            "type": "noPageError"
+          },
+          {
+            "type": "noConsoleError"
+          }
+        ],
+        "loading": [
+          {
+            "type": "attribute",
+            "target": ".cs-page",
+            "name": "data-state",
+            "value": "loading"
+          },
+          {
+            "type": "attribute",
+            "target": ".cs-page",
+            "name": "aria-busy",
+            "value": "true"
+          },
+          {
+            "type": "text",
+            "target": ".cs-state__text",
+            "contains": "正在加载案例内容"
+          },
+          {
+            "type": "count",
+            "target": ".cs-skeleton > *",
+            "gte": 6
+          },
+          {
+            "type": "hidden",
+            "target": ".cs-case"
+          },
+          {
+            "type": "visible",
+            "target": ".ev-navbar"
+          },
+          {
+            "type": "visible",
+            "target": ".ev-footer"
+          },
+          {
+            "type": "noHorizontalOverflow"
+          }
+        ],
+        "empty": [
+          {
+            "type": "attribute",
+            "target": ".cs-page",
+            "name": "data-state",
+            "value": "empty"
+          },
+          {
+            "type": "text",
+            "target": ".cs-state__empty",
+            "contains": "暂时没有可展示的客户案例"
+          },
+          {
+            "type": "visible",
+            "target": {
+              "role": "button",
+              "name": "刷新内容"
+            }
+          },
+          {
+            "type": "hidden",
+            "target": ".cs-case"
+          },
+          {
+            "type": "visible",
+            "target": ".ev-navbar"
+          },
+          {
+            "type": "visible",
+            "target": ".ev-footer"
+          },
+          {
+            "type": "noHorizontalOverflow"
+          }
+        ],
+        "error": [
+          {
+            "type": "attribute",
+            "target": ".cs-page",
+            "name": "data-state",
+            "value": "error"
+          },
+          {
+            "type": "text",
+            "target": ".cs-state__error",
+            "contains": "案例内容加载失败"
+          },
+          {
+            "type": "visible",
+            "target": {
+              "role": "button",
+              "name": "重新加载"
+            }
+          },
+          {
+            "type": "hidden",
+            "target": ".cs-case"
+          },
+          {
+            "type": "visible",
+            "target": ".ev-navbar"
+          },
+          {
+            "type": "visible",
+            "target": ".ev-footer"
+          },
+          {
+            "type": "noHorizontalOverflow"
+          }
+        ]
+      },
+      "interactions": [
+        {
+          "name": "case-card-focus",
+          "steps": [
+            {
+              "type": "focus",
+              "target": {
+                "role": "link",
+                "name": "栖云智造"
+              }
+            }
+          ],
+          "assertions": [
+            {
+              "type": "focused",
+              "target": {
+                "role": "link",
+                "name": "栖云智造"
+              }
+            },
+            {
+              "type": "attribute",
+              "target": ".cs-case:nth-child(1)",
+              "name": "href",
+              "value": "#case-1"
+            }
+          ]
+        },
+        {
+          "name": "keyboard-focus-order",
+          "steps": [
+            {
+              "type": "focus",
+              "target": {
+                "role": "link",
+                "name": "产品",
+                "exact": true
+              }
+            },
+            {
+              "type": "press",
+              "key": "Tab"
+            },
+            {
+              "type": "press",
+              "key": "Tab"
+            }
+          ],
+          "assertions": [
+            {
+              "type": "focused",
+              "target": ".ev-navbar__link:nth-child(3)"
+            }
+          ]
+        },
+        {
+          "name": "empty-refresh",
+          "state": "empty",
+          "steps": [
+            {
+              "type": "click",
+              "target": {
+                "role": "button",
+                "name": "刷新内容"
+              }
+            }
+          ],
+          "assertions": [
+            {
+              "type": "attribute",
+              "target": ".cs-page",
+              "name": "data-state",
+              "value": "default"
+            },
+            {
+              "type": "attribute",
+              "target": ".agent-runtime",
+              "name": "data-retry-count",
+              "value": "1"
+            },
+            {
+              "type": "hidden",
+              "target": ".cs-state__empty"
+            },
+            {
+              "type": "count",
+              "target": ".cs-case",
+              "equals": 3
+            }
+          ]
+        },
+        {
+          "name": "retry-recovers",
+          "state": "error",
+          "steps": [
+            {
+              "type": "click",
+              "target": {
+                "role": "button",
+                "name": "重新加载"
+              }
+            }
+          ],
+          "assertions": [
+            {
+              "type": "attribute",
+              "target": ".cs-page",
+              "name": "data-state",
+              "value": "default"
+            },
+            {
+              "type": "attribute",
+              "target": ".agent-runtime",
+              "name": "data-retry-count",
+              "value": "1"
+            },
+            {
+              "type": "hidden",
+              "target": ".cs-state__error"
+            },
+            {
+              "type": "count",
+              "target": ".cs-case",
+              "equals": 3
+            }
+          ]
+        }
+      ]
+    }
   }
 }

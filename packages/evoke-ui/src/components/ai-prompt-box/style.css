@@ -127,7 +127,7 @@
   background:
     linear-gradient(var(--ev-bg-container), var(--ev-bg-container)) padding-box,
     var(--ev-gradient-hero) border-box;
-  box-shadow: var(--ev-shadow-primary));
+  box-shadow: var(--ev-shadow-primary);
 }
 
 .ev-ai-prompt-box__board.is-disabled {
@@ -286,7 +286,7 @@
 
 .ev-ai-prompt-box__tool-btn:hover:not(:disabled) {
   color: var(--ev-color-ink);
-  background: var(--ev-bg-hover));
+  background: var(--ev-bg-hover);
 }
 
 .ev-ai-prompt-box__tool-btn:disabled {

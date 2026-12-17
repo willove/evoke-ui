@@ -1,6 +1,6 @@
 # 进度环
 
-配方：`progress-ring` · 版本：1.0.0 · 状态：`reference`
+配方：`progress-ring` · 版本：1.0.1 · 状态：`reference`
 
 看单个指标的完成百分比。
 

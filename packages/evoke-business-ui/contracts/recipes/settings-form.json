@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
   "id": "settings-form",
-  "version": "1.1.0",
-  "updatedAt": "2026-12-16",
+  "version": "1.2.0",
+  "updatedAt": "2026-12-17",
   "title": "资料与偏好设置页",
   "status": "reference",
   "intent": "查看当前账号资料与偏好，按分组修改字段，离开前明确保存或放弃。",
@@ -171,6 +171,199 @@
     "contract": "node tools/agent/cli.mjs recipes verify",
     "plan": "node tools/agent/cli.mjs verify --plan plan.json",
     "page": "node tools/agent/cli.mjs verify <页面.vue> --json",
-    "tests": "pnpm test"
+    "tests": "pnpm test",
+    "runtime": {
+      "url": "/?recipe=settings-form&state={state}&theme={theme}",
+      "ready": "#app[data-ready=\"true\"]",
+      "states": [
+        "default",
+        "loading",
+        "empty",
+        "error",
+        "dirty"
+      ],
+      "defaultState": "default",
+      "colorSchemes": [
+        "light",
+        "dark"
+      ],
+      "viewports": [
+        {
+          "name": "desktop",
+          "width": 1440,
+          "height": 900
+        }
+      ],
+      "stateAssertions": {
+        "default": [
+          {
+            "type": "text",
+            "target": ".eb-page-header",
+            "contains": "个人设置"
+          },
+          {
+            "type": "text",
+            "target": ".st-page",
+            "contains": "通知偏好"
+          },
+          {
+            "type": "hidden",
+            "target": ".st-actions__tip"
+          },
+          {
+            "type": "visible",
+            "target": {
+              "role": "button",
+              "name": "保存设置"
+            }
+          },
+          {
+            "type": "count",
+            "target": ".st-pref__row",
+            "equals": 2
+          },
+          {
+            "type": "noHorizontalOverflow"
+          }
+        ],
+        "loading": [
+          {
+            "type": "attribute",
+            "target": ".st-page",
+            "name": "aria-busy",
+            "value": "true"
+          },
+          {
+            "type": "text",
+            "target": ".st-state",
+            "equals": "正在加载账号资料…"
+          }
+        ],
+        "empty": [
+          {
+            "type": "text",
+            "target": ".eb-empty-state",
+            "contains": "尚未开通账号资料"
+          },
+          {
+            "type": "visible",
+            "target": {
+              "role": "button",
+              "name": "返回工作台"
+            }
+          }
+        ],
+        "error": [
+          {
+            "type": "text",
+            "target": ".eb-empty-state",
+            "contains": "账号资料加载失败"
+          },
+          {
+            "type": "visible",
+            "target": {
+              "role": "button",
+              "name": "重新加载"
+            }
+          }
+        ],
+        "dirty": [
+          {
+            "type": "text",
+            "target": ".st-actions__tip",
+            "equals": "有未保存的修改"
+          },
+          {
+            "type": "visible",
+            "target": {
+              "role": "button",
+              "name": "保存设置"
+            }
+          }
+        ]
+      },
+      "interactions": [
+        {
+          "name": "invalid-email-blocks-save",
+          "steps": [
+            {
+              "type": "fill",
+              "target": "input[placeholder=\"name@company.com\"]",
+              "value": "bad-email"
+            },
+            {
+              "type": "click",
+              "target": {
+                "role": "button",
+                "name": "保存设置"
+              }
+            }
+          ],
+          "assertions": [
+            {
+              "type": "text",
+              "target": ".eb-form-item__error",
+              "contains": "邮箱格式不正确"
+            },
+            {
+              "type": "visible",
+              "target": ".st-actions__tip"
+            }
+          ]
+        },
+        {
+          "name": "save-clears-dirty",
+          "steps": [
+            {
+              "type": "fill",
+              "target": "input[placeholder=\"name@company.com\"]",
+              "value": "zhouhang+new@example.com"
+            },
+            {
+              "type": "click",
+              "target": {
+                "role": "button",
+                "name": "保存设置"
+              }
+            }
+          ],
+          "assertions": [
+            {
+              "type": "hidden",
+              "target": ".st-actions__tip"
+            }
+          ]
+        },
+        {
+          "name": "select-dept-marks-dirty",
+          "steps": [
+            {
+              "type": "click",
+              "target": {
+                "role": "combobox"
+              }
+            },
+            {
+              "type": "click",
+              "target": {
+                "role": "option",
+                "name": "产品部"
+              }
+            }
+          ],
+          "assertions": [
+            {
+              "type": "text",
+              "target": ".st-select",
+              "contains": "产品部"
+            },
+            {
+              "type": "visible",
+              "target": ".st-actions__tip"
+            }
+          ]
+        }
+      ]
+    }
   }
 }

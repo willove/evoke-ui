@@ -1,6 +1,6 @@
 # 看板工作台
 
-配方：`workspace-board` · 版本：1.0.0 · 状态：`reference`
+配方：`workspace-board` · 版本：1.1.0 · 状态：`reference`
 
 一屏看状态流转，按列推进卡片：谁在等、谁卡住、接下来推哪一张。
 

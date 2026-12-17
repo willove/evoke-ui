@@ -22,6 +22,10 @@ import {
   registerHighlightLanguage,
   getChatMarkdownConfig,
 } from '../src/components/chatbot/chatMarkdown'
+import { allowExpectedConsoleWarning } from '../../../test/console-warning-guard.js'
+
+// mermaid 语法默认不加高亮模块，highlight.js 会报缺少语言；这些用例只验证渲染按钮与降级
+allowExpectedConsoleWarning({ kind: 'error', test: /^chatMarkdown Mermaid > /, message: /^Could not find the language 'mermaid'/ })
 import ChatMarkdown from '../src/components/chatbot/ChatMarkdown.vue'
 
 // ── useChatEngine 状态机 ──

@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
   "id": "ranking",
-  "version": "1.1.0",
-  "updatedAt": "2026-12-15",
+  "version": "1.1.1",
+  "updatedAt": "2026-12-17",
   "title": "排行榜",
   "status": "reference",
   "intent": "看多个类目的数值排序与差距。",
@@ -85,6 +85,72 @@
   "verification": {
     "contract": "pnpm spec:contract",
     "static": "pnpm spec:check",
-    "tests": "pnpm test"
+    "tests": "pnpm test",
+    "runtime": {
+      "url": "/?recipe=ranking&state={state}&theme={theme}",
+      "ready": "#app[data-ready=\"true\"]",
+      "states": [
+        "default",
+        "loading",
+        "empty",
+        "error"
+      ],
+      "defaultState": "default",
+      "colorSchemes": [
+        "light",
+        "dark"
+      ],
+      "viewports": [
+        {
+          "name": "desktop",
+          "width": 1440,
+          "height": 900
+        }
+      ],
+      "timeoutMs": 8000,
+      "stateAssertions": {
+        "default": [
+          {
+            "type": "text",
+            "target": ".eb-widget__title",
+            "equals": "区域销售排行"
+          },
+          {
+            "type": "canvasPainted",
+            "target": "canvas"
+          },
+          {
+            "type": "noHorizontalOverflow"
+          }
+        ],
+        "loading": [
+          {
+            "type": "attribute",
+            "target": ".ranking",
+            "name": "aria-busy",
+            "value": "true"
+          },
+          {
+            "type": "text",
+            "target": ".ranking__state",
+            "equals": "正在加载排行…"
+          }
+        ],
+        "empty": [
+          {
+            "type": "text",
+            "target": ".ranking__state",
+            "equals": "暂无排行数据"
+          }
+        ],
+        "error": [
+          {
+            "type": "text",
+            "target": ".ranking__state",
+            "equals": "排行加载失败，请稍后重试。"
+          }
+        ]
+      }
+    }
   }
 }

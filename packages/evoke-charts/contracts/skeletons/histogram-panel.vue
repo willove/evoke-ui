@@ -7,7 +7,11 @@
 -->
 <template>
   <!-- recipe: histogram-panel -->
-  <section class="histogram-panel" :aria-busy="state === 'loading'">
+  <section
+    class="histogram-panel"
+    :aria-busy="state === 'loading'"
+    :style="{ '--panel-chart-height': typeof height === 'number' ? `${height}px` : height }"
+  >
     <header class="histogram-panel__head">
       <div class="histogram-panel__heading">
         <h3 class="histogram-panel__title">{{ title }}</h3>
@@ -125,7 +129,7 @@ const ariaLabel = computed(() => {
   align-items: center;
   justify-content: center;
   gap: 8px;
-  min-height: 160px;
+  min-height: var(--panel-chart-height, 160px);
   padding: 16px;
   font-size: 13px;
   color: var(--ev-text-color-secondary);

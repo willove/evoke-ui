@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
   "id": "audit-log",
-  "version": "1.0.0",
-  "updatedAt": "2026-12-15",
+  "version": "1.1.0",
+  "updatedAt": "2026-12-17",
   "title": "操作审计日志页",
   "status": "reference",
   "intent": "查看谁在什么时候改了什么，按操作类型筛选并展开变更前后值，复核高风险操作。",
@@ -148,6 +148,192 @@
     "contract": "node tools/agent/cli.mjs recipes verify",
     "plan": "node tools/agent/cli.mjs verify --plan plan.json",
     "page": "node tools/agent/cli.mjs verify <页面.vue> --json",
-    "tests": "pnpm test"
+    "tests": "pnpm test",
+    "runtime": {
+      "url": "/?recipe=audit-log&state={state}&theme={theme}",
+      "ready": "#app[data-ready=\"true\"]",
+      "states": [
+        "default",
+        "loading",
+        "empty",
+        "error"
+      ],
+      "defaultState": "default",
+      "colorSchemes": [
+        "light",
+        "dark"
+      ],
+      "viewports": [
+        {
+          "name": "desktop",
+          "width": 1440,
+          "height": 900
+        }
+      ],
+      "stateAssertions": {
+        "default": [
+          {
+            "type": "count",
+            "target": ".eb-widget",
+            "equals": 2
+          },
+          {
+            "type": "text",
+            "target": ".al-count",
+            "contains": "共 3 条记录"
+          },
+          {
+            "type": "count",
+            "target": ".eb-audit-timeline__item",
+            "equals": 3
+          },
+          {
+            "type": "noHorizontalOverflow"
+          }
+        ],
+        "loading": [
+          {
+            "type": "attribute",
+            "target": ".eb-workspace",
+            "name": "aria-busy",
+            "value": "true"
+          },
+          {
+            "type": "text",
+            "target": ".eb-workspace__state",
+            "contains": "正在加载"
+          }
+        ],
+        "empty": [
+          {
+            "type": "text",
+            "target": ".eb-workspace__state",
+            "contains": "暂无审计记录"
+          },
+          {
+            "type": "visible",
+            "target": {
+              "role": "button",
+              "name": "前往权限设置"
+            }
+          }
+        ],
+        "error": [
+          {
+            "type": "text",
+            "target": ".eb-workspace__state",
+            "contains": "加载失败"
+          },
+          {
+            "type": "visible",
+            "target": {
+              "role": "button",
+              "name": "重新加载"
+            }
+          }
+        ]
+      },
+      "interactions": [
+        {
+          "name": "filter-high-risk",
+          "steps": [
+            {
+              "type": "click",
+              "target": {
+                "role": "tab",
+                "name": "高风险"
+              }
+            }
+          ],
+          "assertions": [
+            {
+              "type": "count",
+              "target": ".eb-audit-timeline__item",
+              "equals": 1
+            },
+            {
+              "type": "text",
+              "target": ".al-count",
+              "contains": "共 1 条记录"
+            },
+            {
+              "type": "visible",
+              "target": {
+                "text": "沈知远"
+              }
+            }
+          ]
+        },
+        {
+          "name": "filter-no-result",
+          "steps": [
+            {
+              "type": "click",
+              "target": {
+                "role": "tab",
+                "name": "登录"
+              }
+            }
+          ],
+          "assertions": [
+            {
+              "type": "text",
+              "target": ".eb-workspace__content",
+              "contains": "当前筛选下没有审计记录"
+            },
+            {
+              "type": "visible",
+              "target": {
+                "role": "button",
+                "name": "查看全部记录"
+              }
+            }
+          ]
+        },
+        {
+          "name": "expand-diff",
+          "steps": [
+            {
+              "type": "click",
+              "target": {
+                "role": "button",
+                "name": "展开变更 (2)"
+              }
+            }
+          ],
+          "assertions": [
+            {
+              "type": "visible",
+              "target": ".eb-audit-timeline__diff"
+            },
+            {
+              "type": "text",
+              "target": ".eb-audit-timeline__diff",
+              "contains": "导出客户列表"
+            }
+          ]
+        },
+        {
+          "name": "retry-recovers",
+          "state": "error",
+          "steps": [
+            {
+              "type": "click",
+              "target": {
+                "role": "button",
+                "name": "重新加载"
+              }
+            }
+          ],
+          "assertions": [
+            {
+              "type": "text",
+              "target": ".al-count",
+              "contains": "共 3 条记录"
+            }
+          ]
+        }
+      ]
+    }
   }
 }

@@ -9,6 +9,7 @@ import EbLoadMore from '../src/components/load-more/index.vue'
 import EbActionSheet from '../src/components/action-sheet/index.vue'
 import EbTabbar from '../src/components/tabbar/index.vue'
 import EbTabbarItem from '../src/components/tabbar/item.vue'
+import EbIcon from '../src/components/icon/index.vue'
 import EbNavBar from '../src/components/nav-bar/index.vue'
 import { useSafeArea, ensureViewportFit } from '../src/composables/useSafeArea'
 
@@ -252,7 +253,7 @@ const TabbarHarness = defineComponent({
 
 describe('EbTabbar', () => {
   it('渲染全部页签，默认激活项与 badge/dot', () => {
-    const wrapper = mount(TabbarHarness, { attachTo: document.body })
+    const wrapper = mount(TabbarHarness, { attachTo: document.body, global: { components: { EbIcon } } })
     const items = wrapper.findAll('.eb-tabbar-item')
     expect(items.length).toBe(3)
     expect(items[0].classes()).toContain('is-active')
@@ -262,7 +263,7 @@ describe('EbTabbar', () => {
   })
 
   it('点击页签发出 change 与 v-model 更新', async () => {
-    const wrapper = mount(TabbarHarness, { props: { modelValue: 'home' }, attachTo: document.body })
+    const wrapper = mount(TabbarHarness, { props: { modelValue: 'home' }, attachTo: document.body, global: { components: { EbIcon } } })
     await wrapper.findAll('.eb-tabbar-item')[1].trigger('click')
     expect(wrapper.emitted('change')).toEqual([['order']])
     expect(wrapper.emitted('update:modelValue')).toEqual([['order']])
@@ -270,7 +271,7 @@ describe('EbTabbar', () => {
   })
 
   it('disabled 页签不可切换', async () => {
-    const wrapper = mount(TabbarHarness, { props: { modelValue: 'home' }, attachTo: document.body })
+    const wrapper = mount(TabbarHarness, { props: { modelValue: 'home' }, attachTo: document.body, global: { components: { EbIcon } } })
     await wrapper.findAll('.eb-tabbar-item')[2].trigger('click')
     expect(wrapper.emitted('change')).toBeFalsy()
     expect(wrapper.findAll('.eb-tabbar-item')[2].classes()).toContain('is-disabled')
@@ -290,7 +291,7 @@ describe('EbTabbar', () => {
             h(EbTabbarItem, null, { default: () => '乙' }),
           ])
       },
-    }, { attachTo: document.body })
+    }, { attachTo: document.body, global: { components: { EbIcon } } })
     await wrapper.findAll('.eb-tabbar-item')[1].trigger('click')
     await sleep(10)
     const items = wrapper.findAll('.eb-tabbar-item')

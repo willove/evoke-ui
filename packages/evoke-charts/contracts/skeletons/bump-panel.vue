@@ -7,7 +7,11 @@
 -->
 <template>
   <!-- recipe: bump-panel -->
-  <section class="bump-panel" :aria-busy="state === 'loading'">
+  <section
+    class="bump-panel"
+    :aria-busy="state === 'loading'"
+    :style="{ '--panel-chart-height': typeof height === 'number' ? `${height}px` : height }"
+  >
     <header class="bump-panel__head">
       <div class="bump-panel__heading">
         <h3 class="bump-panel__title">{{ title }}</h3>
@@ -127,7 +131,7 @@ const ariaLabel = computed(() => {
   align-items: center;
   justify-content: center;
   gap: 8px;
-  min-height: 160px;
+  min-height: var(--panel-chart-height, 160px);
   padding: 16px;
   font-size: 13px;
   color: var(--ev-text-color-secondary);

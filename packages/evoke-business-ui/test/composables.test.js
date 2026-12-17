@@ -18,33 +18,52 @@ describe('usePermission', () => {
     setPermissions(['sys:user:list', 'sys:user:delete', 'sys:*', 'report:read'])
   })
 
+  function mountPermission() {
+    let api = null
+    const wrapper = mount(defineComponent({
+      setup() {
+        api = usePermission()
+        return () => null
+      },
+    }))
+    return { api, wrapper }
+  }
+
   it('精确匹配与通配', () => {
-    const { has } = usePermission()
+    const { api, wrapper } = mountPermission()
+    const { has } = api
     expect(has('sys:user:list')).toBe(true)
     expect(has('sys:order:export')).toBe(true) // 命中 'sys:*'
     expect(has('sys:order:delete')).toBe(true)
     expect(has('other:thing')).toBe(false)
+    wrapper.unmount()
   })
 
   it('数组任一满足 + 自定义函数', () => {
-    const { has } = usePermission()
+    const { api, wrapper } = mountPermission()
+    const { has } = api
     expect(has(['report:read', 'nope:x'])).toBe(true)
     expect(has(['nope:a', 'nope:b'])).toBe(false)
     expect(has((perms) => perms.length >= 4)).toBe(true)
     expect(has(null)).toBe(true)
+    wrapper.unmount()
   })
 
   it('hasAll 语义', () => {
-    const { hasAll } = usePermission()
+    const { api, wrapper } = mountPermission()
+    const { hasAll } = api
     expect(hasAll(['sys:user:list', 'report:read'])).toBe(true)
     expect(hasAll(['sys:user:list', 'nope:x'])).toBe(false)
+    wrapper.unmount()
   })
 
   it('setPermissions 热更新', () => {
-    const { has } = usePermission()
+    const { api, wrapper } = mountPermission()
+    const { has } = api
     expect(has('a:b')).toBe(false)
     setPermissions(['a:b'])
     expect(has('a:b')).toBe(true)
+    wrapper.unmount()
   })
 })
 

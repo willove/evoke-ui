@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
   "id": "product-landing",
-  "version": "1.0.0",
-  "updatedAt": "2026-12-15",
+  "version": "1.1.0",
+  "updatedAt": "2026-12-17",
   "title": "产品落地页",
   "status": "reference",
   "intent": "用一句价值主张和清晰主次动作介绍产品，展示能力、定价与常见问题并收口转化。",
@@ -190,6 +190,391 @@
     "contract": "node tools/agent/cli.mjs recipes verify",
     "plan": "node tools/agent/cli.mjs verify --plan plan.json",
     "page": "node tools/agent/cli.mjs verify <页面.vue> --json",
-    "tests": "pnpm test"
+    "tests": "pnpm test",
+    "runtime": {
+      "url": "/?recipe=product-landing&state={state}&theme={theme}",
+      "ready": "#app[data-ready=\"true\"]",
+      "timeoutMs": 8000,
+      "states": [
+        "default",
+        "loading",
+        "empty",
+        "error"
+      ],
+      "defaultState": "default",
+      "colorSchemes": [
+        "light",
+        "dark"
+      ],
+      "viewports": [
+        {
+          "name": "desktop",
+          "width": 1440,
+          "height": 900
+        },
+        {
+          "name": "mobile",
+          "width": 390,
+          "height": 844
+        }
+      ],
+      "stateAssertions": {
+        "default": [
+          {
+            "type": "attribute",
+            "target": ".pl-page",
+            "name": "data-state",
+            "value": "default"
+          },
+          {
+            "type": "attribute",
+            "target": ".pl-page",
+            "name": "aria-busy",
+            "value": "false"
+          },
+          {
+            "type": "visible",
+            "target": ".ev-navbar"
+          },
+          {
+            "type": "count",
+            "target": ".ev-navbar__nav a",
+            "equals": 3
+          },
+          {
+            "type": "text",
+            "target": ".ev-hero__title",
+            "equals": "让数据安静地工作，决策自然发生"
+          },
+          {
+            "type": "text",
+            "target": "#features .ev-section__title",
+            "equals": "从数据源到决策，一条线打通"
+          },
+          {
+            "type": "sameLeftEdge",
+            "target": "#features .ev-section__title",
+            "with": "#features .ev-section__body"
+          },
+          {
+            "type": "count",
+            "target": "#features .ev-bento__card",
+            "equals": 6
+          },
+          {
+            "type": "count",
+            "target": ".ev-pricing-card",
+            "equals": 3
+          },
+          {
+            "type": "count",
+            "target": ".ev-pricing-card.is-featured",
+            "equals": 1
+          },
+          {
+            "type": "above",
+            "target": "#features",
+            "with": "#pricing"
+          },
+          {
+            "type": "above",
+            "target": "#pricing",
+            "with": "#faq"
+          },
+          {
+            "type": "above",
+            "target": "#faq",
+            "with": ".ev-cta"
+          },
+          {
+            "type": "above",
+            "target": ".ev-cta",
+            "with": ".ev-footer"
+          },
+          {
+            "type": "text",
+            "target": ".ev-faq__item:nth-child(1) .ev-faq__answer",
+            "contains": "半小时内可以完成第一个数据源同步"
+          },
+          {
+            "type": "text",
+            "target": ".ev-cta__title",
+            "equals": "把下一份报表交给积云数合"
+          },
+          {
+            "type": "visible",
+            "target": ".ev-footer"
+          },
+          {
+            "type": "noHorizontalOverflow"
+          },
+          {
+            "type": "noPageError"
+          },
+          {
+            "type": "noConsoleError"
+          }
+        ],
+        "loading": [
+          {
+            "type": "attribute",
+            "target": ".pl-page",
+            "name": "data-state",
+            "value": "loading"
+          },
+          {
+            "type": "attribute",
+            "target": ".pl-page",
+            "name": "aria-busy",
+            "value": "true"
+          },
+          {
+            "type": "text",
+            "target": ".pl-state__text",
+            "contains": "正在加载页面内容"
+          },
+          {
+            "type": "count",
+            "target": ".pl-skeleton > *",
+            "gte": 6
+          },
+          {
+            "type": "hidden",
+            "target": ".ev-bento__card"
+          },
+          {
+            "type": "hidden",
+            "target": ".ev-pricing-card"
+          },
+          {
+            "type": "visible",
+            "target": ".ev-navbar"
+          },
+          {
+            "type": "visible",
+            "target": ".ev-footer"
+          },
+          {
+            "type": "noHorizontalOverflow"
+          }
+        ],
+        "empty": [
+          {
+            "type": "attribute",
+            "target": ".pl-page",
+            "name": "data-state",
+            "value": "empty"
+          },
+          {
+            "type": "text",
+            "target": ".pl-state__empty",
+            "contains": "暂时没有可展示的方案与能力"
+          },
+          {
+            "type": "visible",
+            "target": {
+              "role": "button",
+              "name": "刷新内容"
+            }
+          },
+          {
+            "type": "hidden",
+            "target": ".ev-bento__card"
+          },
+          {
+            "type": "hidden",
+            "target": ".ev-pricing-card"
+          },
+          {
+            "type": "visible",
+            "target": ".ev-navbar"
+          },
+          {
+            "type": "visible",
+            "target": ".ev-footer"
+          },
+          {
+            "type": "noHorizontalOverflow"
+          }
+        ],
+        "error": [
+          {
+            "type": "attribute",
+            "target": ".pl-page",
+            "name": "data-state",
+            "value": "error"
+          },
+          {
+            "type": "text",
+            "target": ".pl-state__error",
+            "contains": "页面内容加载失败"
+          },
+          {
+            "type": "visible",
+            "target": {
+              "role": "button",
+              "name": "重新加载"
+            }
+          },
+          {
+            "type": "hidden",
+            "target": ".ev-bento__card"
+          },
+          {
+            "type": "hidden",
+            "target": ".ev-pricing-card"
+          },
+          {
+            "type": "visible",
+            "target": ".ev-navbar"
+          },
+          {
+            "type": "visible",
+            "target": ".ev-footer"
+          },
+          {
+            "type": "noHorizontalOverflow"
+          }
+        ]
+      },
+      "interactions": [
+        {
+          "name": "faq-toggle",
+          "steps": [
+            {
+              "type": "click",
+              "target": {
+                "role": "button",
+                "name": "免费版有什么限制？"
+              }
+            }
+          ],
+          "assertions": [
+            {
+              "type": "attribute",
+              "target": {
+                "role": "button",
+                "name": "免费版有什么限制？"
+              },
+              "name": "aria-expanded",
+              "value": "true"
+            },
+            {
+              "type": "text",
+              "target": ".ev-faq__item:nth-child(2) .ev-faq__answer",
+              "contains": "免费版包含 3 个数据源"
+            },
+            {
+              "type": "attribute",
+              "target": {
+                "role": "button",
+                "name": "接入需要多长时间？"
+              },
+              "name": "aria-expanded",
+              "value": "false"
+            }
+          ]
+        },
+        {
+          "name": "keyboard-focus-order",
+          "steps": [
+            {
+              "type": "focus",
+              "target": {
+                "role": "link",
+                "name": "产品",
+                "exact": true
+              }
+            },
+            {
+              "type": "press",
+              "key": "Tab"
+            },
+            {
+              "type": "press",
+              "key": "Tab"
+            }
+          ],
+          "assertions": [
+            {
+              "type": "focused",
+              "target": ".ev-navbar__link:nth-child(3)"
+            }
+          ]
+        },
+        {
+          "name": "empty-refresh",
+          "state": "empty",
+          "steps": [
+            {
+              "type": "click",
+              "target": {
+                "role": "button",
+                "name": "刷新内容"
+              }
+            }
+          ],
+          "assertions": [
+            {
+              "type": "attribute",
+              "target": ".pl-page",
+              "name": "data-state",
+              "value": "default"
+            },
+            {
+              "type": "attribute",
+              "target": ".agent-runtime",
+              "name": "data-retry-count",
+              "value": "1"
+            },
+            {
+              "type": "hidden",
+              "target": ".pl-state__empty"
+            },
+            {
+              "type": "count",
+              "target": ".ev-pricing-card",
+              "equals": 3
+            }
+          ]
+        },
+        {
+          "name": "retry-recovers",
+          "state": "error",
+          "steps": [
+            {
+              "type": "click",
+              "target": {
+                "role": "button",
+                "name": "重新加载"
+              }
+            }
+          ],
+          "assertions": [
+            {
+              "type": "attribute",
+              "target": ".pl-page",
+              "name": "data-state",
+              "value": "default"
+            },
+            {
+              "type": "attribute",
+              "target": ".agent-runtime",
+              "name": "data-retry-count",
+              "value": "1"
+            },
+            {
+              "type": "hidden",
+              "target": ".pl-state__error"
+            },
+            {
+              "type": "count",
+              "target": ".ev-pricing-card",
+              "equals": 3
+            }
+          ]
+        }
+      ]
+    }
   }
 }

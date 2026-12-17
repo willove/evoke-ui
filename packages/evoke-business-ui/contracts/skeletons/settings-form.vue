@@ -6,14 +6,14 @@
 -->
 <template>
   <!-- recipe: settings-form -->
-  <div class="st-page">
+  <div class="st-page" :aria-busy="state === 'loading'">
     <eb-page-header title="个人设置" subtitle="账号资料与通知偏好" />
 
-    <template v-if="state === 'default'">
+    <template v-if="state === 'default' || state === 'dirty'">
       <eb-section-card title="基本资料">
         <eb-form ref="profileFormRef" :model="profile" :rules="rules" label-width="96px" class="st-form">
           <eb-form-item label="姓名" prop="name">
-            <eb-input v-model="profile.name" placeholder="请输入姓名" maxlength="20" />
+            <eb-input v-model="profile.name" placeholder="请输入姓名" :maxlength="20" />
           </eb-form-item>
           <eb-form-item label="工作邮箱" prop="email">
             <eb-input v-model="profile.email" placeholder="name@company.com" />
@@ -26,7 +26,7 @@
             </eb-select>
           </eb-form-item>
           <eb-form-item label="个人简介" prop="bio">
-            <eb-textarea v-model="profile.bio" :rows="3" placeholder="一句话介绍你的职责（选填）" maxlength="120" show-word-limit />
+            <eb-textarea v-model="profile.bio" :rows="3" placeholder="一句话介绍你的职责（选填）" :maxlength="120" show-word-limit />
           </eb-form-item>
         </eb-form>
       </eb-section-card>
@@ -85,15 +85,16 @@ import { computed, reactive, ref } from 'vue'
 const props = defineProps({
   state: { type: String, default: 'default' },
 })
-const emit = defineEmits(['back', 'saved'])
+const emit = defineEmits(['back', 'saved', 'retry'])
 
 const profileFormRef = ref(null)
 const saving = ref(false)
 
 // @fill 换成当前登录账号资料
 const profile = reactive({ name: '周航', email: 'zhouhang@example.com', dept: 'delivery', bio: '负责华南区域交付与客户成功。' })
-const preferences = reactive({ approval: true, weekly: false })
-const snapshot = ref(JSON.stringify({ profile, preferences }))
+// state="dirty" 用「已有一项改动未保存」开局，方便演示与验收未保存提示；默认态与快照一致
+const preferences = reactive({ approval: true, weekly: props.state === 'dirty' })
+const snapshot = ref(JSON.stringify({ profile, preferences: { approval: true, weekly: false } }))
 
 const rules = {
   name: [{ required: true, message: '请输入姓名', trigger: 'blur' }],
@@ -132,9 +133,9 @@ async function save() {
   }
 }
 
-/** @fill 换成加载账号资料的请求；三态由请求结果决定 */
-async function load() {
-  void props.state
+/** @fill 换成加载账号资料的请求；三态由请求结果决定。重试交给外层监听 retry */
+function load() {
+  emit('retry')
 }
 void load
 </script>

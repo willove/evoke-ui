@@ -37,6 +37,7 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "test:coverage": "vitest run --coverage",
+    "test:agent-runtime": "playwright test --config playwright.agent.config.mjs",
     "typecheck": "pnpm -r run typecheck",
     "tokens:export": "node scripts/export-tokens.mjs",
     "spec:contract": "node packages/evoke-business-ui/scripts/spec-contract.mjs",

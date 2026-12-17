@@ -129,14 +129,24 @@
  */
 import { computed, ref } from 'vue'
 
-const state = ref('default')
+const props = defineProps({
+  /** 初始状态入口：仅服务状态演示与验收；默认 default 时行为不变 */
+  initialState: { type: String, default: 'default' },
+})
+
+const state = ref(props.initialState)
 const view = ref('board')
 const ownerFilter = ref('all')
 const selection = ref([])
 const currentId = ref('')
 const inspectorOpen = ref(false)
 const members = ref(['林', '周', '陈'])
-const dwellOptions = ref({ xAxis: { type: 'category', data: ['待确认', '备货', '发货', '签收'] }, yAxis: { type: 'value' }, series: [{ type: 'bar', data: [6, 18, 9, 3] }] })
+const dwellOptions = ref({
+  type: 'bar',
+  labels: ['待确认', '备货', '发货', '签收'],
+  series: [{ name: '平均停留（小时）', data: [6, 18, 9, 3] }],
+  tooltip: { show: true, trigger: 'hover' },
+})
 
 // @fill 列定义；key 与卡片 status 对齐
 const columns = ref([

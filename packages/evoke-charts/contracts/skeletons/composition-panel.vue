@@ -7,7 +7,11 @@
 -->
 <template>
   <!-- recipe: composition-panel -->
-  <section class="composition-panel" :aria-busy="state === 'loading'">
+  <section
+    class="composition-panel"
+    :aria-busy="state === 'loading'"
+    :style="{ '--panel-chart-height': typeof height === 'number' ? `${height}px` : height }"
+  >
     <header class="composition-panel__head">
       <div class="composition-panel__heading">
         <h3 class="composition-panel__title">{{ title }}</h3>
@@ -62,20 +66,37 @@ const props = defineProps({
 
 const emit = defineEmits(['retry'])
 
+const PIE_TYPES = ['pie', 'doughnut', 'rose']
+const isPie = computed(() => PIE_TYPES.includes(props.chartType))
 const hasData = computed(() => props.labels.length > 0 && props.series.length > 0)
 
 // @fill 数据接入后确认 chartType 仍是数据形态最适合的图型；options 不写死颜色，由 EvChart 读主题令牌
-const options = computed(() => ({
-  type: props.chartType,
-  labels: props.labels,
-  series: props.series,
-  legend: { show: props.series.length > 1, position: 'top' },
-  tooltip: { show: true, trigger: 'hover' },
-}))
+const options = computed(() => {
+  const base = { type: props.chartType, tooltip: { show: true, trigger: 'hover' } }
+  if (isPie.value) {
+    // 饼族数据走 pieData：labels 为组成项名称，首条 series 的 data 为对应数值，0 / 负值不进占比图
+    const values = props.series[0]?.data || []
+    return {
+      ...base,
+      pieData: props.labels.map((label, index) => ({ name: String(label), value: Number(values[index]) || 0 })),
+      legend: { show: props.labels.length > 1, position: 'top' },
+    }
+  }
+  return {
+    ...base,
+    labels: props.labels,
+    series: props.series,
+    legend: { show: props.series.length > 1, position: 'top' },
+  }
+})
 
 const ariaLabel = computed(() => {
+  if (isPie.value) {
+    const names = props.labels.filter(Boolean).join('、')
+    return `${props.title}，${props.labels.length} 个扇区${names ? `：${names}` : ''}`
+  }
   const names = props.series.map((item) => item.name).filter(Boolean).join('、')
-  return `${props.title}，props.labels.length 个扇区${names ? `，系列：${names}` : ''}`
+  return `${props.title}，${props.labels.length} 个类目${names ? `：${names}` : ''}`
 })
 </script>
 
@@ -126,7 +147,7 @@ const ariaLabel = computed(() => {
   align-items: center;
   justify-content: center;
   gap: 8px;
-  min-height: 160px;
+  min-height: var(--panel-chart-height, 160px);
   padding: 16px;
   font-size: 13px;
   color: var(--ev-text-color-secondary);

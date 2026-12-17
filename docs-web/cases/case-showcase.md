@@ -1,6 +1,6 @@
 # 案例：客户案例页
 
-用真实客户故事、量化结果与客户引言建立信任的案例库页面：首屏说明价值、品牌墙建立覆盖面、精选案例卡片（首个 `featured` 为主案例）、三步交付路径、客户原话与收口预约。本页直接渲染 `evoke-ui` 配方 `case-showcase@1.0.0` 的骨架源码，用来验证案例页配方在真实数据下的版式与密度。
+用真实客户故事、量化结果与客户引言建立信任的案例库页面：首屏说明价值、品牌墙建立覆盖面、精选案例卡片（首个 `featured` 为主案例）、三步交付路径、客户原话与收口预约。本页直接渲染 `evoke-ui` 配方 `case-showcase@1.1.0` 的骨架源码，用来验证案例页配方在真实数据下的版式与密度。
 
 **用到的组件**：[EvNavbar](/components/navbar) · [EvTag](/components/tag) · [EvButton](/components/button) · [EvHero](/components/hero) · [EvLogoCloud](/components/logo-cloud) · [EvSection](/components/section) · [EvCard](/components/card) · [EvStatistic](/components/statistic) · [EvBento](/components/bento) · [EvQuote](/components/quote) · [EvCta](/components/cta) · [EvFooter](/components/footer)
 
@@ -26,7 +26,7 @@ import CaseShowcaseSite from '../../packages/evoke-ui/contracts/skeletons/case-s
 - 配方：`packages/evoke-ui/contracts/recipes/case-showcase.json`
 - 骨架：`packages/evoke-ui/contracts/skeletons/case-showcase.vue`
 - 数据形态：`brand / nav / hero / clients / cases / deliverySteps / testimonial / footer`
-- 状态矩阵：`default / loading / empty / error`
+- 状态矩阵：`default / loading / empty / error`（骨架通过可选 `initialState` 驱动：loading 保留区块顺序显示占位，empty 隐藏案例列表保留引导与「刷新内容」，error 保留页头页脚并提供「重新加载」）
 
 ## 怎么验证
 

@@ -1,0 +1,12 @@
+{
+  "name": "@wil-works/evoke-agent-runtime",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Evoke Agent 确定性运行时验收 harness — 按配方 id / 状态 / 主题渲染骨架，只用于验收，不作为产品示例发布",
+  "scripts": {
+    "dev": "vite --port 4176 --strictPort",
+    "build": "vite build",
+    "preview": "vite preview --port 4176 --strictPort"
+  }
+}

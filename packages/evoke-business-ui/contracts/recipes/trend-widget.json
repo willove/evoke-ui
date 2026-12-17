@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
   "id": "trend-widget",
-  "version": "1.0.0",
-  "updatedAt": "2026-12-15",
+  "version": "1.0.1",
+  "updatedAt": "2026-12-17",
   "title": "迷你趋势卡",
   "status": "reference",
   "intent": "看一条折线或柱状的近期走势。",
@@ -86,6 +86,72 @@
   "verification": {
     "contract": "pnpm spec:contract",
     "static": "pnpm spec:check",
-    "tests": "pnpm test"
+    "tests": "pnpm test",
+    "runtime": {
+      "url": "/?recipe=trend-widget&state={state}&theme={theme}",
+      "ready": "#app[data-ready=\"true\"]",
+      "states": [
+        "default",
+        "loading",
+        "empty",
+        "error"
+      ],
+      "defaultState": "default",
+      "colorSchemes": [
+        "light",
+        "dark"
+      ],
+      "viewports": [
+        {
+          "name": "desktop",
+          "width": 1440,
+          "height": 900
+        }
+      ],
+      "timeoutMs": 8000,
+      "stateAssertions": {
+        "default": [
+          {
+            "type": "text",
+            "target": ".eb-widget__title",
+            "equals": "近 7 日成交趋势"
+          },
+          {
+            "type": "canvasPainted",
+            "target": "canvas"
+          },
+          {
+            "type": "noHorizontalOverflow"
+          }
+        ],
+        "loading": [
+          {
+            "type": "attribute",
+            "target": ".trend-widget",
+            "name": "aria-busy",
+            "value": "true"
+          },
+          {
+            "type": "text",
+            "target": ".trend-widget__state",
+            "equals": "正在加载走势…"
+          }
+        ],
+        "empty": [
+          {
+            "type": "text",
+            "target": ".trend-widget__state",
+            "equals": "暂无走势数据"
+          }
+        ],
+        "error": [
+          {
+            "type": "text",
+            "target": ".trend-widget__state",
+            "equals": "走势加载失败，请稍后重试。"
+          }
+        ]
+      }
+    }
   }
 }

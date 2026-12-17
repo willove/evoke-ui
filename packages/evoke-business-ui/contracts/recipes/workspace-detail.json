@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
   "id": "workspace-detail",
-  "version": "1.0.0",
-  "updatedAt": "2026-12-15",
+  "version": "1.1.0",
+  "updatedAt": "2026-12-17",
   "title": "单据详情与审批",
   "status": "reference",
   "intent": "看一条记录做决定：单据正文在左，判据与审批动作在右，两边不重复。",
@@ -165,6 +165,201 @@
   "verification": {
     "contract": "pnpm spec:contract",
     "static": "pnpm spec:check",
-    "tests": "pnpm test"
+    "tests": "pnpm test",
+    "runtime": {
+      "url": "/?recipe=workspace-detail&state={state}&theme={theme}",
+      "ready": "#app[data-ready=\"true\"]",
+      "states": [
+        "default",
+        "loading",
+        "empty",
+        "error"
+      ],
+      "defaultState": "default",
+      "colorSchemes": [
+        "light",
+        "dark"
+      ],
+      "viewports": [
+        {
+          "name": "desktop",
+          "width": 1440,
+          "height": 900
+        }
+      ],
+      "stateAssertions": {
+        "default": [
+          {
+            "type": "text",
+            "target": ".eb-workspace__title",
+            "equals": "订单审批"
+          },
+          {
+            "type": "text",
+            "target": ".sk-sheet__title",
+            "equals": "华南区域补货申请"
+          },
+          {
+            "type": "visible",
+            "target": ".eb-inspector"
+          },
+          {
+            "type": "text",
+            "target": ".eb-inspector__title",
+            "equals": "审批上下文"
+          },
+          {
+            "type": "visible",
+            "target": {
+              "role": "button",
+              "name": "通过"
+            }
+          },
+          {
+            "type": "noHorizontalOverflow"
+          }
+        ],
+        "loading": [
+          {
+            "type": "attribute",
+            "target": ".eb-workspace",
+            "name": "aria-busy",
+            "value": "true"
+          },
+          {
+            "type": "text",
+            "target": ".eb-workspace__state",
+            "contains": "正在加载"
+          },
+          {
+            "type": "hidden",
+            "target": ".eb-inspector"
+          }
+        ],
+        "empty": [
+          {
+            "type": "text",
+            "target": ".eb-workspace__state",
+            "contains": "单据不存在"
+          },
+          {
+            "type": "visible",
+            "target": {
+              "role": "button",
+              "name": "返回列表"
+            }
+          }
+        ],
+        "error": [
+          {
+            "type": "text",
+            "target": ".eb-workspace__state",
+            "contains": "加载失败"
+          },
+          {
+            "type": "visible",
+            "target": {
+              "role": "button",
+              "name": "重新加载"
+            }
+          }
+        ]
+      },
+      "interactions": [
+        {
+          "name": "close-reopen-escape-returns-focus",
+          "steps": [
+            {
+              "type": "click",
+              "target": ".eb-inspector__close"
+            },
+            {
+              "type": "click",
+              "target": {
+                "role": "button",
+                "name": "审批上下文"
+              }
+            },
+            {
+              "type": "focus",
+              "target": ".eb-inspector__close"
+            },
+            {
+              "type": "press",
+              "key": "Escape"
+            }
+          ],
+          "assertions": [
+            {
+              "type": "hidden",
+              "target": ".eb-inspector"
+            },
+            {
+              "type": "focused",
+              "target": {
+                "role": "button",
+                "name": "审批上下文"
+              }
+            }
+          ]
+        },
+        {
+          "name": "reject-needs-confirmation",
+          "steps": [
+            {
+              "type": "click",
+              "target": {
+                "role": "button",
+                "name": "驳回"
+              }
+            }
+          ],
+          "assertions": [
+            {
+              "type": "visible",
+              "target": ".eb-popconfirm"
+            },
+            {
+              "type": "text",
+              "target": ".eb-popconfirm",
+              "contains": "确认驳回该申请"
+            },
+            {
+              "type": "visible",
+              "target": {
+                "role": "button",
+                "name": "确认驳回"
+              }
+            }
+          ]
+        },
+        {
+          "name": "confirm-reject-shows-outcome",
+          "steps": [
+            {
+              "type": "click",
+              "target": {
+                "role": "button",
+                "name": "驳回"
+              }
+            },
+            {
+              "type": "click",
+              "target": {
+                "role": "button",
+                "name": "确认驳回"
+              }
+            }
+          ],
+          "assertions": [
+            {
+              "type": "text",
+              "target": ".sk-decision",
+              "contains": "已驳回"
+            }
+          ]
+        }
+      ]
+    }
   }
 }

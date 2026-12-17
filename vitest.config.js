@@ -9,7 +9,7 @@ import { getComponentEntries } from './packages/evoke-business-ui/scripts/compon
  * 引了底座源码，就会同时存在两份底座实例——ConfigProvider 的 inject key 是模块级
  * Symbol，两实例互不相认，locale/主题会静默失效。这里统一指回源码，单实例。
  */
-const BASE_ROOT = path.join(__dirname, 'packages/evoke-business-ui')
+const BASE_ROOT = path.join(import.meta.dirname, 'packages/evoke-business-ui')
 const baseEntries = new Map(
   getComponentEntries().map((e) => [e.name, path.join(BASE_ROOT, 'src', e.file)]),
 )
@@ -34,7 +34,7 @@ export default defineConfig({
   resolve: {
     alias: [
       // 组件挂载测试需要单份 Vue runtime，统一别名到根目录副本
-      { find: /^vue$/, replacement: path.join(__dirname, 'node_modules/vue') },
+      { find: /^vue$/, replacement: path.join(import.meta.dirname, 'node_modules/vue') },
     ],
     dedupe: ['vue'],
   },

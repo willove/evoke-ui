@@ -23,7 +23,7 @@
     "@vue/compiler-sfc": "^3.5.42"
   },
   "scripts": {
-    "build": "node --check bin/evoke-agent.mjs && node --check src/cli.mjs && node --check src/core.mjs",
+    "build": "node --check bin/evoke-agent.mjs && node --check src/cli.mjs && node --check src/core.mjs && node --check src/runtime.mjs",
     "publish:pkg": "npm publish --access public"
   },
   "keywords": [

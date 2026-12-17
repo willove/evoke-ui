@@ -1,6 +1,6 @@
 # 案例：产品落地页
 
-面向 SaaS 产品的完整落地页：一句话价值主张 + 主次动作的首屏、客户品牌墙、Bento 能力分区、三档定价、FAQ 与收口 CTA。本页直接渲染 `evoke-ui` 配方 `product-landing@1.0.0` 的骨架源码，用来验证「配方骨架即页面起点」：结构顺序、容器宽度档、字号与配色都由组件与 `--ev-*` 令牌承担。
+面向 SaaS 产品的完整落地页：一句话价值主张 + 主次动作的首屏、客户品牌墙、Bento 能力分区、三档定价、FAQ 与收口 CTA。本页直接渲染 `evoke-ui` 配方 `product-landing@1.1.0` 的骨架源码，用来验证「配方骨架即页面起点」：结构顺序、容器宽度档、字号与配色都由组件与 `--ev-*` 令牌承担。
 
 **用到的组件**：[EvNavbar](/components/navbar) · [EvHero](/components/hero) · [EvTag](/components/tag) · [EvButton](/components/button) · [EvCard](/components/card) · [EvStatistic](/components/statistic) · [EvLogoCloud](/components/logo-cloud) · [EvSection](/components/section) · [EvBento](/components/bento) · [EvPricingCard](/components/pricing-card) · [EvFaq](/components/faq) · [EvCta](/components/cta) · [EvFooter](/components/footer)
 
@@ -26,7 +26,7 @@ import ProductLandingSite from '../../packages/evoke-ui/contracts/skeletons/prod
 - 配方：`packages/evoke-ui/contracts/recipes/product-landing.json`
 - 骨架：`packages/evoke-ui/contracts/skeletons/product-landing.vue`
 - 数据形态：`brand / nav / hero / clients / features / plans / faqs / footer`
-- 状态矩阵：`default / loading / empty / error`
+- 状态矩阵：`default / loading / empty / error`（骨架通过可选 `initialState` 驱动：loading 保留区块顺序显示占位，empty 隐藏列表保留引导与「刷新内容」，error 保留页头页脚并提供「重新加载」）
 
 ## 与现有案例的分工
 

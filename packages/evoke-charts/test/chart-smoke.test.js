@@ -10,6 +10,13 @@ import { computeSunburstGeometry } from '../src/renderer/charts-extra.js'
 import { computeLegendLayout } from '../src/renderer/legend.js'
 import { applySeriesPalette, clearSeriesPalette } from '../src/palette.js'
 import { chartOptionsSchema, validateOptions } from '../src/schema.js'
+import { allowExpectedConsoleWarning } from '../../../test/console-warning-guard.js'
+
+// 这两个用例故意不给 canvas 2d context，验证错误边界渲染为 internalError 空态
+allowExpectedConsoleWarning([
+  { kind: 'error', test: /渲染报错不崩溃/, message: /^\[EvChart\] render error:/ },
+  { kind: 'error', test: /setSpec 对非响应式/, message: /^\[EvChart\] render error:/ },
+])
 
 // Chart 渲染走 canvas 2d + rAF；jsdom 无 2d context，用 Proxy 兜底任意 ctx 方法
 function mockCanvas() {
@@ -797,10 +804,19 @@ describe('叙述注解 annotations[] 与 emphasis', () => {
 })
 
 describe('scenes 编排时间轴', () => {
+  const pendingFrames = new Set()
   beforeEach(() => {
     vi.spyOn(window, 'requestAnimationFrame').mockImplementation((cb) => {
-      setTimeout(() => cb(performance.now() + 1e9), 0)
-      return 1
+      const id = window.setTimeout(() => {
+        pendingFrames.delete(id)
+        cb(performance.now() + 1e9)
+      }, 0)
+      pendingFrames.add(id)
+      return id
+    })
+    vi.spyOn(window, 'cancelAnimationFrame').mockImplementation((id) => {
+      window.clearTimeout(id)
+      pendingFrames.delete(id)
     })
     vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(800)
     vi.spyOn(HTMLElement.prototype, 'clientHeight', 'get').mockReturnValue(400)
@@ -817,6 +833,8 @@ describe('scenes 编排时间轴', () => {
   })
   afterEach(() => {
     vi.restoreAllMocks()
+    for (const id of pendingFrames) window.clearTimeout(id)
+    pendingFrames.clear()
   })
 
   const flushRender = () => new Promise((r) => setTimeout(r, 40))
@@ -889,10 +907,19 @@ describe('scenes 编排时间轴', () => {
 })
 
 describe('图层钩子 layers 与 overlay 插槽', () => {
+  const pendingFrames = new Set()
   beforeEach(() => {
     vi.spyOn(window, 'requestAnimationFrame').mockImplementation((cb) => {
-      setTimeout(() => cb(performance.now() + 1e9), 0)
-      return 1
+      const id = window.setTimeout(() => {
+        pendingFrames.delete(id)
+        cb(performance.now() + 1e9)
+      }, 0)
+      pendingFrames.add(id)
+      return id
+    })
+    vi.spyOn(window, 'cancelAnimationFrame').mockImplementation((id) => {
+      window.clearTimeout(id)
+      pendingFrames.delete(id)
     })
     vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(800)
     vi.spyOn(HTMLElement.prototype, 'clientHeight', 'get').mockReturnValue(400)
@@ -909,6 +936,8 @@ describe('图层钩子 layers 与 overlay 插槽', () => {
   })
   afterEach(() => {
     vi.restoreAllMocks()
+    for (const id of pendingFrames) window.clearTimeout(id)
+    pendingFrames.clear()
   })
 
   const recordingCtx = () => {

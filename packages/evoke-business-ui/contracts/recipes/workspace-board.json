@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
   "id": "workspace-board",
-  "version": "1.0.0",
-  "updatedAt": "2026-12-15",
+  "version": "1.1.0",
+  "updatedAt": "2026-12-17",
   "title": "看板工作台",
   "status": "reference",
   "intent": "一屏看状态流转，按列推进卡片：谁在等、谁卡住、接下来推哪一张。",
@@ -178,6 +178,182 @@
   "verification": {
     "contract": "pnpm spec:contract",
     "static": "pnpm spec:check",
-    "tests": "pnpm test"
+    "tests": "pnpm test",
+    "runtime": {
+      "url": "/?recipe=workspace-board&state={state}&theme={theme}",
+      "ready": "#app[data-ready=\"true\"]",
+      "states": [
+        "default",
+        "loading",
+        "empty",
+        "error"
+      ],
+      "defaultState": "default",
+      "colorSchemes": [
+        "light",
+        "dark"
+      ],
+      "viewports": [
+        {
+          "name": "desktop",
+          "width": 1440,
+          "height": 900
+        }
+      ],
+      "timeoutMs": 8000,
+      "stateAssertions": {
+        "default": [
+          {
+            "type": "text",
+            "target": ".eb-workspace__title",
+            "equals": "订单推进"
+          },
+          {
+            "type": "count",
+            "target": ".eb-board__column",
+            "equals": 3
+          },
+          {
+            "type": "text",
+            "target": ".eb-board",
+            "contains": "华南区域补货"
+          },
+          {
+            "type": "canvasPainted",
+            "target": "canvas"
+          },
+          {
+            "type": "noHorizontalOverflow"
+          }
+        ],
+        "loading": [
+          {
+            "type": "attribute",
+            "target": ".eb-workspace",
+            "name": "aria-busy",
+            "value": "true"
+          },
+          {
+            "type": "text",
+            "target": ".eb-workspace__state",
+            "contains": "正在加载"
+          }
+        ],
+        "empty": [
+          {
+            "type": "text",
+            "target": ".eb-workspace__state",
+            "contains": "还没有订单"
+          },
+          {
+            "type": "visible",
+            "target": {
+              "role": "button",
+              "name": "新建订单"
+            }
+          }
+        ],
+        "error": [
+          {
+            "type": "text",
+            "target": ".eb-workspace__state",
+            "contains": "加载失败"
+          },
+          {
+            "type": "visible",
+            "target": {
+              "role": "button",
+              "name": "重新加载"
+            }
+          }
+        ]
+      },
+      "interactions": [
+        {
+          "name": "open-card-inspector",
+          "steps": [
+            {
+              "type": "click",
+              "target": {
+                "text": "华南区域补货"
+              }
+            }
+          ],
+          "assertions": [
+            {
+              "type": "visible",
+              "target": ".eb-inspector"
+            },
+            {
+              "type": "text",
+              "target": ".eb-inspector__title",
+              "equals": "华南区域补货"
+            },
+            {
+              "type": "count",
+              "target": ".eb-board__column",
+              "equals": 3
+            },
+            {
+              "type": "widthUnchanged",
+              "target": ".eb-workspace__main"
+            }
+          ]
+        },
+        {
+          "name": "escape-returns-focus-to-card",
+          "steps": [
+            {
+              "type": "click",
+              "target": {
+                "role": "button",
+                "name": "华南区域补货"
+              }
+            },
+            {
+              "type": "focus",
+              "target": ".eb-inspector__close"
+            },
+            {
+              "type": "press",
+              "key": "Escape"
+            }
+          ],
+          "assertions": [
+            {
+              "type": "hidden",
+              "target": ".eb-inspector"
+            },
+            {
+              "type": "focused",
+              "target": {
+                "role": "button",
+                "name": "华南区域补货"
+              }
+            }
+          ]
+        },
+        {
+          "name": "retry-recovers",
+          "state": "error",
+          "steps": [
+            {
+              "type": "click",
+              "target": {
+                "role": "button",
+                "name": "重新加载"
+              }
+            }
+          ],
+          "assertions": [
+            {
+              "type": "text",
+              "target": ".eb-board",
+              "contains": "华南区域补货"
+            }
+          ]
+        }
+      ]
+    }
   }
 }

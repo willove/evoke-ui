@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
   "id": "waterfall-panel",
-  "version": "1.0.0",
-  "updatedAt": "2026-12-15",
+  "version": "1.1.0",
+  "updatedAt": "2026-12-17",
   "title": "增减拆解瀑布图卡",
   "status": "reference",
   "intent": "解释从期初到期末的增减构成，定位主要贡献项。",
@@ -91,6 +91,236 @@
     "contract": "node tools/agent/cli.mjs recipes verify",
     "plan": "node tools/agent/cli.mjs verify --plan plan.json",
     "page": "node tools/agent/cli.mjs verify <页面.vue> --json",
-    "tests": "pnpm test"
+    "tests": "pnpm test",
+    "runtime": {
+      "url": "/?recipe=waterfall-panel&state={state}&theme={theme}",
+      "ready": "#app[data-ready=\"true\"]",
+      "timeoutMs": 8000,
+      "states": [
+        "default",
+        "loading",
+        "empty",
+        "error"
+      ],
+      "defaultState": "default",
+      "colorSchemes": [
+        "light",
+        "dark"
+      ],
+      "viewports": [
+        {
+          "name": "desktop",
+          "width": 1440,
+          "height": 900
+        }
+      ],
+      "stateAssertions": {
+        "default": [
+          {
+            "type": "text",
+            "target": ".waterfall-panel__title",
+            "equals": "收入增减拆解（万元）"
+          },
+          {
+            "type": "attribute",
+            "target": ".waterfall-panel__chart",
+            "name": "role",
+            "value": "img"
+          },
+          {
+            "type": "attribute",
+            "target": ".waterfall-panel__chart",
+            "name": "aria-label",
+            "value": "收入增减拆解（万元），5 个阶段：期初 → 新签 → 续费…"
+          },
+          {
+            "type": "minHeight",
+            "target": ".waterfall-panel__chart",
+            "min": 280
+          },
+          {
+            "type": "minHeight",
+            "target": ".waterfall-panel canvas",
+            "min": 200
+          },
+          {
+            "type": "canvasPainted",
+            "target": ".waterfall-panel canvas"
+          },
+          {
+            "type": "noHorizontalOverflow"
+          }
+        ],
+        "loading": [
+          {
+            "type": "attribute",
+            "target": ".waterfall-panel",
+            "name": "aria-busy",
+            "value": "true"
+          },
+          {
+            "type": "text",
+            "target": ".waterfall-panel__title",
+            "equals": "收入增减拆解（万元）"
+          },
+          {
+            "type": "attribute",
+            "target": ".waterfall-panel__state",
+            "name": "role",
+            "value": "status"
+          },
+          {
+            "type": "text",
+            "target": ".waterfall-panel__state",
+            "contains": "正在加载"
+          },
+          {
+            "type": "minHeight",
+            "target": ".waterfall-panel__state",
+            "min": 280
+          },
+          {
+            "type": "hidden",
+            "target": ".waterfall-panel canvas"
+          }
+        ],
+        "empty": [
+          {
+            "type": "text",
+            "target": ".waterfall-panel__title",
+            "equals": "收入增减拆解（万元）"
+          },
+          {
+            "type": "text",
+            "target": ".waterfall-panel__state",
+            "contains": "暂无图表数据"
+          },
+          {
+            "type": "minHeight",
+            "target": ".waterfall-panel__state",
+            "min": 280
+          },
+          {
+            "type": "hidden",
+            "target": ".waterfall-panel canvas"
+          }
+        ],
+        "error": [
+          {
+            "type": "text",
+            "target": ".waterfall-panel__title",
+            "equals": "收入增减拆解（万元）"
+          },
+          {
+            "type": "attribute",
+            "target": ".waterfall-panel__state",
+            "name": "role",
+            "value": "alert"
+          },
+          {
+            "type": "text",
+            "target": ".waterfall-panel__state",
+            "contains": "图表数据加载失败"
+          },
+          {
+            "type": "visible",
+            "target": {
+              "role": "button",
+              "name": "重新加载"
+            }
+          },
+          {
+            "type": "minHeight",
+            "target": ".waterfall-panel__state",
+            "min": 280
+          },
+          {
+            "type": "hidden",
+            "target": ".waterfall-panel canvas"
+          }
+        ]
+      },
+      "interactions": [
+        {
+          "name": "keyboard-tooltip",
+          "steps": [
+            {
+              "type": "focus",
+              "target": "canvas.ev-chart__canvas"
+            },
+            {
+              "type": "press",
+              "key": "ArrowRight"
+            }
+          ],
+          "assertions": [
+            {
+              "type": "visible",
+              "target": ".ev-chart__tooltip"
+            },
+            {
+              "type": "text",
+              "target": ".ev-chart__tooltip",
+              "contains": "期初"
+            },
+            {
+              "type": "text",
+              "target": ".ev-chart__sr-only",
+              "contains": "收入变动"
+            }
+          ]
+        },
+        {
+          "name": "hover-tooltip",
+          "steps": [
+            {
+              "type": "hover",
+              "target": "canvas.ev-chart__canvas",
+              "position": {
+                "x": "50%",
+                "y": "50%"
+              }
+            }
+          ],
+          "assertions": [
+            {
+              "type": "visible",
+              "target": ".ev-chart__tooltip"
+            },
+            {
+              "type": "text",
+              "target": ".ev-chart__tooltip",
+              "contains": "收入变动"
+            }
+          ]
+        },
+        {
+          "name": "retry-emits",
+          "state": "error",
+          "steps": [
+            {
+              "type": "click",
+              "target": {
+                "role": "button",
+                "name": "重新加载"
+              }
+            }
+          ],
+          "assertions": [
+            {
+              "type": "attribute",
+              "target": ".agent-runtime",
+              "name": "data-retry-count",
+              "value": "1"
+            },
+            {
+              "type": "text",
+              "target": ".waterfall-panel__state",
+              "contains": "图表数据加载失败"
+            }
+          ]
+        }
+      ]
+    }
   }
 }

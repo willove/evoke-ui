@@ -1,6 +1,6 @@
 # 单据详情与审批
 
-配方：`workspace-detail` · 版本：1.0.0 · 状态：`reference`
+配方：`workspace-detail` · 版本：1.1.0 · 状态：`reference`
 
 看一条记录做决定：单据正文在左，判据与审批动作在右，两边不重复。
 

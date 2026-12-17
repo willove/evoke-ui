@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest'
 import { mount } from '@vue/test-utils'
-import { defineComponent, h, ref } from 'vue'
+import { defineComponent, h, markRaw, ref } from 'vue'
 import EbInput from '../src/components/input/index.vue'
 import EbTextarea from '../src/components/textarea/index.vue'
 
@@ -126,7 +126,7 @@ describe('EbInput 行为', () => {
 
   it('v-model 双向绑定（Harness 集成）', async () => {
     const wrapper = mount(ModelHarness, {
-      props: { initial: 'a', component: EbInput },
+      props: { initial: 'a', component: markRaw(EbInput) },
     })
     const input = wrapper.find('input')
     expect(input.element.value).toBe('a')

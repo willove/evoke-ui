@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
   "id": "bump-panel",
-  "version": "1.0.0",
-  "updatedAt": "2026-12-15",
+  "version": "1.1.0",
+  "updatedAt": "2026-12-17",
   "title": "排名变化图卡",
   "status": "reference",
   "intent": "看多个对象在不同时期的排名升降与交叉变化。",
@@ -92,6 +92,273 @@
     "contract": "node tools/agent/cli.mjs recipes verify",
     "plan": "node tools/agent/cli.mjs verify --plan plan.json",
     "page": "node tools/agent/cli.mjs verify <页面.vue> --json",
-    "tests": "pnpm test"
+    "tests": "pnpm test",
+    "runtime": {
+      "url": "/?recipe=bump-panel&state={state}&theme={theme}",
+      "ready": "#app[data-ready=\"true\"]",
+      "timeoutMs": 8000,
+      "states": [
+        "default",
+        "loading",
+        "empty",
+        "error"
+      ],
+      "defaultState": "default",
+      "colorSchemes": [
+        "light",
+        "dark"
+      ],
+      "viewports": [
+        {
+          "name": "desktop",
+          "width": 1440,
+          "height": 900
+        }
+      ],
+      "stateAssertions": {
+        "default": [
+          {
+            "type": "text",
+            "target": ".bump-panel__title",
+            "equals": "季度排名变化"
+          },
+          {
+            "type": "attribute",
+            "target": ".bump-panel__chart",
+            "name": "role",
+            "value": "img"
+          },
+          {
+            "type": "attribute",
+            "target": ".bump-panel__chart",
+            "name": "aria-label",
+            "value": "季度排名变化，4 期，对象：产品A、产品B、产品C"
+          },
+          {
+            "type": "minHeight",
+            "target": ".bump-panel__chart",
+            "min": 280
+          },
+          {
+            "type": "minHeight",
+            "target": ".bump-panel canvas",
+            "min": 200
+          },
+          {
+            "type": "canvasPainted",
+            "target": ".bump-panel canvas"
+          },
+          {
+            "type": "noHorizontalOverflow"
+          }
+        ],
+        "loading": [
+          {
+            "type": "attribute",
+            "target": ".bump-panel",
+            "name": "aria-busy",
+            "value": "true"
+          },
+          {
+            "type": "text",
+            "target": ".bump-panel__title",
+            "equals": "季度排名变化"
+          },
+          {
+            "type": "attribute",
+            "target": ".bump-panel__state",
+            "name": "role",
+            "value": "status"
+          },
+          {
+            "type": "text",
+            "target": ".bump-panel__state",
+            "contains": "正在加载"
+          },
+          {
+            "type": "minHeight",
+            "target": ".bump-panel__state",
+            "min": 280
+          },
+          {
+            "type": "hidden",
+            "target": ".bump-panel canvas"
+          }
+        ],
+        "empty": [
+          {
+            "type": "text",
+            "target": ".bump-panel__title",
+            "equals": "季度排名变化"
+          },
+          {
+            "type": "text",
+            "target": ".bump-panel__state",
+            "contains": "暂无图表数据"
+          },
+          {
+            "type": "minHeight",
+            "target": ".bump-panel__state",
+            "min": 280
+          },
+          {
+            "type": "hidden",
+            "target": ".bump-panel canvas"
+          }
+        ],
+        "error": [
+          {
+            "type": "text",
+            "target": ".bump-panel__title",
+            "equals": "季度排名变化"
+          },
+          {
+            "type": "attribute",
+            "target": ".bump-panel__state",
+            "name": "role",
+            "value": "alert"
+          },
+          {
+            "type": "text",
+            "target": ".bump-panel__state",
+            "contains": "图表数据加载失败"
+          },
+          {
+            "type": "visible",
+            "target": {
+              "role": "button",
+              "name": "重新加载"
+            }
+          },
+          {
+            "type": "minHeight",
+            "target": ".bump-panel__state",
+            "min": 280
+          },
+          {
+            "type": "hidden",
+            "target": ".bump-panel canvas"
+          }
+        ]
+      },
+      "interactions": [
+        {
+          "name": "keyboard-tooltip",
+          "steps": [
+            {
+              "type": "focus",
+              "target": "canvas.ev-chart__canvas"
+            },
+            {
+              "type": "press",
+              "key": "ArrowRight"
+            }
+          ],
+          "assertions": [
+            {
+              "type": "visible",
+              "target": ".ev-chart__tooltip"
+            },
+            {
+              "type": "text",
+              "target": ".ev-chart__tooltip",
+              "contains": "一季度"
+            },
+            {
+              "type": "text",
+              "target": ".ev-chart__sr-only",
+              "contains": "产品A"
+            }
+          ]
+        },
+        {
+          "name": "hover-tooltip",
+          "steps": [
+            {
+              "type": "hover",
+              "target": "canvas.ev-chart__canvas",
+              "position": {
+                "x": "50%",
+                "y": "50%"
+              }
+            }
+          ],
+          "assertions": [
+            {
+              "type": "visible",
+              "target": ".ev-chart__tooltip"
+            },
+            {
+              "type": "text",
+              "target": ".ev-chart__tooltip",
+              "contains": "产品A"
+            }
+          ]
+        },
+        {
+          "name": "legend-hide-series",
+          "steps": [
+            {
+              "type": "click",
+              "target": "canvas.ev-chart__canvas",
+              "position": {
+                "x": "50.9%",
+                "y": 20
+              }
+            },
+            {
+              "type": "focus",
+              "target": "canvas.ev-chart__canvas"
+            },
+            {
+              "type": "press",
+              "key": "ArrowRight"
+            }
+          ],
+          "assertions": [
+            {
+              "type": "visible",
+              "target": ".ev-chart__tooltip"
+            },
+            {
+              "type": "text",
+              "target": ".ev-chart__tooltip",
+              "contains": "产品A"
+            },
+            {
+              "type": "text",
+              "target": ".ev-chart__tooltip",
+              "notContains": "产品B"
+            }
+          ]
+        },
+        {
+          "name": "retry-emits",
+          "state": "error",
+          "steps": [
+            {
+              "type": "click",
+              "target": {
+                "role": "button",
+                "name": "重新加载"
+              }
+            }
+          ],
+          "assertions": [
+            {
+              "type": "attribute",
+              "target": ".agent-runtime",
+              "name": "data-retry-count",
+              "value": "1"
+            },
+            {
+              "type": "text",
+              "target": ".bump-panel__state",
+              "contains": "图表数据加载失败"
+            }
+          ]
+        }
+      ]
+    }
   }
 }

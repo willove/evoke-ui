@@ -70,15 +70,15 @@
 
     <template v-if="state === 'default'" #filters>
       <eb-segmented v-model="channel" :options="channelOptionsFilter" size="small" aria-label="按渠道筛选" />
-      <span class="db-count">共 {{ rows.length }} 条重点客户</span>
+      <span class="db-count">共 {{ filteredRows.length }} 条重点客户</span>
     </template>
 
     <!-- @fill 主内容：重点客户跟进表；筛选无结果给清空出口，整体无数据交给工作区空态 -->
     <eb-data-table
-      v-if="rows.length"
-      :data="rows"
+      v-if="filteredRows.length"
+      :data="filteredRows"
       :columns="columns"
-      :total="rows.length"
+      :total="filteredRows.length"
       :page="1"
       :page-size="10"
       :show-total="false"
@@ -121,7 +121,12 @@
  */
 import { computed, ref } from 'vue'
 
-const state = ref('default')
+const props = defineProps({
+  /** 初始状态入口：仅服务状态演示与验收；默认 default 时行为不变 */
+  initialState: { type: String, default: 'default' },
+})
+
+const state = ref(props.initialState)
 const range = ref('30d')
 const channel = ref('all')
 const members = ref(['林', '周', '陈'])
@@ -135,14 +140,18 @@ const channelOptionsFilter = [
   { label: '全部渠道', value: 'all' },
   { label: '线上', value: 'online' },
   { label: '门店', value: 'store' },
+  { label: '分销', value: 'reseller' },
 ]
 
 // @fill 换成真实数据源；不要在骨架里发请求
 const rows = ref([
-  { id: 'C-2041', name: '星海科技', level: '重点', owner: '周航', amount: 128000, stage: '复购洽谈' },
-  { id: 'C-2042', name: '云岭商贸', level: '跟进', owner: '林岚', amount: 64000, stage: '方案确认' },
-  { id: 'C-2043', name: '北辰零售', level: '重点', owner: '陈一', amount: 86000, stage: '合同审批' },
+  { id: 'C-2041', name: '星海科技', level: '重点', owner: '周航', amount: 128000, stage: '复购洽谈', channel: 'online' },
+  { id: 'C-2042', name: '云岭商贸', level: '跟进', owner: '林岚', amount: 64000, stage: '方案确认', channel: 'store' },
+  { id: 'C-2043', name: '北辰零售', level: '重点', owner: '陈一', amount: 86000, stage: '合同审批', channel: 'online' },
 ])
+const filteredRows = computed(() => (
+  channel.value === 'all' ? rows.value : rows.value.filter((row) => row.channel === channel.value)
+))
 const columns = [
   { prop: 'name', label: '客户' },
   { prop: 'level', label: '等级' },

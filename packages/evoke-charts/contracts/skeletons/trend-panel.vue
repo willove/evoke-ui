@@ -6,7 +6,11 @@
 -->
 <template>
   <!-- recipe: trend-panel -->
-  <section class="trend-panel" :aria-busy="state === 'loading'">
+  <section
+    class="trend-panel"
+    :aria-busy="state === 'loading'"
+    :style="{ '--panel-chart-height': typeof height === 'number' ? `${height}px` : height }"
+  >
     <header class="trend-panel__head">
       <div class="trend-panel__heading">
         <h3 class="trend-panel__title">{{ title }}</h3>
@@ -125,7 +129,7 @@ const ariaLabel = computed(() => {
   align-items: center;
   justify-content: center;
   gap: 8px;
-  min-height: 160px;
+  min-height: var(--panel-chart-height, 160px);
   padding: 16px;
   font-size: 13px;
   color: var(--ev-text-color-secondary);

@@ -6,7 +6,11 @@
 -->
 <template>
   <!-- recipe: case-showcase -->
-  <div class="cs-page">
+  <div
+    class="cs-page"
+    :data-state="state"
+    :aria-busy="state === 'loading' ? 'true' : 'false'"
+  >
     <EvNavbar :items="navItems" logo-text="积云数合">
       <template #actions>
         <EvThemeToggle />
@@ -29,8 +33,11 @@
       </template>
     </EvHero>
 
-    <EvSection align="center" width="default">
-      <EvLogoCloud title="超过 2,000 个团队的共同选择" :items="clients" />
+    <EvSection v-if="state === 'default' || state === 'loading'" align="center" width="default">
+      <EvLogoCloud v-if="state === 'default'" title="超过 2,000 个团队的共同选择" :items="clients" />
+      <div v-else class="cs-skeleton cs-skeleton--logos" aria-hidden="true">
+        <span v-for="i in 6" :key="i" class="cs-skeleton__logo" />
+      </div>
     </EvSection>
 
     <EvSection
@@ -40,14 +47,16 @@
       description="每个案例都来自真实交付现场，数字按客户口径统计，可点击进入完整访谈。"
       width="default"
     >
-      <div class="cs-cases">
+      <div v-if="state === 'default'" class="cs-cases">
         <EvCard
           v-for="(item, index) in cases"
           :key="item.title"
+          :id="`case-${index + 1}`"
           :tone="item.tone"
           :featured="index === 0"
           hoverable
           tag="a"
+          :href="`#case-${index + 1}`"
           class="cs-case"
         >
           <span class="cs-case__eyebrow">{{ item.industry }}</span>
@@ -64,33 +73,58 @@
           <span class="cs-case__link">查看完整案例<EvIcon name="arrow-right" :size="14" /></span>
         </EvCard>
       </div>
+      <div v-else-if="state === 'loading'" class="cs-state__loading" role="status">
+        <p class="cs-state__text">正在加载案例内容…</p>
+        <div class="cs-skeleton cs-skeleton--cards" aria-hidden="true">
+          <span v-for="i in 3" :key="i" class="cs-skeleton__card" />
+        </div>
+      </div>
+      <div v-else-if="state === 'empty'" class="cs-state__empty">
+        <p class="cs-state__text">暂时没有可展示的客户案例，稍后刷新查看。</p>
+        <EvButton variant="primary" @click="refresh">刷新内容</EvButton>
+      </div>
+      <div v-else class="cs-state__error" role="alert">
+        <p class="cs-state__text">案例内容加载失败，请稍后重试。</p>
+        <EvButton variant="primary" @click="refresh">重新加载</EvButton>
+      </div>
     </EvSection>
 
     <EvSection
+      id="delivery"
       eyebrow="交付路径"
       title="从接入到全员使用，只需三步"
       description="不卖一套没人用的看板：每一步都和你的业务流程一起落地。"
       align="center"
       width="default"
+      v-if="state === 'default' || state === 'loading'"
     >
-      <EvBento :items="deliverySteps" :columns="3" dense />
+      <EvBento v-if="state === 'default'" :items="deliverySteps" :columns="3" dense />
+      <div v-else class="cs-skeleton cs-skeleton--cards" aria-hidden="true">
+        <span v-for="i in 3" :key="i" class="cs-skeleton__card" />
+      </div>
     </EvSection>
 
     <EvSection
+      id="testimonial"
       eyebrow="客户评价"
       title="他们已经在用积云数合开会了"
       align="center"
       width="narrow"
+      v-if="state === 'default' || state === 'loading'"
     >
       <EvQuote
+        v-if="state === 'default'"
         quote="把三张内部报表搬上积云数合只花了一个下午，第二天早会大家第一次看到同一份实时数据——争论数字的会议少了一半。"
         author="沈知远"
         role="南杉资本 · 数据负责人"
         sticker
       />
+      <div v-else class="cs-skeleton" aria-hidden="true">
+        <span class="cs-skeleton__card cs-skeleton__card--tall" />
+      </div>
     </EvSection>
 
-    <EvCta id="contact" title="把下一份报表交给积云数合" description="14 天全功能试用，看看你们团队的早会能省下多少时间。">
+    <EvCta v-if="state === 'default'" id="contact" title="把下一份报表交给积云数合" description="14 天全功能试用，看看你们团队的早会能省下多少时间。">
       <template #actions>
         <EvButton size="large" pill icon="download">免费开始</EvButton>
         <EvButton size="large" pill variant="dark" icon="chat-3-line">预约演示</EvButton>
@@ -109,6 +143,29 @@
 
 <script setup>
 import { ref } from 'vue'
+
+const props = defineProps({
+  /** 初始状态入口：仅服务状态演示与验收；默认 default 时行为不变 */
+  initialState: { type: String, default: 'default' },
+})
+
+const emit = defineEmits(['retry'])
+const state = ref(props.initialState)
+
+/**
+ * @fill 换成真实请求；三态由请求结果决定：
+ * 请求中 → 'loading'；成功且有案例数据 → 'default'；无数据 → 'empty'；catch → 'error'
+ */
+async function load() {
+  state.value = 'loading'
+  state.value = 'default'
+}
+
+/** 空态刷新与错误态重试共用：通知宿主后重新加载 */
+function refresh() {
+  emit('retry')
+  load()
+}
 
 // @fill 换成你的客户案例、交付步骤、客户引言与页脚链接
 const navItems = ref([
@@ -168,7 +225,7 @@ const footerColumns = ref([
 <style scoped>
 .cs-cases {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr));
   gap: var(--ev-space-4);
   align-items: stretch;
 }
@@ -210,5 +267,51 @@ const footerColumns = ref([
   gap: var(--ev-space-1);
   font-size: var(--ev-font-size-sm);
   color: var(--ev-text-primary);
+}
+.cs-state__loading,
+.cs-state__empty,
+.cs-state__error {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--ev-space-4);
+  text-align: center;
+}
+.cs-state__empty,
+.cs-state__error {
+  padding: var(--ev-space-6);
+  background: var(--ev-bg-container);
+  border: 1px solid var(--ev-border-color-light);
+  border-radius: var(--ev-radius-lg);
+}
+.cs-state__text {
+  margin: 0;
+  font-size: var(--ev-font-size-md);
+  color: var(--ev-text-secondary);
+}
+.cs-skeleton {
+  display: grid;
+  gap: var(--ev-space-4);
+  width: 100%;
+}
+.cs-skeleton--logos {
+  grid-template-columns: repeat(auto-fit, minmax(96px, 1fr));
+}
+.cs-skeleton--cards {
+  grid-template-columns: repeat(auto-fit, minmax(min(200px, 100%), 1fr));
+}
+.cs-skeleton__logo {
+  height: 20px;
+  background: var(--ev-border-color-light);
+  border-radius: var(--ev-radius-sm);
+}
+.cs-skeleton__card {
+  height: 140px;
+  background: var(--ev-bg-container);
+  border: 1px solid var(--ev-border-color-light);
+  border-radius: var(--ev-radius-lg);
+}
+.cs-skeleton__card--tall {
+  height: 220px;
 }
 </style>

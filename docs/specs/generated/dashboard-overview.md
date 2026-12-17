@@ -1,6 +1,6 @@
 # 经营总览看板
 
-配方：`dashboard-overview` · 版本：1.0.0 · 状态：`reference`
+配方：`dashboard-overview` · 版本：1.1.0 · 状态：`reference`
 
 一屏看核心经营指标、趋势与渠道构成，并跟进重点客户。
 

@@ -3,6 +3,10 @@ import { describe, it, expect } from 'vitest'
 import { INTERACTION, applyWheelZoom, applyPinchZoom, resolveCursor, pickTooltipRows } from '../src/interactions.js'
 import { mount } from '@vue/test-utils'
 import EvChart from '../src/chart.vue'
+import { allowExpectedConsoleWarning } from '../../../test/console-warning-guard.js'
+
+// jsdom 无 canvas 2d context；该用例只验证 Esc 清理不抛错，渲染边界错误由 chart-smoke 覆盖
+allowExpectedConsoleWarning({ kind: 'error', test: /挂载后派发 Escape 不抛错/, message: /^\[EvChart\] render error:/ })
 
 describe('交互常量单一事实源（DESIGN.md 交互规范）', () => {
   it('规范数值快照：改动必须先改 DESIGN.md 并同步本快照', () => {

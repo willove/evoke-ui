@@ -162,9 +162,16 @@ describe('EbConfigProvider', () => {
   })
 
   it('无 Provider 时 useConfigProvider 回退默认值', () => {
-    const config = useConfigProvider()
+    let config = null
+    const wrapper = mount({
+      setup() {
+        config = useConfigProvider()
+        return () => null
+      },
+    })
     expect(config.size.value).toBe('default')
     expect(config.platform.value).toBe('auto')
+    wrapper.unmount()
   })
 })
 

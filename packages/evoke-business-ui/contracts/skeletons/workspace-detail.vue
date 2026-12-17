@@ -27,6 +27,7 @@
     <!-- 详情页的页头不放强调主操作：决定权在右侧审批区 -->
     <template #actions>
       <eb-button><eb-icon name="arrow-left" :size="14" />返回列表</eb-button>
+      <eb-button :disabled="state !== 'default'" @click="inspectorOpen = true"><eb-icon name="file-list-3" :size="14" />审批上下文</eb-button>
     </template>
 
     <template v-if="state === 'default'" #widgets>
@@ -118,9 +119,28 @@
     </template>
 
     <template #inspector-footer>
-      <eb-button type="danger">驳回</eb-button>
-      <eb-button>转交</eb-button>
-      <eb-button type="primary">通过</eb-button>
+      <span v-if="decision" class="sk-decision">
+        {{ decision === 'rejected' ? '已驳回，等待申请人补充材料' : '已通过，等待财务归档' }}
+      </span>
+      <template v-else>
+        <eb-popconfirm
+          title="确认驳回该申请？驳回后将退回申请人补充材料。"
+          confirm-button-text="确认驳回"
+          cancel-button-text="再想想"
+          @confirm="decision = 'rejected'"
+        >
+          <eb-button type="danger">驳回</eb-button>
+        </eb-popconfirm>
+        <eb-button>转交</eb-button>
+        <eb-popconfirm
+          title="确认通过该申请？通过后将进入财务归档。"
+          confirm-button-text="确认通过"
+          cancel-button-text="再想想"
+          @confirm="decision = 'approved'"
+        >
+          <eb-button type="primary">通过</eb-button>
+        </eb-popconfirm>
+      </template>
     </template>
   </eb-data-workspace>
 </template>
@@ -132,8 +152,15 @@
  */
 import { ref } from 'vue'
 
-const state = ref('default')
-const inspectorOpen = ref(true)
+const props = defineProps({
+  /** 初始状态入口：仅服务状态演示与验收；默认 default 时行为不变 */
+  initialState: { type: String, default: 'default' },
+})
+
+const state = ref(props.initialState)
+// 只有默认态展开审批上下文；加载/空/错误态不打开 Inspector
+const inspectorOpen = ref(props.initialState === 'default')
+const decision = ref('')
 const members = ref(['周', '林', '陈'])
 
 const lineColumns = [
@@ -220,6 +247,11 @@ async function load() {
   color: var(--eb-text);
   font-size: var(--eb-font-number);
   font-variant-numeric: tabular-nums;
+}
+.sk-decision {
+  margin-right: auto;
+  color: var(--eb-text-secondary);
+  font-size: var(--eb-font-small);
 }
 .sk-flow {
   display: flex;

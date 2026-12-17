@@ -46,6 +46,10 @@ jobs:
       - name: Agent recipe contracts
         run: pnpm agent:check
 
+      # Business UI 组件/令牌/配方契约与生成文档一致性：错误必须阻断合并
+      - name: Business UI contracts
+        run: pnpm spec:verify
+
       # 测试与覆盖率一次跑完（v8）：此前 `pnpm test` + `pnpm test:coverage` 把整套跑两遍
       - name: Unit tests (coverage)
         run: pnpm test:coverage
@@ -71,4 +75,45 @@ jobs:
         with:
           name: coverage
           path: coverage
+          retention-days: 7
+
+  # Agent Runtime 独立门禁：32 个配方 + 13 个非默认图型抽测 + Runtime 引擎浏览器用例
+  # 单独 job 安装固定版本 Chromium，避免拖慢单测 job；全部由 test:agent-runtime 失败即阻断
+  agent-runtime:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: pnpm/setup@v1
+        with:
+          version: 11
+          runtime: node@22
+          cache: true
+          install: false
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Build packages
+        run: |
+          pnpm build:eui
+          pnpm build:ebui
+          pnpm build:charts
+
+      - name: Install pinned Chromium
+        run: pnpm exec playwright install --with-deps chromium
+
+      - name: Agent runtime acceptance (32 recipes)
+        env:
+          AGENT_RUNTIME_ARTIFACTS: artifacts/agent-runtime
+        run: pnpm test:agent-runtime
+
+      - name: Upload runtime failure artifacts
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: agent-runtime-artifacts
+          path: |
+            artifacts/agent-runtime
+            test-results/agent-runtime
           retention-days: 7

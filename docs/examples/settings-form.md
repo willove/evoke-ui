@@ -5,7 +5,7 @@ import settingsFormSource from '../../packages/evoke-business-ui/contracts/skele
 
 # 资料与偏好设置
 
-账号资料与通知偏好页的标准形态：按块分组的表单 + 明确的未保存提示 + 只在有改动时才可点的保存栏。本页直接渲染业务配方 `settings-form@1.0.0` 的骨架源码，用来验证配方骨架本身即可作为可交付页面起点。
+账号资料与通知偏好页的标准形态：按块分组的表单 + 明确的未保存提示 + 只在有改动时才可点的保存栏。本页直接渲染业务配方 `settings-form@1.2.0` 的骨架源码，用来验证配方骨架本身即可作为可交付页面起点。
 
 <a class="bd-live-link" href="/examples/live/settings-form">在全屏示例中心打开「资料与偏好设置」</a>
 

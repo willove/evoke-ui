@@ -7,7 +7,11 @@
 -->
 <template>
   <!-- recipe: waterfall-panel -->
-  <section class="waterfall-panel" :aria-busy="state === 'loading'">
+  <section
+    class="waterfall-panel"
+    :aria-busy="state === 'loading'"
+    :style="{ '--panel-chart-height': typeof height === 'number' ? `${height}px` : height }"
+  >
     <header class="waterfall-panel__head">
       <div class="waterfall-panel__heading">
         <h3 class="waterfall-panel__title">{{ title }}</h3>
@@ -69,6 +73,8 @@ const options = computed(() => ({
   type: props.chartType,
   labels: props.labels,
   series: props.series,
+  // 口径：labels 末项是期末合计列（从 0 起画全高），中间项按正负增量累计
+  ...(props.labels.length > 1 ? { waterfall: { totalIndices: [props.labels.length - 1] } } : {}),
   tooltip: { show: true, trigger: 'hover' },
 }))
 
@@ -126,7 +132,7 @@ const ariaLabel = computed(() => {
   align-items: center;
   justify-content: center;
   gap: 8px;
-  min-height: 160px;
+  min-height: var(--panel-chart-height, 160px);
   padding: 16px;
   font-size: 13px;
   color: var(--ev-text-color-secondary);

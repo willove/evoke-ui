@@ -9,6 +9,13 @@ import { CHART_COLORS } from '../src/types.js'
 import { computeSankeyLayout } from '../src/renderer/charts-relation.js'
 import { ganttHitTest } from '../src/renderer/charts-gantt.js'
 import { waterfallSteps, minMaxDecimatePoints } from '../src/renderer/core.js'
+import { allowExpectedConsoleWarning } from '../../../test/console-warning-guard.js'
+
+// 两个用例刻意构造非法 options，断言开发态诊断后仍能安全更新/重绘
+allowExpectedConsoleWarning([
+  { kind: 'warn', test: /缺 data 的系列持续存在时/, message: /^\[EvChart\] options\.series\[0\]\.data 缺少必填字段/ },
+  { kind: 'warn', test: /update 传入 __proto__ 自有键/, message: /^\[EvChart\] options\.title 应为 string/ },
+])
 
 // 本文件是健壮性回访回归：tooltip 转义、缺 data 系列、大数组极值、
 // destroy 清理、gauge 边界、easing 回落、sankey nodeAlign。
@@ -41,10 +48,20 @@ const drawCount = () =>
   + (ctx.__calls.get('stroke')?.mock.calls.length ?? 0)
   + (ctx.__calls.get('beginPath')?.mock.calls.length ?? 0)
 
+const pendingFrames = new Set()
+
 beforeEach(() => {
   vi.spyOn(window, 'requestAnimationFrame').mockImplementation((cb) => {
-    setTimeout(() => cb(performance.now() + 1e9), 0)
-    return 1
+    const id = window.setTimeout(() => {
+      pendingFrames.delete(id)
+      cb(performance.now() + 1e9)
+    }, 0)
+    pendingFrames.add(id)
+    return id
+  })
+  vi.spyOn(window, 'cancelAnimationFrame').mockImplementation((id) => {
+    window.clearTimeout(id)
+    pendingFrames.delete(id)
   })
   vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(800)
   vi.spyOn(HTMLElement.prototype, 'clientHeight', 'get').mockReturnValue(400)
@@ -58,6 +75,8 @@ beforeEach(() => {
 
 afterEach(() => {
   vi.restoreAllMocks()
+  for (const id of pendingFrames) window.clearTimeout(id)
+  pendingFrames.clear()
 })
 
 const flushRender = () => new Promise((r) => setTimeout(r, 40))

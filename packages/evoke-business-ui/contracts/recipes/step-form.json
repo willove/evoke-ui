@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
   "id": "step-form",
-  "version": "1.0.0",
-  "updatedAt": "2026-12-15",
+  "version": "1.1.0",
+  "updatedAt": "2026-12-17",
   "title": "分步创建表单",
   "status": "reference",
   "intent": "把一个复杂创建任务拆成 2–4 步，每步只填一组字段，汇总确认后提交并展示结果。",
@@ -184,6 +184,229 @@
     "contract": "node tools/agent/cli.mjs recipes verify",
     "plan": "node tools/agent/cli.mjs verify --plan plan.json",
     "page": "node tools/agent/cli.mjs verify <页面.vue> --json",
-    "tests": "pnpm test"
+    "tests": "pnpm test",
+    "runtime": {
+      "url": "/?recipe=step-form&state={state}&theme={theme}",
+      "ready": "#app[data-ready=\"true\"]",
+      "states": [
+        "default",
+        "loading",
+        "empty",
+        "error",
+        "submitted"
+      ],
+      "defaultState": "default",
+      "colorSchemes": [
+        "light",
+        "dark"
+      ],
+      "viewports": [
+        {
+          "name": "desktop",
+          "width": 1440,
+          "height": 900
+        }
+      ],
+      "stateAssertions": {
+        "default": [
+          {
+            "type": "text",
+            "target": ".sf-steps",
+            "contains": "基本资料"
+          },
+          {
+            "type": "visible",
+            "target": {
+              "role": "button",
+              "name": "下一步"
+            }
+          },
+          {
+            "type": "hidden",
+            "target": {
+              "role": "button",
+              "name": "提交创建"
+            }
+          },
+          {
+            "type": "noHorizontalOverflow"
+          }
+        ],
+        "loading": [
+          {
+            "type": "attribute",
+            "target": ".sf-page",
+            "name": "aria-busy",
+            "value": "true"
+          },
+          {
+            "type": "text",
+            "target": ".sf-state",
+            "equals": "正在加载表单配置…"
+          }
+        ],
+        "empty": [
+          {
+            "type": "text",
+            "target": ".eb-empty-state",
+            "contains": "当前暂无可创建的应用类型"
+          },
+          {
+            "type": "visible",
+            "target": {
+              "role": "button",
+              "name": "返回列表"
+            }
+          }
+        ],
+        "error": [
+          {
+            "type": "text",
+            "target": ".eb-empty-state",
+            "contains": "表单配置加载失败"
+          },
+          {
+            "type": "visible",
+            "target": {
+              "role": "button",
+              "name": "重新加载"
+            }
+          }
+        ],
+        "submitted": [
+          {
+            "type": "text",
+            "target": ".eb-result__title",
+            "equals": "应用创建成功"
+          },
+          {
+            "type": "visible",
+            "target": {
+              "role": "button",
+              "name": "再创建一个"
+            }
+          },
+          {
+            "type": "hidden",
+            "target": {
+              "role": "button",
+              "name": "下一步"
+            }
+          }
+        ]
+      },
+      "interactions": [
+        {
+          "name": "validation-blocks-next",
+          "steps": [
+            {
+              "type": "click",
+              "target": {
+                "role": "button",
+                "name": "下一步"
+              }
+            }
+          ],
+          "assertions": [
+            {
+              "type": "text",
+              "target": ".eb-form-item__error",
+              "contains": "请输入应用名称"
+            },
+            {
+              "type": "visible",
+              "target": {
+                "role": "button",
+                "name": "下一步"
+              }
+            }
+          ]
+        },
+        {
+          "name": "complete-flow-to-result",
+          "steps": [
+            {
+              "type": "fill",
+              "target": "input[placeholder=\"2–30 个字符，创建后可修改\"]",
+              "value": "测试应用"
+            },
+            {
+              "type": "click",
+              "target": {
+                "role": "button",
+                "name": "下一步"
+              }
+            },
+            {
+              "type": "fill",
+              "target": "input[placeholder=\"https://api.example.com/callback\"]",
+              "value": "https://example.com/callback"
+            },
+            {
+              "type": "click",
+              "target": {
+                "role": "button",
+                "name": "下一步"
+              }
+            },
+            {
+              "type": "click",
+              "target": {
+                "role": "button",
+                "name": "提交创建"
+              }
+            }
+          ],
+          "assertions": [
+            {
+              "type": "text",
+              "target": ".eb-result__title",
+              "equals": "应用创建成功"
+            },
+            {
+              "type": "visible",
+              "target": {
+                "role": "button",
+                "name": "再创建一个"
+              }
+            },
+            {
+              "type": "hidden",
+              "target": {
+                "role": "button",
+                "name": "提交创建"
+              }
+            }
+          ]
+        },
+        {
+          "name": "restart-from-result",
+          "state": "submitted",
+          "steps": [
+            {
+              "type": "click",
+              "target": {
+                "role": "button",
+                "name": "再创建一个"
+              }
+            }
+          ],
+          "assertions": [
+            {
+              "type": "text",
+              "target": ".sf-steps",
+              "contains": "基本资料"
+            },
+            {
+              "type": "visible",
+              "target": {
+                "role": "button",
+                "name": "下一步"
+              }
+            }
+          ]
+        }
+      ]
+    }
   }
 }

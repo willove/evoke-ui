@@ -1,6 +1,6 @@
 # 订单审批工作台
 
-配方：`order-approval` · 版本：0.4.1 · 状态：`reference`
+配方：`order-approval` · 版本：0.5.0 · 状态：`reference`
 
 让业务操作员在同一个视野内识别待处理订单、查看上下文并完成审批。
 

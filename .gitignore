@@ -61,6 +61,8 @@ scripts/.env.deploy
 # Playwright：测试产物不入 git（视觉基线 visual/**-snapshots/ 必须进 git）
 test-results/
 playwright-report/
+# Runtime harness 失败产物（截图 / trace / JSON 报告）
+artifacts/agent-runtime/
 
 # 覆盖率报告（CI 存档产物，本地 pnpm test:coverage 重新生成）
 coverage/

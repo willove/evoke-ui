@@ -7,7 +7,11 @@
 -->
 <template>
   <!-- recipe: kpi-status-panel -->
-  <section class="kpi-status-panel" :aria-busy="state === 'loading'">
+  <section
+    class="kpi-status-panel"
+    :aria-busy="state === 'loading'"
+    :style="{ '--panel-chart-height': typeof height === 'number' ? `${height}px` : height }"
+  >
     <header class="kpi-status-panel__head">
       <div class="kpi-status-panel__heading">
         <h3 class="kpi-status-panel__title">{{ title }}</h3>
@@ -143,7 +147,7 @@ const ariaLabel = computed(() => {
   align-items: center;
   justify-content: center;
   gap: 8px;
-  min-height: 160px;
+  min-height: var(--panel-chart-height, 160px);
   padding: 16px;
   font-size: 13px;
   color: var(--ev-text-color-secondary);

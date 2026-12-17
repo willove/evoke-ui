@@ -66,13 +66,19 @@ import { computed, ref } from 'vue'
 
 const emit = defineEmits(['open-settings'])
 
-const state = ref('default')
+const props = defineProps({
+  /** 初始状态入口：仅服务状态演示与验收；默认 default 时行为不变 */
+  initialState: { type: String, default: 'default' },
+})
+
+const state = ref(props.initialState)
 const scope = ref('all')
 
 const scopeOptions = [
   { label: '全部', value: 'all' },
   { label: '高风险', value: 'high-risk' },
   { label: '配置', value: 'config' },
+  { label: '登录', value: 'login' },
 ]
 
 // @fill 换成真实审计接口数据；createdAt 用可解析的时间字符串

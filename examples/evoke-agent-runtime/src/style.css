@@ -1,0 +1,18 @@
+html,
+body {
+  margin: 0;
+  padding: 0;
+}
+
+/*
+ * 与真实中后台页面一致：始终预留滚动条槽位。
+ * 否则 standalone 骨架页面不够高时没有滚动条，打开带遮罩的 Inspector 会临时预留槽位，
+ * 造成 5px 的「宽度变化」假阳性——那是滚动条补偿，不是面板挤压内容。
+ */
+html {
+  scrollbar-gutter: stable;
+}
+
+#app {
+  min-height: 100vh;
+}

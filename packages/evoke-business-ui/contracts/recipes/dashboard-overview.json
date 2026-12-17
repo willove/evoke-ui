@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
   "id": "dashboard-overview",
-  "version": "1.0.0",
-  "updatedAt": "2026-12-15",
+  "version": "1.1.0",
+  "updatedAt": "2026-12-17",
   "title": "经营总览看板",
   "status": "reference",
   "intent": "一屏看核心经营指标、趋势与渠道构成，并跟进重点客户。",
@@ -172,6 +172,204 @@
     "contract": "pnpm spec:contract",
     "static": "pnpm spec:check",
     "agent": "pnpm agent:check",
-    "tests": "pnpm test"
+    "tests": "pnpm test",
+    "runtime": {
+      "url": "/?recipe=dashboard-overview&state={state}&theme={theme}",
+      "ready": "#app[data-ready=\"true\"]",
+      "states": [
+        "default",
+        "loading",
+        "empty",
+        "error"
+      ],
+      "defaultState": "default",
+      "colorSchemes": [
+        "light",
+        "dark"
+      ],
+      "viewports": [
+        {
+          "name": "desktop",
+          "width": 1440,
+          "height": 900
+        }
+      ],
+      "timeoutMs": 8000,
+      "stateAssertions": {
+        "default": [
+          {
+            "type": "text",
+            "target": ".eb-workspace__title",
+            "equals": "经营总览"
+          },
+          {
+            "type": "count",
+            "target": ".eb-widget",
+            "equals": 6
+          },
+          {
+            "type": "text",
+            "target": ".db-count",
+            "equals": "共 3 条重点客户"
+          },
+          {
+            "type": "text",
+            "target": ".eb-data-table",
+            "contains": "星海科技"
+          },
+          {
+            "type": "canvasPainted",
+            "target": "canvas"
+          },
+          {
+            "type": "noHorizontalOverflow"
+          }
+        ],
+        "loading": [
+          {
+            "type": "attribute",
+            "target": ".eb-workspace",
+            "name": "aria-busy",
+            "value": "true"
+          },
+          {
+            "type": "text",
+            "target": ".eb-workspace__state",
+            "contains": "正在加载"
+          }
+        ],
+        "empty": [
+          {
+            "type": "text",
+            "target": ".eb-workspace__state",
+            "contains": "暂无经营数据"
+          },
+          {
+            "type": "visible",
+            "target": {
+              "role": "button",
+              "name": "接入数据源"
+            }
+          }
+        ],
+        "error": [
+          {
+            "type": "text",
+            "target": ".eb-workspace__state",
+            "contains": "加载失败"
+          },
+          {
+            "type": "visible",
+            "target": {
+              "role": "button",
+              "name": "重新加载"
+            }
+          }
+        ]
+      },
+      "interactions": [
+        {
+          "name": "filter-channel",
+          "steps": [
+            {
+              "type": "click",
+              "target": {
+                "role": "tab",
+                "name": "线上"
+              }
+            }
+          ],
+          "assertions": [
+            {
+              "type": "count",
+              "target": ".eb-table__row",
+              "equals": 2
+            },
+            {
+              "type": "text",
+              "target": ".db-count",
+              "contains": "共 2 条重点客户"
+            }
+          ]
+        },
+        {
+          "name": "filter-empty-state",
+          "steps": [
+            {
+              "type": "click",
+              "target": {
+                "role": "tab",
+                "name": "分销"
+              }
+            }
+          ],
+          "assertions": [
+            {
+              "type": "text",
+              "target": ".eb-workspace__content",
+              "contains": "没有匹配的重点客户"
+            },
+            {
+              "type": "visible",
+              "target": {
+                "role": "button",
+                "name": "清空筛选"
+              }
+            }
+          ]
+        },
+        {
+          "name": "clear-filter",
+          "steps": [
+            {
+              "type": "click",
+              "target": {
+                "role": "tab",
+                "name": "分销"
+              }
+            },
+            {
+              "type": "click",
+              "target": {
+                "role": "button",
+                "name": "清空筛选"
+              }
+            }
+          ],
+          "assertions": [
+            {
+              "type": "text",
+              "target": ".eb-data-table",
+              "contains": "星海科技"
+            },
+            {
+              "type": "text",
+              "target": ".db-count",
+              "contains": "共 3 条重点客户"
+            }
+          ]
+        },
+        {
+          "name": "retry-recovers",
+          "state": "error",
+          "steps": [
+            {
+              "type": "click",
+              "target": {
+                "role": "button",
+                "name": "重新加载"
+              }
+            }
+          ],
+          "assertions": [
+            {
+              "type": "text",
+              "target": ".db-count",
+              "contains": "共 3 条重点客户"
+            }
+          ]
+        }
+      ]
+    }
   }
 }

@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 import { existsSync } from 'node:fs'
-import { resolve } from 'node:path'
+import { relative, resolve } from 'node:path'
 import {
   adoptExistingPage,
   auditRecipes,
@@ -17,6 +17,8 @@ import {
   validateAllRecipeContracts,
   validatePlanFile,
   verifyRecipeFiles,
+  verifyRecipeRuntime,
+  verifyRuntime,
   writeManifest,
   writeRecipeAudit,
   findCatalogRoot,
@@ -279,8 +281,9 @@ async function cmdVerify(catalog, { positionals, flags }) {
     diagnostics.push(...validation.diagnostics)
   }
   let fileReport = null
+  let inputPaths = []
   if (positionals.length) {
-    const inputPaths = positionals.map((item) => resolve(WORKDIR, item))
+    inputPaths = positionals.map((item) => resolve(WORKDIR, item))
     if (plan && !diagnostics.some((item) => item.severity === 'error')) {
       fileReport = await verifyRecipeFiles(catalog, inputPaths, { plan, displayRoot: WORKDIR })
       diagnostics.push(...fileReport.diagnostics)
@@ -289,42 +292,158 @@ async function cmdVerify(catalog, { positionals, flags }) {
       diagnostics.push(...fileReport.diagnostics)
     }
   } else if (!plan) {
-    console.error('用法: evoke verify <页面.vue|目录> [--plan plan.json] [--json]')
+    console.error('用法: evoke verify <页面.vue|目录> [--plan plan.json] [--runtime --base-url <url> --url <path>] [--require-complete] [--json]')
     process.exit(2)
   }
   if (!fileReport) diagnostics.push(...legacyPackageDiagnostics(catalog))
-  const errors = diagnostics.filter((item) => item.severity === 'error')
-  const warnings = diagnostics.filter((item) => item.severity !== 'error')
-  const scope = fileReport ? (plan ? 'plan+page' : 'page-only') : 'plan-only'
-  const unchecked = scope === 'page-only'
-    ? ['dataShape', 'states', 'structureOrder', 'planChartSelection']
-    : scope === 'plan-only'
+
+  const recipeEntry = plan?.recipe ? getRecipeEntry(catalog, plan.recipe) : null
+  const declaredRuntime = recipeEntry?.recipe?.verification?.runtime
+  let runtimeConfig = null
+  if (flags['runtime-file']) {
+    const runtimeFile = resolve(WORKDIR, flags['runtime-file'])
+    if (!existsSync(runtimeFile)) {
+      console.error(`runtime 契约文件不存在：${flags['runtime-file']}`)
+      process.exit(2)
+    }
+    try {
+      runtimeConfig = readJson(runtimeFile)
+    } catch (error) {
+      console.error(`runtime 契约文件不是合法 JSON：${error.message}`)
+      process.exit(2)
+    }
+  } else if (declaredRuntime !== undefined) {
+    runtimeConfig = declaredRuntime
+  }
+  const runtimeRequested = Boolean(flags.runtime || flags['runtime-file'])
+  let runtimeReport = null
+  let runtimeStatus = 'not-requested'
+  if (runtimeRequested) {
+    if (diagnostics.some((item) => item.severity === 'error')) {
+      runtimeStatus = 'skipped'
+    } else {
+      runtimeReport = await verifyRuntime({
+        config: runtimeConfig ?? {},
+        baseUrl: typeof flags['base-url'] === 'string' ? flags['base-url'] : '',
+        url: typeof flags.url === 'string' ? flags.url : '',
+        file: inputPaths[0] ? relative(WORKDIR, inputPaths[0]) : (recipeEntry?.recipe?.skeleton || ''),
+        recipe: plan?.recipe || '',
+        root: catalog.root,
+        cwd: WORKDIR,
+        artifactsDir: typeof flags.artifacts === 'string' ? resolve(WORKDIR, flags.artifacts) : '',
+      })
+      diagnostics.push(...runtimeReport.diagnostics)
+      runtimeStatus = runtimeReport.summary.runtime
+    }
+  } else if (declaredRuntime !== undefined) {
+    runtimeStatus = 'skipped'
+  }
+
+  const baseScope = fileReport ? (plan ? 'plan+page' : 'page-only') : 'plan-only'
+  const scope = baseScope + (runtimeRequested ? '+runtime' : '')
+  const unchecked = baseScope === 'page-only'
+    ? ['dataShape', 'states', 'planChartSelection']
+    : baseScope === 'plan-only'
       ? ['pageFiles', 'recipeStructure', 'recipeSlots', 'structureOrder', 'deepRules']
-      : ['structureOrder']
+      : []
+  if ((declaredRuntime !== undefined && !runtimeRequested) || (runtimeRequested && runtimeStatus === 'skipped')) {
+    unchecked.push('runtime')
+  }
+  const partial = fileReport ? Boolean(fileReport.summary.partial) : false
+  const staticStatus = diagnostics.some((item) => item.severity === 'error' && !runtimeReport?.diagnostics?.includes(item))
+    ? 'failed'
+    : 'passed'
+  const complete = staticStatus === 'passed'
+    && !partial
+    && errorsOf(diagnostics) === 0
+    && unchecked.length === 0
+    && (runtimeStatus === 'passed' || runtimeStatus === 'not-requested')
+
+  if (flags['require-complete'] && !complete && errorsOf(diagnostics) === 0) {
+    const reason = partial
+      ? '业务深度规则处于 partial 降级状态'
+      : unchecked.length
+        ? `仍有未校验范围：${unchecked.join(' / ')}`
+        : `runtime 状态为 ${runtimeStatus}`
+    diagnostics.push({
+      severity: 'error',
+      rule: 'runtime-incomplete',
+      message: `验收不完整（complete=false）：${reason}`,
+      expected: '静态规则、计划、结构与本次请求的运行时验收全部执行并通过',
+      actual: reason,
+      fix: '补齐 --plan / --runtime 与所需 base-url；修复降级或运行时失败后重跑',
+    })
+  }
+
+  const errors = errorsOf(diagnostics)
+  const warnings = diagnostics.length - errors
   const report = {
-    ok: errors.length === 0,
+    ok: errors === 0 && (!flags['require-complete'] || complete),
     summary: {
-      errors: errors.length,
-      warnings: warnings.length,
+      errors,
+      warnings,
       scope,
       planValidated: Boolean(plan),
-      partial: fileReport ? Boolean(fileReport.summary.partial) : false,
+      static: staticStatus,
+      runtime: runtimeStatus,
+      visual: 'not-requested',
+      complete,
+      partial,
       deepRules: fileReport ? fileReport.summary.deepRules : 'not-applicable',
       unchecked,
       ...(fileReport ? { files: fileReport.summary.files, recipeScan: fileReport.summary.recipeScan } : {}),
       ...(plan ? { recipe: plan.recipe } : {}),
+      ...(runtimeReport ? { cases: runtimeReport.summary.cases } : {}),
     },
     diagnostics,
+    ...(runtimeReport ? { cases: runtimeReport.cases } : {}),
+    ...(runtimeReport?.artifacts?.length ? { artifacts: runtimeReport.artifacts } : {}),
   }
   emit(report, {
     json: flags.json,
     human: (r) => {
       if (r.ok) console.log(`✓ 验收通过：${r.summary.errors} 错误 / ${r.summary.warnings} 警告${r.summary.files !== undefined ? ` · ${r.summary.files} 个文件` : ''}`)
       else console.error(`✗ 验收未通过：${r.summary.errors} 错误 / ${r.summary.warnings} 警告`)
-      if (r.summary.scope === 'page-only') {
-        console.log('  范围：仅页面校验（SFC 编译 + 配方结构/槽位 + 静态规则）；未校验 dataShape 覆盖、状态矩阵、结构顺序与计划图型一致性。')
+      if (r.summary.scope === 'page-only' || r.summary.scope === 'page-only+runtime') {
+        console.log('  范围：仅页面校验（SFC 编译 + 配方结构/槽位/顺序 + 静态规则）；未校验 dataShape 覆盖、状态矩阵与计划图型一致性。')
       }
+      if (r.summary.runtime === 'passed') console.log(`  运行时：${r.summary.cases.passed}/${r.summary.cases.planned} 用例通过`)
+      else if (r.summary.runtime === 'failed') console.log(`  运行时：${r.summary.cases.passed}/${r.summary.cases.planned} 用例通过，${r.summary.cases.failed} 失败`)
+      else if (r.summary.runtime === 'skipped') console.log('  运行时：未执行（skipped）；完整验收需 --runtime 与可用的 --base-url')
+      console.log(`  完整性：${r.summary.complete ? 'complete' : 'incomplete'}${r.summary.unchecked.length ? ` · 未校验 ${r.summary.unchecked.join(' / ')}` : ''}`)
       if (r.summary.partial) console.log('  注意：业务 UI 深度规则未执行，本次为降级校验（partial）。')
+      printDiagnostics(r.diagnostics)
+    },
+  })
+}
+
+function errorsOf(diagnostics) {
+  return diagnostics.filter((item) => item.severity === 'error').length
+}
+
+async function cmdRuntime(catalog, { flags }) {
+  if (!flags.recipe) {
+    console.error('用法: evoke runtime --recipe <配方 id> --base-url <url> [--url <path>] [--require-complete] [--json]')
+    process.exit(2)
+  }
+  const report = await verifyRecipeRuntime(catalog, String(flags.recipe), {
+    baseUrl: typeof flags['base-url'] === 'string' ? flags['base-url'] : '',
+    url: typeof flags.url === 'string' ? flags.url : '',
+    requireComplete: Boolean(flags['require-complete']),
+    artifactsDir: typeof flags.artifacts === 'string' ? resolve(WORKDIR, flags.artifacts) : '',
+    cwd: WORKDIR,
+    root: catalog.root,
+  })
+  emit(report, {
+    json: flags.json,
+    human: (r) => {
+      if (r.ok) console.log(`✓ 运行时验收通过：${r.summary.cases.passed}/${r.summary.cases.planned} 用例`)
+      else console.error(`✗ 运行时验收未通过：${r.summary.cases.failed} 失败 / ${r.summary.errors} 错误`)
+      for (const item of r.cases || []) {
+        console.log(`  ${item.status === 'passed' ? '✓' : '✗'} ${item.name}  [${item.state}/${item.theme}/${item.viewport}]  ${item.elapsedMs}ms`)
+      }
+      if (r.artifacts?.length) console.log(`  失败产物：${r.artifacts.join('、')}`)
+      if (r.summary.recipe) console.log(`  配方：${r.summary.recipe}`)
       printDiagnostics(r.diagnostics)
     },
   })
@@ -415,6 +534,9 @@ async function dispatch(catalog, command, parsed) {
     case 'verify':
       await cmdVerify(catalog, parsed)
       break
+    case 'runtime':
+      await cmdRuntime(catalog, parsed)
+      break
     case 'adopt':
       await cmdAdopt(catalog, parsed)
       break
@@ -451,13 +573,16 @@ async function dispatch(catalog, command, parsed) {
   evoke-agent plan --recipe <id> --task <task.json> [--out plan.json] [--json]
   evoke-agent scaffold --plan <plan.json> --out <页面.vue> [--force] [--json]
   evoke-agent verify <页面.vue|目录> [--plan plan.json] [--json]
+  evoke-agent verify <页面.vue> [--plan plan.json] --runtime --base-url <url> [--url <path>] [--runtime-file <json>] [--artifacts <dir>] [--require-complete] [--json]
   evoke-agent verify --plan <plan.json> [--json]
+  evoke-agent runtime --recipe <id> --base-url <url> [--url <path>] [--require-complete] [--artifacts <dir>] [--json]
   evoke-agent adopt <页面.vue> [--recipe <id>] [--out plan.json] [--json]
   evoke-agent migrate-tokens <文件或目录...> [--write] [--json]
   evoke-agent manifest [--write|--check]
 
 工作流:
   recipes list → plan → verify plan → scaffold → 填充 @fill → verify 页面 → 修复到 ok:true → 交付时附 verify 报告
+  运行时验收: verify --runtime 或 runtime --recipe；Playwright 从消费方项目动态加载，--require-complete 拒绝带未校验范围的报告
   存量迁移: adopt 提取计划 → scaffold 到新页面 → 搬迁业务逻辑 → verify --plan（偏离写在 plan.deviations 或 <!-- deviation: 组件 | 原因 -->）
   `)
       break

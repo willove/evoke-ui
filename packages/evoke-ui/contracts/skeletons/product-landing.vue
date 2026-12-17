@@ -6,7 +6,11 @@
 -->
 <template>
   <!-- recipe: product-landing -->
-  <div class="pl-page">
+  <div
+    class="pl-page"
+    :data-state="state"
+    :aria-busy="state === 'loading' ? 'true' : 'false'"
+  >
     <EvNavbar :items="navItems" logo-text="积云数合" sticky>
       <template #actions>
         <EvThemeToggle />
@@ -48,8 +52,11 @@
       </template>
     </EvHero>
 
-    <EvSection align="center" width="default">
-      <EvLogoCloud title="超过 2,000 个团队的日常数据工作跑在积云数合上" :items="clients" />
+    <EvSection v-if="state === 'default' || state === 'loading'" align="center" width="default">
+      <EvLogoCloud v-if="state === 'default'" title="超过 2,000 个团队的日常数据工作跑在积云数合上" :items="clients" />
+      <div v-else class="pl-skeleton pl-skeleton--logos" aria-hidden="true">
+        <span v-for="i in 6" :key="i" class="pl-skeleton__logo" />
+      </div>
     </EvSection>
 
     <EvSection
@@ -59,7 +66,21 @@
       description="六个模块覆盖数据团队八成日常工作，剩下的两成交给开放 API。"
       width="default"
     >
-      <EvBento :items="featureCards" :columns="3" dense />
+      <EvBento v-if="state === 'default'" :items="featureCards" :columns="3" dense />
+      <div v-else-if="state === 'loading'" class="pl-state__loading" role="status">
+        <p class="pl-state__text">正在加载页面内容…</p>
+        <div class="pl-skeleton pl-skeleton--cards" aria-hidden="true">
+          <span v-for="i in 6" :key="i" class="pl-skeleton__card" />
+        </div>
+      </div>
+      <div v-else-if="state === 'empty'" class="pl-state__empty">
+        <p class="pl-state__text">暂时没有可展示的方案与能力，稍后刷新查看。</p>
+        <EvButton variant="primary" @click="refresh">刷新内容</EvButton>
+      </div>
+      <div v-else class="pl-state__error" role="alert">
+        <p class="pl-state__text">页面内容加载失败，请稍后重试。</p>
+        <EvButton variant="primary" @click="refresh">重新加载</EvButton>
+      </div>
     </EvSection>
 
     <EvSection
@@ -69,9 +90,13 @@
       description="所有付费方案都包含 14 天全功能试用，不需要绑定信用卡。"
       align="center"
       width="narrow"
+      v-if="state === 'default' || state === 'loading'"
     >
-      <div class="pl-pricing">
+      <div v-if="state === 'default'" class="pl-pricing">
         <EvPricingCard v-for="plan in plans" :key="plan.title" v-bind="plan" />
+      </div>
+      <div v-else class="pl-skeleton pl-skeleton--pricing" aria-hidden="true">
+        <span v-for="i in 3" :key="i" class="pl-skeleton__card pl-skeleton__card--tall" />
       </div>
     </EvSection>
 
@@ -81,11 +106,15 @@
       title="购买之前，你可能想知道"
       align="center"
       width="narrow"
+      v-if="state === 'default' || state === 'loading'"
     >
-      <EvFaq :items="faqs" :default-open="0" />
+      <EvFaq v-if="state === 'default'" :items="faqs" :default-open="0" />
+      <div v-else class="pl-skeleton pl-skeleton--faq" aria-hidden="true">
+        <span v-for="i in 3" :key="i" class="pl-skeleton__row" />
+      </div>
     </EvSection>
 
-    <EvCta title="把下一份报表交给积云数合" description="14 天全功能试用，免费版永久可用。">
+    <EvCta v-if="state === 'default'" title="把下一份报表交给积云数合" description="14 天全功能试用，免费版永久可用。">
       <template #actions>
         <EvButton size="large" pill icon="download">免费开始</EvButton>
         <EvButton size="large" pill variant="dark" icon="chat-3-line">预约演示</EvButton>
@@ -104,6 +133,29 @@
 
 <script setup>
 import { ref } from 'vue'
+
+const props = defineProps({
+  /** 初始状态入口：仅服务状态演示与验收；默认 default 时行为不变 */
+  initialState: { type: String, default: 'default' },
+})
+
+const emit = defineEmits(['retry'])
+const state = ref(props.initialState)
+
+/**
+ * @fill 换成真实请求；三态由请求结果决定：
+ * 请求中 → 'loading'；成功且有方案/能力数据 → 'default'；无数据 → 'empty'；catch → 'error'
+ */
+async function load() {
+  state.value = 'loading'
+  state.value = 'default'
+}
+
+/** 空态刷新与错误态重试共用：通知宿主后重新加载 */
+function refresh() {
+  emit('retry')
+  load()
+}
 
 // @fill 换成你的导航、能力、方案、常见问题与页脚链接
 const navItems = ref([
@@ -201,8 +253,66 @@ const bars = ref([42, 66, 51, 78, 60, 92, 74, 84])
 }
 .pl-pricing {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr));
   gap: var(--ev-space-4);
   align-items: stretch;
+}
+.pl-state__loading,
+.pl-state__empty,
+.pl-state__error {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--ev-space-4);
+  text-align: center;
+}
+.pl-state__empty,
+.pl-state__error {
+  padding: var(--ev-space-6);
+  background: var(--ev-bg-container);
+  border: 1px solid var(--ev-border-color-light);
+  border-radius: var(--ev-radius-lg);
+}
+.pl-state__text {
+  margin: 0;
+  font-size: var(--ev-font-size-md);
+  color: var(--ev-text-secondary);
+}
+.pl-skeleton {
+  display: grid;
+  gap: var(--ev-space-4);
+  width: 100%;
+}
+.pl-skeleton--logos {
+  grid-template-columns: repeat(auto-fit, minmax(96px, 1fr));
+}
+.pl-skeleton--cards {
+  grid-template-columns: repeat(auto-fit, minmax(min(200px, 100%), 1fr));
+}
+.pl-skeleton--pricing {
+  grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr));
+}
+.pl-skeleton--faq {
+  gap: var(--ev-space-3);
+}
+.pl-skeleton__logo {
+  height: 20px;
+  background: var(--ev-border-color-light);
+  border-radius: var(--ev-radius-sm);
+}
+.pl-skeleton__card {
+  height: 120px;
+  background: var(--ev-bg-container);
+  border: 1px solid var(--ev-border-color-light);
+  border-radius: var(--ev-radius-lg);
+}
+.pl-skeleton__card--tall {
+  height: 240px;
+}
+.pl-skeleton__row {
+  height: 52px;
+  background: var(--ev-bg-container);
+  border: 1px solid var(--ev-border-color-light);
+  border-radius: var(--ev-radius-md);
 }
 </style>

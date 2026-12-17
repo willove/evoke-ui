@@ -6,7 +6,7 @@
 -->
 <template>
   <!-- recipe: step-form -->
-  <div class="sf-page">
+  <div class="sf-page" :aria-busy="state === 'loading'">
     <eb-page-header title="新建应用" subtitle="开放平台 · 应用接入" @back="emit('back')">
       <template #actions>
         <eb-button @click="emit('back')">
@@ -15,7 +15,7 @@
       </template>
     </eb-page-header>
 
-    <eb-section-card v-if="state === 'default' && !submitted" title="应用信息">
+    <eb-section-card v-if="(state === 'default' || state === 'submitted') && !submitted" title="应用信息">
       <eb-steps :active="stepIndex" align-center class="sf-steps">
         <eb-step title="基本资料" description="应用名称与类型" />
         <eb-step title="能力与安全" description="开通能力与接口约束" />
@@ -32,7 +32,7 @@
         class="sf-form"
       >
         <eb-form-item label="应用名称" prop="name">
-          <eb-input v-model="base.name" placeholder="2–30 个字符，创建后可修改" maxlength="30" show-word-limit />
+          <eb-input v-model="base.name" placeholder="2–30 个字符，创建后可修改" :maxlength="30" show-word-limit />
         </eb-form-item>
         <eb-form-item label="应用类型" prop="type">
           <eb-radio-group v-model="base.type">
@@ -46,7 +46,7 @@
             v-model="base.intro"
             :rows="3"
             placeholder="简要说明应用用途，将展示在应用市场（选填）"
-            maxlength="100"
+            :maxlength="100"
             show-word-limit
           />
         </eb-form-item>
@@ -95,7 +95,7 @@
       </div>
     </eb-section-card>
 
-    <eb-section-card v-else-if="state === 'default' && submitted" title="创建结果">
+    <eb-section-card v-else-if="(state === 'default' || state === 'submitted') && submitted" title="创建结果">
       <eb-result
         status="success"
         title="应用创建成功"
@@ -136,10 +136,11 @@ import { computed, reactive, ref } from 'vue'
 const props = defineProps({
   state: { type: String, default: 'default' },
 })
-const emit = defineEmits(['back', 'created'])
+const emit = defineEmits(['back', 'created', 'retry'])
 
 const stepIndex = ref(0)
-const submitted = ref(false)
+// submitted 既可在提交成功后进入，也可由 state="submitted" 直接演示结果态
+const submitted = ref(props.state === 'submitted')
 const submitting = ref(false)
 const baseFormRef = ref(null)
 const capabilityFormRef = ref(null)
@@ -214,10 +215,9 @@ function resetAll() {
   submitted.value = false
 }
 
-/** @fill 换成加载表单配置/权限的请求；三态由请求结果决定 */
-async function load() {
-  void props.state
-  // 请求中 → state = 'loading'；加载失败 → state = 'error'；无可创建类型 → state = 'empty'
+/** @fill 换成加载表单配置/权限的请求；三态由请求结果决定。重试交给外层监听 retry */
+function load() {
+  emit('retry')
 }
 void load
 </script>

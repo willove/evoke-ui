@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
   "id": "kpi-card",
-  "version": "1.1.0",
-  "updatedAt": "2026-12-15",
+  "version": "1.1.1",
+  "updatedAt": "2026-12-17",
   "title": "KPI 指标卡",
   "status": "reference",
   "intent": "看一个核心数值及其同比或环比变化，可选迷你趋势。",
@@ -98,6 +98,77 @@
   "verification": {
     "contract": "pnpm spec:contract",
     "static": "pnpm spec:check",
-    "tests": "pnpm test"
+    "tests": "pnpm test",
+    "runtime": {
+      "url": "/?recipe=kpi-card&state={state}&theme={theme}",
+      "ready": "#app[data-ready=\"true\"]",
+      "states": [
+        "default",
+        "loading",
+        "empty",
+        "error"
+      ],
+      "defaultState": "default",
+      "colorSchemes": [
+        "light",
+        "dark"
+      ],
+      "viewports": [
+        {
+          "name": "desktop",
+          "width": 1440,
+          "height": 900
+        }
+      ],
+      "timeoutMs": 8000,
+      "stateAssertions": {
+        "default": [
+          {
+            "type": "text",
+            "target": ".kpi-card",
+            "contains": "新增会员"
+          },
+          {
+            "type": "text",
+            "target": ".eb-statistic",
+            "contains": "326"
+          },
+          {
+            "type": "canvasPainted",
+            "target": "canvas"
+          },
+          {
+            "type": "noHorizontalOverflow"
+          }
+        ],
+        "loading": [
+          {
+            "type": "attribute",
+            "target": ".kpi-card",
+            "name": "aria-busy",
+            "value": "true"
+          },
+          {
+            "type": "text",
+            "target": ".kpi-card__state",
+            "equals": "正在加载指标…"
+          }
+        ],
+        "empty": [
+          {
+            "type": "text",
+            "target": ".kpi-card__state",
+            "equals": "暂无指标数据"
+          }
+        ],
+        "error": [
+          {
+            "type": "text",
+            "target": ".kpi-card__state",
+            "equals": "指标加载失败，请稍后重试。"
+          }
+        ]
+      }
+    }
   }
 }

@@ -166,7 +166,7 @@ describe('独立包 @wil-works/evoke-agent：从已安装包的 contracts 发现
     expect(report.summary.partial).toBe(true)
     expect(report.summary.deepRules).toBe('degraded')
     expect(report.summary.scope).toBe('page-only')
-    expect(report.summary.unchecked).toEqual(expect.arrayContaining(['dataShape', 'states', 'structureOrder']))
+    expect(report.summary.unchecked).toEqual(['dataShape', 'states', 'planChartSelection'])
     const warning = report.diagnostics.find((item) => item.rule === 'business-spec-unavailable')
     expect(warning).toBeTruthy()
     expect(warning.severity).toBe('warning')

@@ -23,7 +23,6 @@ describe('图表组件注册名', () => {
     app.use(EvokeBusinessUI)
     expect(app.component('EbChart')).toBeTruthy()
     expect(Object.keys(app._context.components).filter((k) => k.endsWith('Chart'))).toEqual(['EbChart'])
-    app.unmount()
   })
 })
 

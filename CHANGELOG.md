@@ -2,6 +2,56 @@
 
 本库遵循 [Semantic Versioning](https://semver.org/)。
 
+## Unreleased
+
+### UI 配方与运行时 CI（PR-06C）
+
+- **官网 2 个配方落地真实状态与运行时验收（1.1.0）**：`product-landing` 与 `case-showcase` 骨架通过可选 `initialState` 支持 `default / loading / empty / error`——loading 保留区块顺序显示占位与状态文案，empty 隐藏列表保留引导与「刷新内容」主操作，error 保留页头页脚并提供「重新加载」重试（触发 `retry` 事件）；全部文案与操作不改动默认态。骨架新增 `data-state` / `aria-busy` 状态标记，`case-showcase` 案例卡片补 `href` 可聚焦并新增 `#delivery` / `#testimonial` 锚点
+- **Runtime 布局断言扩展**：新增 `sameLeftEdge`（`target` + `with`，±1px 校验标题与主体左边缘对齐）与 `above`（校验渲染后的区块上下顺序）；受控断言共 13 种，`validateRuntimeConfig` 校验 `with` 目标与未知字段，`runtime.test.js` 与 `runtime/engine.spec.mjs` 均有正反用例
+- **官网配方 `verification.runtime`**：两配方均覆盖四态、明暗主题、桌面（1440×900）与移动（390×844）视口，默认态断言标题/主体左边界、区块上下顺序、主导航、FAQ、重点定价档、CTA、页脚与横向溢出；交互覆盖 FAQ 单开折叠（落地页）、案例卡片焦点（案例页）、导航键盘 Tab 顺序、空态刷新与错误态重试，各 11 用例（共 22）；**32/32 配方**均有运行时契约（260 个浏览器用例 = 业务 90 + 图表 148 + 官网 22）
+- **独立 `test:agent-runtime` 套件**：新增 `playwright.agent.config.mjs`（只自动启动 4176 harness）与 `runtime/` 下三组 Playwright spec（`recipes.spec.mjs` 32 配方、`chart-types.spec.mjs` 13 个非默认图型、`engine.spec.mjs` 引擎矩阵/失败截图/错误捕获/布局断言/CLI/安装态）；浏览器用例从默认 `pnpm test` 移出，CI 新增独立 `agent-runtime` job（构建三包、安装固定版本 Chromium、运行并上传失败产物）
+- **harness 支持官网骨架**：`examples/evoke-agent-runtime/src/main.js` 注册 `@wil-works/evoke-ui` 与样式；新增官网骨架四态与移动端无横向溢出验证；修复 `ai-prompt-box` 样式两处多余右括号导致的 lightningcss 生产构建失败；配方文档/清单同步
+- 测试：`runtime.test.js` 收敛为无浏览器的契约/范围/缺失声明用例；`runtime-harness.test.js` 增至 14 条（官网 2 配方契约、状态入口与断言完整性）；`package.json` 新增 `test:agent-runtime`
+
+### 文档与契约纠偏
+
+- **旧主题回退说明下线**：根 README 与 `@wil-works/evoke-ui` 包 README 删除“加 `ev-old-theme` / `eb-old-theme` 可退回 0.x”的失效承诺，明确旧版外观已在 1.1 下线且没有回退开关；新增当前文档声明守卫
+- **列表工作台语义与现行设计对齐**：`workspace-list` 配方（1.0.1）与骨架不再要求“主内容整体让位”，改为详情浮层不改变主内容宽度、位置、挂件与看板列结构
+- **CI 契约门禁**：CI 在 `agent:check` 后执行 `spec:verify`，组件、令牌、配方与生成文档漂移直接阻断
+
+### charts：PR-06B 图表配方运行时验收
+
+- **修复 18 个图表骨架的声明与实现缺口**：`composition-panel` 为饼族（pie/doughnut/rose）把 `labels + series` 映射为 `pieData`（原默认环形图恒为空图），`aria-label` 显式列出扇区名称；`comparison-panel` 修复 `aria-label` 把 `props.categories.length` 当字面文本的问题，并为 `radar` 映射 `radarIndicators / radarSeries`；`waterfall-panel` 把末项声明为合计列（`totalIndices`）；18 个图表骨架的 loading/empty/error 状态区通过 `--panel-chart-height` 继承图表高度，状态切换不再塌陷
+- **固定数据夹具与浏览器抽测矩阵**：`examples/evoke-agent-runtime/src/chart-fixtures.js` 为 18 个图表配方提供固定数据（与配方/发布包分离）；`src/chart-type-matrix.js` 登记 32 图型覆盖矩阵（18 默认配方 + 13 个非默认 `allowedTypes` 浏览器抽测 + `candle` 单测依据）；harness 新增可选 `chartType` 覆盖（仅对声明了 `chartType` 的骨架生效）与 `.agent-runtime[data-retry-count]` 重试事件计数
+- **Runtime 断言与动作扩展**：`click` / `hover` 支持可选 `position: { x, y }`（像素或百分比，相对目标左上角）用于 canvas 内悬浮与图例点选；`text` 新增 `notContains`（与 `equals` / `contains` 三选一）；新增 `minHeight` 断言校验状态区/画布高度
+- **18 个图表配方写入 `verification.runtime`（1.1.0）**：默认态校验标题、`role="img"`、精确 `aria-label`、图表/画布高度与 `canvasPainted`；loading/empty/error 校验 `aria-busy`、role、文案、重试按钮、高度保留且不绘制画布（隐藏 canvas）；交互覆盖键盘巡历 tooltip + aria-live 播报（18）、鼠标悬浮 tooltip（趋势/对比/构成/分布等 15）、图例点选隐藏系列/扇区/阶段（5）、错误重试（18），真实 Chromium 共 148 用例
+- 测试：新增 `packages/evoke-agent/test/runtime-charts.test.js`（31 条 = 18 配方 + 13 抽测）；`runtime-harness.test.js` 扩至 11 条（夹具与骨架 props 对齐、32 图型矩阵完备性、状态覆盖与断言完整性）；`runtime.test.js` 扩至 15 条（`position` 校验、`notContains`、`minHeight`）；配方文档/清单同步
+
+### business-ui 配方与运行时契约（PR-06A）
+
+- **确定性 Runtime harness**：新增私有应用 `examples/evoke-agent-runtime/`（端口 4176，`/?recipe=<id>&state=<state>&theme=<light|dark>`，`#app[data-ready="true"]` 作为 ready 信号）；`src/skeletons.js` 用 Vite glob 自动发现 32 个骨架，配方 id 与骨架文件名一一对应；固定数据、主题与动画，无网络请求、不读 localStorage
+- **12 个业务配方写入 `verification.runtime`**：覆盖 `stateMatrix` 全状态（含 `order-approval@0.5.0` 的 `selected`、`step-form@1.1.0` 的 `submitted`、`settings-form@1.2.0` 的 `dirty`）、明暗主题与受控交互，真实 Chromium 共 90 个用例
+- **骨架真实行为补齐**：6 个内部状态页新增可选 `initialState` 入口；`order-approval` 修复点卡片打不开 Inspector 并补审批/退回二次确认、已通过不可再操作原因与最小新建订单闭环；`workspace-detail` 新增审批上下文重开入口与驳回/通过二次确认，非默认态不展开 Inspector；`workspace-list` 空态补导入出口；`audit-log` 补「登录」筛选使筛选无结果空态可达；`dashboard-overview` 渠道筛选真正过滤并提供无结果清空出口；`step-form`/`settings-form` 补 `aria-busy`、可驱动 `submitted`/`dirty` 初始态与 `retry` 事件；`workspace-list`/`workspace-board` 图表选项改为 `EbChart` 格式（原 ECharts 风格导致画布不渲染）；修正 `maxlength` 字符串传参警告
+- **Runtime 断言扩展**：新增 `focused`（键盘焦点与关闭归还）与 `widthUnchanged`（浮层不得挤压主内容宽度），`validateRuntimeConfig`、运行时契约与文档同步
+- 版本：`workspace-list 1.1.0`、`workspace-board 1.1.0`、`workspace-detail 1.1.0`、`order-approval 0.5.0`、`step-form 1.1.0`、`settings-form 1.2.0`、`audit-log 1.1.0`、`dashboard-overview 1.1.0`、`kpi-card 1.1.1`、`progress-ring 1.0.1`、`ranking 1.1.1`、`trend-widget 1.0.1`；manifest 与生成配方文档同步
+- 测试：新增 `runtime-business.test.js`（12 条 / 90 用例，真实 Chromium）与 `runtime-harness.test.js`（7 条：协议解析、32 配方骨架映射、状态覆盖与断言完整性）；`runtime.test.js` 增至 13 条
+
+### agent（未发布）
+
+- **可选 Runtime runner（PR-05）**：新增 `runtime.mjs`，顶层不引入 Playwright；仅请求 runtime 时从消费方动态解析 `@playwright/test` / `playwright`，缺失输出 `runtime-unavailable`。支持配方 `verification.runtime` 或 `--runtime-file`：受控动作 `click/fill/press/hover/focus` 与断言 `visible/hidden/text/count/attribute/noHorizontalOverflow/canvasPainted/noPageError/noConsoleError`，拒绝未知字段与任意脚本
+- **运行时 CLI 与分层报告**：`verify --runtime --base-url <url> [--url <path>] [--runtime-file <json>] [--require-complete] [--artifacts <dir>]`；新增 `runtime --recipe <id>` 子命令。默认态跑全部主题×视口，其余状态跑首主题×首视口，交互按显式组合追加；每用例独立 context，自动捕获 `pageerror` 与白名单外 `console.error`，失败可存全页截图
+- **完整度门禁**：`verify --json` 的 `summary` 新增 `static / runtime / visual / complete` 与 `cases` 计数；配方声明 runtime 但未请求时标 `skipped` 且列入 `unchecked`；`--require-complete` 对 skipped、partial、page-only 或运行时失败输出 `runtime-incomplete` 并返回非零。配方契约校验会拦截非法的 `verification.runtime`；核心公开导出增至 44 个（新增 `verifyRuntime / verifyRecipeRuntime / validateRuntimeConfig / loadPlaywrightModule`）
+- 测试：新增 `packages/evoke-agent/test/runtime.test.js` 12 例（契约校验、真实 Chromium 矩阵与交互、错误路径、CLI、安装态解析）；现有 Agent 与独立安装态用例保持通过
+- **核心按职责拆分**：`packages/evoke-agent/src/core.mjs`（1892 行）收敛为 14 行显式 re-export，拆出 `shared / vue / catalog / recipes / plan / structure / verify / adopt / migrate / manifest` 十个模块；40 个公开导出集合与 CLI 行为不变，新增导出兼容守卫
+- **结构顺序成为真实门禁**：模板 AST 补充 `documentIndex / path / ancestors / parentIndex / slotName` 与 `slotAssignments`；`verify` 消费既有 `structure[].order`，同一结构容器内按升序检查并输出 `recipe-structure-order`（含行号、前后条目与修复指引）；具名槽按 `<template #slot>`、有具名槽组件的默认内容按显式 `#default` 或首个普通子节点定位，同组件多实例可选任一满足顺序的实例，嵌套组件按各自容器分组
+- **契约与范围同步**：`order` 必须为正整数且同配方唯一；`plan+page` 的 `unchecked` 收敛为 `[]`，`page-only` 不再声称结构顺序未校验；既有 deviation 机制同样可将顺序诊断降级为 warning
+- 测试：Agent 37 主测试 + 7 standalone + 3 导出守卫全部通过；新增槽位/区块交换、可选块缺省、注释隔离、偏离放行、缺失/重复 order 用例
+
+### 测试与工程
+
+- **测试告警门禁**：新增 `test/console-warning-guard.js`，按「文件 + 用例 + 级别 + 首行消息」精确冻结 43 条历史 slot 渲染外调用警告；新增或超出次数的 `console.warn / console.error` 直接失败，预期校验日志须在具体测试文件登记
+- **噪声清理**：移动端测试补注册 `EbIcon`，Input Harness 对组件使用 `markRaw`，权限/ConfigProvider 组合式函数改在 setup 内调用，chart-smoke 与 robustness 的 rAF mock 统一登记并清理定时器，去掉未挂载 app 的无效 unmount；`vitest.config.js` 弃用 `__dirname` 改用 `import.meta.dirname`
+
 ## [business-ui 2.2.0 / agent 0.2.0] — 2026-12-16
 
 > minor：CumuLoop 真实接入反馈补全——消费方随包深度校验、AST 结构与槽位、条件必需与偏离机制、存量迁移与旧版升级引导，发布后即可在线安装并走 CI 验收。

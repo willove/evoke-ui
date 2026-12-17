@@ -1,6 +1,6 @@
 # 资料与偏好设置页
 
-配方：`settings-form` · 版本：1.1.0 · 状态：`reference`
+配方：`settings-form` · 版本：1.2.0 · 状态：`reference`
 
 查看当前账号资料与偏好，按分组修改字段，离开前明确保存或放弃。
 
