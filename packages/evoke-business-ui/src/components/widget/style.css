@@ -311,16 +311,16 @@
 }
 
 /* ── 正文高度智能利用 ──
-   纯文字挂件（正文内无 .ev-chart / canvas）不硬撑 --eb-widget-h，按内容紧凑排列；
+   纯文字挂件（正文内无 canvas 绘图元素）不硬撑 --eb-widget-h，按内容紧凑排列；
    被同行带图挂件撑高时正文垂直居中吸收多余空间，避免顶头底空。 */
-.eb-widget.is-content-fit:not(:has(.ev-chart)):not(:has(canvas)) {
+.eb-widget.is-content-fit:not(:has(canvas)) {
   min-height: 0;
 }
-.eb-widget.is-content-fit:not(:has(.ev-chart)):not(:has(canvas)) .eb-widget__body {
+.eb-widget.is-content-fit:not(:has(canvas)) .eb-widget__body {
   justify-content: center;
 }
 
-/* 正文直接子级末尾是迷你图时，让图表吃掉正文剩余高度贴向底边，消除图表下方悬空带 */
-.eb-widget__body > .ev-chart:last-child {
+/* 正文直接子级末尾是迷你图（容器内含 canvas）时，让图区吃掉正文剩余高度贴向底边，消除图下悬空带 */
+.eb-widget__body > :last-child:has(canvas) {
   flex: 1 1 auto;
 }
