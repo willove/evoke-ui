@@ -1,296 +1,148 @@
 <template>
   <!-- recipe: order-approval -->
-  <!-- primary-audit: 顶栏新建 / Inspector 通过 / 表格选择后批量通过 / 空态新建，分属四种上下文，任意一屏同时可见不超过 2 个 -->
+  <!-- primary-audit: 顶栏新建订单、勾选后批量通过、Inspector 审批通过与整体空态新建分属不同上下文，同屏最多 1–2 个 -->
   <eb-app-shell
-    title="Evoke Business"
-    subtitle="积云数合 · 订单审批"
-    logo-text="E"
-    active-menu="/orders"
+    title="云眠数科"
+    subtitle="履约审批中心"
+    logo-text="云"
+    :active-menu="activeMenuIndex"
     active-title="订单审批"
-    :breadcrumb-items="[{ label: '订单', icon: 'folder' }, { label: '订单审批', icon: 'folder' }]"
+    :breadcrumb-items="[{ label: '履约中心' }, { label: '审批流' }]"
     :collapsed="collapsed"
     :is-dark="isDark"
     :default-openeds="['/orders']"
-    show-back
-    search-placeholder="搜索订单、客户或命令"
+    search-placeholder="搜索订单号、客户或项目"
     @update:collapsed="collapsed = $event"
-    @back="goBack"
-    @search="openCommand"
+    @search="commandVisible = true"
   >
     <template #menu>
-      <eb-menu-item-group>
-        <template #title>
-          <button
-            class="eb-app-shell__nav-toggle"
-            type="button"
-            :aria-expanded="openGroups.overview"
-            @click="openGroups.overview = !openGroups.overview"
-          >概览<eb-icon name="caret-top" :size="12" /></button>
-        </template>
-        <template v-if="openGroups.overview">
-          <eb-menu-item index="/dashboard"><eb-icon name="dashboard" :size="16" /><span>工作台</span></eb-menu-item>
-          <eb-menu-item index="/calendar"><eb-icon name="calendar" :size="16" /><span>日程</span></eb-menu-item>
-        </template>
-      </eb-menu-item-group>
-
-      <eb-sub-menu index="/orders" class="is-current">
-        <template #title><eb-icon name="inbox" :size="16" /><span>订单</span></template>
+      <eb-sub-menu index="/orders">
+        <template #title><eb-icon name="inbox" :size="16" /><span>订单审批</span></template>
         <eb-menu-item
-          v-for="stage in STAGES"
-          :key="stage.key"
-          :index="`/orders/${stage.key}`"
-          @click="openStage(stage.key)"
+          v-for="item in navItems"
+          :key="item.key"
+          :index="`/orders/${item.key}`"
+          @click="selectStage(item.key)"
         >
-          <eb-icon :name="stage.icon" :size="16" /><span>{{ stage.label }}</span>
-          <span class="eb-app-shell__nav-count">{{ countOf(stage.key) }}</span>
+          <eb-icon :name="item.icon" :size="16" /><span>{{ item.label }}</span>
+          <span class="nav-count">{{ navCount(item.key) }}</span>
         </eb-menu-item>
       </eb-sub-menu>
-
-      <eb-menu-item-group>
-        <template #title>
-          <button
-            class="eb-app-shell__nav-toggle"
-            type="button"
-            :aria-expanded="openGroups.customers"
-            @click="openGroups.customers = !openGroups.customers"
-          >客户与合同<eb-icon name="caret-top" :size="12" /></button>
-        </template>
-        <template v-if="openGroups.customers">
-          <eb-menu-item index="/customers"><eb-icon name="team" :size="16" /><span>客户名单</span></eb-menu-item>
-          <eb-menu-item index="/contracts"><eb-icon name="file-text" :size="16" /><span>合同</span></eb-menu-item>
-          <eb-menu-item index="/invoices"><eb-icon name="bill" :size="16" /><span>发票</span></eb-menu-item>
-        </template>
-      </eb-menu-item-group>
-
-      <eb-menu-item-group>
-        <template #title>
-          <button
-            class="eb-app-shell__nav-toggle"
-            type="button"
-            :aria-expanded="openGroups.personal"
-            @click="openGroups.personal = !openGroups.personal"
-          >我的<eb-icon name="caret-top" :size="12" /></button>
-        </template>
-        <template v-if="openGroups.personal">
-          <eb-menu-item index="/notifications">
-            <eb-icon name="bell" :size="16" /><span>通知</span><span class="eb-app-shell__nav-count eb-app-shell__nav-count--dot">{{ unread }}</span>
-          </eb-menu-item>
-          <eb-menu-item index="/inbox"><eb-icon name="inbox" :size="16" /><span>收件箱</span></eb-menu-item>
-          <eb-menu-item index="/reports"><eb-icon name="bar-chart-h" :size="16" /><span>审批报表</span></eb-menu-item>
-        </template>
-      </eb-menu-item-group>
     </template>
 
     <template #sidebar-utility>
-      <a
-        class="eb-app-shell__utility-item"
-        href="https://evoke-business-ui.wil-works.com"
-        target="_blank"
-        rel="noopener noreferrer"
-      ><eb-icon name="question-circle" :size="16" /><span>帮助中心</span><eb-icon name="top-right" :size="14" /></a>
-      <button class="eb-app-shell__utility-item" type="button" @click="openCommand">
-        <eb-icon name="setting" :size="16" /><span>设置</span>
-      </button>
-      <button class="eb-app-shell__utility-item" type="button" @click="inviteVisible = true">
+      <eb-button text class="side-action" @click="inviteVisible = true">
         <eb-icon name="user-add" :size="16" /><span>邀请成员</span>
-      </button>
+      </eb-button>
+      <eb-button text class="side-action" @click="openRules">
+        <eb-icon name="setting" :size="16" /><span>审批规则</span>
+      </eb-button>
+      <eb-button text class="side-action" @click="refresh">
+        <eb-icon name="refresh-right" :size="16" /><span>刷新数据</span>
+      </eb-button>
     </template>
 
     <template #sidebar-footer>
-      <eb-avatar class="ng-account-avatar" :size="34">蒋</eb-avatar>
-      <span class="eb-app-shell__account-copy">
-        <strong class="eb-app-shell__account-name">蒋老师</strong>
-        <small class="eb-app-shell__account-desc">jiang@cumubase.cn</small>
+      <eb-avatar class="account-avatar" :size="32">蒋</eb-avatar>
+      <span class="account-copy">
+        <strong class="account-name">蒋宁</strong>
+        <small class="account-desc">jiangning@yunmian.cn</small>
       </span>
-      <button
-        class="eb-app-shell__icon-btn"
-        type="button"
+      <eb-button
+        variant="ghost"
+        circle
         :aria-label="isDark ? '切换浅色主题' : '切换暗色主题'"
+        :title="isDark ? '切换浅色主题' : '切换暗色主题'"
         @click="toggleDark"
       >
         <eb-icon :name="isDark ? 'sunny' : 'moon'" :size="16" />
-      </button>
+      </eb-button>
     </template>
 
     <template #topbar-actions>
-      <eb-dropdown trigger="click" @command="runViewCommand">
-        <button class="eb-app-shell__action" type="button"><eb-icon name="layout" :size="16" /><span>视图</span></button>
-        <template #dropdown>
-          <eb-dropdown-menu>
-            <eb-dropdown-item command="refresh" icon="refresh-right" label="刷新数据" />
-            <eb-dropdown-item command="density" icon="list-check" label="切换紧凑排版" />
-            <eb-dropdown-item command="stack" icon="file-copy" label="切换堆叠卡片" />
-            <eb-dropdown-item command="theme" icon="contrast" label="切换明暗主题" />
-            <eb-dropdown-item command="export" icon="download" label="导出当前视图" divided />
-          </eb-dropdown-menu>
-        </template>
-      </eb-dropdown>
-      <button class="eb-app-shell__action" type="button" @click="share"><eb-icon name="link" :size="16" /><span>分享</span></button>
+      <eb-button text @click="exportView">
+        <eb-icon name="download" :size="14" /><span>导出 CSV</span>
+      </eb-button>
     </template>
 
     <template #topbar-primary>
-      <eb-button type="primary" @click="createVisible = true"><eb-icon name="plus" :size="14" />新建订单</eb-button>
+      <eb-button type="primary" @click="openCreateDialog">
+        <eb-icon name="plus" :size="14" />新建订单
+      </eb-button>
     </template>
 
     <eb-data-workspace
       ref="workspaceRef"
+      v-model:inspector-open="inspectorOpen"
       title="订单审批"
       :description="summary"
       :state="workspaceState"
-      :framed="view === 'table'"
-      :widgets-expanded="maximized !== ''"
+      :framed="false"
       :selection-count="selection.length"
       :inspector-title="selected?.customer || ''"
       :inspector-subtitle="selected?.id || ''"
       @retry="refresh"
       @clear-selection="clearSelection"
-      @inspector-close="selectedId = null"
+      @inspector-close="onInspectorClose"
     >
       <template #aside>
-        <button class="ng-members__add" type="button" aria-label="邀请成员" @click="inviteVisible = true">
-          <eb-icon name="plus" :size="14" />
-        </button>
+        <span class="member-avatars" aria-label="协作成员">
+          <eb-avatar :size="28">蒋</eb-avatar>
+          <eb-avatar :size="28">周</eb-avatar>
+          <eb-avatar :size="28">陈</eb-avatar>
+        </span>
       </template>
 
-      <template v-if="shownWidgets.length && workspaceState === 'default'" #widgets>
-        <eb-widget
-          v-if="isShown('pending')"
-          title="待审批"
-          icon="file-list"
-          expandable
-          :expanded="maximized === 'pending'"
-          :menu="widgetMenu"
-          @expand="toggleMax('pending')"
-          @menu-command="hideWidget('pending')"
-        >
-          <div class="ng-tile">
-            <div class="ng-tile__text">
-              <span class="eb-widget__value">{{ pendingTotal }}<span class="eb-widget__unit">笔</span></span>
-              <span class="eb-widget__trend" :class="riskTotal ? 'is-bad' : ''">其中 {{ riskTotal }} 笔待风险核对</span>
-            </div>
-            <div class="ng-tile__visual ng-tile__visual--split">
-              <div class="ng-stages" aria-hidden="true">
-                <span v-for="stage in STAGES" :key="stage.key" class="ng-stage">
-                  <i :class="`is-${stage.tone}`" />{{ stage.label }}<b>{{ countOf(stage.key) }}</b>
-                </span>
-              </div>
-              <div class="ng-split" role="img" :aria-label="stageSplitLabel">
-                <i
-                  v-for="stage in STAGES"
-                  :key="stage.key"
-                  :class="`is-${stage.tone}`"
-                  :style="{ flexGrow: countOf(stage.key) }"
-                />
-              </div>
-            </div>
-          </div>
+      <!-- 4 个普通等高 KPI：全部由真实筛选后订单计算 -->
+      <template v-if="workspaceState === 'default'" #widgets>
+        <eb-widget title="待审批" icon="clock" class="kpi-card">
+          <div class="kpi-value">{{ pendingCount }}<span class="kpi-unit">笔</span></div>
+          <p class="kpi-trend">待审金额 ¥{{ pendingAmountWan }} 万</p>
         </eb-widget>
-
-        <eb-widget
-          v-if="isShown('amount')"
-          title="待审金额"
-          icon="wallet"
-          expandable
-          :expanded="maximized === 'amount'"
-          :menu="widgetMenu"
-          @expand="toggleMax('amount')"
-          @menu-command="hideWidget('amount')"
-        >
-          <div class="ng-tile">
-            <div class="ng-tile__text">
-              <span class="eb-widget__value">{{ amountPending }}</span>
-              <span class="eb-widget__trend"><eb-icon name="arrow-up" :size="12" />较昨日 {{ amountDelta }}</span>
-            </div>
-            <div class="ng-tile__visual">
-              <span class="ng-bars" aria-hidden="true">
-                <i
-                  v-for="(height, index) in amountBars"
-                  :key="index"
-                  :class="{ 'is-hot': index >= amountBars.length - 2 }"
-                  :style="{ height: height + '%' }"
-                />
-              </span>
-            </div>
-          </div>
+        <eb-widget title="风险核对" icon="alert" class="kpi-card">
+          <div class="kpi-value">{{ riskCount }}<span class="kpi-unit">笔</span></div>
+          <p class="kpi-trend">其中紧急订单 {{ riskUrgentCount }} 笔</p>
         </eb-widget>
-
-        <eb-widget
-          v-if="isShown('sla')"
-          title="平均用时"
-          icon="history"
-          expandable
-          :expanded="maximized === 'sla'"
-          :menu="widgetMenu"
-          @expand="toggleMax('sla')"
-          @menu-command="hideWidget('sla')"
-        >
-          <div class="ng-tile">
-            <div class="ng-tile__text">
-              <span class="eb-widget__value">{{ avgDays }}<span class="eb-widget__unit">天</span></span>
-              <span class="eb-widget__trend is-good"><eb-icon name="arrow-down" :size="12" />较上周快 0.4 天</span>
-            </div>
-            <div class="ng-tile__visual">
-              <svg class="ng-spark" viewBox="0 0 100 32" preserveAspectRatio="none" aria-hidden="true">
-                <path class="ng-spark__area" :d="sparkArea" />
-                <path class="ng-spark__line" :d="sparkLine" />
-              </svg>
-            </div>
-          </div>
+        <eb-widget title="已通过" icon="check-circle" class="kpi-card">
+          <div class="kpi-value">{{ approvedCount }}<span class="kpi-unit">笔</span></div>
+          <p class="kpi-trend">已通过金额 ¥{{ approvedAmountWan }} 万</p>
         </eb-widget>
-
-        <eb-widget
-          v-if="isShown('trend')"
-          class="is-wide"
-          title="近两周每日提交与通过"
-          icon="line-chart"
-          flush
-          expandable
-          :expanded="maximized === 'trend'"
-          :menu="widgetMenu"
-          @expand="toggleMax('trend')"
-          @menu-command="hideWidget('trend')"
-        >
-          <eb-chart class="ng-trend-chart" :options="trendOptions" height="100%" />
+        <eb-widget title="平均处理时长" icon="history" class="kpi-card">
+          <div class="kpi-value">{{ avgHours }}<span class="kpi-unit">小时</span></div>
+          <p class="kpi-trend">统计 {{ timedCount }} 笔已提交订单</p>
         </eb-widget>
       </template>
 
       <template v-if="workspaceState === 'default'" #views>
-        <eb-segmented v-model="view" :options="viewOptions" aria-label="切换视图" />
+        <eb-segmented v-model="view" :options="viewOptions" aria-label="切换表格与看板视图" />
       </template>
 
       <template v-if="workspaceState === 'default'" #views-actions>
-        <eb-popover trigger="click" placement="bottom-end" :width="216" title="显示挂件">
-          <button class="eb-app-shell__action" type="button"><eb-icon name="layout-grid" :size="16" /><span>挂件</span></button>
-          <template #content>
-            <eb-checkbox-group v-model="shownWidgets" class="ng-choice-group" aria-label="显示的挂件">
-              <eb-checkbox label="pending">待审批</eb-checkbox>
-              <eb-checkbox label="amount">待审金额</eb-checkbox>
-              <eb-checkbox label="sla">平均用时</eb-checkbox>
-              <eb-checkbox label="trend">近两周走势</eb-checkbox>
-            </eb-checkbox-group>
-          </template>
-        </eb-popover>
-        <eb-popover trigger="click" placement="bottom-end" :width="264" title="筛选订单">
-          <button class="eb-app-shell__action" type="button">
-            <eb-icon name="filter" :size="16" /><span>筛选</span>
-            <i v-if="hasFilter" class="ng-action-dot" aria-hidden="true" />
-          </button>
-          <template #content>
-            <div class="ng-filter">
-              <eb-input v-model="keyword" placeholder="订单号、客户或联系人" prefix-icon="search" aria-label="关键词" />
-              <eb-radio-group v-model="priorityFilter" class="ng-choice-group" aria-label="优先级">
-                <eb-radio label="all">全部优先级</eb-radio>
-                <eb-radio v-for="(meta, key) in PRIORITIES" :key="key" :label="key">{{ meta.label }}</eb-radio>
-              </eb-radio-group>
-              <button v-if="hasFilter" class="eb-app-shell__action ng-filter__clear" type="button" @click="clearFilter">清除筛选</button>
-            </div>
-          </template>
-        </eb-popover>
+        <span class="result-count">当前显示 {{ filteredOrders.length }} / {{ orders.length }} 笔</span>
       </template>
 
-      <template v-if="view === 'table' && workspaceState === 'default'" #filters>
-        <eb-segmented v-model="activeFilter" :options="statusOptions" size="small" aria-label="按状态筛选" />
-        <span class="ng-result-count">共 {{ tableRows.length }} 笔</span>
+      <!-- 统一阶段筛选：与侧栏 activeFilter 同一状态，纳入 hasFilter 与 clearFilter -->
+      <template v-if="workspaceState === 'default'" #filters>
+        <eb-segmented v-model="activeFilter" :options="statusOptions" size="small" aria-label="按审批阶段筛选" />
+        <eb-input
+          v-model="keyword"
+          size="small"
+          class="filter-keyword"
+          placeholder="订单号、客户或项目"
+          prefix-icon="search"
+          aria-label="关键词搜索"
+        />
+        <eb-select
+          v-model="priorityFilter"
+          :options="priorityFilterOptions"
+          size="small"
+          class="filter-priority"
+          aria-label="按优先级筛选"
+        />
+        <span v-if="hasFilter" class="filter-active">
+          <i class="filter-dot" aria-hidden="true" />筛选已生效
+        </span>
+        <eb-button v-if="hasFilter" text size="small" @click="clearFilter">清空筛选</eb-button>
       </template>
 
       <template #selection-actions>
@@ -298,10 +150,21 @@
         <eb-button size="small" @click="clearSelection">取消选择</eb-button>
       </template>
 
+      <!-- 主区顶部独立趋势图卡：主色突出「提交」，中性色表现「通过」 -->
+      <eb-card
+        v-if="view === 'board'"
+        title="近两周提交与通过趋势"
+        :hoverable="false"
+        class="trend-card"
+        :body-style="{ padding: 'var(--eb-space-2) var(--eb-space-4)' }"
+      >
+        <eb-chart :options="trendOptions" height="168px" />
+      </eb-card>
+
+      <!-- 表格与看板双分支；筛选为空时两视图进入统一空态 -->
       <eb-data-table
-        v-if="view === 'table'"
+        v-if="view === 'table' && tableRows.length"
         ref="tableRef"
-        class="ng-table"
         :data="tableRows"
         :columns="columns"
         :total="0"
@@ -309,47 +172,30 @@
         :selectable="true"
         :show-pagination="false"
         :operations-width="64"
+        :operations-fixed="false"
         :table-attrs="{ highlightCurrentRow: true, stripe: false }"
         @row-click="openOrder"
         @selection-change="selection = $event"
       >
         <template #customer="{ row }">
-          <span class="ng-customer"><span class="ng-customer__mark">{{ row.customer.slice(0, 1) }}</span>{{ row.customer }}</span>
+          <span class="customer-cell"><span class="customer-mark">{{ row.customer.slice(0, 1) }}</span>{{ row.customer }}</span>
         </template>
-        <template #amount="{ row }"><span class="ng-money">{{ formatMoney(row.amount) }}</span></template>
+        <template #amount="{ row }">
+          <span class="money">{{ formatMoney(row.amount) }}</span>
+        </template>
         <template #priority="{ row }">
-          <eb-tag :type="PRIORITIES[row.priority].tag" effect="light">{{ PRIORITIES[row.priority].label }}</eb-tag>
+          <eb-tag v-if="row.priority === 'urgent'" type="danger" effect="light">紧急</eb-tag>
+          <span v-else class="priority-text">{{ PRIORITIES[row.priority]?.label || row.priority }}</span>
         </template>
         <template #status="{ row }">
-          <eb-tag :type="STAGE_MAP[row.status].tag" effect="light">{{ STAGE_MAP[row.status].label }}</eb-tag>
+          <eb-tag :type="STAGE_MAP[row.status]?.tag || 'info'" effect="light">{{ STAGE_MAP[row.status]?.label }}</eb-tag>
         </template>
         <template #operations="{ row }">
           <eb-button link size="small" @click.stop="openOrder(row)">查看</eb-button>
         </template>
       </eb-data-table>
 
-      <eb-board v-else-if="scopedOrders.length" ref="boardRef" :columns="boardColumns">
-        <template #column-header="{ column }">
-          <eb-icon
-            class="eb-board__column-icon"
-            :class="`is-${column.tone}`"
-            :name="column.icon"
-            :size="16"
-          />
-          <h2 class="eb-board__column-title">{{ column.label }}</h2>
-          <span class="eb-board__column-count">{{ column.count }}</span>
-          <eb-dropdown trigger="click" @command="(command) => runColumnCommand(command, column)">
-            <button class="eb-board__column-more" type="button" :aria-label="`${column.label}列更多操作`">
-              <eb-icon name="more" :size="16" />
-            </button>
-            <template #dropdown>
-              <eb-dropdown-menu>
-                <eb-dropdown-item command="table" icon="list" label="在表格中查看" />
-                <eb-dropdown-item command="urgent" icon="flag" label="只看紧急订单" divided />
-              </eb-dropdown-menu>
-            </template>
-          </eb-dropdown>
-        </template>
+      <eb-board v-else-if="view === 'board' && filteredOrders.length" ref="boardRef" :columns="boardColumns" :column-action="false">
         <template #default="{ column }">
           <eb-board-card
             v-for="order in ordersOf(column.key)"
@@ -357,51 +203,45 @@
             :id="order.id"
             :title="order.customer"
             :aside="cardAmount(order.amount)"
-            :priority="order.priority"
+            :priority="order.priority === 'urgent' ? 'urgent' : ''"
             :parent="order.project"
             due-label="截止"
             :due="order.due"
             :assignees="order.assignees"
-            :comments="order.comments"
             :date="order.updated"
             :selected="order.id === selectedId"
             @click="openOrder(order)"
           />
-          <div v-if="!ordersOf(column.key).length" class="eb-board__empty">暂无{{ column.label }}订单</div>
+          <div v-if="!ordersOf(column.key).length" class="board-empty">暂无{{ column.label }}订单</div>
         </template>
       </eb-board>
 
       <eb-empty-state
         v-else
-        class="ng-filter-empty"
+        class="filter-empty"
         icon="search"
         title="没有符合条件的订单"
-        description="换一个关键词或优先级再试。"
+        description="调整审批阶段、优先级或关键词后再试。"
       >
-        <template #actions><eb-button @click="clearFilter">清除筛选</eb-button></template>
+        <template #actions><eb-button @click="clearFilter">清空筛选</eb-button></template>
       </eb-empty-state>
 
       <template #empty>
-        <eb-empty-state
-          icon="inbox"
-          title="还没有订单"
-          description="创建第一笔订单，提交后进入审批流程。"
-        >
-          <template #actions><eb-button type="primary" @click="createVisible = true">新建订单</eb-button></template>
+        <eb-empty-state icon="inbox" title="还没有订单" description="创建订单并提交后进入审批流程。">
+          <template #actions><eb-button type="primary" @click="openCreateDialog">新建订单</eb-button></template>
         </eb-empty-state>
       </template>
 
       <template #inspector>
         <template v-if="selected">
-          <!-- 第一段不带标题：段首给状态与金额，段内给字段。纵向节奏由正文给，不自己写 gap -->
           <eb-inspector-section>
-            <div class="ng-detail__lead">
-              <eb-tag :type="STAGE_MAP[selected.status].tag" effect="light">{{ STAGE_MAP[selected.status].label }}</eb-tag>
-              <span class="ng-detail__amount">{{ formatMoney(selected.amount) }}</span>
+            <div class="detail-lead">
+              <eb-tag :type="STAGE_MAP[selected.status]?.tag || 'info'" effect="light">{{ STAGE_MAP[selected.status]?.label }}</eb-tag>
+              <span class="detail-amount">{{ formatMoney(selected.amount) }}</span>
             </div>
-            <dl class="ng-detail__meta">
+            <dl class="detail-meta">
               <dt>联系人</dt><dd>{{ selected.contact }}</dd>
-              <dt>优先级</dt><dd>{{ PRIORITIES[selected.priority].label }}</dd>
+              <dt>优先级</dt><dd>{{ PRIORITIES[selected.priority]?.label }}</dd>
               <dt>来源渠道</dt><dd>{{ selected.channel }}</dd>
               <dt>负责人</dt><dd>{{ selected.owner }}</dd>
               <dt>所属项目</dt><dd>{{ selected.project }}</dd>
@@ -409,14 +249,13 @@
             </dl>
           </eb-inspector-section>
 
-          <!-- 风险要能被读屏立即宣告，也带图标，所以留在正文里自己一块，不塞进 note -->
-          <div v-if="selected.risk" class="ng-risk" role="alert">
+          <div v-if="selected.risk" class="risk-note" role="status">
             <eb-icon name="alert" :size="15" /><span>{{ selected.risk }}</span>
           </div>
 
           <eb-inspector-section title="审批进度">
             <template #meta>{{ progressOf(selected) }} / 3</template>
-            <ol class="ng-timeline">
+            <ol class="timeline">
               <li v-for="step in timelineOf(selected)" :key="step.title" :class="`is-${step.state}`">
                 <strong>{{ step.title }}</strong>
                 <small>{{ step.note }}</small>
@@ -425,68 +264,68 @@
           </eb-inspector-section>
         </template>
       </template>
+
       <template #inspector-footer>
-        <!-- 还不能办、或已经办完的阶段不出灰按钮，直接写明原因 -->
-        <span v-if="actHint" class="ng-detail__note">{{ actHint }}</span>
-        <template v-else>
+        <span v-if="actHint" class="detail-foot-note">{{ actHint }}</span>
+        <template v-else-if="selected">
           <eb-button @click="rejectVisible = true">退回</eb-button>
           <eb-popconfirm
-            :title="`确认通过 ${selected?.id || ''}？通过后将通知财务归档。`"
+            :title="`确认通过 ${selected.id}？通过后通知财务归档。`"
             confirm-button-text="通过"
             cancel-button-text="再想想"
             @confirm="approveSelected"
           >
-            <eb-button type="primary">{{ selected?.status === 'risk' ? '核对并通过' : '通过审批' }}</eb-button>
+            <eb-button type="primary">{{ selected.status === 'risk' ? '核对并通过' : '通过审批' }}</eb-button>
           </eb-popconfirm>
         </template>
       </template>
     </eb-data-workspace>
 
+    <!-- 新建订单 -->
     <eb-dialog v-model="createVisible" title="新建订单" width="480px">
-      <p class="ng-dialog-note">创建后进入审批流程，可稍后补充合同附件。</p>
-      <form id="ng-create-form" class="ng-form" @submit.prevent="submitCreate">
-        <div class="ng-field">
-          <label for="ng-customer">客户名称</label>
-          <eb-input id="ng-customer" v-model="createForm.customer" required placeholder="例如：云杉科技" />
+      <form id="approval-create-form" class="form" @submit.prevent="submitCreate">
+        <div class="field">
+          <label for="approval-customer">客户名称</label>
+          <eb-input id="approval-customer" v-model="createForm.customer" required placeholder="输入客户公司名称" />
         </div>
-        <div class="ng-field-row">
-          <div class="ng-field">
-            <label for="ng-amount">订单金额</label>
-            <eb-input id="ng-amount" v-model="createForm.amount" type="number" min="1" required placeholder="0.00" />
+        <div class="field-row">
+          <div class="field">
+            <label for="approval-amount">订单金额（元）</label>
+            <eb-input id="approval-amount" v-model="createForm.amount" type="number" min="1" required placeholder="0" />
           </div>
-          <div class="ng-field">
-            <label for="ng-priority">优先级</label>
-            <eb-select id="ng-priority" v-model="createForm.priority" :options="priorityOptions" />
+          <div class="field">
+            <label for="approval-priority">优先级</label>
+            <eb-select id="approval-priority" v-model="createForm.priority" :options="priorityOptions" />
           </div>
         </div>
-        <div class="ng-field-row">
-          <div class="ng-field">
-            <label for="ng-channel">来源渠道</label>
-            <eb-select id="ng-channel" v-model="createForm.channel" :options="channelOptions" />
+        <div class="field-row">
+          <div class="field">
+            <label for="approval-channel">来源渠道</label>
+            <eb-select id="approval-channel" v-model="createForm.channel" :options="channelOptions" />
           </div>
-          <div class="ng-field">
-            <label for="ng-owner">负责人</label>
-            <eb-input id="ng-owner" v-model="createForm.owner" required />
+          <div class="field">
+            <label for="approval-owner">负责人</label>
+            <eb-select id="approval-owner" v-model="createForm.owner" :options="ownerOptions" />
           </div>
         </div>
       </form>
       <template #footer>
         <eb-button @click="createVisible = false">取消</eb-button>
-        <eb-button type="primary" native-type="submit" form="ng-create-form">创建订单</eb-button>
+        <eb-button type="primary" native-type="submit" form="approval-create-form">提交订单</eb-button>
       </template>
     </eb-dialog>
 
+    <!-- 退回订单 -->
     <eb-dialog v-model="rejectVisible" title="退回订单" width="440px">
-      <p class="ng-dialog-note">请说明需要补充或修正的内容，负责人会收到通知。</p>
-      <div class="ng-field">
-        <label for="ng-reject-reason">退回原因</label>
+      <div class="field">
+        <label for="approval-reject-reason">退回原因</label>
         <eb-textarea
-          id="ng-reject-reason"
+          id="approval-reject-reason"
           v-model="rejectReason"
           :rows="3"
           maxlength="100"
           show-word-limit
-          placeholder="请填写退回原因"
+          placeholder="填写需要补充或修正的内容"
         />
       </div>
       <template #footer>
@@ -495,39 +334,59 @@
       </template>
     </eb-dialog>
 
+    <!-- 邀请成员（全页唯一邀请入口） -->
     <eb-dialog v-model="inviteVisible" title="邀请成员" width="420px">
-      <p class="ng-dialog-note">受邀成员可以查看订单并参与审批。</p>
-      <form id="ng-invite-form" class="ng-field" @submit.prevent="submitInvite">
-        <label for="ng-invite-email">邮箱</label>
-        <eb-input id="ng-invite-email" v-model="inviteEmail" type="email" required placeholder="name@cumubase.cn" />
+      <form id="approval-invite-form" class="field" @submit.prevent="submitInvite">
+        <label for="approval-invite-email">工作邮箱</label>
+        <eb-input id="approval-invite-email" v-model="inviteEmail" type="email" required placeholder="name@yunmian.cn" />
       </form>
       <template #footer>
         <eb-button @click="inviteVisible = false">取消</eb-button>
-        <eb-button type="primary" native-type="submit" form="ng-invite-form">发送邀请</eb-button>
+        <eb-button type="primary" native-type="submit" form="approval-invite-form">发送邀请</eb-button>
       </template>
     </eb-dialog>
 
-    <eb-command-palette v-model="commandVisible" :commands="commands" placeholder="搜索页面、操作或订单…" />
+    <!-- 审批规则设置 -->
+    <eb-dialog v-model="rulesVisible" title="审批规则设置" width="440px">
+      <div class="form">
+        <div class="field">
+          <label for="approval-remind-hours">超时提醒阈值</label>
+          <eb-select id="approval-remind-hours" v-model="rulesForm.remindHours" :options="remindHourOptions" />
+        </div>
+        <div class="field">
+          <label for="approval-default-view">默认审批视图</label>
+          <eb-select id="approval-default-view" v-model="rulesForm.defaultView" :options="viewOptions" />
+        </div>
+        <div class="switch-row">
+          <label for="approval-risk-notify">风险核对优先提醒</label>
+          <eb-switch id="approval-risk-notify" v-model="rulesForm.riskNotify" />
+        </div>
+      </div>
+      <template #footer>
+        <eb-button @click="rulesVisible = false">取消</eb-button>
+        <eb-button type="primary" @click="saveRules">保存规则</eb-button>
+      </template>
+    </eb-dialog>
+
+    <eb-command-palette v-model="commandVisible" :commands="commands" placeholder="搜索订单号、客户或执行操作…" />
   </eb-app-shell>
 </template>
 
 <script setup>
-import { computed, nextTick, onBeforeUnmount, reactive, ref } from 'vue'
-import { EbMessage, isStacked, setDensity, setStacked, useDarkMode } from '@wil-works/evoke-business-ui'
+import { computed, onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue'
+import { EbMessage, closeAllPoppers, useDarkMode } from '@wil-works/evoke-business-ui'
 import { widgetOptions } from '@wil-works/evoke-charts'
-import { CHANNELS, createOrder, orders, PRIORITIES, STAGES, STAGE_MAP } from './orders.js'
+import { CHANNELS, OWNERS, createOrder, orders, PRIORITIES, STAGES, STAGE_MAP } from './orders.js'
 
 const { isDark, toggleDark } = useDarkMode()
 const collapsed = ref(false)
-const openGroups = reactive({ overview: true, customers: false, personal: true })
 const view = ref('board')
 const activeFilter = ref('all')
 const priorityFilter = ref('all')
 const keyword = ref('')
 const selection = ref([])
 const selectedId = ref(null)
-const maximized = ref('')
-const shownWidgets = ref(['pending', 'amount', 'sla', 'trend'])
+const inspectorOpen = ref(false)
 const workspaceRef = ref(null)
 const tableRef = ref(null)
 const boardRef = ref(null)
@@ -536,101 +395,165 @@ const rejectVisible = ref(false)
 const rejectReason = ref('')
 const inviteVisible = ref(false)
 const inviteEmail = ref('')
+const rulesVisible = ref(false)
 const commandVisible = ref(false)
 const loading = ref(false)
 const loadError = ref(false)
+const themeTick = ref(0)
 const forcedState = typeof window !== 'undefined' ? new URLSearchParams(window.location.search).get('state') : null
-const updatedAt = '11:20'
-const unread = 7
 let refreshTimer = null
 
-const viewOptions = [{ label: '表格', value: 'table' }, { label: '看板', value: 'board' }]
-const statusOptions = [{ label: '全部', value: 'all' }, ...STAGES.map((stage) => ({ label: stage.label, value: stage.key }))]
+const rules = reactive({ remindHours: '24', defaultView: 'board', riskNotify: true })
+const rulesForm = reactive({ ...rules })
+
+watch(view, () => {
+  closeAllPoppers()
+  clearSelection()
+})
+
+watch([activeFilter, priorityFilter, keyword], () => {
+  clearSelection()
+})
+
+const viewOptions = [
+  { label: '表格', value: 'table' },
+  { label: '看板', value: 'board' },
+]
+const statusOptions = [
+  { label: '全部', value: 'all' },
+  ...STAGES.map((stage) => ({ label: stage.label, value: stage.key })),
+]
+const priorityFilterOptions = [
+  { label: '全部优先级', value: 'all' },
+  ...Object.entries(PRIORITIES).map(([value, meta]) => ({ label: meta.label, value })),
+]
 const channelOptions = CHANNELS.map((channel) => ({ label: channel, value: channel }))
+const ownerOptions = OWNERS.map((owner) => ({ label: owner, value: owner }))
 const priorityOptions = Object.entries(PRIORITIES).map(([value, meta]) => ({ label: meta.label, value }))
-const widgetMenu = [{ command: 'hide', label: '隐藏挂件', icon: 'hide' }]
+const remindHourOptions = [
+  { label: '12 小时', value: '12' },
+  { label: '24 小时', value: '24' },
+  { label: '36 小时', value: '36' },
+  { label: '48 小时', value: '48' },
+]
 const columns = [
-  { prop: 'id', label: '订单', width: 132 },
-  { prop: 'customer', label: '客户', minWidth: 140, slot: 'customer' },
-  { prop: 'amount', label: '金额', width: 118, slot: 'amount', align: 'right' },
-  { prop: 'priority', label: '优先级', width: 84, slot: 'priority' },
+  { prop: 'id', label: '订单编号', minWidth: 124 },
+  { prop: 'customer', label: '客户', minWidth: 136, slot: 'customer' },
+  { prop: 'amount', label: '金额', width: 116, slot: 'amount', align: 'right' },
+  { prop: 'priority', label: '优先级', width: 80, slot: 'priority' },
   { prop: 'status', label: '状态', width: 96, slot: 'status' },
   { prop: 'submittedAt', label: '提交时间', width: 108 },
 ]
 
-const createForm = reactive({ customer: '', amount: '', priority: 'normal', channel: CHANNELS[0], owner: '蒋老师' })
+const createForm = reactive({ customer: '', amount: '', priority: 'normal', channel: CHANNELS[0], owner: OWNERS[0] })
 
-/* ── 派生数据 ── */
-const matchesFilter = (order) => {
+/* ── 单一数据源与派生筛选 ── */
+const navItems = [{ key: 'all', label: '全部订单', icon: 'inbox' }, ...STAGES]
+const activeMenuIndex = computed(() => `/orders/${activeFilter.value}`)
+
+const globalCountOf = (key) => orders.filter((order) => order.status === key).length
+const navCount = (key) => (key === 'all' ? orders.length : globalCountOf(key))
+
+const filteredOrders = computed(() => {
   const query = keyword.value.trim().toLowerCase()
-  const byPriority = priorityFilter.value === 'all' || order.priority === priorityFilter.value
-  const byKeyword = !query || `${order.id} ${order.customer} ${order.contact} ${order.project}`.toLowerCase().includes(query)
-  return byPriority && byKeyword
-}
-/* 强制的空态预览里没有订单：各处计数一并归零，页面才自洽 */
-const scopedOrders = computed(() => (forcedState === 'empty' ? [] : orders.filter(matchesFilter)))
-const countOf = (key) => scopedOrders.value.filter((order) => order.status === key).length
-const ordersOf = (key) => scopedOrders.value.filter((order) => order.status === key)
-const boardColumns = computed(() => STAGES.map((stage) => ({ ...stage, count: countOf(stage.key) })))
-const tableRows = computed(() => scopedOrders.value.filter((order) => activeFilter.value === 'all' || order.status === activeFilter.value))
-const hasFilter = computed(() => priorityFilter.value !== 'all' || keyword.value.trim() !== '')
-/* 挂件里的数字与看板同口径：都跟着筛选走 */
-const pendingTotal = computed(() => countOf('pending') + countOf('risk'))
-const riskTotal = computed(() => countOf('risk'))
-const stageSplitLabel = computed(
-  () => `各阶段订单：${STAGES.map((stage) => `${stage.label} ${countOf(stage.key)} 笔`).join('，')}`,
+  return orders.filter((order) => {
+    if (forcedState === 'empty') return false
+    const byStage = activeFilter.value === 'all' || order.status === activeFilter.value
+    const byPriority = priorityFilter.value === 'all' || order.priority === priorityFilter.value
+    const byKeyword = !query || `${order.id} ${order.customer} ${order.contact} ${order.project}`.toLowerCase().includes(query)
+    return byStage && byPriority && byKeyword
+  })
+})
+
+const tableRows = computed(() => filteredOrders.value)
+const countFiltered = (key) => filteredOrders.value.filter((order) => order.status === key).length
+const ordersOf = (key) => filteredOrders.value.filter((order) => order.status === key)
+
+const boardColumns = computed(() =>
+  STAGES.map((stage) => ({
+    key: stage.key,
+    label: stage.label,
+    icon: stage.icon,
+    tone: 'neutral',
+    count: countFiltered(stage.key),
+  })),
 )
-const amountPendingValue = computed(() =>
-  scopedOrders.value
-    .filter((order) => ['pending', 'risk'].includes(order.status))
-    .reduce((sum, order) => sum + order.amount, 0),
+
+const hasFilter = computed(() =>
+  activeFilter.value !== 'all' ||
+  priorityFilter.value !== 'all' ||
+  keyword.value.trim() !== '',
 )
-const amountPending = computed(() => `¥${(amountPendingValue.value / 10000).toFixed(1)} 万`)
+
+/* KPI 全部由 filteredOrders 真实计算 */
+const pendingCount = computed(() => countFiltered('pending'))
+const riskCount = computed(() => countFiltered('risk'))
+const approvedCount = computed(() => countFiltered('approved'))
+const riskUrgentCount = computed(() => ordersOf('risk').filter((order) => order.priority === 'urgent').length)
+const sumAmountOf = (status) => ordersOf(status).reduce((sum, order) => sum + Number(order.amount || 0), 0)
+const pendingAmountWan = computed(() => (sumAmountOf('pending') / 10000).toFixed(1))
+const approvedAmountWan = computed(() => (sumAmountOf('approved') / 10000).toFixed(1))
+const timedOrders = computed(() => filteredOrders.value.filter((order) => order.status !== 'draft'))
+const timedCount = computed(() => timedOrders.value.length)
+const avgHours = computed(() => {
+  if (!timedOrders.value.length) return '0.0'
+  const total = timedOrders.value.reduce((sum, order) => sum + Number(order.durationHours || 0), 0)
+  return (total / timedOrders.value.length).toFixed(1)
+})
+
 const selected = computed(() => orders.find((order) => order.id === selectedId.value) || null)
 const canAct = computed(() => Boolean(selected.value) && ['pending', 'risk'].includes(selected.value.status))
 const actHint = computed(() => {
   if (!selected.value || canAct.value) return ''
-  return selected.value.status === 'approved' ? '这笔订单已通过审批，财务归档中。' : '订单还未提交，提交后才能审批。'
+  return selected.value.status === 'approved' ? '该订单已通过审批并归档。' : '订单尚未提交，提交后可进行审批。'
 })
+
 const workspaceState = computed(() => {
   if (forcedState) return forcedState
   if (loading.value) return 'loading'
   if (loadError.value) return 'error'
-  /* 筛选筛空不算空态：工具栏与筛选入口要留着，主区另给引导 */
   return orders.length ? 'default' : 'empty'
 })
-/* 页头只报数；空态与异常态的引导由状态区自己承担，这里不再重复实时数字 */
-const summary = computed(() => (workspaceState.value === 'default'
-  ? `今天 ${updatedAt} 更新，待审批 ${countOf('pending')} 笔，其中 ${countOf('risk')} 笔需要风险核对。`
-  : '按阶段跟踪每一笔订单的审批进度。'))
 
-/* ── 挂件数据 ── */
-const amountDelta = '¥1.2 万'
-const avgDays = '1.8'
-/** 近十天每日通过金额的相对高低，最近两天着色 */
-const amountBars = [34, 48, 30, 56, 42, 64, 38, 72, 88, 100]
-/** 近七天平均用时（天）。用时越少画得越低，所以纵坐标按 3 天封顶折算 */
-const SPARK = [2.6, 2.5, 2.6, 2.2, 2.1, 1.9, 1.8]
-const sparkLine = SPARK.map(
-  (value, index) => `${index ? 'L' : 'M'}${((index / (SPARK.length - 1)) * 100).toFixed(1)} ${(((3 - value) / 1.2) * 32).toFixed(1)}`,
-).join(' ')
-const sparkArea = `${sparkLine} L100 32 L0 32 Z`
+const summary = computed(() => {
+  if (workspaceState.value !== 'default') return '按阶段跟踪订单审批进度，集中处理待办与风险核对。'
+  const pending = globalCountOf('pending')
+  const risk = globalCountOf('risk')
+  return `待处理 ${pending + risk} 笔（待审批 ${pending} 笔、风险核对 ${risk} 笔），超时提醒阈值 ${rules.remindHours} 小时。`
+})
+
+/* ── 趋势图：主色强调提交，中性灰对比通过，主题切换后重取令牌 ── */
+function readCssToken(name) {
+  if (typeof window === 'undefined') return ''
+  return getComputedStyle(document.documentElement).getPropertyValue(name).trim()
+}
 
 const trendOptions = computed(() => {
   void isDark.value
+  void themeTick.value
+  const primary = readCssToken('--eb-color-primary') || readCssToken('--eb-primary')
+  const muted = readCssToken('--eb-text-muted')
   return widgetOptions({
     type: 'line',
+    title: '',
     smooth: true,
     labels: ['12-01', '12-02', '12-03', '12-04', '12-05', '12-06', '12-07', '12-08', '12-09', '12-10', '12-11', '12-12', '12-13', '12-14'],
+    legend: { show: true, position: 'bottom' },
     series: [
-      { name: '提交', data: [6, 9, 7, 11, 8, 5, 4, 10, 12, 9, 7, 13, 11, 8], lineWidth: 1.5, showSymbol: false },
-      { name: '通过', data: [5, 7, 8, 9, 10, 6, 4, 8, 11, 10, 8, 12, 12, 9], lineWidth: 1.5, showSymbol: false, area: true },
+      { name: '提交', data: [6, 9, 7, 11, 8, 5, 4, 10, 12, 9, 7, 13, 11, 8], color: primary, lineWidth: 2, showSymbol: false, area: true },
+      { name: '通过', data: [5, 7, 8, 9, 10, 6, 4, 8, 11, 10, 8, 12, 12, 9], color: muted, lineWidth: 1.5, showSymbol: false },
     ],
-    // 类目轴的标签密度由图表按可用宽度自动抽稀，不指定步长
-    yAxis: { min: 0, max: 14 },
-    // 底部留白用预设的 24，装得下 10px 刻度间距 + 12px 标签
-    ariaLabel: '近两周每日提交与通过的订单数',
+    yAxis: { min: 0 },
+    ariaLabel: '近两周每日提交与通过订单数走势',
   })
+})
+
+function refreshThemeTokens() {
+  themeTick.value += 1
+}
+
+watch(isDark, () => {
+  setTimeout(refreshThemeTokens, 0)
 })
 
 /* ── 审批进度 ── */
@@ -644,16 +567,16 @@ function timelineOf(order) {
     ]
   }
   if (order.status === 'pending') {
-    return [submitted, { title: '运营初审', note: '等待处理', state: 'current' }, { title: '财务复核', note: '预计 2 小时内完成', state: 'wait' }]
+    return [submitted, { title: '运营初审', note: '等待处理', state: 'current' }, { title: '财务复核', note: `承诺 ${rules.remindHours} 小时内完成`, state: 'wait' }]
   }
   if (order.status === 'risk') {
     return [
       submitted,
-      { title: '运营初审发现风险', note: '核对无误后即可通过', state: 'alert' },
-      { title: '财务复核', note: '风险解除后进入', state: 'wait' },
+      { title: '风险核对中', note: '核对无误后可通过', state: 'current' },
+      { title: '财务复核', note: '核对完成后进入', state: 'wait' },
     ]
   }
-  return [submitted, { title: '运营初审通过', note: '系统记录', state: 'done' }, { title: '财务复核通过', note: '已归档', state: 'done' }]
+  return [submitted, { title: '运营初审通过', note: '系统已记录', state: 'done' }, { title: '财务复核通过', note: '已归档', state: 'done' }]
 }
 
 function progressOf(order) {
@@ -665,117 +588,78 @@ function formatMoney(value) {
   return '¥' + Number(value).toLocaleString('zh-CN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
 }
 
-function isShown(key) {
-  return shownWidgets.value.includes(key) && (maximized.value === '' || maximized.value === key)
-}
-
-function toggleMax(key) {
-  maximized.value = maximized.value === key ? '' : key
-}
-
-function hideWidget(key) {
-  shownWidgets.value = shownWidgets.value.filter((item) => item !== key)
-  if (maximized.value === key) maximized.value = ''
-}
-
-function openCommand() {
-  commandVisible.value = true
-}
-
-function openStage(key) {
+function selectStage(key) {
   activeFilter.value = key
-  view.value = 'table'
 }
 
 function clearFilter() {
-  keyword.value = ''
+  activeFilter.value = 'all'
   priorityFilter.value = 'all'
+  keyword.value = ''
 }
 
-/** 看板卡片上的金额：万元以内写全，万元以上只留一位小数 */
 function cardAmount(value) {
   return value >= 10000 ? `¥${(value / 10000).toFixed(1)} 万` : `¥${value.toLocaleString('zh-CN')}`
 }
 
 function openOrder(order) {
   selectedId.value = order.id
-  workspaceRef.value?.openInspector()
-  /* 面板停靠后看板变窄、按整列排布。选中的那一列若没完整落在视野里，就整列翻到它：
-     让它靠右对齐，左边正好是完整的邻列，任何宽度下都不出半截列。
-     先归位再判断——面板关掉再打开时，浏览器会沿用轨道上一次的滚动位置 */
-  nextTick(() => {
-    const track = boardRef.value?.$el?.querySelector('.eb-board__track')
-    const column = track?.querySelector('.eb-board-card.is-selected')?.closest('.eb-board__column')
-    if (!track || !column) return
-    track.scrollLeft = 0
-    const trackRect = track.getBoundingClientRect()
-    const start = column.getBoundingClientRect().left - trackRect.left
-    const end = start + column.getBoundingClientRect().width
-    if (start >= 0 && end <= track.clientWidth) return
-    track.scrollLeft = Math.max(0, Math.min(end - track.clientWidth, track.scrollWidth - track.clientWidth))
-  })
+  inspectorOpen.value = true
+}
+
+function onInspectorClose() {
+  inspectorOpen.value = false
+  selectedId.value = null
 }
 
 function clearSelection() {
-  tableRef.value?.clearSelection()
+  tableRef.value?.clearSelection?.()
   selection.value = []
 }
 
-function goBack() {
-  if (window.history.length > 1) window.history.back()
-  else EbMessage.info('当前已是第一页')
+function openCreateDialog() {
+  createVisible.value = true
 }
 
-async function share() {
-  try {
-    await navigator.clipboard.writeText(window.location.href)
-    EbMessage.success('链接已复制')
-  } catch (error) {
-    EbMessage.info('复制失败，请从地址栏复制链接')
-  }
+function openRules() {
+  Object.assign(rulesForm, rules)
+  rulesVisible.value = true
 }
 
-function toggleDensity() {
-  const compact = document.documentElement.dataset.ebDensity !== 'compact'
-  setDensity(compact ? 'compact' : 'default')
-}
-
-function toggleStacked() {
-  setStacked(!isStacked())
+function saveRules() {
+  Object.assign(rules, rulesForm)
+  view.value = rulesForm.defaultView
+  rulesVisible.value = false
+  EbMessage.success('审批规则已保存')
 }
 
 function exportView() {
   const header = ['订单', '客户', '金额', '阶段', '优先级', '提交时间']
-  const rows = scopedOrders.value.map((order) => [order.id, order.customer, order.amount, STAGE_MAP[order.status].label, PRIORITIES[order.priority].label, order.submittedAt])
+  const rows = filteredOrders.value.map((order) => [
+    order.id,
+    order.customer,
+    order.amount,
+    STAGE_MAP[order.status]?.label,
+    PRIORITIES[order.priority]?.label,
+    order.submittedAt,
+  ])
   const csv = [header, ...rows].map((row) => row.join(',')).join('\n')
-  const url = URL.createObjectURL(new Blob(['\ufeff' + csv], { type: 'text/csv;charset=utf-8' }))
+  const url = URL.createObjectURL(new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8' }))
   const link = document.createElement('a')
   link.href = url
-  link.download = '订单审批.csv'
+  link.download = 'yunmian-approval-orders.csv'
   link.click()
-  URL.revokeObjectURL(url)
+  setTimeout(() => URL.revokeObjectURL(url), 1000)
   EbMessage.success(`已导出 ${rows.length} 笔订单`)
 }
 
-function runViewCommand(command) {
-  if (command === 'refresh') refresh()
-  else if (command === 'density') toggleDensity()
-  else if (command === 'stack') toggleStacked()
-  else if (command === 'theme') toggleDark()
-  else if (command === 'export') exportView()
-}
-
-function runColumnCommand(command, column) {
-  if (command === 'table') openStage(column.key)
-  else if (command === 'urgent') priorityFilter.value = 'urgent'
-}
-
-/* ── 审批 ── */
+/* ── 审批闭环 ── */
 function approveSelected() {
   if (!selected.value || !canAct.value) return
   selected.value.status = 'approved'
   selected.value.risk = ''
   selected.value.updated = '刚刚'
+  clearSelection()
   EbMessage.success(`${selected.value.id} 已通过审批`)
 }
 
@@ -802,21 +686,26 @@ function submitReject() {
 }
 
 function submitCreate() {
-  if (!createForm.customer.trim() || Number(createForm.amount) <= 0) return
+  if (!createForm.customer.trim() || !(Number(createForm.amount) > 0)) {
+    EbMessage.warning('请填写客户名称与有效订单金额')
+    return
+  }
   const order = createOrder(createForm)
-  activeFilter.value = 'all'
   clearFilter()
   createVisible.value = false
   createForm.customer = ''
   createForm.amount = ''
   openOrder(order)
-  EbMessage.success(`${order.id} 已创建，等待审批`)
+  EbMessage.success(`${order.id} 已创建并提交审批`)
 }
 
 function submitInvite() {
   const email = inviteEmail.value.trim()
-  if (!email) return
-  EbMessage.success(`邀请已发送到 ${email}`)
+  if (!email || !email.includes('@')) {
+    EbMessage.warning('请输入有效的邮箱地址')
+    return
+  }
+  EbMessage.success(`邀请已发送至 ${email}`)
   inviteEmail.value = ''
   inviteVisible.value = false
 }
@@ -824,475 +713,339 @@ function submitInvite() {
 function refresh() {
   loading.value = true
   loadError.value = false
+  onInspectorClose()
   clearTimeout(refreshTimer)
   refreshTimer = setTimeout(() => {
     loading.value = false
-    EbMessage.success('订单已是最新')
-  }, 450)
+    EbMessage.success('订单数据已刷新')
+  }, 360)
 }
 
-const commands = [
-  { id: 'create', label: '新建订单', group: '常用操作', icon: 'plus', hotkey: 'N', action: () => { createVisible.value = true } },
-  { id: 'approve', label: '查看待审批订单', group: '常用操作', icon: 'zap', action: () => openStage('pending') },
-  { id: 'risk', label: '查看风险核对订单', group: '常用操作', icon: 'magic', action: () => openStage('risk') },
-  { id: 'board', label: '切到看板视图', group: '视图', icon: 'layout-grid', action: () => { view.value = 'board' } },
-  { id: 'table', label: '切到表格视图', group: '视图', icon: 'list', action: () => { view.value = 'table' } },
-  { id: 'refresh', label: '刷新数据', group: '视图', icon: 'refresh-right', action: refresh },
-  { id: 'export', label: '导出当前视图', group: '视图', icon: 'download', action: exportView },
-  { id: 'theme', label: '切换明暗主题', group: '偏好设置', icon: 'contrast', action: toggleDark },
-  { id: 'density', label: '切换紧凑排版', group: '偏好设置', icon: 'list-check', action: toggleDensity },
-  { id: 'stack', label: '切换堆叠卡片', group: '偏好设置', icon: 'file-copy', action: toggleStacked },
-]
+const commands = computed(() => [
+  { id: 'create', label: '新建订单', group: '常用操作', icon: 'plus', hotkey: 'N', action: openCreateDialog },
+  { id: 'approve', label: '查看待审批订单', group: '阶段筛选', icon: 'clock', action: () => selectStage('pending') },
+  { id: 'risk', label: '查看风险核对订单', group: '阶段筛选', icon: 'alert', action: () => selectStage('risk') },
+  { id: 'approved', label: '查看已通过订单', group: '阶段筛选', icon: 'check-circle', action: () => selectStage('approved') },
+  { id: 'board', label: '切换到看板视图', group: '视图切换', icon: 'layout-grid', action: () => { view.value = 'board' } },
+  { id: 'table', label: '切换到表格视图', group: '视图切换', icon: 'table', action: () => { view.value = 'table' } },
+  { id: 'refresh', label: '刷新订单数据', group: '常用操作', icon: 'refresh-right', action: refresh },
+  { id: 'export', label: '导出当前筛选 CSV', group: '常用操作', icon: 'download', action: exportView },
+  { id: 'rules', label: '审批规则设置', group: '常用操作', icon: 'setting', action: openRules },
+  ...orders.map((order) => ({
+    id: `order-${order.id}`,
+    label: `${order.id} · ${order.customer}（¥${order.amount.toLocaleString('zh-CN')}）`,
+    group: '订单直达',
+    icon: 'bill',
+    action: () => {
+      clearFilter()
+      openOrder(order)
+    },
+  })),
+])
 
+onMounted(refreshThemeTokens)
 onBeforeUnmount(() => clearTimeout(refreshTimer))
 </script>
 
 <style scoped>
-.eb-avatar.eb-avatar.ng-account-avatar {
-  color: color-mix(in srgb, var(--eb-primary) 70%, var(--eb-text));
-  background: color-mix(in srgb, var(--eb-primary) 20%, var(--eb-surface));
+.nav-count {
+  margin-left: auto;
+  color: var(--eb-text-muted);
+  font-size: var(--eb-font-micro);
+  font-variant-numeric: tabular-nums;
+}
+
+.side-action {
+  width: 100%;
+  justify-content: flex-start;
+  color: var(--eb-text-secondary);
+  font-weight: 500;
+}
+
+.account-avatar {
+  flex: 0 0 auto;
+  color: var(--eb-color-primary);
+  background: var(--eb-primary-soft);
   font-weight: 600;
 }
 
-/* “邀请”是一个动作而不是一个人：不填充，只留一圈描边 */
-.ng-members__add {
-  width: 28px;
-  height: 28px;
-  display: inline-grid;
-  place-items: center;
-  margin-left: 4px;
-  padding: 0;
-  color: var(--eb-text-secondary);
-  background: transparent;
-  border: 0;
-  border-radius: 50%;
-  box-shadow: inset 0 0 0 1px var(--eb-border-strong);
-  cursor: pointer;
-  transition:
-    color var(--eb-duration-fast) var(--eb-ease),
-    background-color var(--eb-duration-fast) var(--eb-ease);
+.account-copy {
+  min-width: 0;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  line-height: 1.25;
 }
 
-.ng-members__add:hover {
+.account-name {
+  overflow: hidden;
   color: var(--eb-text);
-  background: var(--eb-surface-active);
+  font-size: var(--eb-font-body);
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
-.ng-members__add:focus-visible {
-  outline: none;
-  box-shadow: var(--eb-focus-ring);
+.account-desc {
+  margin-top: var(--eb-space-1);
+  overflow: hidden;
+  color: var(--eb-text-muted);
+  font-size: var(--eb-font-micro);
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
-/* ── 挂件瓷片：数值与趋势在上，图形在下方吃掉余下的高度 ── */
-.ng-tile {
-  flex: 1;
-  min-height: 0;
-  display: flex;
-  flex-direction: column;
-}
-
-.ng-tile__text {
-  display: flex;
-  flex-direction: column;
-}
-
-.ng-tile__visual {
-  flex: 1;
-  min-height: 24px;
-  display: flex;
-  align-items: flex-end;
-  margin-top: 6px;
-}
-
-/* 各阶段占比：一条按阶段着色的分段条，在图形区里垂直居中；
-   各阶段明细只在放大态出现，常驻态由读屏标签承担 */
-.ng-tile__visual--split {
-  flex-direction: column;
-  justify-content: center;
-  gap: 12px;
-}
-
-.ng-stages {
-  display: none;
-}
-
-.ng-stage {
+.member-avatars {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: var(--eb-space-1);
+}
+
+.result-count {
+  color: var(--eb-text-muted);
+  font-size: var(--eb-font-small);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.kpi-value {
+  color: var(--eb-text);
+  font-size: var(--eb-font-metric);
+  font-weight: 600;
+  line-height: var(--eb-font-metric-line);
+  letter-spacing: var(--eb-font-metric-track);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.kpi-unit {
+  margin-left: var(--eb-space-1);
+  color: var(--eb-text-muted);
+  font-size: var(--eb-font-small);
+  font-weight: 400;
+}
+
+.kpi-trend {
+  margin-top: var(--eb-space-3);
+  color: var(--eb-text-secondary);
+  font-size: var(--eb-font-small);
+  line-height: 1.4;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.filter-keyword {
+  width: 196px;
+}
+
+.filter-priority {
+  width: 132px;
+}
+
+.filter-active {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--eb-space-1);
   color: var(--eb-text-secondary);
   font-size: var(--eb-font-small);
   white-space: nowrap;
 }
 
-.ng-stage b {
-  color: var(--eb-text);
-  font-weight: 600;
-  font-variant-numeric: tabular-nums;
-}
-
-.ng-stage i,
-.ng-split i {
-  flex: 0 1 0;
-  min-width: 0;
-  border-radius: 2px;
-}
-
-.ng-stage i {
-  flex: 0 0 8px;
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-}
-
-.ng-split {
-  width: 100%;
-  height: 12px;
-  display: flex;
-  gap: 2px;
-  overflow: hidden;
-  border-radius: var(--eb-radius-small);
-}
-
-.ng-stage i.is-neutral,
-.ng-split i.is-neutral {
-  background: var(--eb-border-strong);
-}
-
-.ng-stage i.is-warning,
-.ng-split i.is-warning {
-  background: var(--eb-warning);
-}
-
-.ng-stage i.is-danger,
-.ng-split i.is-danger {
-  background: var(--eb-danger);
-}
-
-.ng-stage i.is-success,
-.ng-split i.is-success {
-  background: var(--eb-success);
-}
-
-.ng-bars {
-  width: 100%;
-  height: 100%;
-  display: flex;
-  align-items: flex-end;
-  gap: 3px; /* scale-audit: 迷你柱状图的柱间距，属数据图形几何，不进节奏刻度 */
-  padding-bottom: 1px;
-  border-bottom: 1px solid var(--eb-chart-track);
-}
-
-.ng-bars i {
-  flex: 1;
-  min-width: 0;
-  min-height: 4px;
-  background: var(--eb-chart-track);
-  border-radius: 2px 2px 0 0;
-}
-
-.ng-bars i.is-hot {
-  background: var(--eb-chart-2);
-}
-
-.ng-spark {
-  width: 100%;
-  height: 100%;
-}
-
-.ng-spark__line {
-  fill: none;
-  stroke: var(--eb-chart-1);
-  stroke-width: 1.5;
-  vector-effect: non-scaling-stroke;
-}
-
-.ng-spark__area {
-  fill: color-mix(in srgb, var(--eb-chart-1) 12%, transparent);
-}
-
-.ng-trend-chart {
-  flex: 1;
-  min-height: 0;
-}
-
-/* 放大态：数字留在左侧放大，图形吃掉余下的整行 */
-.eb-workspace__widgets.is-expanded .ng-tile {
-  flex-direction: row;
-  align-items: center;
-  gap: 8%;
-}
-
-.eb-workspace__widgets.is-expanded .ng-tile__text {
-  flex: 0 0 auto;
-}
-
-.eb-workspace__widgets.is-expanded .ng-tile__visual {
-  flex: 1;
-  align-self: stretch;
-  height: auto;
-  margin-top: 0;
-}
-
-.eb-workspace__widgets.is-expanded .ng-tile .eb-widget__value {
-  font-size: 40px;
-}
-
-.eb-workspace__widgets.is-expanded .ng-stages {
-  display: flex;
-  justify-content: space-between;
-}
-
-.eb-workspace__widgets.is-expanded .ng-split {
-  height: 16px;
-}
-
-.eb-workspace__widgets.is-expanded .ng-bars {
-  gap: 6px;
-}
-
-/* ── 视图行 ── */
-.ng-action-dot {
+.filter-dot {
   width: 6px;
   height: 6px;
-  margin-left: 2px;
-  background: var(--eb-primary);
   border-radius: 50%;
+  background: var(--eb-color-primary);
 }
 
-.ng-result-count {
-  color: var(--eb-text-muted);
-  font-size: var(--eb-font-small);
-  font-variant-numeric: tabular-nums;
+.trend-card {
+  margin-bottom: var(--eb-space-4);
 }
 
-.ng-filter {
-  display: flex;
-  flex-direction: column;
-  gap: var(--eb-space-3);
-}
-
-.ng-choice-group,
-.ng-filter .ng-choice-group {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: var(--eb-space-2);
-}
-
-.ng-filter__clear {
-  align-self: flex-start;
-  margin: 0 -8px;
-}
-
-/* ── 表格 ── */
-/* 筛选筛空时的引导：占位高度与工作区状态区一致，工具栏留在上方 */
-.ng-filter-empty {
-  min-height: 320px;
-  padding: var(--eb-space-8) var(--eb-space-4);
-}
-
-.ng-table {
-  --eb-table-header-bg-color: var(--eb-surface-subtle);
-  --eb-table-row-hover-bg-color: var(--eb-surface-hover);
-  --eb-table-cell-padding-y: 9px;
-  --eb-table-font-size: var(--eb-font-body);
-}
-
-.ng-customer {
+.customer-cell {
   display: inline-flex;
   align-items: center;
   gap: var(--eb-space-2);
   color: var(--eb-text);
 }
 
-.ng-customer__mark {
-  width: 22px;
-  height: 22px;
+.customer-mark {
+  width: var(--eb-space-6);
+  height: var(--eb-space-6);
   display: inline-grid;
   place-items: center;
   color: var(--eb-text-secondary);
   background: var(--eb-surface-hover);
   border-radius: var(--eb-radius-small);
-  font-size: var(--eb-font-micro);
+  font-size: var(--eb-font-small);
   font-weight: 600;
 }
 
-.ng-money {
+.money {
   color: var(--eb-text);
   font-weight: 600;
   font-variant-numeric: tabular-nums;
 }
 
-/* ── 详情 ── */
-.ng-detail__lead {
+.priority-text {
+  color: var(--eb-text-secondary);
+}
+
+.filter-empty {
+  min-height: 240px;
+  padding: var(--eb-space-8) var(--eb-space-4);
+}
+
+.board-empty {
+  color: var(--eb-text-muted);
+  font-size: var(--eb-font-small);
+  padding: var(--eb-space-3) 0;
+}
+
+.detail-lead {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: var(--eb-space-3);
+  margin-bottom: var(--eb-space-3);
 }
 
-.ng-detail__amount {
+.detail-amount {
   color: var(--eb-text);
-  font-size: var(--eb-font-title);
-  font-weight: 650;
-  letter-spacing: -0.02em;
+  font-size: var(--eb-font-metric);
+  font-weight: 600;
   font-variant-numeric: tabular-nums;
 }
 
-/* 订单信息是一块淡底，不靠上下两条线围出来 */
-.ng-detail__meta {
+.detail-meta {
   display: grid;
   grid-template-columns: 72px minmax(0, 1fr);
   gap: var(--eb-space-2) var(--eb-space-3);
   margin: 0;
-  padding: var(--eb-space-3);
-  background: var(--eb-surface-subtle);
-  border-radius: var(--eb-radius-control);
   font-size: var(--eb-font-small);
 }
 
-.ng-detail__meta dt {
+.detail-meta dt {
   color: var(--eb-text-muted);
 }
 
-.ng-detail__meta dd {
+.detail-meta dd {
   margin: 0;
   color: var(--eb-text);
-  text-align: right;
   overflow-wrap: anywhere;
 }
 
-.ng-detail__note {
+.detail-foot-note {
   margin-right: auto;
   color: var(--eb-text-secondary);
   font-size: var(--eb-font-small);
   line-height: 1.5;
 }
 
-.ng-risk {
+.risk-note {
   display: flex;
   align-items: flex-start;
   gap: var(--eb-space-2);
   padding: var(--eb-space-2) var(--eb-space-3);
-  color: var(--eb-danger);
-  background: var(--eb-danger-soft);
+  color: var(--eb-warning);
+  background: var(--eb-warning-soft);
   border-radius: var(--eb-radius-control);
   font-size: var(--eb-font-small);
   line-height: 1.5;
 }
 
-.ng-timeline {
+.timeline {
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
-.ng-timeline li {
+.timeline li {
   position: relative;
   padding: 0 0 var(--eb-space-3) var(--eb-space-5);
   color: var(--eb-text-secondary);
   font-size: var(--eb-font-small);
 }
 
-.ng-timeline li:last-child {
+.timeline li:last-child {
   padding-bottom: 0;
 }
 
-.ng-timeline li::before {
+.timeline li::before {
   content: '';
   position: absolute;
-  top: 4px;
+  top: var(--eb-space-1);
   left: 0;
-  width: 8px;
-  height: 8px;
+  width: var(--eb-space-2);
+  height: var(--eb-space-2);
   box-sizing: border-box;
   background: var(--eb-surface);
   border: 2px solid var(--eb-border-strong);
   border-radius: 50%;
 }
 
-.ng-timeline li::after {
-  content: '';
-  position: absolute;
-  top: var(--eb-space-3);
-  bottom: -2px;
-  left: 3.5px; /* scale-audit: 7px 圆点的中轴对齐，取整会让连接线偏 0.5px */
-  width: 1px;
-  background: var(--eb-border);
+.timeline li.is-done::before {
+  background: var(--eb-color-primary);
+  border-color: var(--eb-color-primary);
 }
 
-.ng-timeline li:last-child::after {
-  display: none;
-}
-
-.ng-timeline li.is-done::before {
-  background: var(--eb-primary);
-  border-color: var(--eb-primary);
-}
-
-.ng-timeline li.is-current::before {
-  border-color: var(--eb-primary);
+.timeline li.is-current::before {
+  border-color: var(--eb-color-primary);
   box-shadow: 0 0 0 3px var(--eb-primary-soft);
 }
 
-.ng-timeline li.is-alert::before {
-  border-color: var(--eb-danger);
-  box-shadow: 0 0 0 3px var(--eb-danger-soft);
-}
-
-.ng-timeline strong {
+.timeline strong {
   display: block;
   color: var(--eb-text);
   font-weight: 600;
 }
 
-.ng-timeline li.is-wait strong {
-  color: var(--eb-text-secondary);
-  font-weight: 500;
-}
-
-.ng-timeline small {
+.timeline small {
   display: block;
-  margin-top: 2px;
+  margin-top: var(--eb-space-1);
   color: var(--eb-text-muted);
   font-size: var(--eb-font-micro);
 }
 
-/* ── 对话框表单 ── */
-.ng-dialog-note {
-  margin: 0 0 var(--eb-space-4);
-  color: var(--eb-text-secondary);
-  font-size: var(--eb-font-body);
-  line-height: 1.5;
-}
-
-.ng-form {
-  display: grid;
+.form {
+  display: flex;
+  flex-direction: column;
   gap: var(--eb-space-3);
 }
 
-.ng-field {
-  display: grid;
-  gap: 6px;
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--eb-space-2);
 }
 
-.ng-field > label {
+.field label,
+.switch-row label {
   color: var(--eb-text);
   font-size: var(--eb-font-body);
   font-weight: 500;
 }
 
-.ng-field-row {
+.field-row {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: var(--eb-space-3);
 }
 
-@media (max-width: 768px) {
-  .ng-field-row {
+.switch-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--eb-space-3);
+}
+
+@media (max-width: 640px) {
+  .field-row {
     grid-template-columns: minmax(0, 1fr);
+  }
+
+  .filter-keyword {
+    width: 100%;
   }
 }
 </style>

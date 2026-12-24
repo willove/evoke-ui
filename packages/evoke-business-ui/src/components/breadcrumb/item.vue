@@ -31,7 +31,7 @@ const props = defineProps({
 const separator = inject('breadcrumbSeparator', '/')
 const separatorIcon = inject('breadcrumbSeparatorIcon', '')
 const registry = inject('breadcrumbRegistry', null)
-const router = inject('router', null)
+const router = inject('router', null) || getCurrentInstance()?.appContext.config.globalProperties.$router || null
 
 const myUid = getCurrentInstance()?.uid
 // 最后一项判定：注册表尾项即最后一项（挂载顺序 = DOM 顺序）

@@ -1,7 +1,7 @@
 # Faq 手风琴
 
 `EvFaq` 展示常见问题：+/− 指示器、平滑展开动效、默认单开模式。手风琴收起时只占标题高度，
-适合放在定价区之后消化购买疑虑。
+适合放在定价区之后消化购买疑虑。支持 WAI-ARIA Accordion 键盘交互：`ArrowUp` / `ArrowDown` 在标题间循环移动焦点，`Home` / `End` 跳首末项；展开态同步 `aria-expanded` / `aria-controls`，收起面板通过 `inert` 与 `aria-hidden` 阻止内部链接被 Tab 误入。
 
 ## 基础用法
 

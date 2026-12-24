@@ -2,7 +2,7 @@
 
 内容站的结构比官网更简单：一栏文章流 + 一点关于作者的信息，剩下的交给排版。
 本案例演示分类筛选的文章列表、热榜轮播、作者名片与订阅框如何拼成一个完整的博客首页。
-品牌与文章均为虚构，源码就在本页，可以直接拷走改内容。
+品牌与文章均为虚构；完整页面源码在 `docs-web/.vitepress/theme/case-sites/BlogSite.vue`，本页下方展示关键代码节选。
 
 **用到的组件**：[EvNavbar](/components/navbar) · [EvTabs](/components/tabs) · [EvArticleCard](/components/article-card) · [EvSection](/components/section) · [EvCarousel](/components/carousel) · [EvQuote](/components/quote) · [EvProfileCard](/components/profile-card) · [EvTimeline](/components/timeline) · [EvNewsletter](/components/newsletter) · [EvFooter](/components/footer)
 

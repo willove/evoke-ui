@@ -1,7 +1,7 @@
 <template>
   <Transition name="eb-inspector-mask">
     <button
-      v-if="showBackdrop"
+      v-if="showBackdrop()"
       class="eb-inspector__backdrop"
       :class="{ 'is-modal-blur': blurEnabled }"
       :style="backdropStyle"
@@ -13,7 +13,8 @@
   </Transition>
   <Transition name="eb-inspector">
     <aside
-      v-show="isVisible()"
+      v-show="renderVisible()"
+      v-content-sync
       ref="rootRef"
       class="eb-inspector"
       :class="{ 'is-docked': docked }"
@@ -90,20 +91,33 @@ const props = defineProps({
 const emit = defineEmits(['update:modelValue', 'close'])
 
 const slots = useSlots()
-
 /**
- * 面板是否真的该显示。
- *
- * 两个条件缺一不可：
- *  - modelValue：业务明确要求打开
- *  - 插槽有实际内容
- *
- * 面板是一块固定的白色卡片（桌面 fixed 浮在内容上），没有内容时它只剩一个
- * 360px 宽的空白壳。切页时业务若只清了数据（inspected = null）、没关开合状态，
- * 页面上就会留下一块白——这正是「切换新页面后浮层变白」的形态。
+ * 两条可见性通道各司其职，避免在非渲染上下文调用 slot 函数（Vue 会报 slot invoked outside render）：
+ * 1. renderVisible() / showBackdrop() 是普通函数，只在模板 v-show / v-if（渲染 effect）内直接调用，不走 computed 缓存；
+ * 2. contentVisible 只含普通布尔值，由元素指令在补丁完成后从真实 DOM 子节点同步（<aside> 位于 Transition 插槽内，
+ *    其内容变化只触发 Transition 的渲染 effect，外层组件 onUpdated 不一定执行，故用指令 updated 钩子兜底）。
  */
-function isVisible() {
+function renderVisible() {
   return props.modelValue && hasSlotContent(slots.default)
+}
+const contentVisible = ref(false)
+
+function syncContentFromDom() {
+  const body = rootRef.value?.querySelector(':scope > .eb-inspector__body')
+  let has = false
+  if (body) {
+    has = Array.from(body.childNodes).some((node) => {
+      if (node.nodeType === 8) return false // Comment
+      if (node.nodeType === 3) return Boolean(node.textContent?.trim())
+      return true
+    })
+  }
+  if (contentVisible.value !== has) contentVisible.value = has
+}
+
+const vContentSync = {
+  mounted: syncContentFromDom,
+  updated: syncContentFromDom,
 }
 
 /**
@@ -112,12 +126,15 @@ function isVisible() {
  * 遮罩只属于「浮起形态」（docked 浮在内容之上；窄屏整条贴边）。`docked=false` 的
  * 流内并排面板本身是布局的一列，给它铺一层盖住整页的灰没有意义，所以那种形态不遮罩。
  */
+const isOpen = computed(() => props.modelValue && contentVisible.value)
 const isModal = computed(
-  () => props.modal && isVisible() && (props.docked || isMobile.value),
+  () => props.modal && isOpen.value && (props.docked || isMobile.value),
 )
 
-/** 遮罩跟着面板走：没有内容时不铺一层挡住页面却没东西看的灰 */
-const showBackdrop = computed(() => isModal.value)
+/** 遮罩只在模板渲染中调用，无内容时当帧撤掉，不留挡住页面的灰 */
+function showBackdrop() {
+  return props.modal && renderVisible() && (props.docked || isMobile.value)
+}
 
 const blurEnabled = computed(() => {
   const value = props.modalBlur
@@ -183,9 +200,11 @@ function close() {
 /** 登记到统一浮起层栈的注销函数（显示时挂上，隐藏/卸载时摘掉） */
 let unregisterFromStack = null
 
+let openCycle = 0
 watch(
-  isVisible,
+  isOpen,
   async (open) => {
+    const cycle = ++openCycle
     // 与 popper 同一条栈：页面/视图切换时 closeAllPoppers() 一次收起，
     // 不必依赖业务方同时记得清理「数据」和「开合」两个状态
     if (open) {
@@ -199,6 +218,8 @@ watch(
       previouslyFocused = document.activeElement
       syncScrollLock()
       await nextTick()
+      // 快速 开→关 时，过期的打开回调不得在关闭后重新激活焦点圈禁或挂回 keydown
+      if (cycle !== openCycle || !contentVisible.value || !props.modelValue) return
       // 有遮罩就是模态：整页被压暗，键盘焦点也该留在面板里（窄屏一直如此）
       if (isMobile.value || isModal.value) {
         usingTrap.value = true
@@ -220,11 +241,11 @@ watch(
       previouslyFocused = null
     }
   },
-  { immediate: true },
+  { immediate: true, flush: 'sync' },
 )
 
-// 打开状态下改 modal / lock-scroll：遮罩与滚动锁要立即跟上，不必等下一次开合
-watch([() => props.modal, () => props.lockScroll], syncScrollLock)
+// 打开状态下改 modal / lock-scroll 或窄屏切换：滚动锁要立即跟上，不必等下一次开合
+watch([isModal, () => props.lockScroll], syncScrollLock)
 
 onMounted(() => {
   if (typeof window !== 'undefined' && window.matchMedia) {
@@ -235,6 +256,7 @@ onMounted(() => {
 })
 
 onBeforeUnmount(() => {
+  openCycle += 1
   if (typeof document !== 'undefined') document.removeEventListener('keydown', onKeydown)
   mediaQuery?.removeEventListener?.('change', syncMobile)
   if (usingTrap.value) deactivate()

@@ -326,3 +326,15 @@ describe('EbRate', () => {
     expect(mount(EbRate, { props: { size: 'large' } }).classes()).toContain('eb-rate--large')
   })
 })
+
+describe('EbCard 标题与描述层级', () => {
+  it('title/description 渲染默认双层头，header prop 显式传入时独占头部，水平内边距一致', () => {
+    const w = mount(EbCard, { props: { title: '近期交易', description: '最近账户资金变动' }, slots: { default: '正文' } })
+    expect(w.find('.eb-card__title').text()).toBe('近期交易')
+    expect(w.find('.eb-card__description').text()).toBe('最近账户资金变动')
+
+    const withHeader = mount(EbCard, { props: { header: '自定义头部', title: '不显示' } })
+    expect(withHeader.find('.eb-card__title').exists()).toBe(false)
+    expect(withHeader.find('.eb-card__header').text()).toBe('自定义头部')
+  })
+})

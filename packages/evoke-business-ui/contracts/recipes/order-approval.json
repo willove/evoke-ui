@@ -1,120 +1,154 @@
 {
   "schemaVersion": 1,
   "id": "order-approval",
-  "version": "0.5.0",
-  "updatedAt": "2026-12-17",
+  "version": "0.6.0",
+  "updatedAt": "2026-12-24",
   "title": "订单审批工作台",
   "status": "reference",
-  "intent": "让业务操作员在同一个视野内识别待处理订单、查看上下文并完成审批。",
-  "primaryTask": "进入工作台 → 看挂件掌握全局 → 在看板里找到待处理订单 → 点开查看上下文 → 通过或退回 → 看到结果",
+  "intent": "订单审批工作区片段：四个等高 KPI 与效率趋势、看板/表格双视图按提交时间排序，Inspector 一键通过或退回；不重复套 AppShell。",
+  "primaryTask": "看 KPI 与效率趋势 → 在看板/表格中找到目标订单 → 右侧上下文核对风险 → 通过或退回",
   "reference": "examples/ebui-example-approval/src/pages/app/OrderApprovalPage.vue",
   "skeleton": "packages/evoke-business-ui/contracts/skeletons/order-approval.vue",
   "components": [
     {
-      "id": "app-shell",
-      "role": "应用壳、菜单与顶栏主操作"
-    },
-    {
       "id": "data-workspace",
-      "role": "任务页结构、四态与 Inspector 上下文"
+      "role": "页面工作区骨架与四态（纯工作区片段，嵌入应用壳不再套壳）"
     },
     {
       "id": "widget",
-      "role": "待审批数量与近两周走势挂件"
+      "role": "四个由订单实时统计的等高 KPI 挂件"
     },
     {
-      "id": "board",
-      "role": "按审批阶段分列的订单看板"
-    },
-    {
-      "id": "board-card",
-      "role": "订单卡片"
-    },
-    {
-      "id": "inspector-section",
-      "role": "审批判据与字段分段"
-    },
-    {
-      "id": "avatar",
-      "role": "审批流转参与人头像"
+      "id": "card",
+      "role": "审批效率趋势图表卡"
     },
     {
       "id": "chart",
-      "role": "近两周提交与通过走势图"
+      "role": "提交与通过双系列趋势图（主色 + 中性灰并带图例）"
+    },
+    {
+      "id": "board",
+      "role": "按审批阶段分列的看板视图"
+    },
+    {
+      "id": "board-card",
+      "role": "列内审批订单卡片"
+    },
+    {
+      "id": "data-table",
+      "role": "表格视图分支"
     },
     {
       "id": "segmented",
-      "role": "看板与表格视图切换"
+      "role": "看板/表格切换与优先级筛选"
+    },
+    {
+      "id": "inspector-section",
+      "role": "订单风险判据与字段分区"
     },
     {
       "id": "tag",
-      "role": "优先级与状态标记"
+      "role": "优先级与阶段标签"
+    },
+    {
+      "id": "popconfirm",
+      "role": "通过与退回二次确认"
     },
     {
       "id": "empty-state",
-      "role": "筛选无结果与整体空态"
+      "role": "筛选空态与整库空态"
+    },
+    {
+      "id": "dialog",
+      "role": "新建订单对话框"
+    },
+    {
+      "id": "form",
+      "role": "新建订单字段与校验"
+    },
+    {
+      "id": "form-item",
+      "role": "客户与金额字段项"
+    },
+    {
+      "id": "input",
+      "role": "客户名称与金额输入"
     },
     {
       "id": "button",
-      "role": "页头次操作与 Inspector 审批动作"
+      "role": "页头、行内与面板动作按钮"
     }
   ],
   "structure": [
     {
       "order": 1,
-      "slot": "menu",
-      "component": "app-shell",
+      "slot": "actions",
+      "component": "data-workspace",
       "required": true,
-      "rule": "审批中心导航，只放与审批相关的分组"
+      "rule": "页头放导出与新建订单；面板打开时新建降级为次按钮，页头不堆放多个主操作"
     },
     {
       "order": 2,
-      "slot": "topbar-primary",
-      "component": "app-shell",
-      "required": true,
-      "rule": "强调主操作「新建订单」放应用壳顶栏，页头不再重复"
-    },
-    {
-      "order": 3,
       "slot": "widgets",
       "component": "data-workspace",
       "required": true,
-      "rule": "待审批数量挂件 + 近两周走势挂件，两块即可"
+      "rule": "四个等高普通 KPI 占满一行四列，不混放 is-wide 宽图"
     },
     {
-      "order": 4,
+      "order": 3,
       "slot": "views",
       "component": "data-workspace",
       "required": true,
-      "rule": "看板与表格视图切换"
+      "rule": "看板与表格切换真实渲染对应分支"
     },
     {
-      "order": 5,
+      "order": 4,
       "slot": "views-actions",
       "component": "data-workspace",
       "required": true,
-      "rule": "只放结果计数或排序说明，不放第二个主操作"
+      "rule": "展示可见单数与真实生效的排序口径说明"
+    },
+    {
+      "order": 5,
+      "slot": "filters",
+      "component": "data-workspace",
+      "required": true,
+      "rule": "优先级筛选真实过滤可见订单"
     },
     {
       "order": 6,
       "slot": "default",
       "component": "data-workspace",
       "required": true,
-      "rule": "按审批阶段分列的订单看板；筛选无结果改为工作区内空态"
+      "rule": "顶部效率趋势卡 + 下方看板/表格/筛选空态；看板卡片列头由 EbBoard 默认列头统一渲染"
     },
     {
       "order": 7,
-      "slot": "inspector",
+      "slot": "empty",
       "component": "data-workspace",
       "required": true,
-      "rule": "选中订单的判据与风险在前、字段在后"
+      "rule": "整库空态的唯一新建按钮打开真实创建对话框，创建后回到 default 并定位新单"
     },
     {
       "order": 8,
+      "slot": "inspector",
+      "component": "data-workspace",
+      "required": true,
+      "rule": "风险判据 note 在前，无边无底色 dl 字段在后"
+    },
+    {
+      "order": 9,
       "slot": "inspector-footer",
       "component": "data-workspace",
       "required": true,
-      "rule": "退回 / 通过动作，仅在选中订单时出现"
+      "rule": "待处理订单恰好两个动作（退回、通过唯一主按钮），已通过与已退回展示结果说明"
+    },
+    {
+      "order": 10,
+      "slot": "default",
+      "component": "board",
+      "required": true,
+      "rule": "列内只放卡片，空列给一句说明"
     }
   ],
   "dataShape": {
@@ -166,28 +200,18 @@
     }
   ],
   "tokens": [
-    "--eb-canvas",
-    "--eb-page",
-    "--eb-sidebar",
-    "--eb-surface",
-    "--eb-surface-subtle",
+    "--eb-font-number",
+    "--eb-font-small",
+    "--eb-font-title",
+    "--eb-font-weight-regular",
+    "--eb-font-weight-semibold",
+    "--eb-space-1",
+    "--eb-space-2",
+    "--eb-space-3",
+    "--eb-space-6",
     "--eb-text",
-    "--eb-text-secondary",
-    "--eb-border",
-    "--eb-border-strong",
-    "--eb-action",
-    "--eb-primary",
-    "--eb-primary-soft",
-    "--eb-success",
-    "--eb-warning",
-    "--eb-danger",
-    "--eb-chart-1",
-    "--eb-chart-2",
-    "--eb-radius-panel",
-    "--eb-header-h",
-    "--eb-widget-h",
-    "--eb-inspector-w",
-    "--eb-stack-h"
+    "--eb-text-muted",
+    "--eb-text-secondary"
   ],
   "forbidden": [
     "一屏出现两个以上强调主操作",
@@ -202,21 +226,11 @@
     "硬编码十六进制颜色或页面私有 max-width"
   ],
   "acceptance": [
-    "首屏 5 秒内能说出当前待处理数量与下一步",
-    "任意一屏同时可见的强调主操作不超过 2 个，默认态只有 1 个",
-    "页头、挂件区、视图切换与看板左边缘在同一条容器边上",
-    "挂件行高固定，数值挂件与图表挂件在 1440 宽下一行放完",
-    "点开卡片再关闭，视图与筛选状态不丢失，焦点回到卡片",
-    "面板停靠后页头、挂件与看板都排在面板左侧，视野里没有被盖住或截断的内容",
-    "任意宽度下看板只显示完整的列，放不下的列整列滚动",
-    "叠纸边是可选样式：默认不带，打开后挂件与看板卡片带纸边，布局不随之改动",
-    "明暗主题下描边都只是提示：深色主题里卡片描边比填充至多亮 6 级",
-    "新建后列计数、侧栏计数与 Inspector 同步更新",
-    "审批后卡片所在列、列计数、详情状态与按钮状态同步",
-    "空态与异常态有明确下一步，且不打开 Inspector",
-    "明暗主题与紧凑密度下挂件内容不被裁切",
-    "1281 到 390 宽度无页面横向溢出，看板在窄容器内横向滚动",
-    "键盘可打开命令面板并关闭回原焦点"
+    "根节点为 EbDataWorkspace，不套 AppShell，复制进已有应用壳不会产生双壳双侧栏",
+    "页头只有一个 h1「订单审批」，品牌与标题不重复；同屏强调主操作最多一个",
+    "看板/表格切换真实渲染对应组件；visibleOrders 按提交时间真实排序；优先级筛选真实过滤；「查看全部订单」清空筛选",
+    "通过/退回二次确认后同步更新卡片列归属与 Inspector 风险说明；新建订单校验后真实写入数组",
+    "效率趋势多系列显示图例，主色与中性灰取自计算样式解析后的 hex 值，不向 canvas 传 var() 字符串"
   ],
   "verification": {
     "contract": "pnpm spec:contract",

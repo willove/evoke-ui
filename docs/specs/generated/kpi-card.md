@@ -1,6 +1,6 @@
 # KPI 指标卡
 
-配方：`kpi-card` · 版本：1.1.1 · 状态：`reference`
+配方：`kpi-card` · 版本：1.3.0 · 状态：`reference`
 
 看一个核心数值及其同比或环比变化，可选迷你趋势。
 
@@ -22,22 +22,22 @@
 | --- | --- | --- | --- | --- |
 | 1 | `default` | `EbWidget` | 是 | 卡片壳 |
 | 2 | `default` | `EbStatistic` | 是 | 大数字+单位 |
-| 3 | `default` | `EbChart` | 否 | 迷你趋势（sparkline 或 line），可选 |
+| 3 | `default` | `EbChart` | 否 | 可选迷你趋势：trend 非空时渲染 sparkline（默认示例含 trend，故 runtime 断言 canvasPainted） |
 
 ## 状态矩阵
 
 | 状态 | 行为 |
 | --- | --- |
 | default | 正常渲染 |
-| loading | 骨架占位 |
-| empty | 空态占位 |
-| error | 显示错误占位，图表不渲染 |
+| loading | EbWidget 内建骨架占位并设 aria-busy=true，正文（含图表）不挂载 |
+| empty | EbWidget 空态文案占位（可用 #empty 插槽覆写），正文不挂载 |
+| error | EbWidget 局部错误提示（role=alert）与重试按钮，点击 emit retry；正文不挂载 |
 
 ## 键盘路径
 
 | 按键 | 行为 |
 | --- | --- |
-| `Tab` | 聚焦图表容器 |
+| `Tab / Shift+Tab` | 聚焦挂件头部按钮或可交互图表画布，画布聚焦后方向键在数据点间巡历 |
 
 ## 禁止
 

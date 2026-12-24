@@ -13,12 +13,12 @@
       },
     ]"
     role="group"
-    :aria-labelledby="labelId"
+    :aria-labelledby="label || $slots.label ? labelId : undefined"
   >
     <label
       v-if="label || $slots.label"
       :id="labelId"
-      :for="prop || undefined"
+      :for="inputId"
       class="eb-form-item__label"
       :style="labelStyle"
     >
@@ -29,8 +29,10 @@
       <Transition name="eb-form-item-fade">
         <div
           v-if="shouldShowError"
+          :id="errorId"
           class="eb-form-item__error"
           :class="{ 'eb-form-item__error--inline': isInlineMessage }"
+          aria-live="polite"
         >
           {{ validateMessage }}
         </div>
@@ -44,7 +46,7 @@
  * EbFormItem — 表单项（async-validator 校验，trigger 支持 blur / change）
  * EbInput 等输入组件经 useFormItem inject 本组件触发 blur/change 校验
  */
-import { computed, inject, onBeforeUnmount, onMounted, provide, ref, useSlots, watch } from 'vue'
+import { computed, inject, onBeforeUnmount, onMounted, provide, ref, useId, useSlots, watch } from 'vue'
 import asyncValidator from 'async-validator'
 import { formContextKey, formItemContextKey } from '../../composables/useFormItem'
 
@@ -68,6 +70,8 @@ const props = defineProps({
   showMessage: { type: Boolean, default: undefined },
   inlineMessage: { type: Boolean, default: undefined },
   size: { type: String, default: '' },
+  /** 关联原生控件的 id（显式给控件传 id 时请同步指定；缺省自动生成） */
+  inputId: { type: String, default: '' },
 })
 
 const slots = useSlots()
@@ -78,7 +82,10 @@ const validateMessage = ref('')
 let initialValue = undefined
 let uid = 0
 
-const labelId = `eb-form-item-${Math.random().toString(36).slice(2, 9)}`
+const fieldUid = useId()
+const labelId = `eb-form-item-${fieldUid}`
+const inputId = computed(() => props.inputId || `eb-input-${fieldUid}`)
+const errorId = computed(() => `${inputId.value}-error`)
 
 // ─── label 宽度/位置 ───
 const normalizedLabelPosition = computed(() => {
@@ -113,6 +120,10 @@ provide(
   {
     size: computed(() => formItemSize.value),
     disabled: computed(() => !!form?.disabled?.value),
+    inputId,
+    labelId,
+    error: computed(() => (validateState.value === 'error' ? validateMessage.value : '')),
+    describedBy: computed(() => (shouldShowError.value ? errorId.value : undefined)),
     validate: (trigger) => {
       // 值变化收口：change 触发时 model 已写入新值，向上上报一次
       if (trigger === 'change') reportValuesChange()
@@ -237,12 +248,13 @@ function scrollErrorIntoView() {
 // ─── 手动 error prop ───
 watch(
   () => props.error,
-  (val) => {
+  (val, oldVal) => {
     if (val) {
       validateState.value = 'error'
       validateMessage.value = val
-    } else if (validateMessage.value === '') {
+    } else if (oldVal && validateMessage.value === oldVal) {
       validateState.value = ''
+      validateMessage.value = ''
     }
   },
   { immediate: true }

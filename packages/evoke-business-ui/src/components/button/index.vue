@@ -7,13 +7,16 @@
       typeClass,
       {
         'is-plain': plain,
+        'is-soft': variant === 'soft',
+        'is-subtle': variant === 'subtle',
+        'is-outline': variant === 'outline',
         'is-round': round,
         'is-circle': circle,
         'is-text': text,
-        'is-link': link,
+        'is-link': link || variant === 'link',
         'is-disabled': disabled || loading,
         'is-loading': loading,
-        'is-ghost': ghost,
+        'is-ghost': ghost || variant === 'ghost',
         'is-danger-solid': dangerSolid && (type === 'danger' || $attrs.type === 'danger'),
         'has-fixed-width': loading,
         'is-icon-right': iconPosition === 'right',
@@ -113,12 +116,18 @@ const props = defineProps({
   },
   size: {
     type: String,
-    default: 'default',
+    default: '',
     validator: (v) => ['small', 'default', 'large', ''].includes(v),
   },
   disabled: { type: Boolean, default: false },
   loading: { type: Boolean, default: false },
   plain: { type: Boolean, default: false },
+  /** 变体写法：soft 柔色浅底深字 / subtle 柔色+浅描边 / outline 轻描边+浅底悬停 / solid 实心 / ghost / link；缺省 '' 沿用旧 props */
+  variant: {
+    type: String,
+    default: '',
+    validator: (v) => ['', 'solid', 'soft', 'subtle', 'outline', 'ghost', 'link'].includes(v),
+  },
   round: { type: Boolean, default: false },
   circle: { type: Boolean, default: false },
   text: { type: Boolean, default: false },
@@ -150,7 +159,7 @@ const btnRef = ref(null)
 // 未显式传 size 时继承 ConfigProvider 的全局 size
 const configSize = inject(configProviderContextKey, null)?.size
 const resolvedSize = computed(() => {
-  if (props.size !== 'default') return props.size
+  if (props.size && props.size !== '') return props.size
   return configSize?.value || 'default'
 })
 

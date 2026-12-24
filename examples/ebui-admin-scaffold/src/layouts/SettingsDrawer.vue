@@ -1,5 +1,11 @@
 <template>
-  <eb-drawer :model-value="modelValue" :title="t('settings.title')" direction="rtl" size="320px" @update:model-value="emit('update:modelValue', $event)">
+  <eb-drawer
+    :model-value="modelValue"
+    :title="t('settings.title')"
+    direction="rtl"
+    size="340px"
+    @update:model-value="emit('update:modelValue', $event)"
+  >
     <div class="adm-settings">
       <!-- 布局模式 -->
       <section class="adm-settings__section">
@@ -33,13 +39,25 @@
             :key="preset.value"
             type="button"
             class="adm-theme__swatch"
-            :class="{ 'is-active': primary === preset.value }"
+            :class="{ 'is-active': preset.value.toLowerCase() === currentHex }"
             :style="{ backgroundColor: preset.value }"
             :title="preset.name"
+            :aria-label="preset.name"
             @click="applyPreset(preset.value)"
           />
-          <label class="adm-theme__custom" :style="{ backgroundColor: primary || 'var(--eb-color-primary)' }">
-            <input type="color" :value="primary || '#175dff'" @input="applyPreset($event.target.value)" />
+          <label
+            class="adm-theme__custom"
+            :class="{ 'is-active': isCustomActive }"
+            :title="t('settings.customColor')"
+            :aria-label="t('settings.customColor')"
+          >
+            <eb-icon name="brush" :size="14" />
+            <input
+              class="adm-theme__input"
+              type="color"
+              :value="primary || THEME_PRESETS[0].value"
+              @input="applyPreset($event.target.value)"
+            />
           </label>
         </div>
         <p class="adm-settings__tip">{{ t('settings.themeTip') }}</p>
@@ -47,14 +65,14 @@
 
       <!-- 明暗 -->
       <section class="adm-settings__section adm-settings__row">
-        <span>{{ t('settings.darkMode') }}</span>
+        <span class="adm-settings__row-label">{{ t('settings.darkMode') }}</span>
         <eb-switch v-model="darkOn" />
         <span class="adm-settings__dim">{{ isDark ? t('settings.dark') : t('settings.light') }}</span>
       </section>
 
       <!-- 语言 -->
       <section class="adm-settings__section adm-settings__row">
-        <span>{{ t('settings.language') }}</span>
+        <span class="adm-settings__row-label">{{ t('settings.language') }}</span>
         <eb-segmented
           :model-value="locale"
           :options="[{ label: '中文', value: 'zh-CN' }, { label: 'English', value: 'en-US' }]"
@@ -64,7 +82,7 @@
 
       <!-- 密度 -->
       <section class="adm-settings__section adm-settings__row">
-        <span>{{ t('settings.density') }}</span>
+        <span class="adm-settings__row-label">{{ t('settings.density') }}</span>
         <eb-segmented
           :model-value="density"
           :options="[
@@ -72,41 +90,42 @@
             { label: t('settings.densityDefault'), value: 'default' },
             { label: t('settings.densityLoose'), value: 'loose' },
           ]"
-          @update:model-value="applyDensity($event)"
+          @update:model-value="applyDensity"
         />
       </section>
+    </div>
 
+    <template #footer>
       <div class="adm-settings__foot">
         <eb-button size="small" @click="resetAll">{{ t('settings.reset') }}</eb-button>
       </div>
-    </div>
+    </template>
   </eb-drawer>
 </template>
 
 <script setup>
 /**
- * 主题定制抽屉：5 种布局模式实时切换 / 主色预设与自定义（整条色阶实时生成）/ 明暗 / 语言 / 密度
+ * 偏好设置抽屉：5 种布局模式实时切换 / 主色预设与自定义 / 明暗 / 语言 / 密度
+ * 色板值直接来自组件库 EB_THEME_PRESETS，默认主色色阶随库令牌解析，不写死旧色值。
  */
-import { ref } from 'vue'
-import { setDensity } from '@wil-works/evoke-business-ui'
+import { computed } from 'vue'
 import { LAYOUT_MODES, THEME_PRESETS, useSettings } from '../settings'
 
-const props = defineProps({ modelValue: { type: Boolean, default: false } })
+defineProps({ modelValue: { type: Boolean, default: false } })
 const emit = defineEmits(['update:modelValue'])
 
-const { t, layoutMode, locale, isDark, toggleDark, primary, applyPreset, resetAll } = useSettings()
+const { t, layoutMode, locale, isDark, primary, density, applyDensity, applyPreset, resetAll } =
+  useSettings()
 
-// 明暗：开关直接绑 isDark ref（useDarkMode 内部 watchEffect 应用 html.dark）
 const darkOn = isDark
 
-// 密度：本地 ref 跟随 setDensity（html[data-eb-density]）
-const density = ref('default')
-function applyDensity(mode) {
-  density.value = mode
-  setDensity(mode)
-}
+const currentHex = computed(() => (primary.value || THEME_PRESETS[0].value).toLowerCase())
+const isCustomActive = computed(
+  () =>
+    !!primary.value &&
+    !THEME_PRESETS.some((preset) => preset.value.toLowerCase() === primary.value.toLowerCase()),
+)
 
-// 布局示意图的三段结构：top 顶栏 / aside1 一级侧栏 / aside2 二级侧栏
 function diagram(mode) {
   switch (mode) {
     case 'sidebar':

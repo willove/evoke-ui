@@ -3,6 +3,7 @@
  * 仅有 pages 的组件才出现在侧栏（其余后续补充文档后加入）
  */
 import businessUiPkg from '../../../packages/evoke-business-ui/package.json'
+import { APPLICATION_TEMPLATES, SKELETON_TEMPLATES, LIVE_TEMPLATE_ITEMS } from '../templates.mjs'
 export const CATEGORIES = [
   {
     name: '总览',
@@ -265,27 +266,36 @@ export const CHART_NAV = [
 ]
 
 /**
- * 示例分区导航 — 侧栏在 /examples 路由下展示（对应 examples/ 下的独立示例工程）
+ * 模板与起点导航 — 由 templates.mjs 单一事实源派生
+ * 完整脚手架 / 场景模板（独立工程） / 配方骨架（非独立工程）分组展示
  */
 export const EXAMPLES_NAV = [
   {
-    name: '应用示例',
-    key: 'examples',
+    name: '模板起点',
+    key: 'templates',
     components: [
-      { name: '总览', zh: '', path: '/examples/' },
-      { name: '全屏示例中心', zh: '', path: '/examples/live/dashboard' },
-      { name: '运营中台', legacyName: '工作台 Dashboard', zh: '', path: '/examples/dashboard' },
-      { name: '会员资产台账', legacyName: '标准 CRUD 列表', zh: '', path: '/examples/crud-list' },
-      { name: '分步表单', zh: '', path: '/examples/step-form' },
-      { name: '详情页', zh: '', path: '/examples/detail' },
-      { name: '项目协作', zh: '', path: '/examples/project' },
-      { name: '订单审批', legacyName: '报销审批', zh: '', path: '/examples/approval' },
-      { name: '知识库', zh: '', path: '/examples/knowledge' },
-      { name: 'AI 运营助手', zh: '', path: '/examples/ai-workbench' },
-      { name: '移动端 H5', zh: '', path: '/examples/mobile' },
-      { name: '资料与偏好设置', zh: '', path: '/examples/settings-form' },
-      { name: '操作审计日志', zh: '', path: '/examples/audit-log' },
+      { name: '模板总览', zh: '', path: '/examples/' },
+      { name: '中后台母版', zh: '', path: '/examples/admin-scaffold' },
     ],
+  },
+  {
+    name: '场景模板（Mock）',
+    key: 'examples',
+    components: APPLICATION_TEMPLATES.map((item) => ({
+      name: item.name,
+      legacyName: item.legacyName,
+      zh: '',
+      path: item.guidePath,
+    })),
+  },
+  {
+    name: '配方骨架预览',
+    key: 'skeleton-previews',
+    components: SKELETON_TEMPLATES.map((item) => ({
+      name: item.name,
+      zh: '',
+      path: item.guidePath,
+    })),
   },
 ]
 
@@ -329,20 +339,15 @@ export const ALL_MOBILE_PAGES = MOBILE_NAV.flatMap((c) =>
     .map((comp) => ({ ...comp, category: '移动端' })),
 )
 
-/** 示例子站点（/examples/live/*）— 微型顶栏切换用的清单 */
-export const LIVE_EXAMPLES = [
-  { key: 'dashboard', name: '运营中台', legacyName: '工作台', path: '/examples/live/dashboard' },
-  { key: 'crud-list', name: '会员资产台账', legacyName: 'CRUD 列表', path: '/examples/live/crud-list' },
-  { key: 'step-form', name: '分步表单', path: '/examples/live/step-form' },
-  { key: 'detail', name: '详情页', path: '/examples/live/detail' },
-  { key: 'project', name: '项目协作', path: '/examples/live/project' },
-  { key: 'approval', name: '订单审批', legacyName: '报销审批', path: '/examples/live/approval' },
-  { key: 'knowledge', name: '知识库', path: '/examples/live/knowledge' },
-  { key: 'ai-workbench', name: 'AI 运营助手', path: '/examples/live/ai-workbench' },
-  { key: 'mobile', name: '移动端', path: '/examples/live/mobile' },
-  { key: 'settings-form', name: '资料与偏好设置', path: '/examples/live/settings-form' },
-  { key: 'audit-log', name: '操作审计日志', path: '/examples/live/audit-log' },
-]
+/** 全屏预览顶栏切换清单（含场景模板与显式标注的配方骨架） */
+export const LIVE_EXAMPLES = LIVE_TEMPLATE_ITEMS.map((item) => ({
+  key: item.key,
+  name: item.name,
+  legacyName: item.legacyName || item.name,
+  path: item.livePath,
+  kind: item.kind,
+  kindLabel: item.kindLabel,
+}))
 
 /** 扁平示例清单（搜索用） */
 export const ALL_EXAMPLES = EXAMPLES_NAV.flatMap((c) =>

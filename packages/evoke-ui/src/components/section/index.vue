@@ -3,9 +3,9 @@
     <div v-if="eyebrow || $slots.eyebrow" class="ev-section__eyebrow">
       <slot name="eyebrow">{{ eyebrow }}</slot>
     </div>
-    <h2 v-if="title || $slots.title" class="ev-section__title">
+    <component :is="titleTag" v-if="title || $slots.title" class="ev-section__title">
       <slot name="title">{{ title }}</slot>
-    </h2>
+    </component>
     <p v-if="description || $slots.description" class="ev-section__description">
       <slot name="description">{{ description }}</slot>
     </p>
@@ -37,6 +37,8 @@ const props = defineProps({
   /** 眉题（自动大写字距拉开） */
   eyebrow: { type: String, default: '' },
   title: { type: String, default: '' },
+  /** 标题标签（默认 h2；单页多主区块或嵌套语义需要时可调） */
+  titleTag: { type: String, default: 'h2', validator: (v) => ['h1', 'h2', 'h3', 'h4'].includes(v) },
   description: { type: String, default: '' },
   align: {
     type: String,

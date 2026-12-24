@@ -7,11 +7,11 @@ import auditLogSource from '../../packages/evoke-business-ui/contracts/skeletons
 
 关键配置与权限变更的审计页：两块总览挂件 + 一组类型筛选 + 按时间倒序的审计时间线，有字段级 diff 时允许展开查看变更前后值。本页直接渲染业务配方 `audit-log@1.1.0` 的骨架源码，用来验证配方对工作区四态、筛选与空态的覆盖。
 
-<a class="bd-live-link" href="/examples/live/audit-log">在全屏示例中心打开「操作审计日志」</a>
+<a class="bd-live-link" href="/examples/live/audit-log">在全屏实时预览中打开配方骨架「操作审计日志」</a>
 
 ## 在线预览
 
-试试：切换「高风险 / 配置 / 登录」筛选，观察记录数与高风险挂件是否一致；展开带 diff 的记录查看变更前后值；切换到没有记录的「登录」分类查看工作区内空态。
+试试：切换「高风险 / 配置」核对权限变更与配置调整的记录明细，确认上方统计挂件与列表筛选互不干扰；展开首条高风险记录查看「导出客户列表」「查看毛利」等权限点的变更前后值，或点击「刷新」重新加载审计数据。
 
 <DocExample :code="auditLogSource">
   <AuditLog />

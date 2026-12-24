@@ -1,34 +1,50 @@
 {
   "schemaVersion": 1,
   "id": "workspace-detail",
-  "version": "1.1.0",
-  "updatedAt": "2026-12-17",
+  "version": "1.2.0",
+  "updatedAt": "2026-12-24",
   "title": "单据详情与审批",
   "status": "reference",
-  "intent": "看一条记录做决定：单据正文在左，判据与审批动作在右，两边不重复。",
+  "intent": "看一条单据做决定：无框文档正文在左，非模态对照 Inspector（无遮罩不锁滚动）在右，审批后双侧状态同步。",
   "primaryTask": "读正文与明细 → 看流转与风险提示 → 驳回、转交或通过",
   "reference": "examples/ebui-example-approval/src/pages/app/OrderApprovalPage.vue",
   "skeleton": "packages/evoke-business-ui/contracts/skeletons/workspace-detail.vue",
   "components": [
     {
       "id": "data-workspace",
-      "role": "页面骨架与四态"
+      "role": "页面工作区骨架、四态与非模态 Inspector 容器"
     },
     {
       "id": "widget",
-      "role": "单据金额与停留时长"
+      "role": "单据金额、件数、停留与预算偏差四个等高 KPI"
     },
     {
       "id": "data-table",
-      "role": "单据明细行"
+      "role": "单据明细行表格"
     },
     {
       "id": "empty-state",
-      "role": "单据不存在或已撤回"
+      "role": "单据不存在或已撤回的空态"
     },
     {
       "id": "tag",
-      "role": "单据状态与优先级"
+      "role": "单据状态标签（正文与 Inspector 同步）"
+    },
+    {
+      "id": "inspector-section",
+      "role": "审批判据与流转记录分区"
+    },
+    {
+      "id": "popconfirm",
+      "role": "通过与驳回的二次确认"
+    },
+    {
+      "id": "dialog",
+      "role": "转交审批人对话框"
+    },
+    {
+      "id": "select",
+      "role": "转交人选择"
     }
   ],
   "structure": [
@@ -37,56 +53,49 @@
       "slot": "actions",
       "component": "data-workspace",
       "required": true,
-      "rule": "页头只放次操作（返回），强调主操作留给审批区"
+      "rule": "页头只放次操作（返回列表、打开审批上下文），强调主操作留给 Inspector"
     },
     {
       "order": 2,
       "slot": "widgets",
       "component": "data-workspace",
       "required": false,
-      "rule": "最多两块：单据金额与停留时长"
+      "rule": "四个等高普通 KPI 正好占满四列栅格，不留右半空白"
     },
     {
       "order": 3,
       "slot": "default",
       "component": "data-workspace",
       "required": true,
-      "rule": "一块表面承托正文，内部靠留白分组，不画分隔线"
+      "rule": "无外层描边与底色的文档正文（.sk-sheet 只保留纵向间距），内部靠留白分组"
     },
     {
       "order": 4,
       "slot": "empty",
       "component": "data-workspace",
       "required": true,
-      "rule": "单据不存在时给出返回出口"
+      "rule": "单据不存在时给出返回出口（页头返回此时隐藏，避免同名双按钮）"
     },
     {
       "order": 5,
       "slot": "inspector",
       "component": "data-workspace",
       "required": true,
-      "rule": "判据在前（金额、超时、风险提示），流转记录在后"
+      "rule": "判据在前（状态、金额、节点），流转记录在后；dl 无边无底色"
     },
     {
       "order": 6,
       "slot": "inspector-footer",
       "component": "data-workspace",
       "required": true,
-      "rule": "驳回、转交、通过；通过是唯一强调主操作"
+      "rule": "驳回（二次确认）、转交（对话框选人）、通过（二次确认唯一主按钮）；处理后显示结果与撤销入口"
     },
     {
       "order": 7,
       "slot": "default",
       "component": "widget",
       "required": false,
-      "rule": "一块挂件只放一个数值"
-    },
-    {
-      "order": 8,
-      "slot": "toolbar",
-      "component": "data-table",
-      "required": false,
-      "rule": "明细表不需要分页时关掉分页与总数"
+      "rule": "一块挂件只放一个核心数值与口径说明"
     }
   ],
   "dataShape": {
@@ -127,26 +136,24 @@
     }
   ],
   "tokens": [
-    "--eb-surface",
-    "--eb-surface-subtle",
-    "--eb-text",
-    "--eb-text-secondary",
-    "--eb-text-muted",
-    "--eb-border",
     "--eb-border-hover",
-    "--eb-radius-control",
-    "--eb-radius-panel",
+    "--eb-color-primary",
+    "--eb-font-body",
+    "--eb-font-number",
+    "--eb-font-small",
+    "--eb-font-title",
+    "--eb-font-weight-medium",
+    "--eb-font-weight-regular",
+    "--eb-font-weight-semibold",
+    "--eb-radius-circle",
     "--eb-space-1",
     "--eb-space-2",
     "--eb-space-3",
     "--eb-space-4",
     "--eb-space-6",
-    "--eb-font-title",
-    "--eb-font-body",
-    "--eb-font-small",
-    "--eb-font-number",
-    "--eb-warning-soft",
-    "--eb-success"
+    "--eb-text",
+    "--eb-text-muted",
+    "--eb-text-secondary"
   ],
   "forbidden": [
     "正文里出现编辑态或第二次提交入口",
@@ -156,11 +163,11 @@
     "把风险提示写成没有任何动作指向的说明段"
   ],
   "acceptance": [
-    "强调主操作只在审批区，页头只有次操作",
-    "正文每个字段只出现一次，Inspector 不重复",
-    "流转记录按时间正序，未完成的那一步没有勾选态",
-    "驳回需要二次确认并说明后果",
-    "所有间距、字号、圆角都来自 --eb-* 令牌"
+    "强调主操作只在 Inspector 底部审批区，页头只有次操作",
+    "正文状态 Tag 与 Inspector 状态 Tag 同源联动（待审批 / 已通过 / 已驳回）",
+    "默认 Inspector 为非模态对照面板（:inspector-modal=\"false\"），不铺遮罩不锁滚动，关闭与 Esc 焦点归还正常",
+    "驳回需要二次确认并说明后果，转交通过对话框真实更新当前审批人",
+    "正文 .sk-sheet 不叠加外层卡片框；所有间距、字号、圆角来自 --eb-* 令牌"
   ],
   "verification": {
     "contract": "pnpm spec:contract",

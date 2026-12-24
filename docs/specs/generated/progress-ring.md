@@ -1,6 +1,6 @@
 # 进度环
 
-配方：`progress-ring` · 版本：1.0.1 · 状态：`reference`
+配方：`progress-ring` · 版本：1.2.0 · 状态：`reference`
 
 看单个指标的完成百分比。
 
@@ -27,15 +27,15 @@
 | 状态 | 行为 |
 | --- | --- |
 | default | 正常渲染 |
-| loading | 骨架占位 |
-| empty | 空态占位 |
-| error | 显示错误占位，图表不渲染 |
+| loading | EbWidget 内建骨架占位并设 aria-busy=true，正文（含图表）不挂载 |
+| empty | EbWidget 空态文案占位（可用 #empty 插槽覆写），正文不挂载 |
+| error | EbWidget 局部错误提示（role=alert）与重试按钮，点击 emit retry；正文不挂载 |
 
 ## 键盘路径
 
 | 按键 | 行为 |
 | --- | --- |
-| `Tab` | 聚焦图表容器 |
+| `Tab / Shift+Tab` | 移动到挂件内重试等操作按钮；进度环本体以 role=progressbar 与 aria-valuenow 朗读 |
 
 ## 禁止
 
@@ -44,7 +44,7 @@
 
 ## 验收
 
-1. 百分比 0 到 100 之间
+1. percent 先归一到 0–100，progressbar 的 aria-valuenow、视觉比例与中心文字一致
 2. 进度色走主题色
 3. 标签不遮环
 

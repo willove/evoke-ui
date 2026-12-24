@@ -1,7 +1,7 @@
 /* EbCard — 卡片 */
 
 .eb-card.eb-card {
-  --eb-card-border-color: var(--eb-border-color-light);
+  --eb-card-border-color: var(--eb-border-container);
   --eb-card-border-radius: var(--eb-radius-lg);
   --eb-card-padding: var(--eb-space-4);
   --eb-card-bg-color: var(--eb-bg-color);
@@ -25,10 +25,25 @@
 }
 
 .eb-card.eb-card .eb-card__header {
-  padding: calc(var(--eb-card-padding) - 2px) var(--eb-card-padding);
-  border-bottom: 1px solid var(--eb-card-border-color);
+  /* 头/体/底共用同一水平内边距，保证标题与正文左缘严格对齐 */
+  padding: var(--eb-card-padding);
+  border-bottom: 1px solid var(--eb-border);
   box-sizing: border-box;
   font-weight: var(--eb-font-weight-medium);
+}
+.eb-card.eb-card .eb-card__title {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.4;
+  color: var(--eb-text-color-primary);
+}
+.eb-card.eb-card .eb-card__description {
+  margin-top: var(--eb-space-1);
+  font-size: var(--eb-font-small);
+  font-weight: 400;
+  line-height: 1.5;
+  color: var(--eb-text-muted);
 }
 
 .eb-card.eb-card .eb-card__body {
@@ -37,8 +52,8 @@
 }
 
 .eb-card.eb-card .eb-card__footer {
-  padding: calc(var(--eb-card-padding) - 2px) var(--eb-card-padding);
-  border-top: 1px solid var(--eb-card-border-color);
+  padding: var(--eb-card-padding);
+  border-top: 1px solid var(--eb-border);
   box-sizing: border-box;
 }
 

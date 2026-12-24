@@ -58,13 +58,13 @@ describe('EvButton', () => {
     expect(wrapper.attributes('type')).toBeUndefined()
   })
 
-  it('href + target=_blank 自动补 noopener', () => {
+  it('href + target=_blank 自动补 noopener noreferrer', () => {
     const wrapper = mount(EvButton, {
       props: { href: 'https://example.com', target: '_blank' },
       slots: { default: '外链' },
     })
     expect(wrapper.attributes('target')).toBe('_blank')
-    expect(wrapper.attributes('rel')).toBe('noopener')
+    expect(wrapper.attributes('rel')).toBe('noopener noreferrer')
   })
 
   it('disabled 链接按钮阻止默认跳转且不派发 click', async () => {

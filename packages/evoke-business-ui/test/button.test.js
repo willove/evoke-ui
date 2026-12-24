@@ -1,7 +1,9 @@
 import { describe, it, expect } from 'vitest'
 import { mount } from '@vue/test-utils'
+import { h } from 'vue'
 import EbButton from '../src/components/button/index.vue'
 import EbButtonGroup from '../src/components/button/group.vue'
+import EbConfigProvider from '../src/components/config-provider/index.vue'
 
 describe('EbButton 渲染契约', () => {
   it('根节点挂 eb-button class', () => {
@@ -18,6 +20,32 @@ describe('EbButton 渲染契约', () => {
   it('size 修饰类', () => {
     expect(mount(EbButton, { props: { size: 'large' } }).classes()).toContain('eb-button--large')
     expect(mount(EbButton, { props: { size: 'small' } }).classes()).toContain('eb-button--small')
+  })
+
+  it('未传 size 继承 ConfigProvider，显式 size="default" 优先于全局 small', () => {
+    const wrapper = mount(EbConfigProvider, {
+      props: { size: 'small' },
+      slots: {
+        default: () => [
+          h(EbButton, { ref: 'inherited' }, () => '继承'),
+          h(EbButton, { ref: 'explicit', size: 'default' }, () => '默认'),
+        ],
+      },
+    })
+    const buttons = wrapper.findAllComponents(EbButton)
+    expect(buttons[0].classes()).toContain('eb-button--small')
+    expect(buttons[1].classes()).not.toContain('eb-button--small')
+    expect(buttons[1].classes()).not.toContain('eb-button--large')
+  })
+
+  it('嵌套 ConfigProvider 未声明 size 时继承外层尺寸', () => {
+    const wrapper = mount(EbConfigProvider, {
+      props: { size: 'large' },
+      slots: {
+        default: () => h(EbConfigProvider, null, () => h(EbButton, null, () => '内层')),
+      },
+    })
+    expect(wrapper.findComponent(EbButton).classes()).toContain('eb-button--large')
   })
 
   it('变体状态类（plain/round/circle/text/link/disabled/loading）', () => {
@@ -86,5 +114,21 @@ describe('EbButtonGroup', () => {
       },
     })
     expect(wrapper.classes()).toContain('eb-button-group')
+  })
+})
+
+describe('EbButton variant 变体（soft / subtle / outline）', () => {
+  it('variant 映射对应变体 class，且 soft 不混用 plain 反跳实心样式', () => {
+    for (const v of ['soft', 'subtle', 'outline']) {
+      const w = mount(EbButton, { props: { type: 'primary', variant: v }, slots: { default: '确认' } })
+      expect(w.classes()).toContain(`is-${v}`)
+      expect(w.classes()).not.toContain('is-plain')
+    }
+    const link = mount(EbButton, { props: { variant: 'link' } })
+    expect(link.classes()).toContain('is-link')
+    const ghost = mount(EbButton, { props: { variant: 'ghost' } })
+    expect(ghost.classes()).toContain('is-ghost')
+    const legacy = mount(EbButton, { props: { plain: true } })
+    expect(legacy.classes()).toContain('is-plain')
   })
 })

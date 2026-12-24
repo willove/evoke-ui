@@ -1,109 +1,89 @@
 <template>
   <div class="kg-page">
-    <eb-page-header title="知识图谱" subtitle="知识节点的关联结构与跳转关系">
-      <template #actions>
-        <eb-segmented v-model="scope" :options="[{ label: '全部关联', value: 'all' }, { label: '仅一级', value: 'direct' }]" size="small" />
-      </template>
-    </eb-page-header>
+    <div class="kg-toolbar">
+      <p class="kg-lead">点选节点查看上下游知识关系，点击右侧文档可直接阅读</p>
+      <eb-segmented v-model="scope" :options="[{ label: '全部关联', value: 'all' }, { label: '仅一级', value: 'direct' }]" size="small" />
+    </div>
 
-    <eb-row :gutter="16" class="kg-block">
-      <!-- 左：关系图（固定布局 SVG，节点可点选） -->
-      <eb-col :xs="24" :lg="14">
-        <eb-section-card title="关联结构" :padding="false" class="kg-graph-card">
-          <div class="kg-graph">
-            <svg viewBox="0 0 100 100" preserveAspectRatio="none">
-              <line
-                v-for="e in visibleEdges"
-                :key="e.from + e.to"
-                :x1="nodeById(e.from).x"
-                :y1="nodeById(e.from).y"
-                :x2="nodeById(e.to).x"
-                :y2="nodeById(e.to).y"
-                :stroke="isNeighbor(e) ? '#175DFF' : '#C7D2E3'"
-                :stroke-width="isNeighbor(e) ? 0.8 : 0.45"
-                vector-effect="non-scaling-stroke"
-              />
-            </svg>
-            <button
-              v-for="n in visibleNodes"
-              :key="n.id"
-              type="button"
-              class="kg-node"
-              :class="[`kg-node--${n.group}`, { 'is-active': n.id === selectedId, 'is-dim': selectedId && !isNeighbor(n) && n.id !== selectedId }]"
-              :style="{ left: n.x + '%', top: n.y + '%' }"
-              @click="selectedId = n.id"
-            >
-              {{ n.label }}
+    <div class="kg-layout">
+      <eb-section-card title="关联结构" :padding="false" class="kg-graph-card">
+        <div class="kg-graph">
+          <svg viewBox="0 0 100 100" preserveAspectRatio="none">
+            <line
+              v-for="e in visibleEdges"
+              :key="e.from + e.to"
+              :x1="nodeById(e.from).x"
+              :y1="nodeById(e.from).y"
+              :x2="nodeById(e.to).x"
+              :y2="nodeById(e.to).y"
+              :stroke="isNeighbor(e) ? 'var(--eb-color-primary)' : 'var(--eb-border-strong)'"
+              :stroke-width="isNeighbor(e) ? 1.8 : 1"
+              vector-effect="non-scaling-stroke"
+            />
+          </svg>
+          <button
+            v-for="n in visibleNodes"
+            :key="n.id"
+            type="button"
+            class="kg-node"
+            :class="[`kg-node--${n.group}`, { 'is-active': n.id === selectedId, 'is-dim': selectedId && !isNeighborNode(n) && n.id !== selectedId }]"
+            :style="{ left: n.x + '%', top: n.y + '%' }"
+            @click="selectedId = n.id"
+          >
+            {{ n.label }}
+          </button>
+        </div>
+        <div class="kg-legend">
+          <span><i class="kg-legend__dot kg-legend__dot--core" />核心主题</span>
+          <span><i class="kg-legend__dot kg-legend__dot--module" />功能模块</span>
+          <span><i class="kg-legend__dot kg-legend__dot--topic" />知识专题</span>
+        </div>
+      </eb-section-card>
+
+      <eb-section-card class="kg-detail-card">
+        <template #header>
+          <div class="kg-detail-title">
+            <span>{{ selected.label }}</span>
+            <eb-tag size="small" effect="plain">{{ groupLabel(selected.group) }}</eb-tag>
+          </div>
+        </template>
+        <div class="kg-detail-body">
+          <eb-detail-descriptions :column="1" :border="false" :data="selectedInfo" :items="infoItems" />
+          <div class="kg-sub-title">关联知识（{{ neighbors.length }}）</div>
+          <div class="kg-links">
+            <button v-for="nb in neighbors" :key="nb.id" type="button" class="kg-link" @click="selectedId = nb.id">
+              <eb-icon name="arrow-right" :size="12" />
+              {{ nb.label }}
             </button>
           </div>
-          <div class="kg-legend">
-            <span><i class="kg-legend__dot kg-legend__dot--core" />核心主题</span>
-            <span><i class="kg-legend__dot kg-legend__dot--module" />功能模块</span>
-            <span><i class="kg-legend__dot kg-legend__dot--topic" />知识专题</span>
+          <div class="kg-sub-title">相关文档（{{ relatedDocs.length }}）</div>
+          <div v-if="relatedDocs.length" class="kg-docs">
+            <button v-for="doc in relatedDocs" :key="doc.id" type="button" class="kg-doc" @click="emit('open-doc', doc.id)">
+              <span>{{ doc.title }}</span>
+              <eb-icon name="arrow-right" :size="13" />
+            </button>
           </div>
-        </eb-section-card>
-      </eb-col>
-
-      <!-- 右：节点详情与关联列表 -->
-      <eb-col :xs="24" :lg="10">
-        <eb-section-card :padding="false" class="kg-detail-card">
-          <template #header>
-            <div class="kg-detail-title">
-              <span>{{ selected.label }}</span>
-              <eb-tag size="small" effect="plain">{{ groupLabel(selected.group) }}</eb-tag>
-            </div>
-          </template>
-          <div class="kg-detail-body">
-            <eb-detail-descriptions :column="1" :border="false" :data="selectedInfo" :items="infoItems" />
-            <div class="kg-sub-title">关联知识（{{ neighbors.length }}）</div>
-            <div class="kg-links">
-              <a
-                v-for="nb in neighbors"
-                :key="nb.id"
-                class="kg-link"
-                @click="selectedId = nb.id"
-              >
-                <eb-icon name="arrow-right" :size="12" />
-                {{ nb.label }}
-              </a>
-            </div>
-            <div class="kg-sub-title">相关文档（{{ relatedDocs.length }}）</div>
-            <div v-if="relatedDocs.length" class="kg-docs">
-              <a v-for="doc in relatedDocs" :key="doc.id" class="kg-doc" @click="EbMessage.info(`示例：阅读「${doc.title}」`)">
-                {{ doc.title }}
-              </a>
-            </div>
-            <div v-else class="kg-nodoc">该节点暂无挂载文档</div>
-          </div>
-        </eb-section-card>
-      </eb-col>
-    </eb-row>
+          <div v-else class="kg-nodoc">该节点暂无挂载文档</div>
+        </div>
+      </eb-section-card>
+    </div>
   </div>
 </template>
 
 <script setup>
 import { computed, ref } from 'vue'
-import { EbMessage } from '@wil-works/evoke-business-ui'
 import { graphNodes, graphEdges, articles } from '../mock.js'
+
+const emit = defineEmits(['open-doc'])
 
 const scope = ref('all')
 const selectedId = ref('dashboard')
 
-const nodeById = (id) => graphNodes.find((n) => n.id === id)
-const selected = computed(() => nodeById(selectedId.value) ?? graphNodes[0])
+const nodeById = (id) => graphNodes.find((n) => n.id === id) || graphNodes[0]
+const selected = computed(() => nodeById(selectedId.value))
 
 const GROUP_LABEL = { core: '核心主题', module: '功能模块', topic: '知识专题' }
 const groupLabel = (g) => GROUP_LABEL[g] ?? g
-
-const visibleNodes = computed(() =>
-  scope.value === 'direct'
-    ? graphNodes.filter((n) => n.id === selectedId.value || neighbors.value.some((nb) => nb.id === n.id) || n.group === 'core')
-    : graphNodes,
-)
-
-const visibleEdges = computed(() =>
-  graphEdges.filter((e) => visibleNodes.value.some((n) => n.id === e.from) && visibleNodes.value.some((n) => n.id === e.to)),
-)
 
 const neighbors = computed(() => {
   const ids = new Set()
@@ -114,8 +94,23 @@ const neighbors = computed(() => {
   return [...ids].map(nodeById)
 })
 
+const visibleNodes = computed(() =>
+  scope.value === 'direct'
+    ? graphNodes.filter((n) => n.id === selectedId.value || neighbors.value.some((nb) => nb.id === n.id) || n.group === 'core')
+    : graphNodes,
+)
+
+const visibleEdges = computed(() => {
+  const ids = new Set(visibleNodes.value.map((n) => n.id))
+  return graphEdges.filter((e) => ids.has(e.from) && ids.has(e.to))
+})
+
 function isNeighbor(edge) {
   return edge.from === selectedId.value || edge.to === selectedId.value
+}
+
+function isNeighborNode(node) {
+  return neighbors.value.some((nb) => nb.id === node.id)
 }
 
 const selectedInfo = computed(() => ({
@@ -131,7 +126,6 @@ const infoItems = [
   { prop: 'docs', label: '挂载文档' },
 ]
 
-/* 按节点名 / 父级分类挂载文档（演示：标题或分类含节点名即关联） */
 const relatedDocs = computed(() =>
   articles.filter((a) => a.title.includes(selected.value.label) || a.category.includes(selected.value.label)),
 )
@@ -139,20 +133,38 @@ const relatedDocs = computed(() =>
 
 <style scoped>
 .kg-page {
-  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: var(--eb-space-4);
 }
-.kg-block {
-  margin-top: 16px;
+.kg-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--eb-space-3);
 }
-.kg-graph-card {
-  min-height: 480px;
+.kg-lead {
+  margin: 0;
+  font-size: var(--eb-font-body);
+  color: var(--eb-text-secondary);
+}
+.kg-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(300px, 1fr);
+  gap: var(--eb-space-4);
+  align-items: start;
+}
+.kg-graph-card,
+.kg-detail-card {
+  min-height: 440px;
 }
 .kg-graph {
   position: relative;
-  height: 400px;
+  height: 380px;
   background:
-    linear-gradient(var(--eb-border-color-extra-light, #f0f1f3) 1px, transparent 1px),
-    linear-gradient(90deg, var(--eb-border-color-extra-light, #f0f1f3) 1px, transparent 1px);
+    linear-gradient(var(--eb-border) 1px, transparent 1px),
+    linear-gradient(90deg, var(--eb-border) 1px, transparent 1px);
   background-size: 25% 25%;
   overflow: hidden;
 }
@@ -166,38 +178,36 @@ const relatedDocs = computed(() =>
   position: absolute;
   transform: translate(-50%, -50%);
   padding: 4px 10px;
-  font-size: var(--eb-font-size-xs, 12px);
-  color: var(--eb-text-color-primary, #1f2329);
-  background: var(--eb-bg-color, #fff);
-  border: 1px solid var(--eb-border-color, #c8ccd2);
-  border-radius: 999px;
+  font-size: var(--eb-font-small);
+  color: var(--eb-text);
+  background: var(--eb-surface);
+  border: 1px solid var(--eb-border-strong);
+  border-radius: var(--eb-radius-sheet);
   cursor: pointer;
-  transition: all 0.2s;
+  transition: border-color 0.2s, opacity 0.2s, box-shadow 0.2s;
 }
 .kg-node:hover {
-  border-color: var(--eb-color-primary, #175dff);
+  border-color: var(--eb-color-primary);
 }
 .kg-node--core {
-  padding: 6px 14px;
-  font-weight: var(--eb-font-weight-semibold, 600);
-  color: #fff;
-  background: var(--eb-color-primary, #175dff);
-  border-color: var(--eb-color-primary, #175dff);
+  font-weight: 600;
+  border-color: var(--eb-color-primary);
 }
 .kg-node.is-active {
-  border-color: var(--eb-color-primary, #175dff);
-  box-shadow: 0 0 0 3px rgba(23, 93, 255, 0.15);
+  color: var(--eb-color-primary);
+  border-color: var(--eb-color-primary);
+  box-shadow: 0 0 0 3px rgba(var(--eb-color-primary-rgb), 0.14);
 }
 .kg-node.is-dim {
-  opacity: 0.4;
+  opacity: 0.42;
 }
 .kg-legend {
   display: flex;
-  gap: 18px;
-  padding: 10px 16px;
-  font-size: var(--eb-font-size-xs, 12px);
-  color: var(--eb-text-color-secondary, #8a9099);
-  border-top: 1px solid var(--eb-border-color-extra-light, #f0f1f3);
+  gap: var(--eb-space-4);
+  padding: var(--eb-space-3) var(--eb-space-4);
+  font-size: var(--eb-font-small);
+  color: var(--eb-text-secondary);
+  border-top: 1px solid var(--eb-border);
 }
 .kg-legend span {
   display: inline-flex;
@@ -205,79 +215,85 @@ const relatedDocs = computed(() =>
   gap: 6px;
 }
 .kg-legend__dot {
-  width: 8px;
-  height: 8px;
+  width: 10px;
+  height: 10px;
+  box-sizing: border-box;
   border-radius: 50%;
+  background: var(--eb-surface);
 }
 .kg-legend__dot--core {
-  background: var(--eb-color-primary, #175dff);
+  border: 2px solid var(--eb-color-primary);
 }
 .kg-legend__dot--module {
-  background: var(--eb-color-success, #22a45d);
+  border: 2px solid var(--eb-text-secondary);
 }
 .kg-legend__dot--topic {
-  background: var(--eb-border-color, #c8ccd2);
-}
-.kg-detail-card {
-  min-height: 480px;
+  border: 1px dashed var(--eb-border-strong);
 }
 .kg-detail-title {
   display: flex;
   align-items: center;
-  gap: 8px;
-  font-weight: var(--eb-font-weight-semibold, 600);
-  color: var(--eb-text-color-primary, #1f2329);
-}
-.kg-detail-body {
-  padding: 16px;
+  gap: var(--eb-space-2);
+  font-weight: 600;
+  color: var(--eb-text);
 }
 .kg-sub-title {
-  margin: 18px 0 10px;
-  padding-left: 8px;
-  font-weight: var(--eb-font-weight-semibold, 600);
-  color: var(--eb-text-color-primary, #1f2329);
-  border-left: 3px solid var(--eb-color-primary, #175dff);
+  margin: var(--eb-space-4) 0 var(--eb-space-2);
+  font-weight: 600;
+  font-size: var(--eb-font-body);
+  color: var(--eb-text);
 }
 .kg-links {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
+  gap: var(--eb-space-2);
 }
 .kg-link {
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  padding: 4px 12px;
-  font-size: 13px;
-  color: var(--eb-text-color-regular, #4e545c);
-  background: var(--eb-fill-color-light, #f5f6f8);
-  border-radius: 999px;
+  padding: 4px 10px;
+  font-size: var(--eb-font-small);
+  color: var(--eb-text-secondary);
+  background: var(--eb-surface-subtle);
+  border: 0;
+  border-radius: var(--eb-radius-sheet);
   cursor: pointer;
-  transition: all 0.2s;
 }
 .kg-link:hover {
-  color: var(--eb-color-primary, #175dff);
-  background: var(--eb-color-primary-light-9, rgba(23, 93, 255, 0.06));
+  color: var(--eb-color-primary);
+  background: var(--eb-primary-soft);
 }
 .kg-docs {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: var(--eb-space-2);
 }
 .kg-doc {
-  padding: 9px 12px;
-  font-size: 13px;
-  color: var(--eb-text-color-regular, #4e545c);
-  background: var(--eb-fill-color-light, #f5f6f8);
-  border-radius: 6px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--eb-space-2);
+  padding: var(--eb-space-2) var(--eb-space-3);
+  font-size: var(--eb-font-small);
+  text-align: left;
+  color: var(--eb-text);
+  background: var(--eb-surface-subtle);
+  border: 0;
+  border-radius: var(--eb-radius-control);
   cursor: pointer;
-  transition: color 0.2s;
 }
 .kg-doc:hover {
-  color: var(--eb-color-primary, #175dff);
+  color: var(--eb-color-primary);
+  background: var(--eb-primary-soft);
 }
 .kg-nodoc {
-  font-size: 13px;
-  color: var(--eb-text-color-secondary, #8a9099);
+  font-size: var(--eb-font-small);
+  color: var(--eb-text-muted);
+}
+@media (max-width: 1100px) {
+  .kg-layout {
+    grid-template-columns: 1fr;
+  }
 }
 </style>

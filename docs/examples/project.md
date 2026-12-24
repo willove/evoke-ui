@@ -5,22 +5,30 @@ import projectSource from '../../examples/ebui-example-project/src/pages/Project
 
 # 项目协作
 
-面向「项目规划 / 进度计划管理 / 数据统计」的协作办公场景：完整后台骨架内三个真实模块 —— 项目总览（组合进度统计）、进度计划（甘特式里程碑 + 任务分解）、团队用量（配额额度墙 + 成员消耗明细）。
+面向「项目规划 / 进度计划管理 / 团队资源用量」的协作办公场景：统一 `EbAppShell` 应用壳内三个模块 —— 项目总览（组合指标 + 立项与详情闭环）、进度计划（里程碑推进 + 任务分解）、团队用量（配额额度墙 + 成员消耗明细）。
 
 <a class="bd-live-link" href="/examples/live/project">在全屏示例中心打开「项目协作」</a>
+
+## 在线预览
+
+试试：「新建立项」提交一个真实项目后回到列表查看新行；行内「详情」打开项目抽屉；右上角铃铛点开项目动态并标记已读；「团队用量」中调整套餐额度会实时改变资源上限。
+
+<DocExample :code="projectSource">
+  <ProjectConsole />
+</DocExample>
 
 ## 组件构成
 
 | 组件 | 在本场景中的角色 |
 | --- | --- |
-| AppLayout / Menu | 后台骨架与三模块导航（无 vue-router，index 驱动切换） |
-| StatCard | 项目组合 KPI：进行中项目、到期里程碑、成员数、平均交付进度 |
+| AppShell / Menu | 统一「云眠数科 · 研发协作」品牌壳与三模块导航（`active-menu` 受控高亮，面包屑不带外链） |
+| 指标卡栅格 | 三个子页统一的 4 卡指标骨架，数值与说明均实时计算 |
 | DataTable + Progress | 项目列表、任务分解、成员用量三张表（进度列内嵌 Progress） |
 | **GanttProgress** | 里程碑阶段柱：completed / active / pending 三态高度 + 贯穿连接线 + active 脉冲 |
 | **CreditsProgress** | AI Credits / 存储 / API 调用 / 构建时长四类配额额度墙（刷新周期头 + 超额转红） |
-| Segmented | 进度计划模块顶部的项目切换器 |
+| Segmented | 进度计划项目切换器与节点关联范围切换（仅更新数据，不打断阅读） |
 | CellStack + StatusTag | 项目 / 任务 / 成员的双行标识与状态标签 |
-| Popconfirm + Message | 席位释放确认与操作反馈 |
+| Dialog + Drawer + Popover | 新建立项、项目详情抽屉、套餐额度调整与项目动态通知 |
 
 ## 关键实现说明
 

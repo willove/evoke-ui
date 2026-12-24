@@ -10,6 +10,15 @@ export const zhCN = {
       popover: '气泡卡片',
       colorPicker: '颜色选择器',
     },
+    widget: {
+      expand: '放大挂件',
+      collapse: '还原挂件',
+      more: '更多挂件操作',
+      loading: '加载中…',
+      empty: '暂无数据',
+      error: '加载失败，请稍后重试。',
+      retry: '重试',
+    },
     colorpicker: {
       confirm: '确定',
       clear: '清空',

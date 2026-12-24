@@ -1,8 +1,8 @@
 # 操作审计日志页
 
-配方：`audit-log` · 版本：1.1.0 · 状态：`reference`
+配方：`audit-log` · 版本：1.2.0 · 状态：`reference`
 
-查看谁在什么时候改了什么，按操作类型筛选并展开变更前后值，复核高风险操作。
+看谁在什么时候改了什么：类型与关键词筛选联动时间线和四个 KPI，展开变更前后值，空态走真实搜索无结果路径。
 
 ## 主路径
 
@@ -12,23 +12,25 @@
 
 | 组件 | 角色 |
 | --- | --- |
-| `EbDataWorkspace` | 页面结构、四态与筛选区 |
-| `EbWidget` | 审计事件与高风险操作计数 |
-| `EbSegmented` | 按操作类型筛选 |
-| `EbAuditTimeline` | 按时间倒序的操作记录与字段级 diff |
-| `EbEmptyState` | 筛选无结果与整体无记录 |
-| `EbButton` | 刷新与空态下一步 |
+| `EbDataWorkspace` | 页面工作区骨架与四态（嵌入应用壳，不重复套壳） |
+| `EbWidget` | 四个由审计数据计算的等高 KPI |
+| `EbSegmented` | #filters 槽内的操作类型筛选（全部/高风险/配置/登录） |
+| `EbInput` | #filters 槽内的关键词搜索 |
+| `EbAuditTimeline` | 审计时间线与变更前后值展开 |
+| `EbEmptyState` | 筛选无结果与整库空态 |
+| `EbDialog` | 审计保留策略设置对话框 |
+| `EbSelect` | 日志保留天数选择 |
+| `EbButton` | 导出、刷新与恢复操作按钮 |
 
 ## 结构
 
 | 顺序 | 槽位 | 组件 | 必需 | 规则 |
 | --- | --- | --- | --- | --- |
-| 1 | `actions` | `EbDataWorkspace` | 是 | 页头只放刷新等次操作 |
-| 2 | `widgets` | `EbDataWorkspace` | 是 | 审计事件总数与高风险操作数两块挂件 |
-| 3 | `views` | `EbDataWorkspace` | 是 | 操作类型筛选用一组 Segmented |
-| 4 | `filters` | `EbDataWorkspace` | 是 | 只放结果计数或范围说明，不再叠加第二组筛选 |
-| 5 | `default` | `EbDataWorkspace` | 是 | 审计记录用 EbAuditTimeline 按时间倒序；有 diff 时允许展开 |
-| 6 | `empty` | `EbDataWorkspace` | 是 | 整体无记录时给前往权限设置的下一步 |
+| 1 | `actions` | `EbDataWorkspace` | 是 | 页头放导出日志与刷新两个次操作 |
+| 2 | `widgets` | `EbDataWorkspace` | 是 | 四个等高普通 KPI 占满四列栅格，不留右半空白 |
+| 3 | `filters` | `EbDataWorkspace` | 是 | 类型筛选 Segmented、关键词搜索与真实结果计数放在 #filters 槽；不占用 #views 视图槽 |
+| 4 | `default` | `EbDataWorkspace` | 是 | EbAuditTimeline 展示可展开 diff；筛选无结果时给一键清空筛选出口 |
+| 5 | `empty` | `EbDataWorkspace` | 是 | 整库无审计记录空态，「前往权限设置」打开保留策略设置对话框并通知宿主 |
 
 ## 状态矩阵
 
@@ -56,11 +58,10 @@
 
 ## 验收
 
-1. 每条记录至少包含操作者、动作与时间；无操作者显示「系统」
-2. 仅当存在 diff 时允许展开，before 为空时显示（空）而非 undefined
-3. 高风险操作数量可一眼看到，筛选后计数与列表一致
-4. 筛选无结果与整体无记录文案不同，各有下一步
-5. 颜色与间距只用 --eb-* 令牌
+1. 类型筛选放在 #filters 槽与关键词搜索组合使用，不占用 #views，也不设置无数据的假分类
+2. 四个 KPI 由真实记录计算并与四列栅格对齐；所有分类（含登录）都有真实 mock 数据
+3. 空态通过真实搜索无匹配关键词触发，点击「清空筛选」同时清空关键词与类型筛选恢复全部记录
+4. 所有间距、字号、圆角来自 --eb-* 令牌
 
 ## 校验
 

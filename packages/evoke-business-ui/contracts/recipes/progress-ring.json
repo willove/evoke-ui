@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
   "id": "progress-ring",
-  "version": "1.0.1",
-  "updatedAt": "2026-12-17",
+  "version": "1.2.0",
+  "updatedAt": "2026-12-24",
   "title": "进度环",
   "status": "reference",
   "intent": "看单个指标的完成百分比。",
@@ -46,39 +46,41 @@
     },
     {
       "state": "loading",
-      "behavior": "骨架占位"
+      "behavior": "EbWidget 内建骨架占位并设 aria-busy=true，正文（含图表）不挂载"
     },
     {
       "state": "empty",
-      "behavior": "空态占位"
+      "behavior": "EbWidget 空态文案占位（可用 #empty 插槽覆写），正文不挂载"
     },
     {
       "state": "error",
-      "behavior": "显示错误占位，图表不渲染"
+      "behavior": "EbWidget 局部错误提示（role=alert）与重试按钮，点击 emit retry；正文不挂载"
     }
   ],
   "keyboard": [
     {
-      "keys": "Tab",
-      "behavior": "聚焦图表容器"
+      "keys": "Tab / Shift+Tab",
+      "behavior": "移动到挂件内重试等操作按钮；进度环本体以 role=progressbar 与 aria-valuenow 朗读"
     }
   ],
   "tokens": [
-    "--eb-canvas",
-    "--eb-page",
-    "--eb-surface",
-    "--eb-surface-subtle",
+    "--eb-font-body",
+    "--eb-font-micro",
+    "--eb-font-size-lg",
+    "--eb-font-small",
+    "--eb-font-weight-medium",
+    "--eb-font-weight-semibold",
+    "--eb-space-1",
+    "--eb-space-4",
     "--eb-text",
-    "--eb-text-secondary",
-    "--eb-border",
-    "--eb-border-strong"
+    "--eb-text-secondary"
   ],
   "forbidden": [
     "进度环旁再放进度条重复表达",
     "写死进度条颜色"
   ],
   "acceptance": [
-    "百分比 0 到 100 之间",
+    "percent 先归一到 0–100，progressbar 的 aria-valuenow、视觉比例与中心文字一致",
     "进度色走主题色",
     "标签不遮环"
   ],
@@ -111,9 +113,20 @@
         "default": [
           {
             "type": "attribute",
-            "target": ".progress-ring__body",
+            "target": ".progress-ring .eb-progress",
+            "name": "aria-valuenow",
+            "value": "72"
+          },
+          {
+            "type": "attribute",
+            "target": ".progress-ring .eb-progress",
             "name": "aria-label",
             "value": "季度营收目标，已完成 72%"
+          },
+          {
+            "type": "count",
+            "target": ".progress-ring .eb-progress__text",
+            "equals": 1
           },
           {
             "type": "text",
@@ -122,6 +135,12 @@
           },
           {
             "type": "noHorizontalOverflow"
+          },
+          {
+            "type": "noPageError"
+          },
+          {
+            "type": "noConsoleError"
           }
         ],
         "loading": [
@@ -133,22 +152,40 @@
           },
           {
             "type": "text",
-            "target": ".progress-ring__state",
+            "target": ".progress-ring .eb-widget__state",
             "equals": "正在加载进度…"
+          },
+          {
+            "type": "noPageError"
+          },
+          {
+            "type": "noConsoleError"
           }
         ],
         "empty": [
           {
             "type": "text",
-            "target": ".progress-ring__state",
+            "target": ".progress-ring .eb-widget__state",
             "equals": "暂无进度数据"
+          },
+          {
+            "type": "noPageError"
+          },
+          {
+            "type": "noConsoleError"
           }
         ],
         "error": [
           {
             "type": "text",
-            "target": ".progress-ring__state",
+            "target": ".progress-ring .eb-widget__state",
             "equals": "进度加载失败，请稍后重试。"
+          },
+          {
+            "type": "noPageError"
+          },
+          {
+            "type": "noConsoleError"
           }
         ]
       }

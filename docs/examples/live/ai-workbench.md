@@ -1,5 +1,5 @@
 <script setup>
-// 全屏示例子站点 — AI 运营助手工作台（AppLayout 骨架 + AiConsole 工作台）
+// 全屏示例子站点 — AI 运营助手工作台（AI 运营助手工作台（EbAppShell 应用壳 + AiConsole 会话区））
 import AiWorkbench from '../../../examples/ebui-example-ai/src/pages/AiWorkbench.vue'
 </script>
 

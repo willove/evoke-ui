@@ -2,6 +2,13 @@
 
 import { reactive } from 'vue'
 
+const DAY_MS = 24 * 60 * 60 * 1000
+function dateAfter(days) {
+  const d = new Date(Date.now() + days * DAY_MS)
+  const pad = (n) => String(n).padStart(2, '0')
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`
+}
+
 export const PROJECT_STATUS = [
   { value: 'active', label: '进行中', type: 'primary' },
   { value: 'paused', label: '已暂停', type: 'info' },
@@ -22,7 +29,7 @@ export const projects = reactive([
     name: 'CRM 客户管理平台',
     code: 'CRM-2026',
     owner: '沈从文',
-    deadline: '2026-10-30',
+    deadline: dateAfter(4),
     progress: 68,
     status: 'active',
     stages: [
@@ -44,7 +51,7 @@ export const projects = reactive([
     name: '数据中台治理专项',
     code: 'DATA-118',
     owner: '高翔',
-    deadline: '2026-11-20',
+    deadline: dateAfter(6),
     progress: 41,
     status: 'active',
     stages: [
@@ -64,7 +71,7 @@ export const projects = reactive([
     name: '移动端 App 3.0 重构',
     code: 'APP-300',
     owner: '宋佳',
-    deadline: '2026-12-15',
+    deadline: dateAfter(38),
     progress: 12,
     status: 'active',
     stages: [
@@ -84,7 +91,7 @@ export const projects = reactive([
     name: '官网视觉升级',
     code: 'WEB-077',
     owner: '林晓',
-    deadline: '2026-08-31',
+    deadline: dateAfter(-12),
     progress: 100,
     status: 'done',
     stages: [
@@ -101,10 +108,10 @@ export const projects = reactive([
 
 /** 团队资源配额（CreditsProgress 数据源） */
 export const quotas = reactive([
-  { id: 'q-ai', name: 'AI Credits', icon: 'ai', used: 7560, total: 10000, refreshDate: '2026-10-01', refreshLabel: 'AI Credits 额度' },
-  { id: 'q-storage', name: '文档存储', icon: 'cloud', used: 212, total: 500, refreshDate: '2026-10-01', refreshLabel: '存储容量（GB）' },
-  { id: 'q-api', name: 'API 调用', icon: 'api', used: 184200, total: 200000, refreshDate: '2026-10-01', refreshLabel: '本月 API 调用' },
-  { id: 'q-ci', name: '构建时长（分钟）', icon: 'clock', used: 940, total: 1200, refreshDate: '2026-10-01', refreshLabel: '本月 CI 构建时长' },
+  { id: 'q-ai', name: 'AI Credits', icon: 'ai', used: 7560, total: 10000, refreshDate: dateAfter(15), refreshLabel: 'AI Credits 额度' },
+  { id: 'q-storage', name: '文档存储', icon: 'cloud', used: 212, total: 500, refreshDate: dateAfter(15), refreshLabel: '存储容量（GB）' },
+  { id: 'q-api', name: 'API 调用', icon: 'api', used: 184200, total: 200000, refreshDate: dateAfter(15), refreshLabel: '本月 API 调用' },
+  { id: 'q-ci', name: '构建时长（分钟）', icon: 'clock', used: 940, total: 1200, refreshDate: dateAfter(15), refreshLabel: '本月 CI 构建时长' },
 ])
 
 /** 成员用量明细 */

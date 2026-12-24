@@ -29,6 +29,32 @@ function submitWithLoading() {
 <eb-button type="info">信息按钮</eb-button>
 </DemoBlock>
 
+## 柔色与轻描边变体（variant）
+
+支持四种描边与底色层级：需要彩色强调但不希望一排按钮全是高饱和大色块时，使用 `variant` 指定形态，与 `type` 语义色组合：
+
+- `soft`：浅色底 + 深色文字（无边框），悬停只加深一档浅底、不反跳实心，适合卡片底栏「保存偏好 / 确认调拨」、轻量主操作。
+- `subtle`：在 `soft` 基础上多一圈浅描边，适合与输入框并排的次级按钮。
+- `outline`：白底 + 浅彩色描边，悬停加深为浅底色（与旧 `plain` 悬停反跳实心的风格区分开）。
+
+<DemoBlock>
+<div style="display:flex;flex-direction:column;gap:12px;align-items:flex-start">
+  <div style="display:flex;flex-wrap:wrap;gap:10px">
+    <eb-button variant="soft" type="primary">柔色主按钮</eb-button>
+    <eb-button variant="soft" type="success">已同步</eb-button>
+    <eb-button variant="soft" type="warning">待核对</eb-button>
+    <eb-button variant="soft" type="danger">移除</eb-button>
+    <eb-button variant="soft">中性柔色</eb-button>
+  </div>
+  <div style="display:flex;flex-wrap:wrap;gap:10px">
+    <eb-button variant="subtle" type="primary">浅环主按钮</eb-button>
+    <eb-button variant="outline" type="primary">轻描边主按钮</eb-button>
+    <eb-button variant="outline" type="danger">轻描边危险</eb-button>
+    <eb-button variant="outline">中性描边</eb-button>
+  </div>
+</div>
+</DemoBlock>
+
 ## 朴素 / 圆角 / 圆形
 
 `plain` 朴素底色，`round` 全圆角，`circle` 圆形（常与纯图标搭配）。
@@ -121,8 +147,9 @@ loading 通常由异步请求驱动：点击后置 true，请求结束置 false�
 
 <ApiTable title="Button Props" :rows="[
   { name: 'type', desc: '按钮类型', type: 'default | primary | success | warning | danger | info', default: 'default' },
-  { name: 'size', desc: '尺寸', type: 'small | default | large', default: 'default' },
-  { name: 'plain', desc: '朴素按钮', type: 'boolean', default: 'false' },
+  { name: 'size', desc: '尺寸（未传时继承 ConfigProvider；显式传 default 可覆盖全局 small/large）', type: 'small | default | large', default: 'default（继承全局）' },
+  { name: 'plain', desc: '朴素按钮（沿用经典 plain 悬停填色；需要柔色浅底深字请用 variant=soft）', type: 'boolean', default: 'false' },
+  { name: 'variant', desc: '变体写法（与 type 组合）：soft 浅底深字 / subtle 浅底浅环 / outline 白底浅环浅底悬停 / solid 实心 / ghost / link；不传沿用原有 props', type: 'string', default: '空字符串' },
   { name: 'round / circle', desc: '圆角 / 圆形', type: 'boolean', default: 'false' },
   { name: 'text / link', desc: '文字按钮 / 链接按钮', type: 'boolean', default: 'false' },
   { name: 'ghost', desc: '幽灵按钮（透明底）', type: 'boolean', default: 'false' },

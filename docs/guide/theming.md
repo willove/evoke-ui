@@ -100,6 +100,31 @@ import {
 | `--eb-shadow-1` ~ `--eb-shadow-5` | 分层阴影 | 浮层 / 卡片投影 |
 | `--eb-focus-ring` | `0 0 0 2px ...` | 键盘焦点环 |
 
+### 应用壳侧栏配色
+
+左侧菜单栏的底色、文字、悬停、选中态与边线都由语义令牌集中控制（`styles/tokens.css` 的 `html:root` 浅色与 `html.dark` 暗色分开维护）。`EbAppShell`、`EbAppLayout` 与场景模板默认都吃这组令牌，不在组件根覆盖它们，因此在 `:root` 或任意容器上覆盖即可生效。浅色默认采用「白底侧栏灰突出」：侧栏与顶栏同为白壳，中间只留一条极浅分隔线围住浅灰主画布，选中项用灰底块 + 深色加粗字，不引入第三种底色。
+
+| 令牌 | 浅色默认值 | 暗色默认值 | 用途 |
+| --- | --- | --- | --- |
+| `--eb-sidebar` / `--eb-sidebar-bg` | `#ffffff`（与顶栏 `--eb-topbar` 同为白壳） | `#212023` | 侧栏容器底色 |
+| `--eb-sidebar-text` / `-hover` | `var(--eb-text-secondary)` / `var(--eb-text)` | 自动取暗色文字令牌 | 未选中菜单项文字与悬停文字 |
+| `--eb-sidebar-text-active` | `var(--eb-text)`（深色加粗字） | `var(--eb-color-primary)` | 选中项文字与图标 |
+| `--eb-sidebar-hover-bg` | `var(--eb-surface-subtle)`（`#f4f5f7` 浅灰 hover） | `var(--eb-surface-hover)` | 未选中项悬停底色 |
+| `--eb-sidebar-active-bg` | `var(--eb-surface-active)`（`#ececef` 灰色突出块） | `var(--eb-primary-soft)` | 选中项胶囊底色 |
+| `--eb-sidebar-active-shadow` | `none`（平涂灰块） | `none` | 选中块投影 |
+| `--eb-sidebar-border` | `var(--eb-border)`（极浅右分隔线，与顶栏底线衔接） | `transparent` | 侧栏右分隔线（纯明度分隔可改回 `transparent`） |
+
+例如想换成「白底侧栏 + 主色柔底紫选中」，在全局样式（于组件库样式之后引入）里写。注意 `--eb-sidebar-active-bg` 等映射令牌定义在 `html:root` 块（权重高于普通 `:root`），覆盖时选择器请同样使用 `html:root`；只改 `--eb-sidebar` 容器底色用普通 `:root` 即可：
+
+```css
+html:root {
+  --eb-sidebar-active-bg: var(--eb-primary-soft);
+  --eb-sidebar-text-active: var(--eb-color-primary);
+}
+```
+
+分段选择器 `EbSegmented` 的轨道底色由 `--eb-segmented-bg` 控制：浅色默认取 `var(--eb-surface-active)`（`#ececef`），比白卡片与浅灰画布都深一档，避免轨道融进背景只剩白滑块；暗色取 `var(--eb-surface-subtle)`。需要换轨道深浅时同样用 `html:root` 覆盖 `--eb-segmented-bg`。
+
 ## 密度切换
 
 数据应用密度三档，作用于控件高度与组件尺寸令牌：

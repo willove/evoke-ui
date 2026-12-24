@@ -1,8 +1,8 @@
 # 资料与偏好设置页
 
-配方：`settings-form` · 版本：1.2.0 · 状态：`reference`
+配方：`settings-form` · 版本：1.3.0 · 状态：`reference`
 
-查看当前账号资料与偏好，按分组修改字段，离开前明确保存或放弃。
+查看当前资料并修改：真实吸底保存条、脏检查放弃修改、未保存离开（页头返回与关闭页面）拦截确认。
 
 ## 主路径
 
@@ -12,26 +12,27 @@
 
 | 组件 | 角色 |
 | --- | --- |
-| `EbPageHeader` | 设置页标题与说明 |
-| `EbSectionCard` | 资料与偏好的分组容器 |
-| `EbForm` | 字段容器与统一校验 |
-| `EbFormItem` | 字段标签与错误提示 |
-| `EbInput` | 文本/邮箱输入 |
-| `EbSelect` | 部门等枚举选择 |
-| `EbOption` | 下拉选项 |
-| `EbTextarea` | 多行简介 |
-| `EbSwitch` | 偏好开关 |
-| `EbEmptyState` | 资料未开通或加载失败的兜底 |
-| `EbButton` | 放弃修改与保存设置 |
+| `EbPageHeader` | 唯一页面标题与带未保存拦截的返回入口 |
+| `EbSectionCard` | 基本资料与通知偏好分组容器 |
+| `EbForm` | 基本资料字段与校验 |
+| `EbFormItem` | 资料字段表单项 |
+| `EbInput` | 姓名与邮箱输入（100% 同宽） |
+| `EbSelect` | 所属部门下拉（页面第一个 combobox） |
+| `EbOption` | 部门枚举选项 |
+| `EbTextarea` | 个人简介多行输入 |
+| `EbSwitch` | 通知偏好开关 |
+| `EbDialog` | 未保存离开拦截确认对话框 |
+| `EbEmptyState` | 空态与加载失败重试 |
+| `EbButton` | 放弃修改、保存设置与离开确认按钮 |
 
 ## 结构
 
 | 顺序 | 槽位 | 组件 | 必需 | 规则 |
 | --- | --- | --- | --- | --- |
-| 1 | `default` | `EbPageHeader` | 是 | 页头说明设置范围，不重复放保存按钮 |
-| 2 | `default` | `EbSectionCard` | 是 | 基本资料与偏好按块分组，一屏不超过两块 |
-| 3 | `default` | `EbForm` | 是 | 字段用 EbForm 统一校验；标签宽度一致 |
-| 4 | `default` | `EbSelect` | 条件（存在部门/角色/状态等枚举字段时） | 存在枚举字段时，可枚举选项超过 3 个用 EbSelect，不铺平 radio；无枚举字段可省略 |
+| 1 | `default` | `EbPageHeader` | 是 | 唯一页面标题「个人设置」，返回按钮在 dirty 时先弹离开确认对话框 |
+| 2 | `default` | `EbSectionCard` | 是 | 基本资料与通知偏好两组 SectionCard；非默认 loading/error/empty 面板不带重复「个人设置」卡头 |
+| 3 | `default` | `EbForm` | 是 | 表单控件统一 100% 宽度并限制在 ch 测宽容器内，不用 px max-width |
+| 4 | `default` | `EbSelect` | 条件（存在部门/角色/状态等枚举字段时） | 部门 Select 是页面第一个 combobox，与输入框同宽 |
 
 ## 状态矩阵
 
@@ -61,11 +62,10 @@
 
 ## 验收
 
-1. 资料与偏好分组清晰，同屏输入控件不超过 8 个
-2. 校验失败定位到具体字段并给出提示，不提交
-3. 有改动才启用保存/放弃；保存成功刷新快照并清除未保存提示
-4. 加载中/失败/空态不展示不可用表单，失败不覆盖已有值
-5. 颜色与间距只用 --eb-* 令牌
+1. 保存条 .st-actions 使用 position: sticky 吸底、表面色背景、上边框与柔和投影，dirty 时显示中性色「有未保存的修改」
+2. 保存先真实跑表单校验，失败显示「邮箱格式不正确」且不清除 dirty；成功后刷新快照隐藏提示并 emit saved
+3. dirty 时点击页头返回弹出 EbDialog 确认放弃，beforeunload 监听在关闭/刷新页面时拦截；放弃修改恢复快照并清除校验提示
+4. 所有控件在表单容器内同宽（100%），页面只有一个部门 combobox 便于键盘与测试定位
 
 ## 校验
 

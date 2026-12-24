@@ -215,7 +215,7 @@ import { useFocusTrap } from './composables/useFocusTrap'
 import { useLockScroll } from './composables/useLockScroll'
 import { useLocale } from './composables/useLocale'
 import { usePlatform } from './composables/usePlatform'
-import { useFormItem } from './composables/useFormItem'
+import { useFormItem, useFormField } from './composables/useFormItem'
 import { usePermission, setPermissions } from './composables/usePermission'
 import { useTable } from './composables/useTable'
 import { useClipboard } from './composables/useClipboard'
@@ -668,6 +668,7 @@ export {
   useLocale,
   usePlatform,
   useFormItem,
+  useFormField,
   usePermission,
   setPermissions,
   useTable,

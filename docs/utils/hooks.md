@@ -100,7 +100,8 @@ setDark(true)   // 显式选择：落盘，不再跟随系统
 | useTeleport | 挂载点解析 | `to` 属性容错 |
 | useSafeArea | `{ top, bottom, left, right }` | 全面屏安全区 insets（响应式），见 [移动端适配](/mobile/layout) |
 | ensureViewportFit | 补写 meta | 页面 viewport 缺 `viewport-fit=cover` 时自动补上（缺失时 env() 恒为 0） |
-| useFormItem | `{ form, formItem, size, disabled }` | 表单契约（输入类组件内部） |
+| useFormItem | `{ form, formItem, size, disabled }` | 表单尺寸/禁用与校验契约 |
+| useFormField | `{ formItem, id, labelFor, error, ariaAttrs }` | 自定义输入控件接入 FormItem 的 label/id、aria-invalid 与 aria-describedby 协议，见 [Form](/components/form) |
 | useConfigProvider | `{ size, locale, namespace, platform }` | 全局配置消费 |
 | useLocale / usePlatform | 语言包 / 平台形态 | 国际化与移动端适配 |
 

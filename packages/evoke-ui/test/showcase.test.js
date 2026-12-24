@@ -1,4 +1,4 @@
-import { mount, describe, it, expect, vi, EvSearchBox, EvIconGrid, EvFeatureGrid, EvPricingCard, EvFaq, EvCodeBlock, EvStatistic, EvAlert, nextTick } from './helpers'
+import { mount, describe, it, expect, vi, EvSearchBox, EvIconGrid, EvFeatureGrid, EvPricingCard, EvFaq, EvCodeBlock, EvStatistic, EvAlert, EvSection, EvCta, nextTick } from './helpers'
 
 describe('EvSearchBox', () => {
   it('输入派发 v-model 与 search', async () => {
@@ -212,5 +212,108 @@ describe('EvAlert', () => {
     const wrapper = mount(EvAlert, { props: { closable: true }, slots: { default: 'hi' } })
     await wrapper.find('.ev-alert__close').trigger('click')
     expect(wrapper.classes()).toContain('is-hidden')
+  })
+})
+
+describe('Showcase 组件无障碍与 Nuxt UI 对齐', () => {
+  const faqItems = [
+    { question: 'Q1', answer: 'A1' },
+    { question: 'Q2', answer: 'A2' },
+    { question: 'Q3', answer: 'A3' },
+  ]
+
+  it('EvFaq：trigger 与 region 双向关联，收起面板 inert，方向键/Home/End 移动焦点', async () => {
+    const wrapper = mount(EvFaq, { props: { items: faqItems }, attachTo: document.body })
+    const buttons = wrapper.findAll('.ev-faq__question')
+    expect(buttons[0].attributes('aria-expanded')).toBe('false')
+    expect(buttons[0].attributes('aria-controls')).toBe(wrapper.findAll('.ev-faq__answer-wrap')[0].attributes('id'))
+    expect(wrapper.findAll('.ev-faq__answer-wrap')[0].attributes('aria-hidden')).toBe('true')
+    expect(wrapper.findAll('.ev-faq__answer-wrap')[0].attributes('inert')).toBeDefined()
+
+    await buttons[0].trigger('click')
+    expect(buttons[0].attributes('aria-expanded')).toBe('true')
+    expect(wrapper.findAll('.ev-faq__answer-wrap')[0].attributes('inert')).toBeUndefined()
+
+    buttons[0].element.focus()
+    buttons[0].element.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true }))
+    expect(document.activeElement).toBe(buttons[1].element)
+    document.activeElement.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowUp', bubbles: true }))
+    expect(document.activeElement).toBe(buttons[0].element)
+    buttons[0].element.dispatchEvent(new KeyboardEvent('keydown', { key: 'End', bubbles: true }))
+    expect(document.activeElement).toBe(buttons[2].element)
+    buttons[2].element.dispatchEvent(new KeyboardEvent('keydown', { key: 'Home', bubbles: true }))
+    expect(document.activeElement).toBe(buttons[0].element)
+    wrapper.unmount()
+  })
+
+  it('EvSearchBox：远程 combobox 用 activedescendant 且 option 不嵌 button', async () => {
+    vi.useFakeTimers()
+    try {
+      const remote = vi.fn(async () => [{ title: '杭州', description: '华东' }, { title: '湖州' }])
+      const wrapper = mount(EvSearchBox, { props: { remote, debounce: 50 }, attachTo: document.body })
+      const input = wrapper.find('input')
+      input.element.focus()
+      await input.trigger('focus')
+      await input.setValue('杭')
+      vi.advanceTimersByTime(60)
+      await vi.runAllTimersAsync()
+      await nextTick()
+
+      const options = wrapper.findAll('[role="option"]')
+      expect(options).toHaveLength(2)
+      expect(options[0].find('button').exists()).toBe(false)
+      expect(input.attributes('aria-controls')).toBe(wrapper.find('[role="listbox"]').attributes('id'))
+      expect(input.attributes('aria-activedescendant')).toBe(options[0].attributes('id'))
+
+      await input.trigger('keydown', { key: 'ArrowDown' })
+      expect(input.attributes('aria-activedescendant')).toBe(options[1].attributes('id'))
+      expect(document.activeElement).toBe(input.element)
+      await input.trigger('keydown', { key: 'Escape' })
+      expect(input.attributes('aria-expanded')).toBe('false')
+      wrapper.unmount()
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+
+  it('EvSearchBox：空结果保持面板并展示空态，清空词收起面板', async () => {
+    vi.useFakeTimers()
+    try {
+      const remote = vi.fn(async () => [])
+      const wrapper = mount(EvSearchBox, { props: { remote, debounce: 50 }, attachTo: document.body })
+      const input = wrapper.find('input')
+      await input.trigger('focus')
+      await input.setValue('不存在的城市')
+      vi.advanceTimersByTime(60)
+      await vi.runAllTimersAsync()
+      await nextTick()
+      expect(wrapper.find('.ev-search-box__dropdown').exists()).toBe(true)
+      expect(wrapper.find('.ev-search-box__dropdown').text()).toContain('无匹配结果')
+
+      await input.setValue('')
+      expect(wrapper.find('.ev-search-box__dropdown').exists()).toBe(false)
+      expect(input.attributes('aria-expanded')).toBe('false')
+      wrapper.unmount()
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+
+  it('EvPricingCard actionHref 复用链接按钮并补 rel；标题层级可配', async () => {
+    const wrapper = mount(EvPricingCard, {
+      props: { title: 'Pro', actionText: '立即购买', actionHref: 'https://example.com/pay', actionTarget: '_blank' },
+    })
+    const link = wrapper.find('.ev-pricing-card__footer a')
+    expect(link.attributes('href')).toBe('https://example.com/pay')
+    expect(link.attributes('rel')).toBe('noopener noreferrer')
+    await link.trigger('click')
+    expect(wrapper.emitted('action')).toHaveLength(1)
+    expect(wrapper.find('.ev-pricing-card__title').element.tagName).toBe('H3')
+  })
+
+  it('EvSection / EvFeatureGrid / EvCta 标题层级语义可调，特性标题默认 h3', () => {
+    expect(mount(EvSection, { props: { title: '主区块', titleTag: 'h3' } }).find('.ev-section__title').element.tagName).toBe('H3')
+    expect(mount(EvFeatureGrid, { props: { items: [{ title: 'A' }] } }).find('.ev-feature__title').element.tagName).toBe('H3')
+    expect(mount(EvCta, { props: { title: '行动' } }).find('.ev-cta__title').element.tagName).toBe('H2')
   })
 })

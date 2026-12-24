@@ -4,11 +4,15 @@ import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { APP_EXAMPLE_KEYS, EXAMPLE_EDITIONS, LEGACY_INTRO_PAGES } from '../../../docs/.vitepress/example-editions.mjs'
 import {
-  ALL_EXAMPLES,
   EXAMPLES_NAV,
   LIVE_EXAMPLES,
-  exampleName,
 } from '../../../docs/.vitepress/theme/meta.js'
+import {
+  TEMPLATE_CATALOG,
+  APPLICATION_TEMPLATES,
+  SKELETON_TEMPLATES,
+  LIVE_TEMPLATE_ITEMS,
+} from '../../../docs/.vitepress/templates.mjs'
 
 /**
  * 示例双版与介绍页守卫
@@ -55,14 +59,54 @@ describe('示例双版与介绍页', () => {
 
   it('示例总览页在主站用新版名字，旧版存档站不出现新版名字', () => {
     const names = ['订单审批', '运营中台', '会员资产台账']
-    const ngIndex = read('docs/examples/app/index.md')
+    const appIndex = read('docs/examples/app/index.md')
     const legacyIndex = read('docs/examples/index.md')
+    const appTemplateNames = APPLICATION_TEMPLATES.map((item) => item.name)
     for (const name of names) {
-      expect(ngIndex, `主站总览应有「${name}」`).toContain(name)
+      expect(appIndex).toContain('<TemplateCatalog />')
+      expect(appTemplateNames, `主站模板目录应有「${name}」`).toContain(name)
       expect(legacyIndex, `旧版总览不应出现「${name}」`).not.toContain(name)
     }
     expect(legacyIndex).toContain('报销审批')
-    expect(ngIndex, '主站总览不应再写「报销审批」').not.toContain('报销审批')
+    expect(appIndex, '主站总览不应再写「报销审批」').not.toContain('报销审批')
+  })
+
+  it('所有 EXAMPLE_EDITIONS 非空入口文件真实存在（防止文件名漂移）', () => {
+    for (const [key, editions] of Object.entries(EXAMPLE_EDITIONS)) {
+      for (const [edition, rel] of Object.entries(editions)) {
+        if (!rel) continue
+        expect(existsSync(join(repoRoot, 'examples', rel)), `${key}.${edition} 不存在: ${rel}`).toBe(true)
+      }
+    }
+  })
+
+  it('模板目录按 scaffold / application / skeleton 分类，单一来源驱动导航与全屏切换', () => {
+    expect(TEMPLATE_CATALOG.map((item) => item.key).sort()).toEqual([...new Set(TEMPLATE_CATALOG.map((item) => item.key))].sort())
+    expect(APPLICATION_TEMPLATES).toHaveLength(9)
+    expect(SKELETON_TEMPLATES).toHaveLength(2)
+    expect(TEMPLATE_CATALOG.filter((item) => item.kind === 'scaffold').map((item) => item.key)).toEqual(['admin-scaffold'])
+
+    const navPaths = EXAMPLES_NAV.flatMap((group) => group.components.map((item) => item.path))
+    expect(navPaths).toEqual(['/examples/', '/examples/admin-scaffold', ...APPLICATION_TEMPLATES.map((item) => item.guidePath), ...SKELETON_TEMPLATES.map((item) => item.guidePath)])
+    expect(LIVE_EXAMPLES.map((item) => item.key)).toEqual(LIVE_TEMPLATE_ITEMS.map((item) => item.key))
+
+    for (const item of TEMPLATE_CATALOG) {
+      expect(existsSync(join(repoRoot, item.sourceFile)), `${item.key} sourceFile 不存在`).toBe(true)
+      if (item.sourceDir) expect(existsSync(join(repoRoot, item.sourceDir)), `${item.key} sourceDir 不存在`).toBe(true)
+      expect(existsSync(join(docsDir, `${item.guidePath.slice(1)}.md`)), `${item.key} guide 页不存在`).toBe(true)
+      if (item.livePath) {
+        const slug = item.livePath.split('/').pop()
+        expect(existsSync(join(docsDir, 'examples/live', `${slug}.md`)), `${item.key} live 页不存在`).toBe(true)
+      }
+      expect(item.boundary).toBeTruthy()
+      expect(item.features.length).toBeLessThanOrEqual(3)
+      if (item.kind === 'skeleton') {
+        expect(item.runCommand).toBeNull()
+        expect(item.sourceDir).toBeUndefined()
+      } else {
+        expect(item.runCommand).toBeTruthy()
+      }
+    }
   })
 
   it('config.mts 单站改写介绍页，不再有存档站分支', () => {

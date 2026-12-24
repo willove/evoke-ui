@@ -1,8 +1,8 @@
 # 经营总览看板
 
-配方：`dashboard-overview` · 版本：1.1.0 · 状态：`reference`
+配方：`dashboard-overview` · 版本：1.2.0 · 状态：`reference`
 
-一屏看核心经营指标、趋势与渠道构成，并跟进重点客户。
+一屏看核心经营指标、趋势与渠道构成，并跟进重点客户；时间范围与渠道筛选联动 KPI 与图表，主内容区承载图表与客户表。
 
 ## 主路径
 
@@ -12,26 +12,30 @@
 
 | 组件 | 角色 |
 | --- | --- |
-| `EbDataWorkspace` | 页面骨架与四态 |
-| `EbWidget` | 核心指标与图表挂件 |
-| `EbChart` | 趋势与渠道构成图 |
+| `EbDataWorkspace` | 页面工作区骨架与四态（嵌入应用壳，不重复套壳） |
+| `EbWidget` | 四个等高核心 KPI 挂件（随时间范围与渠道联动） |
+| `EbCard` | 主内容区顶部趋势与渠道构成图表卡 |
+| `EbSectionCard` | 重点客户跟进表区块容器（padding=false） |
+| `EbChart` | 单主色成交趋势线图与主色梯度渠道环图 |
 | `EbSegmented` | 时间范围与渠道筛选 |
-| `EbDataTable` | 重点客户跟进表 |
+| `EbInput` | 客户关键词搜索 |
+| `EbDataTable` | 重点客户跟进表（含成交金额列） |
 | `EbEmptyState` | 筛选无结果与整体空态 |
+| `EbDialog` | 客户跟进记录对话框 |
+| `EbTag` | 客户等级标签（重点主色、普通中性） |
 
 ## 结构
 
 | 顺序 | 槽位 | 组件 | 必需 | 规则 |
 | --- | --- | --- | --- | --- |
-| 1 | `aside` | `EbDataWorkspace` | 否 | 页头右侧放协作成员或状态摘要，不放操作按钮 |
-| 2 | `actions` | `EbDataWorkspace` | 是 | 页头只放次操作；强调主操作经应用壳 topbar-primary 传入 |
-| 3 | `widgets` | `EbDataWorkspace` | 是 | 四个 KPI 挂件 + 两块 is-wide 图表挂件（趋势、渠道构成） |
-| 4 | `views` | `EbDataWorkspace` | 是 | 时间范围切换放在视图行 |
-| 5 | `filters` | `EbDataWorkspace` | 是 | 渠道筛选与结果计数，最多一组 |
-| 6 | `default` | `EbDataWorkspace` | 是 | 重点客户跟进表，筛选无果时替换成空态 |
-| 7 | `empty` | `EbDataWorkspace` | 是 | 整体无数据时给接入数据源或切换时间范围的下一步 |
-| 8 | `default` | `EbWidget` | 是 | KPI 挂件只放核心数值与一句趋势，不塞操作按钮 |
-| 9 | `default` | `EbChart` | 是 | 趋势图用 line / area，渠道构成用 pie / doughnut；选项不写死颜色 |
+| 1 | `actions` | `EbDataWorkspace` | 是 | 页头只放导出次操作 |
+| 2 | `widgets` | `EbDataWorkspace` | 是 | 只放四个等高普通 KPI 挂件占满一行，绝不放 is-wide 宽图挖洞 |
+| 3 | `views` | `EbDataWorkspace` | 是 | 时间范围切换放在视图行并真实联动 KPI 与图表 |
+| 4 | `filters` | `EbDataWorkspace` | 是 | 渠道筛选（tab 角色）与关键词搜索、结果计数同组 |
+| 5 | `default` | `EbDataWorkspace` | 是 | 上方两栏图表行（左趋势 2fr 右环图 1fr），下方重点客户跟进表；筛选无果给清空出口 |
+| 6 | `empty` | `EbDataWorkspace` | 是 | 整体无数据时给接入数据源真实恢复出口 |
+| 7 | `default` | `EbWidget` | 是 | KPI 挂件只放核心数值与一句口径说明 |
+| 8 | `default` | `EbChart` | 是 | 趋势用单系列 line 不指定 color，渠道环图用 pieData 配主色 light-5/light-7 梯度 hex（canvas 不支持 var()） |
 
 ## 状态矩阵
 
@@ -60,11 +64,11 @@
 
 ## 验收
 
-1. 第一行四个 KPI 挂件，第二行两块图表明细挂件，视觉重心明确
-2. 趋势图表达时间变化，渠道构成用占比图且组成项不超过 5 个
-3. 时间范围与渠道筛选只各留一组，不铺满工具栏
-4. 筛选无结果与整体无数据文案不同，各自给出下一步
-5. 所有间距、字号、圆角都来自 --eb-* 令牌，图表颜色走主题令牌
+1. 第一行四个等高 KPI 挂件，主内容顶部两栏图表、下方重点客户跟进表，视觉重心与留白清晰
+2. 趋势图标签数与数据点数严格一致并随时间范围变化；渠道构成用 pieData 且配主色系单色梯度
+3. 时间范围与渠道筛选联动 KPI、趋势与表格；等级标签用 primary/info 不用橙绿反语义
+4. 筛选无结果（关键词或渠道无匹配）与整体无数据文案不同，清空筛选同时还原渠道与关键词
+5. 图表 canvas 颜色全部传解析后的真实 hex/rgb 或通过组件默认色槽读取，不传 var() 字符串
 
 ## 校验
 

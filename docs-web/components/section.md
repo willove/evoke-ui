@@ -94,6 +94,7 @@
 | --- | --- | --- | --- |
 | eyebrow | 眉题（自动大写字距拉开） | string | — |
 | title | 标题 | string | — |
+| title-tag | 标题标签（控制标题语义标签层级） | `'h1' \| 'h2' \| 'h3' \| 'h4'` | `'h2'` |
 | description | 描述 | string | — |
 | align | 对齐 | `'left' \| 'center'` | `'left'` |
 | gap | 底部留白 px（覆写默认节奏） | string / number | — |

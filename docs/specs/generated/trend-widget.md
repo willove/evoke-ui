@@ -1,6 +1,6 @@
 # 迷你趋势卡
 
-配方：`trend-widget` · 版本：1.0.1 · 状态：`reference`
+配方：`trend-widget` · 版本：1.1.0 · 状态：`reference`
 
 看一条折线或柱状的近期走势。
 
@@ -27,15 +27,15 @@
 | 状态 | 行为 |
 | --- | --- |
 | default | 正常渲染 |
-| loading | 骨架占位 |
-| empty | 空态占位 |
-| error | 显示错误占位，图表不渲染 |
+| loading | EbWidget 内建骨架占位并设 aria-busy=true，正文（含图表）不挂载 |
+| empty | EbWidget 空态文案占位（可用 #empty 插槽覆写），正文不挂载 |
+| error | EbWidget 局部错误提示（role=alert）与重试按钮，点击 emit retry；正文不挂载 |
 
 ## 键盘路径
 
 | 按键 | 行为 |
 | --- | --- |
-| `Tab` | 聚焦图表容器 |
+| `Tab / Shift+Tab` | 聚焦挂件头部按钮或可交互图表画布，画布聚焦后方向键在数据点间巡历 |
 
 ## 禁止
 

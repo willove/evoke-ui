@@ -35,14 +35,7 @@ body:has(> #app > .eb-app-shell) {
   --eb-app-card-border: var(--eb-border);
   --eb-fill-color: var(--eb-surface-hover);
   --eb-fill-color-light: var(--eb-surface-subtle);
-  --eb-sidebar-bg: var(--eb-sidebar);
-  --eb-sidebar-text: var(--eb-text-secondary);
-  --eb-sidebar-text-hover: var(--eb-text);
-  --eb-sidebar-text-active: var(--eb-text);
-  --eb-sidebar-hover-bg: var(--eb-surface-hover);
-  --eb-sidebar-active-bg: var(--eb-surface-active);
-  /* 侧栏与内容之间不画线，靠两侧底色不同分开 */
-  --eb-sidebar-border: transparent;
+  /* 侧栏配色令牌统一在 tokens.css 的 html:root / html.dark 维护，不在组件根覆盖，外部改令牌可直接生效 */
   --eb-header-bg: var(--eb-topbar);
   --eb-header-border: var(--eb-border);
   height: var(--eb-app-layout-height);
@@ -58,7 +51,7 @@ body:has(> #app > .eb-app-shell) {
 
 /* ── 侧栏：品牌区 ── */
 .eb-app-shell .eb-layout__sidebar {
-  border-right-color: transparent;
+  border-right-color: var(--eb-sidebar-border, transparent);
 }
 
 /* 品牌块整体替换了布局自带的 logo 槽，高度与内边距由它自己负责；
@@ -148,8 +141,8 @@ body:has(> #app > .eb-app-shell) {
   --eb-menu-item-height: 32px;
   --eb-menu-bg-color: transparent;
   --eb-menu-text-color: var(--eb-text-secondary);
-  --eb-menu-active-color: var(--eb-text);
-  --eb-menu-hover-bg-color: var(--eb-surface-hover);
+  --eb-menu-active-color: var(--eb-sidebar-text-active);
+  --eb-menu-hover-bg-color: var(--eb-sidebar-hover-bg);
   padding: 10px 10px 0;
 }
 
@@ -158,7 +151,7 @@ body:has(> #app > .eb-app-shell) {
   height: var(--eb-menu-item-height);
   padding: 0 10px;
   border-radius: var(--eb-radius-control);
-  color: var(--eb-text-secondary);
+  color: var(--eb-sidebar-text);
   font-size: var(--eb-font-body);
   font-weight: 500;
   line-height: var(--eb-menu-item-height);
@@ -166,16 +159,17 @@ body:has(> #app > .eb-app-shell) {
 }
 
 .eb-app-shell .eb-layout__sidebar .eb-menu .eb-menu-item.is-active {
-  background: var(--eb-surface-active);
-  color: var(--eb-text);
+  background: var(--eb-sidebar-active-bg);
+  color: var(--eb-sidebar-text-active);
+  box-shadow: var(--eb-sidebar-active-shadow, none);
   font-weight: 600;
 }
 
 /* 当前所在的父级入口：与子项激活态同一块底色 */
 .eb-app-shell .eb-layout__sidebar .eb-menu .eb-sub-menu.is-current > .eb-sub-menu__title {
-  background: var(--eb-surface-active);
-  color: var(--eb-text);
-  font-weight: 600;
+  background: transparent;
+  color: var(--eb-color-primary);
+  font-weight: 500;
 }
 
 .eb-app-shell .eb-layout__sidebar .eb-menu .eb-sub-menu__icon-arrow {
@@ -305,13 +299,31 @@ body:has(> #app > .eb-app-shell) {
   color: var(--eb-text-muted);
 }
 
-.eb-app-shell__utility.is-collapsed .eb-app-shell__utility-item {
-  justify-content: center;
-  padding: 0;
+/* 收起态辅助入口：同时兼容 .eb-app-shell__utility-item 与业务侧直接放入的 button / EbButton（如 .side-action）。
+     统一收为 32×32 纯图标钮并隐藏内部文字 span，不依赖业务类名也不会撑出窄栏 */
+.eb-app-shell .eb-app-shell__utility.is-collapsed {
+  align-items: center;
+  padding: var(--eb-space-2) 0;
+  margin-bottom: 0;
+  overflow: hidden;
 }
-
-.eb-app-shell__utility.is-collapsed .eb-app-shell__utility-item > span,
-.eb-app-shell__utility.is-collapsed .eb-app-shell__utility-item > .eb-icon:last-child {
+.eb-app-shell .eb-app-shell__utility.is-collapsed .eb-app-shell__utility-item,
+.eb-app-shell .eb-app-shell__utility.is-collapsed > button,
+.eb-app-shell .eb-app-shell__utility.is-collapsed > a {
+  width: 32px;
+  min-width: 0;
+  max-width: 100%;
+  height: 32px;
+  margin: 0;
+  padding: 0;
+  justify-content: center;
+  gap: 0;
+  overflow: hidden;
+}
+.eb-app-shell .eb-app-shell__utility.is-collapsed .eb-app-shell__utility-item > span,
+.eb-app-shell .eb-app-shell__utility.is-collapsed > button > span,
+.eb-app-shell .eb-app-shell__utility.is-collapsed > a > span,
+.eb-app-shell .eb-app-shell__utility.is-collapsed .eb-app-shell__utility-item > .eb-icon:last-child:not(:first-child) {
   display: none;
 }
 
@@ -352,21 +364,46 @@ body:has(> #app > .eb-app-shell) {
   white-space: nowrap;
 }
 
-.eb-app-shell__account.is-collapsed {
+/* 收起态账户区：隐藏账户文字（兼容文档 eb-app-shell__account-copy 与业务 account-copy），
+     头像与明暗切换按钮上下居中竖排，功能不丢、文字不溢出 */
+.eb-app-shell .eb-app-shell__account.is-collapsed {
+  flex-direction: column;
+  align-items: center;
   justify-content: center;
-  padding: 6px 0;
+  gap: var(--eb-space-2);
+  max-width: 100%;
+  padding: var(--eb-space-2) 0;
+  overflow: hidden;
 }
-
-.eb-app-shell__account.is-collapsed .eb-app-shell__account-copy,
-.eb-app-shell__account.is-collapsed > button {
+.eb-app-shell .eb-app-shell__account.is-collapsed .eb-app-shell__account-copy,
+.eb-app-shell .eb-app-shell__account.is-collapsed .account-copy {
   display: none;
+}
+.eb-app-shell .eb-app-shell__account.is-collapsed > button {
+  display: inline-flex;
+  width: 28px;
+  min-width: 28px;
+  height: 28px;
+  margin: 0;
+  padding: 0;
+  justify-content: center;
 }
 
 /* ── 侧栏：折叠态 ── */
 .eb-app-shell .eb-layout__sidebar--collapsed .eb-app-shell__brand {
+  height: auto;
+  min-height: var(--eb-header-h);
   flex-direction: column;
-  gap: 3px;
-  padding: 0;
+  align-items: center;
+  justify-content: center;
+  gap: var(--eb-space-2);
+  padding: var(--eb-space-3) 0;
+}
+
+.eb-app-shell .eb-layout__sidebar--collapsed .eb-app-shell__collapse {
+  width: 28px;
+  height: 28px;
+  align-self: center;
 }
 
 .eb-app-shell .eb-layout__sidebar--collapsed .eb-app-shell__brand-copy {

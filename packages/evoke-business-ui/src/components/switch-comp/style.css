@@ -113,8 +113,9 @@
 }
 
 /* 焦点反馈 */
-.eb-switch.eb-switch .eb-switch__core:focus-visible {
-  box-shadow: 0 0 0 2px var(--eb-color-primary-light-5);
+.eb-switch.eb-switch .eb-switch__core:focus-visible,
+.eb-switch.eb-switch .eb-switch__input:focus-visible ~ .eb-switch__core {
+  box-shadow: 0 0 0 3px var(--eb-primary-soft), 0 0 0 1px var(--eb-color-primary);
 }
 
 /* 非 inline 文案：开关外侧两侧（checked 时激活侧文案呈主色） */
@@ -133,4 +134,30 @@
 }
 .eb-switch.eb-switch.is-checked .eb-switch__label--active {
   color: var(--eb-color-primary);
+}
+
+/* 富标签（label + description 双行，开关在左、文案在右） */
+.eb-switch.eb-switch.eb-switch.is-rich {
+  height: auto;
+  min-height: var(--eb-component-size);
+}
+.eb-switch.eb-switch .eb-switch__text {
+  display: inline-flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 2px;
+  margin-left: 10px;
+  min-width: 0;
+  text-align: left;
+}
+.eb-switch.eb-switch .eb-switch__text .eb-switch__label {
+  margin: 0;
+  line-height: 1.4;
+  font-weight: 500;
+  color: var(--eb-text-color-primary);
+}
+.eb-switch.eb-switch .eb-switch__desc {
+  font-size: var(--eb-font-size-xs);
+  line-height: 1.45;
+  color: var(--eb-text-muted);
 }

@@ -337,3 +337,240 @@
 .eb-button.eb-button.has-fixed-width {
   min-width: 0;
 }
+/* ─── variant 变体（soft / subtle / outline）：柔色浅底深字，悬停只加深一档色阶，不反跳实心 ─── */
+/* 暗色主题下 light-9 / dark-2 令牌自动映射为深底亮字，无需单独覆写 */
+.eb-button.eb-button.is-soft.eb-button {
+  --eb-button-bg-color: var(--eb-surface-subtle);
+  --eb-button-border-color: transparent;
+  --eb-button-text-color: var(--eb-text);
+  --eb-button-hover-bg-color: var(--eb-surface-hover);
+  --eb-button-hover-border-color: transparent;
+  --eb-button-hover-text-color: var(--eb-text);
+  --eb-button-active-bg-color: var(--eb-surface-active);
+  --eb-button-active-border-color: transparent;
+  --eb-button-active-text-color: var(--eb-text);
+  --eb-button-disabled-bg-color: var(--eb-surface-subtle);
+  --eb-button-disabled-border-color: transparent;
+  --eb-button-disabled-text-color: var(--eb-text-muted);
+}
+.eb-button.eb-button.is-outline.eb-button {
+  --eb-button-bg-color: var(--eb-fill-color-blank);
+  --eb-button-border-color: var(--eb-border-color);
+  --eb-button-text-color: var(--eb-text-color-regular);
+  --eb-button-hover-bg-color: var(--eb-surface-hover);
+  --eb-button-hover-border-color: var(--eb-border-hover);
+  --eb-button-hover-text-color: var(--eb-text);
+  --eb-button-active-bg-color: var(--eb-surface-active);
+  --eb-button-active-border-color: var(--eb-border-hover);
+  --eb-button-active-text-color: var(--eb-text);
+}
+.eb-button.eb-button.eb-button--primary.is-soft {
+  --eb-button-bg-color: var(--eb-color-primary-light-9);
+  --eb-button-border-color: transparent;
+  --eb-button-text-color: var(--eb-color-primary-dark-2);
+  --eb-button-hover-bg-color: var(--eb-color-primary-light-8);
+  --eb-button-hover-border-color: transparent;
+  --eb-button-hover-text-color: var(--eb-color-primary-dark-2);
+  --eb-button-active-bg-color: var(--eb-color-primary-light-7);
+  --eb-button-active-border-color: transparent;
+  --eb-button-active-text-color: var(--eb-color-primary-dark-2);
+  --eb-button-disabled-bg-color: var(--eb-color-primary-light-9);
+  --eb-button-disabled-border-color: transparent;
+  --eb-button-disabled-text-color: var(--eb-color-primary-light-5);
+}
+.eb-button.eb-button.eb-button--primary.is-subtle {
+  --eb-button-bg-color: var(--eb-color-primary-light-9);
+  --eb-button-border-color: var(--eb-color-primary-light-7);
+  --eb-button-text-color: var(--eb-color-primary-dark-2);
+  --eb-button-hover-bg-color: var(--eb-color-primary-light-9);
+  --eb-button-hover-border-color: var(--eb-color-primary-light-5);
+  --eb-button-hover-text-color: var(--eb-color-primary-dark-2);
+  --eb-button-active-bg-color: var(--eb-color-primary-light-8);
+  --eb-button-active-border-color: var(--eb-color-primary-light-7);
+  --eb-button-active-text-color: var(--eb-color-primary-dark-2);
+  --eb-button-disabled-bg-color: var(--eb-color-primary-light-9);
+  --eb-button-disabled-border-color: var(--eb-color-primary-light-7);
+  --eb-button-disabled-text-color: var(--eb-color-primary-light-5);
+}
+.eb-button.eb-button.eb-button--primary.is-outline {
+  --eb-button-bg-color: var(--eb-fill-color-blank);
+  --eb-button-border-color: var(--eb-color-primary-light-5);
+  --eb-button-text-color: var(--eb-color-primary-dark-2);
+  --eb-button-hover-bg-color: var(--eb-color-primary-light-9);
+  --eb-button-hover-border-color: var(--eb-color-primary);
+  --eb-button-hover-text-color: var(--eb-color-primary-dark-2);
+  --eb-button-active-bg-color: var(--eb-color-primary-light-8);
+  --eb-button-active-border-color: var(--eb-color-primary-light-5);
+  --eb-button-active-text-color: var(--eb-color-primary-dark-2);
+  --eb-button-disabled-bg-color: var(--eb-fill-color-blank);
+  --eb-button-disabled-border-color: var(--eb-color-primary-light-5);
+  --eb-button-disabled-text-color: var(--eb-color-primary-light-5);
+}
+.eb-button.eb-button.eb-button--success.is-soft {
+  --eb-button-bg-color: var(--eb-color-success-light-9);
+  --eb-button-border-color: transparent;
+  --eb-button-text-color: var(--eb-color-success-dark-2);
+  --eb-button-hover-bg-color: var(--eb-color-success-light-8);
+  --eb-button-hover-border-color: transparent;
+  --eb-button-hover-text-color: var(--eb-color-success-dark-2);
+  --eb-button-active-bg-color: var(--eb-color-success-light-7);
+  --eb-button-active-border-color: transparent;
+  --eb-button-active-text-color: var(--eb-color-success-dark-2);
+  --eb-button-disabled-bg-color: var(--eb-color-success-light-9);
+  --eb-button-disabled-border-color: transparent;
+  --eb-button-disabled-text-color: var(--eb-color-success-light-5);
+}
+.eb-button.eb-button.eb-button--success.is-subtle {
+  --eb-button-bg-color: var(--eb-color-success-light-9);
+  --eb-button-border-color: var(--eb-color-success-light-7);
+  --eb-button-text-color: var(--eb-color-success-dark-2);
+  --eb-button-hover-bg-color: var(--eb-color-success-light-9);
+  --eb-button-hover-border-color: var(--eb-color-success-light-5);
+  --eb-button-hover-text-color: var(--eb-color-success-dark-2);
+  --eb-button-active-bg-color: var(--eb-color-success-light-8);
+  --eb-button-active-border-color: var(--eb-color-success-light-7);
+  --eb-button-active-text-color: var(--eb-color-success-dark-2);
+  --eb-button-disabled-bg-color: var(--eb-color-success-light-9);
+  --eb-button-disabled-border-color: var(--eb-color-success-light-7);
+  --eb-button-disabled-text-color: var(--eb-color-success-light-5);
+}
+.eb-button.eb-button.eb-button--success.is-outline {
+  --eb-button-bg-color: var(--eb-fill-color-blank);
+  --eb-button-border-color: var(--eb-color-success-light-5);
+  --eb-button-text-color: var(--eb-color-success-dark-2);
+  --eb-button-hover-bg-color: var(--eb-color-success-light-9);
+  --eb-button-hover-border-color: var(--eb-color-success);
+  --eb-button-hover-text-color: var(--eb-color-success-dark-2);
+  --eb-button-active-bg-color: var(--eb-color-success-light-8);
+  --eb-button-active-border-color: var(--eb-color-success-light-5);
+  --eb-button-active-text-color: var(--eb-color-success-dark-2);
+  --eb-button-disabled-bg-color: var(--eb-fill-color-blank);
+  --eb-button-disabled-border-color: var(--eb-color-success-light-5);
+  --eb-button-disabled-text-color: var(--eb-color-success-light-5);
+}
+.eb-button.eb-button.eb-button--warning.is-soft {
+  --eb-button-bg-color: var(--eb-color-warning-light-9);
+  --eb-button-border-color: transparent;
+  --eb-button-text-color: var(--eb-color-warning-dark-2);
+  --eb-button-hover-bg-color: var(--eb-color-warning-light-8);
+  --eb-button-hover-border-color: transparent;
+  --eb-button-hover-text-color: var(--eb-color-warning-dark-2);
+  --eb-button-active-bg-color: var(--eb-color-warning-light-7);
+  --eb-button-active-border-color: transparent;
+  --eb-button-active-text-color: var(--eb-color-warning-dark-2);
+  --eb-button-disabled-bg-color: var(--eb-color-warning-light-9);
+  --eb-button-disabled-border-color: transparent;
+  --eb-button-disabled-text-color: var(--eb-color-warning-light-5);
+}
+.eb-button.eb-button.eb-button--warning.is-subtle {
+  --eb-button-bg-color: var(--eb-color-warning-light-9);
+  --eb-button-border-color: var(--eb-color-warning-light-7);
+  --eb-button-text-color: var(--eb-color-warning-dark-2);
+  --eb-button-hover-bg-color: var(--eb-color-warning-light-9);
+  --eb-button-hover-border-color: var(--eb-color-warning-light-5);
+  --eb-button-hover-text-color: var(--eb-color-warning-dark-2);
+  --eb-button-active-bg-color: var(--eb-color-warning-light-8);
+  --eb-button-active-border-color: var(--eb-color-warning-light-7);
+  --eb-button-active-text-color: var(--eb-color-warning-dark-2);
+  --eb-button-disabled-bg-color: var(--eb-color-warning-light-9);
+  --eb-button-disabled-border-color: var(--eb-color-warning-light-7);
+  --eb-button-disabled-text-color: var(--eb-color-warning-light-5);
+}
+.eb-button.eb-button.eb-button--warning.is-outline {
+  --eb-button-bg-color: var(--eb-fill-color-blank);
+  --eb-button-border-color: var(--eb-color-warning-light-5);
+  --eb-button-text-color: var(--eb-color-warning-dark-2);
+  --eb-button-hover-bg-color: var(--eb-color-warning-light-9);
+  --eb-button-hover-border-color: var(--eb-color-warning);
+  --eb-button-hover-text-color: var(--eb-color-warning-dark-2);
+  --eb-button-active-bg-color: var(--eb-color-warning-light-8);
+  --eb-button-active-border-color: var(--eb-color-warning-light-5);
+  --eb-button-active-text-color: var(--eb-color-warning-dark-2);
+  --eb-button-disabled-bg-color: var(--eb-fill-color-blank);
+  --eb-button-disabled-border-color: var(--eb-color-warning-light-5);
+  --eb-button-disabled-text-color: var(--eb-color-warning-light-5);
+}
+.eb-button.eb-button.eb-button--danger.is-soft {
+  --eb-button-bg-color: var(--eb-color-danger-light-9);
+  --eb-button-border-color: transparent;
+  --eb-button-text-color: var(--eb-color-danger-dark-2);
+  --eb-button-hover-bg-color: var(--eb-color-danger-light-8);
+  --eb-button-hover-border-color: transparent;
+  --eb-button-hover-text-color: var(--eb-color-danger-dark-2);
+  --eb-button-active-bg-color: var(--eb-color-danger-light-7);
+  --eb-button-active-border-color: transparent;
+  --eb-button-active-text-color: var(--eb-color-danger-dark-2);
+  --eb-button-disabled-bg-color: var(--eb-color-danger-light-9);
+  --eb-button-disabled-border-color: transparent;
+  --eb-button-disabled-text-color: var(--eb-color-danger-light-5);
+}
+.eb-button.eb-button.eb-button--danger.is-subtle {
+  --eb-button-bg-color: var(--eb-color-danger-light-9);
+  --eb-button-border-color: var(--eb-color-danger-light-7);
+  --eb-button-text-color: var(--eb-color-danger-dark-2);
+  --eb-button-hover-bg-color: var(--eb-color-danger-light-9);
+  --eb-button-hover-border-color: var(--eb-color-danger-light-5);
+  --eb-button-hover-text-color: var(--eb-color-danger-dark-2);
+  --eb-button-active-bg-color: var(--eb-color-danger-light-8);
+  --eb-button-active-border-color: var(--eb-color-danger-light-7);
+  --eb-button-active-text-color: var(--eb-color-danger-dark-2);
+  --eb-button-disabled-bg-color: var(--eb-color-danger-light-9);
+  --eb-button-disabled-border-color: var(--eb-color-danger-light-7);
+  --eb-button-disabled-text-color: var(--eb-color-danger-light-5);
+}
+.eb-button.eb-button.eb-button--danger.is-outline {
+  --eb-button-bg-color: var(--eb-fill-color-blank);
+  --eb-button-border-color: var(--eb-color-danger-light-5);
+  --eb-button-text-color: var(--eb-color-danger-dark-2);
+  --eb-button-hover-bg-color: var(--eb-color-danger-light-9);
+  --eb-button-hover-border-color: var(--eb-color-danger);
+  --eb-button-hover-text-color: var(--eb-color-danger-dark-2);
+  --eb-button-active-bg-color: var(--eb-color-danger-light-8);
+  --eb-button-active-border-color: var(--eb-color-danger-light-5);
+  --eb-button-active-text-color: var(--eb-color-danger-dark-2);
+  --eb-button-disabled-bg-color: var(--eb-fill-color-blank);
+  --eb-button-disabled-border-color: var(--eb-color-danger-light-5);
+  --eb-button-disabled-text-color: var(--eb-color-danger-light-5);
+}
+.eb-button.eb-button.eb-button--info.is-soft {
+  --eb-button-bg-color: var(--eb-color-info-light-9);
+  --eb-button-border-color: transparent;
+  --eb-button-text-color: var(--eb-color-info-dark-2);
+  --eb-button-hover-bg-color: var(--eb-color-info-light-8);
+  --eb-button-hover-border-color: transparent;
+  --eb-button-hover-text-color: var(--eb-color-info-dark-2);
+  --eb-button-active-bg-color: var(--eb-color-info-light-7);
+  --eb-button-active-border-color: transparent;
+  --eb-button-active-text-color: var(--eb-color-info-dark-2);
+  --eb-button-disabled-bg-color: var(--eb-color-info-light-9);
+  --eb-button-disabled-border-color: transparent;
+  --eb-button-disabled-text-color: var(--eb-color-info-light-5);
+}
+.eb-button.eb-button.eb-button--info.is-subtle {
+  --eb-button-bg-color: var(--eb-color-info-light-9);
+  --eb-button-border-color: var(--eb-color-info-light-7);
+  --eb-button-text-color: var(--eb-color-info-dark-2);
+  --eb-button-hover-bg-color: var(--eb-color-info-light-9);
+  --eb-button-hover-border-color: var(--eb-color-info-light-5);
+  --eb-button-hover-text-color: var(--eb-color-info-dark-2);
+  --eb-button-active-bg-color: var(--eb-color-info-light-8);
+  --eb-button-active-border-color: var(--eb-color-info-light-7);
+  --eb-button-active-text-color: var(--eb-color-info-dark-2);
+  --eb-button-disabled-bg-color: var(--eb-color-info-light-9);
+  --eb-button-disabled-border-color: var(--eb-color-info-light-7);
+  --eb-button-disabled-text-color: var(--eb-color-info-light-5);
+}
+.eb-button.eb-button.eb-button--info.is-outline {
+  --eb-button-bg-color: var(--eb-fill-color-blank);
+  --eb-button-border-color: var(--eb-color-info-light-5);
+  --eb-button-text-color: var(--eb-color-info-dark-2);
+  --eb-button-hover-bg-color: var(--eb-color-info-light-9);
+  --eb-button-hover-border-color: var(--eb-color-info);
+  --eb-button-hover-text-color: var(--eb-color-info-dark-2);
+  --eb-button-active-bg-color: var(--eb-color-info-light-8);
+  --eb-button-active-border-color: var(--eb-color-info-light-5);
+  --eb-button-active-text-color: var(--eb-color-info-dark-2);
+  --eb-button-disabled-bg-color: var(--eb-fill-color-blank);
+  --eb-button-disabled-border-color: var(--eb-color-info-light-5);
+  --eb-button-disabled-text-color: var(--eb-color-info-light-5);
+}

@@ -1,124 +1,145 @@
 {
   "schemaVersion": 1,
   "id": "workspace-list",
-  "version": "1.1.0",
-  "updatedAt": "2026-12-17",
+  "version": "1.3.0",
+  "updatedAt": "2026-12-24",
   "title": "列表工作台",
   "status": "reference",
-  "intent": "一屏管多条记录：看汇总、按状态筛选、批量修改、点开一行看详情。",
-  "primaryTask": "看汇总挂件 → 切状态筛选 → 勾选批量处理 → 点行打开右侧详情",
+  "intent": "一屏管多条记录：按状态与关键词筛选、批量启用或删除、切换表格与看板双视图、点开一行在右侧浮层处理详情。",
+  "primaryTask": "筛状态与关键词 → 批量处理或切换双视图 → 点行打开右侧浮层详情 → 编辑或删除档案",
   "reference": "examples/ebui-example-crud-list/src/pages/app/CrudListPage.vue",
   "skeleton": "packages/evoke-business-ui/contracts/skeletons/workspace-list.vue",
   "components": [
     {
       "id": "data-workspace",
-      "role": "页面骨架与四态"
+      "role": "页面工作区骨架与四态（嵌入应用壳，不重复套壳）"
     },
     {
       "id": "widget",
-      "role": "汇总挂件，三数值加一块图表"
+      "role": "四个由真实数据计算的汇总指标卡"
     },
     {
       "id": "data-table",
-      "role": "主内容表格，带选择与分页"
+      "role": "表格视图主内容，带选择、列设置与分页"
+    },
+    {
+      "id": "board",
+      "role": "看板视图：按会员状态分列"
+    },
+    {
+      "id": "board-card",
+      "role": "看板视图内的会员卡片"
     },
     {
       "id": "segmented",
-      "role": "视图切换与状态筛选"
+      "role": "表格/看板视图切换与状态筛选"
+    },
+    {
+      "id": "input",
+      "role": "关键词搜索筛选"
     },
     {
       "id": "empty-state",
-      "role": "空态与筛选无结果"
+      "role": "筛选无结果与整库空态"
     },
     {
       "id": "popover",
-      "role": "列设置的渐进披露入口"
+      "role": "列显示设置的渐进披露入口"
+    },
+    {
+      "id": "inspector-section",
+      "role": "右侧浮层详情的信息分区"
+    },
+    {
+      "id": "dialog",
+      "role": "新建与编辑会员的表单对话框"
+    },
+    {
+      "id": "form",
+      "role": "对话框内会员字段与校验"
+    },
+    {
+      "id": "popconfirm",
+      "role": "删除前的二次确认"
     }
   ],
   "structure": [
     {
       "order": 1,
-      "slot": "aside",
-      "component": "data-workspace",
-      "required": false,
-      "rule": "页头右侧放协作成员或状态摘要，不放操作按钮"
-    },
-    {
-      "order": 2,
       "slot": "actions",
       "component": "data-workspace",
       "required": true,
-      "rule": "页头只放次操作；强调主操作经应用壳的 topbar-primary 传入"
+      "rule": "页头放导出与新建会员；面板打开时新建降级为次按钮，保证同屏仅一个强调主操作"
+    },
+    {
+      "order": 2,
+      "slot": "widgets",
+      "component": "data-workspace",
+      "required": false,
+      "rule": "可选汇总指标：四个等高普通 KPI 正好占满四列栅格，不放 is-wide 宽图挖洞"
     },
     {
       "order": 3,
-      "slot": "widgets",
-      "component": "data-workspace",
-      "required": true,
-      "rule": "一行定高挂件，图表挂件加 .is-wide 占两格"
-    },
-    {
-      "order": 4,
       "slot": "views",
       "component": "data-workspace",
       "required": true,
-      "rule": "表格与看板之间切换"
+      "rule": "表格与看板真实切换对应组件分支"
     },
     {
-      "order": 5,
+      "order": 4,
       "slot": "views-actions",
       "component": "data-workspace",
       "required": false,
-      "rule": "列设置这类低频入口收进工具位"
+      "rule": "列显示设置收在工具位"
     },
     {
-      "order": 6,
+      "order": 5,
       "slot": "filters",
       "component": "data-workspace",
       "required": true,
-      "rule": "当前视图内的一组高频筛选加结果计数"
+      "rule": "状态筛选、关键词搜索与实际过滤结果计数同组呈现"
     },
     {
-      "order": 7,
+      "order": 6,
       "slot": "selection-actions",
       "component": "data-workspace",
       "required": true,
-      "rule": "勾选后浮现，不压内容"
+      "rule": "勾选后浮现批量启用、二次确认批量删除与取消选择"
+    },
+    {
+      "order": 7,
+      "slot": "default",
+      "component": "data-workspace",
+      "required": true,
+      "rule": "表格或看板分支按 view 渲染，筛选无果替换成带清空出口的筛选空态"
     },
     {
       "order": 8,
-      "slot": "default",
-      "component": "data-workspace",
-      "required": true,
-      "rule": "表格为主内容，筛选无果时替换成空态"
-    },
-    {
-      "order": 9,
       "slot": "empty",
       "component": "data-workspace",
       "required": true,
-      "rule": "一条记录都没有时的空态，要给出下一步"
+      "rule": "整库一条记录都没有时的空态，给出导入台账与新建会员两个真实出口"
     },
     {
-      "order": 10,
+      "order": 9,
       "slot": "inspector",
       "component": "data-workspace",
       "required": true,
-      "rule": "点行后停靠的详情，一层淡底承托，内部不画分隔线"
+      "rule": "右侧浮层详情：状态与金额在前，无边无底色 dl 字段在后，不画灰底盒"
     },
     {
-      "order": 11,
+      "order": 10,
       "slot": "inspector-footer",
       "component": "data-workspace",
       "required": true,
-      "rule": "详情侧的编辑与删除，主操作不超过一个"
+      "rule": "删除（二次确认）、启用状态切换与编辑档案（打开编辑对话框）"
     },
     {
-      "order": 12,
+      "order": 11,
       "slot": "default",
       "component": "widget",
-      "required": true,
-      "rule": "一个挂件只放一个核心数值加一句趋势"
+      "required": false,
+      "rule": "一块挂件只放一个核心数值与一句口径说明"
     }
   ],
   "dataShape": {
@@ -131,7 +152,7 @@
   "stateMatrix": [
     {
       "state": "default",
-      "behavior": "挂件、筛选、表格与详情同时可用"
+      "behavior": "筛选、表格与可选详情可用；保留挂件时与主内容节奏一致"
     },
     {
       "state": "loading",
@@ -169,19 +190,18 @@
     }
   ],
   "tokens": [
-    "--eb-surface",
-    "--eb-surface-subtle",
-    "--eb-text",
-    "--eb-text-secondary",
-    "--eb-border",
-    "--eb-radius-control",
-    "--eb-radius-panel",
+    "--eb-font-number",
+    "--eb-font-small",
+    "--eb-font-title",
+    "--eb-font-weight-medium",
+    "--eb-font-weight-regular",
+    "--eb-font-weight-semibold",
+    "--eb-space-1",
     "--eb-space-2",
     "--eb-space-3",
-    "--eb-font-small",
-    "--eb-font-number",
-    "--eb-widget-h",
-    "--eb-inspector-w"
+    "--eb-text",
+    "--eb-text-muted",
+    "--eb-text-secondary"
   ],
   "forbidden": [
     "把记录摊成等大卡片阵列代替表格",
@@ -191,10 +211,10 @@
     "空态与筛选无结果共用一套文案"
   ],
   "acceptance": [
-    "强调主操作在应用壳顶栏，工作区页头只有次操作",
-    "挂件行四块版式不同，图表挂件占两格",
+    "页面作为工作区片段嵌入应用壳，不重复套 AppShell；页头主操作只有一个且面板打开时降级为次按钮",
+    "挂件区只放四个等高普通 KPI 或整块省略，不留半行空格；筛选、视图切换、分页与批量操作均作用于真实数组",
     "表格无结果时与彻底空态文案不同，各自给出下一步",
-    "详情以浮层叠加在右侧，打开与关闭都不改变主内容的宽度、位置、挂件与看板列结构",
+    "默认详情以浮层叠加在右侧，打开与关闭都不改变主内容的宽度、位置、挂件与看板列结构（并排常驻对比需求可显式传 EbDataWorkspace 的 inspector-mode=\"push\" 属性）",
     "所有间距、字号、圆角都来自 --eb-* 令牌"
   ],
   "verification": {
@@ -239,10 +259,6 @@
             "type": "text",
             "target": ".eb-data-table",
             "contains": "林小满"
-          },
-          {
-            "type": "canvasPainted",
-            "target": "canvas"
           },
           {
             "type": "noHorizontalOverflow"

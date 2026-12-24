@@ -1,7 +1,7 @@
 <template>
   <div ref="rootRef" class="eb-data-table" :class="{ 'is-fit': fit }">
     <!-- 工具栏：标题 + 计数角标 + 已选徽标 + 右侧操作 -->
-    <div v-if="title || $slots.toolbar || $slots.actions || total > 0 || (selectable && selectedCount > 0)" class="eb-data-table__toolbar">
+    <div v-if="title || $slots.toolbar || $slots.actions || (showTotal && total > 0) || (selectable && selectedCount > 0)" class="eb-data-table__toolbar">
       <div class="eb-data-table__toolbar-left">
         <span v-if="title" class="eb-data-table__title">{{ title }}</span>
         <span v-if="showTotal && total > 0" class="eb-data-table__total-badge">
@@ -66,7 +66,7 @@
           :label="operationsLabel"
           :width="operationsColumnWidth"
           :fixed="operationsFixed"
-          align="center"
+          :align="operationsAlign"
         >
           <template #default="scope">
             <slot name="operations" v-bind="scope" />
@@ -82,7 +82,7 @@
     </div>
 
     <!-- 分页 -->
-    <div v-if="showPagination" class="eb-data-table__pagination">
+    <div v-if="showPagination && !autoHidePagination" class="eb-data-table__pagination">
       <eb-pagination
         :current-page="page"
         :total="total"
@@ -185,6 +185,7 @@ const props = defineProps({
    * 末列还要吃单元格内距与边缘内距，写死 72 这类估算值一遇边距调整就被裁成省略号。
    */
   operationsWidth: { type: [String, Number], default: 'auto' },
+  /** 操作列对齐：默认居中（保持既有操作列居中契约），可传 left */ operationsAlign: { type: String, default: 'center', validator: (v) => ['left', 'center', 'right'].includes(v) },
   operationsFixed: { type: [Boolean, String], default: 'right' },
   // 分页
   page: { type: Number, default: 1 },
@@ -193,6 +194,7 @@ const props = defineProps({
   pageSizes: { type: Array, default: () => [10, 20, 50, 100] },
   paginationLayout: { type: String, default: 'total, sizes, prev, pager, next' },
   showPagination: { type: Boolean, default: true },
+  /** 只有一页时自动收起分页条（默认开，避免几条记录也撑一条笨重分页器）；传 false 常显 */ hideOnSinglePage: { type: Boolean, default: true },
   /**
    * 高度自适应：根节点撑满 flex 父容器的剩余空间，ResizeObserver 实测
    * 表格区高度后写入 EbTable 的 height（多出内部滚动，不整页滚）；
@@ -219,6 +221,9 @@ const tableRef = ref(null)
 const rootRef = ref(null)
 const tableWrapperRef = ref(null)
 const selectedCount = ref(0)
+
+/** 记录数不超过一页时收起分页 */
+const autoHidePagination = computed(() => props.hideOnSinglePage && Number(props.total || props.data?.length || 0) <= props.pageSize)
 
 function handleSelectionChange(rows) {
   selectedCount.value = Array.isArray(rows) ? rows.length : 0

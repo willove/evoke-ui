@@ -1,9 +1,9 @@
 <template>
   <section :class="['ev-cta', { 'is-tinted': tinted }]">
     <EvContainer :width="container" class="ev-cta__inner">
-      <h2 class="ev-cta__title">
+      <component :is="titleTag" class="ev-cta__title">
         <slot name="title">{{ title }}</slot>
-      </h2>
+      </component>
       <p v-if="description || $slots.description" class="ev-cta__description">
         <slot name="description">{{ description }}</slot>
       </p>
@@ -25,6 +25,7 @@ import EvContainer from '../container/index.vue'
 
 defineProps({
   title: { type: String, default: '' },
+  titleTag: { type: String, default: 'h2', validator: (v) => ['h2', 'h3', 'h4'].includes(v) },
   description: { type: String, default: '' },
   tinted: { type: Boolean, default: true },
   container: {

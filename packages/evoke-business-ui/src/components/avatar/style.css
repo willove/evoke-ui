@@ -10,8 +10,11 @@
   height: var(--eb-avatar-size);
   line-height: var(--eb-avatar-size);
   font-size: calc(var(--eb-avatar-size) / 2.4);
-  color: var(--eb-color-white);
-  background: var(--eb-fill-color-dark);
+  white-space: nowrap;
+  border: 1px solid transparent;
+  color: var(--eb-avatar-fg, var(--eb-primary));
+  background: var(--eb-avatar-bg, color-mix(in srgb, var(--eb-primary) 13%, var(--eb-surface)));
+  font-weight: 600;
   overflow: hidden;
   flex-shrink: 0;
   text-align: center;

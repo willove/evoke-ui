@@ -1,11 +1,11 @@
 {
   "schemaVersion": 1,
   "id": "step-form",
-  "version": "1.1.0",
-  "updatedAt": "2026-12-17",
+  "version": "1.2.0",
+  "updatedAt": "2026-12-24",
   "title": "分步创建表单",
   "status": "reference",
-  "intent": "把一个复杂创建任务拆成 2–4 步，每步只填一组字段，汇总确认后提交并展示结果。",
+  "intent": "把一个复杂创建任务拆成 2–4 步：每步独立校验、无边框汇总确认、提交后展示结果与可复制凭证区。",
   "primaryTask": "开始创建 → 逐步填写并校验 → 汇总确认 → 提交 → 看结果与凭证",
   "reference": "examples/ebui-example-step-form/src/pages/AppCreateForm.vue",
   "skeleton": "packages/evoke-business-ui/contracts/skeletons/step-form.vue",
@@ -77,35 +77,35 @@
       "slot": "default",
       "component": "page-header",
       "required": true,
-      "rule": "页头只有返回等次操作，强调主操作留在当前步骤底部"
+      "rule": "唯一页面标题「新建应用」与返回入口；非默认空态隐藏重复返回按钮"
     },
     {
       "order": 2,
       "slot": "default",
       "component": "section-card",
       "required": true,
-      "rule": "步骤条、当前步表单、确认与结果态共用一块容器"
+      "rule": "主表单/结果面板与无标题简洁状态面板分离，非默认 loading/error/empty 不重复「新建应用」卡头"
     },
     {
       "order": 3,
       "slot": "default",
       "component": "steps",
       "required": true,
-      "rule": "步骤 2–4 步，标题写动作结果而非字段名"
+      "rule": "步骤条标识当前进度，只读展示不可乱跳"
     },
     {
       "order": 4,
       "slot": "default",
       "component": "form",
       "required": true,
-      "rule": "每个步骤一个独立 EbForm；下一步先校验当前步，不通过不前进"
+      "rule": "每一步独立 Form 校验拦截，确认步用无边框无重复 title 的 DetailDescriptions 加一句 muted 计费说明"
     },
     {
       "order": 5,
       "slot": "default",
       "component": "result",
       "required": true,
-      "rule": "提交成功用 Result 展示结果与下一步，凭证只在结果态出现"
+      "rule": "终态 Result 下方直接接无边框凭证行（AppId/AppSecret + 复制后短暂变「已复制」），「再创建一个」清空全部字段"
     }
   ],
   "dataShape": {
@@ -149,22 +149,16 @@
     }
   ],
   "tokens": [
-    "--eb-surface",
-    "--eb-surface-subtle",
-    "--eb-text",
-    "--eb-text-secondary",
-    "--eb-text-muted",
-    "--eb-border",
-    "--eb-radius-control",
-    "--eb-radius-panel",
-    "--eb-space-1",
+    "--eb-font-body",
+    "--eb-font-family",
+    "--eb-font-small",
     "--eb-space-2",
     "--eb-space-3",
     "--eb-space-4",
-    "--eb-font-small",
-    "--eb-font-body",
-    "--eb-space-5",
-    "--eb-warning"
+    "--eb-space-6",
+    "--eb-text",
+    "--eb-text-muted",
+    "--eb-text-secondary"
   ],
   "forbidden": [
     "把十几个字段平铺成一屏没有步骤或分组",
@@ -174,11 +168,10 @@
     "写死颜色或页面级 max-width 像素"
   ],
   "acceptance": [
-    "步骤 2–4 步且有明确先后顺序；当前步与已完成状态可分辨",
-    "每步有独立表单与校验；未通过时停留在当前步并提示",
-    "确认步只读汇总全部必填字段，提交按钮只在确认步出现",
-    "提交成功后展示 Result 与下一步；失败保留在确认步并给出原因",
-    "加载/空/错误状态不出现不可用的空表单；颜色只用 --eb-* 令牌"
+    "第 1、2 步点击「下一步」先真实执行表单校验，失败拦截并展示字段错误",
+    "确认步不嵌套带重复标题和 border 的卡片；结果态 Result 下方提供干净 AppId / AppSecret 凭证行与复制反馈",
+    "submitted 状态响应外部 state 变化，「再创建一个」清空表单字段并将步骤归零",
+    "loading / empty / error 在 PageHeader 下使用无标题简洁面板，不重复页面标题；「重新加载」emit retry 同时本地恢复 default"
   ],
   "verification": {
     "contract": "node tools/agent/cli.mjs recipes verify",

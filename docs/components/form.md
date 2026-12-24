@@ -227,6 +227,29 @@ Form 根元素收口原生 submit：回车或 `native-type="submit"` 按钮触�
   <div style="margin-top: 8px;">{{ eventStatus || '留空回车提交体验 finish-failed，填写后提交体验 finish' }}</div>
 </DemoBlock>
 
+## 无障碍字段关联与自定义控件
+
+FormItem 不再把字段路径 `prop`（如 `user.email`）当作 `<label for>`。它自动生成稳定的控件 id、label id 与错误节点 id，并向下提供字段上下文：
+
+- **EbInput / EbTextarea / EbInputNumber / EbSelect**：自动绑定控件 `id` 与 label `for`（Select 绑定到 `role="combobox"` 触发器上）、`aria-invalid`（校验或 `error` prop 为真时），并把可见错误节点与本地 `help` / `error` 提示合并进 `aria-describedby`。`InputNumber` 的 `id`/`aria-*` 只落在原生 `<input>` 上、`Select` 只落在 combobox 节点上，根容器不会重复 id。
+- **自定义输入控件**：调用包根导出的 `useFormField()`，将 `ariaAttrs` 绑定到原生控件或 `role="combobox"` 节点即可接入同一协议。
+- 若给控件显式传了自定义 `id`（例如封装组件内部固定 id），请在 FormItem 上同步传 `input-id`，确保 label 点击能聚焦该控件。
+
+```vue
+<script setup>
+import { useFormField } from '@wil-works/evoke-business-ui'
+
+const field = useFormField()
+</script>
+
+<template>
+  <div>
+    <label :for="field.labelFor.value">自定义金额</label>
+    <input v-bind="field.ariaAttrs.value" />
+  </div>
+</template>
+```
+
 ## API
 
 <ApiTable title="Form Props" :rows="[
@@ -263,6 +286,7 @@ Form 根元素收口原生 submit：回车或 `native-type="submit"` 按钮触�
   { name: 'showMessage', desc: '是否显示错误信息', type: 'boolean', default: '继承 form' },
   { name: 'inlineMessage', desc: '错误信息行内展示', type: 'boolean', default: '继承 form' },
   { name: 'size', desc: '表单项尺寸（向下注入控件）', type: 'string', default: '继承 form' },
+  { name: 'inputId', desc: '关联原生控件的 id（label for 与错误 aria-describedby 基于此生成；缺省自动分配）', type: 'string', default: '自动分配' },
 ]" />
 
 <ApiTable title="Slots" :rows="[

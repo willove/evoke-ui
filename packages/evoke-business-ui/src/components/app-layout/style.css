@@ -71,6 +71,7 @@
   border: none;
   padding: var(--eb-space-3) 10px 0;
   background-color: transparent;
+  --eb-menu-hover-bg-color: var(--eb-sidebar-hover-bg, var(--eb-fill-color-light));
 }
 .eb-layout__sidebar .eb-menu .eb-menu-item {
   height: 40px;
@@ -85,6 +86,7 @@
 .eb-layout__sidebar .eb-menu .eb-menu-item.is-active {
   background: var(--eb-sidebar-active-bg, var(--eb-color-primary-light-9));
   color: var(--eb-sidebar-text-active, var(--eb-color-primary));
+  box-shadow: var(--eb-sidebar-active-shadow, none);
   font-weight: var(--eb-font-weight-semibold);
 }
 /* 折叠态必须去掉菜单左右内缩：64px 栏里再减 10px×2，图标会偏离中轴 10px */

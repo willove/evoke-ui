@@ -10,6 +10,15 @@ export const zhTW = {
       popover: '氣泡卡片',
       colorPicker: '顏色選擇器',
     },
+    widget: {
+      expand: '放大掛件',
+      collapse: '還原掛件',
+      more: '更多掛件操作',
+      loading: '載入中…',
+      empty: '暫無數據',
+      error: '載入失敗，請稍後重試。',
+      retry: '重試',
+    },
     colorpicker: {
       confirm: '確定',
       clear: '清空',

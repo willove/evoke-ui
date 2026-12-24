@@ -53,30 +53,46 @@
   gap: var(--eb-space-2);
 }
 
-/* ── 挂件区：一行并排，每个挂件等宽，带 .is-wide 的占两格；行高固定，图表挂件填满而不撑高 ── */
+/* ── 挂件区：四列换行栅格 —— 四个普通挂件正好一行，两个 .is-wide（各占两格）自然落到第二行。
+   同一行定高、行间留白，不再把 KPI 与宽图硬塞进同一行挤窄。 ── */
 .eb-workspace__widgets {
   display: grid;
-  grid-auto-flow: column;
-  grid-auto-columns: minmax(0, 1fr);
-  grid-auto-rows: var(--eb-widget-h);
-  gap: 14px;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-auto-flow: row;
+  grid-auto-rows: auto;
+  gap: var(--eb-space-4);
   align-items: stretch;
   margin-bottom: var(--eb-space-6);
 }
 
 .eb-workspace__widgets > * {
   min-width: 0;
-  min-height: 0;
+}
+
+/* 普通挂件遵循 --eb-widget-h 最小高度（紧凑 KPI 与同行卡片对齐，不因省略图表失去基准高度）；
+   需要更矮的自然内容卡由调用方自行覆盖，栅格仍按行自动取最高项拉伸。 */
+.eb-workspace__widgets > .eb-widget {
+  min-height: var(--eb-widget-h);
 }
 
 .eb-workspace__widgets > .is-wide {
   grid-column: span 2;
+  min-height: 280px;
 }
 
 .eb-workspace__widgets.is-expanded {
   --eb-widget-h: 360px;
   grid-auto-flow: row;
+  grid-auto-rows: var(--eb-widget-h);
   grid-template-columns: minmax(0, 1fr);
+}
+
+.eb-workspace__widgets.is-expanded > .eb-widget {
+  height: var(--eb-widget-h);
+  min-height: var(--eb-widget-h);
+}
+.eb-workspace__widgets.is-expanded > .eb-widget.is-content-fit {
+  min-height: var(--eb-widget-h);
 }
 
 .eb-workspace__widgets.is-expanded > .is-wide {
@@ -145,6 +161,11 @@
   border-radius: 0;
 }
 
+/* is-framed 主框水平内距为 0：内置分页不顶左右框壁与底边，距顶配合 gap 共 16px、距底 16px、左右 20px（与首尾列文字内缩对齐） */
+.eb-workspace__main.is-framed .eb-data-table__pagination {
+  padding: var(--eb-space-1) var(--eb-space-5) var(--eb-space-4);
+}
+
 .eb-workspace__selection {
   display: flex;
   align-items: center;
@@ -198,12 +219,49 @@
   padding: 0;
 }
 
-/* ── 响应式：挂件区按自身宽度（已扣除停靠面板）自动折行，避免窄宽下需要左右拖拽 ── */
-/* 一排放不下宽挂件时，它换到第二行铺满 */
-@container workspace (max-width: 859px) {
+/* 流内停靠（inspector-mode="push"）：正文让出一列宽度给右栏，面板不再盖住操作列与后列卡片。
+   仅桌面宽度启用；窄屏仍回落为整条贴边抽屉。 */
+@media (min-width: 1221px) {
+  .eb-workspace--push-inspector .eb-workspace__body.is-inspected {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--eb-space-4);
+  }
+
+  .eb-workspace--push-inspector .eb-workspace__main {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+
+  .eb-workspace--push-inspector .eb-inspector:not(.is-docked) {
+    flex: 0 0 var(--eb-inspector-w);
+    align-self: flex-start;
+    width: var(--eb-inspector-w);
+    height: auto;
+    position: sticky;
+    top: calc(var(--eb-header-h) + var(--eb-content-pad));
+    max-height: calc(100vh - var(--eb-header-h) - var(--eb-content-pad) * 2);
+    border-color: transparent;
+    box-shadow: none;
+  }
+
+  .eb-workspace--push-inspector .eb-inspector-enter-from,
+  .eb-workspace--push-inspector .eb-inspector-leave-to {
+    transform: none;
+  }
+}
+
+/* push 窄屏回落（≤1220px）：布局回到块级流，Inspector 由组件 prop 恢复模态抽屉（遮罩/焦点圈禁/滚动锁） */
+@media (max-width: 1220px) {
+  .eb-workspace--push-inspector .eb-workspace__body.is-inspected {
+    display: block;
+  }
+}
+
+/* ── 响应式：挂件区按容器自身宽度自动折行（容器宽度已反映 push 面板让位后的宽度） ── */
+@container workspace (max-width: 959px) {
   .eb-workspace__widgets {
-    grid-auto-flow: row;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
   .eb-workspace__widgets > .is-wide {
@@ -211,13 +269,10 @@
   }
 }
 
-/* 中窄屏（约 420–599px）：自动折为 2 列网格，宽挂件一并按 1 格排布成规整 2×2，不再横向滚动 */
+/* 窄容器（≤ 599px）：挂件单列排布，保证数字与图表标签完整可读 */
 @container workspace (max-width: 599px) {
   .eb-workspace__widgets {
-    grid-auto-flow: row;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    grid-auto-columns: auto;
-    overflow-x: visible;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .eb-workspace__widgets > .is-wide {
@@ -225,7 +280,7 @@
   }
 }
 
-/* 极窄屏（≤ 419px）：单列纵向排布，保证每个挂件信息完整可读且无横向滚动 */
+/* 极窄屏（≤ 419px）：单列纵向排布 */
 @container workspace (max-width: 419px) {
   .eb-workspace__widgets {
     grid-template-columns: minmax(0, 1fr);

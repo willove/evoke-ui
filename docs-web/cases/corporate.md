@@ -2,7 +2,7 @@
 
 企业官网是 Evoke UI 最典型的场景：首屏讲清价值，中段给出证据（品牌墙、特性、指标），
 下半段完成转化（定价、对比、FAQ、CTA）。本案例用 14 个组件拼出一份完整的营销页，
-案例以积云数合为演示品牌，文案为演示内容；源码就在本页，可以直接拷走改文案。
+案例以积云数合为演示品牌，文案为演示内容；完整页面源码在 `docs-web/.vitepress/theme/case-sites/CorporateSite.vue`，本页下方展示关键代码节选。
 
 **用到的组件**：[EvAlert](/components/alert) · [EvNavbar](/components/navbar) · [EvHero](/components/hero) · [EvLogoCloud](/components/logo-cloud) · [EvSection](/components/section) · [EvFeatureGrid](/components/feature-grid) · [EvStatistic](/components/statistic) · [EvCard](/components/card) · [EvPricingCard](/components/pricing-card) · [EvComparisonTable](/components/comparison-table) · [EvFaq](/components/faq) · [EvQuote](/components/quote) · [EvCta](/components/cta) · [EvFooter](/components/footer)
 

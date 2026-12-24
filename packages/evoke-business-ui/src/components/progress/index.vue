@@ -48,7 +48,7 @@
     </div>
     <div v-if="showText && !textInside" class="eb-progress__text" :class="statusClass">
       <slot name="text" :percentage="percentage">
-        <span>{{ textContent }}</span>
+        <span class="eb-progress__value">{{ textContent }}</span>
       </slot>
     </div>
   </div>

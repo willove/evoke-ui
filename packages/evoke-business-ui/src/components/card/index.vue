@@ -1,7 +1,17 @@
 <template>
   <div class="eb-card" :class="[`is-${shadow}-shadow`, { 'is-hoverable': hoverable, 'is-glass': glass === true, 'no-glass': glass === false }]" :style="glassVars">
-    <div v-if="$slots.header || header" class="eb-card__header">
-      <slot name="header">{{ header }}</slot>
+    <div v-if="$slots.header || header || title || description || $slots.title || $slots.description" class="eb-card__header">
+      <slot name="header">
+        <template v-if="header">{{ header }}</template>
+        <template v-else>
+          <component v-if="title || $slots.title" :is="titleTag" class="eb-card__title">
+            <slot name="title">{{ title }}</slot>
+          </component>
+          <div v-if="description || $slots.description" class="eb-card__description">
+            <slot name="description">{{ description }}</slot>
+          </div>
+        </template>
+      </slot>
     </div>
     <div class="eb-card__body" :style="bodyStyleNormalized">
       <slot />
@@ -30,6 +40,12 @@ const props = defineProps({
   /** 磨砂底色浓度（%），内联覆盖 --eb-glass-bg；缺省跟随令牌 */
   tint: { type: [Number, String], default: undefined },
   header: { type: String, default: '' },
+  /** 标题（使用默认 header 结构时渲染；传入 header prop 或 #header 插槽则整体接管头部） */
+  title: { type: String, default: '' },
+  /** 标题下方的弱化说明文字（mt-1 紧跟标题） */
+  description: { type: String, default: '' },
+  /** 默认标题标签（默认 div 不强制插入标题层级，可传 h2/h3） */
+  titleTag: { type: String, default: 'div' },
   shadow: {
     type: String,
     default: 'never',

@@ -10,6 +10,15 @@ export const en = {
       popover: 'Popover',
       colorPicker: 'Color picker',
     },
+    widget: {
+      expand: 'Expand widget',
+      collapse: 'Restore widget',
+      more: 'More widget actions',
+      loading: 'Loading…',
+      empty: 'No data',
+      error: 'Failed to load. Please try again later.',
+      retry: 'Retry',
+    },
     colorpicker: {
       confirm: 'OK',
       clear: 'Clear',

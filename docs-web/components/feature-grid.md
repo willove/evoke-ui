@@ -52,6 +52,7 @@
 | 属性 | 说明 | 类型 | 默认值 |
 | --- | --- | --- | --- |
 | items | 特性项 `[{ icon, title, description }]` | array | `[]` |
+| title-tag | 特性标题标签（默认 h3，紧接 EvSection 的 h2，避免标题层级跳档） | `'h2' \| 'h3' \| 'h4'` | `'h3'` |
 | variant | 形态 | `'bullets' \| 'cards'` | `'cards'` |
 | columns | cards 列数 | `1 \| 2 \| 3 \| 4` | `3` |
 | stagger | v-reveal 交错延迟步长 ms | number | `60` |

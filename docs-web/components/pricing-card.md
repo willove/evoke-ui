@@ -84,6 +84,10 @@
 | features | 勾选特性列表 | string[] | `[]` |
 | featured | 深色主推形态 | boolean | `false` |
 | action-text | 动作按钮文案 | string | — |
+| action-href | 动作跳转地址（传入后复用 EvButton 渲染 `<a>`） | string | — |
+| action-target | 动作链接打开方式（配合 action-href） | string | — |
+| action-rel | 动作链接 rel（target=_blank 默认 `noopener noreferrer`） | string | — |
+| title-tag | 标题标签 | `'h2' \| 'h3' \| 'h4'` | `'h3'` |
 | pill | 动作按钮胶囊形态 | boolean | `true` |
 | glass | 磨砂玻璃质感（featured 主推卡不参与）；缺省跟随全局（ConfigProvider glass） | boolean | — |
 | blur | 磨砂强度（px），内联覆盖 `--ev-glass-blur` | string / number | — |

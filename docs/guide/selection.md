@@ -320,3 +320,20 @@
 - 用栅格微调单个元素的像素位置
 - 用 splitter 分超过三块
 - 嵌套三层以上布局容器
+
+## 指标、趋势或排行卡片选 Widget、StatCard 还是 Card？
+
+**判断顺序**：先看是否需要挂件壳能力：需要头部工具/菜单、独立四态或后台刷新 → Widget；只要轻量数值展示 → StatCard / StatRow；通用图文分组 → Card / SectionCard
+
+| 优先 | 组件 | 何时选它 |
+| --- | --- | --- |
+| 1 | `EbWidget` | 仪表盘/工作区内容挂件，需要图标标题+工具位、loading/empty/error/retry 或 refreshing；标准结构优先参考 kpi-card、progress-ring、ranking、trend-widget 配方骨架 |
+| 2 | `EbStatCard` | 只需数值、单位与趋势/说明的轻量指标展示，不需要挂件菜单或独立挂件状态机 |
+| 3 | `EbStatRow` | 3–5 个同级 KPI 紧凑横排且整行共享同一卡片样式与指标密度 |
+| 4 | `EbCard` | 通用图文/表单卡片容器，不需要挂件指标排版与头部工具约定 |
+| 5 | `EbSectionCard` | 页面内的表单、详情或配置分组区块，而非看板指标挂件 |
+
+常见错配：
+- 纯数值概览却给每个指标配菜单和放大按钮，制造无意义操作位
+- 把进度环/排行强行拆成新的 KpiWidget、RankWidget 薄壳组件，而不是用 Widget + 原语组合或配方骨架
+- 后台刷新时把 state 切成 loading 清空旧图表（应保留 default 并传 refreshing）

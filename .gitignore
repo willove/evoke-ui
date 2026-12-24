@@ -63,6 +63,11 @@ test-results/
 playwright-report/
 # Runtime harness 失败产物（截图 / trace / JSON 报告）
 artifacts/agent-runtime/
+# Charts 性能基准报告产物（基线 JSON 在 bench/charts/baseline.json，入库）
+artifacts/charts-bench/
+
+# Linux 视觉基线脚本的临时工作副本（含容器内 node_modules / dist）
+.visual-linux-work-*/
 
 # 覆盖率报告（CI 存档产物，本地 pnpm test:coverage 重新生成）
 coverage/

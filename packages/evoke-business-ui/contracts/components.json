@@ -161,7 +161,7 @@
         "--eb-content-pad",
         "--eb-topbar",
         "--eb-control-h",
-        "--eb-shell-gap"
+        "--eb-shell-gap", "--eb-sidebar-border"
       ],
       "a11y": [
         "窄屏导航可关闭",
@@ -490,6 +490,14 @@
         {
           "name": "footer",
           "purpose": "底部操作或补充信息"
+        },
+        {
+          "name": "title",
+          "purpose": "默认头部结构中的标题（传 #header 或 header prop 时整体接管头部）"
+        },
+        {
+          "name": "description",
+          "purpose": "标题下方的弱化说明句（mt-1 紧跟标题）"
         }
       ],
       "events": [],
@@ -499,9 +507,28 @@
         "selected"
       ],
       "tokens": [
-        "--eb-surface",
+        "--eb-bg-color",
         "--eb-border",
-        "--eb-radius-panel"
+        "--eb-border-color-dark",
+        "--eb-border-container",
+        "--eb-card-bg-color",
+        "--eb-card-border-color",
+        "--eb-card-border-radius",
+        "--eb-card-padding",
+        "--eb-card-shadow",
+        "--eb-card-shadow-hover",
+        "--eb-duration-base",
+        "--eb-ease-out",
+        "--eb-font-small",
+        "--eb-font-weight-medium",
+        "--eb-glass-bg",
+        "--eb-glass-blur",
+        "--eb-glass-saturate",
+        "--eb-radius-lg",
+        "--eb-space-1",
+        "--eb-space-4",
+        "--eb-text-color-primary",
+        "--eb-text-muted"
       ],
       "a11y": [
         "整卡可点击时提供单一可聚焦入口",
@@ -626,7 +653,7 @@
       "name": "EbDataWorkspace",
       "category": "composition",
       "status": "stable",
-      "purpose": "组织页头、挂件区、视图切换、筛选、选择、主内容和 Inspector，统一任务页结构。桌面宽度下 Inspector 停靠在右侧，页头到主内容整体让位重排。",
+      "purpose": "组织页头、挂件区、视图切换、筛选、选择、主内容和 Inspector，统一任务页结构。挂件区为四列换行栅格（可整槽省略）；Inspector 默认浮层覆盖，传 inspector-mode=\"push\" 时作为流内右栏与主内容并排占宽。",
       "useWhen": [
         "列表、审批、工单等数据任务页",
         "需要同屏列表与上下文"
@@ -646,7 +673,7 @@
         },
         {
           "name": "widgets",
-          "purpose": "页头下方的一行定高挂件，带 .is-wide 的占两格"
+          "purpose": "可选指标与图表挂件区：四列换行栅格，带 .is-wide 的占两格；不改变决策时可省略"
         },
         {
           "name": "views",
@@ -709,6 +736,10 @@
         {
           "name": "inspector-close",
           "payload": "void"
+        },
+        {
+          "name": "update:inspector-open",
+          "payload": "boolean"
         }
       ],
       "states": [
@@ -731,14 +762,15 @@
       "a11y": [
         "状态区可被辅助技术识别",
         "Inspector 关闭后焦点可恢复",
-        "挂件区放大后仅保留当前挂件"
+        "挂件区放大后仅保留当前挂件",
+        "push 仅在 >1220px 流内并排，≤1220px 回落带遮罩、焦点圈禁与滚动锁的模态抽屉"
       ],
       "forbidden": [
         "在骨架内硬编码业务请求",
         "默认态同时出现多个强调主按钮",
         "省略 loading / empty / error",
         "页头与挂件区各用一套左右边界",
-        "让面板改变主内容的宽度或位置"
+        "默认 overlay 模式让面板改变主内容宽度；需要并排让位必须显式传 inspector-mode=\"push\"（≤1220px 自动回落模态抽屉）"
       ]
     },
     {
@@ -1559,23 +1591,52 @@
       "name": "EbWidget",
       "category": "composition",
       "status": "stable",
-      "purpose": "任务页挂件卡：图标标题、可选说明与右上角工具位，正文由使用方填充。",
+      "purpose": "任务页与看板挂件卡：统一图标标题、说明、工具/动作位与 footer，并内建 default/loading/empty/error 状态及 refreshing 后台刷新提示。",
       "useWhen": [
-        "页头下方的一行概览挂件",
-        "一个数值配一个微图形"
+        "看板或工作区中的指标、迷你趋势、进度环、排行等内容挂件",
+        "需要统一卡片头部工具位（放大/菜单）或挂件级四态与重试编排的内容块",
+        "3–4 个同维度可比 KPI 组成的指标条（同一行内的同构指标排列）"
       ],
       "avoidWhen": [
-        "三张以上只剩数值的同构指标卡",
-        "挂件内再嵌面板"
+        "纯静态的紧凑数值横排且不需要卡片头部或挂件状态（改用 stat-card / stat-row）",
+        "应用级左右分栏窗格或跨挂件共享筛选（用 app-shell / data-workspace 槽位承载）"
       ],
       "slots": [
         {
           "name": "actions",
-          "purpose": "整体替换右上角工具位"
+          "purpose": "非空时整体替换右上角默认工具位（条件为假的空插槽不会误隐藏工具）"
+        },
+        {
+          "name": "title",
+          "purpose": "标题文本替换（标题元素标签由 titleTag 控制）"
+        },
+        {
+          "name": "caption",
+          "purpose": "标题旁说明文本替换"
         },
         {
           "name": "default",
-          "purpose": "挂件正文"
+          "purpose": "state=default 时的挂件正文；非默认态不挂载正文/图表"
+        },
+        {
+          "name": "loading",
+          "purpose": "自定义加载占位（默认骨架 + loadingText）"
+        },
+        {
+          "name": "empty",
+          "purpose": "自定义空态（默认 emptyText）"
+        },
+        {
+          "name": "error",
+          "purpose": "自定义错误态（默认 errorText + 重试按钮）"
+        },
+        {
+          "name": "footer",
+          "purpose": "可选底部操作/口径说明区（有实际内容才渲染）"
+        },
+        {
+          "name": "description",
+          "purpose": "标题下方的弱化说明句，与右侧短标签 caption 分工"
         }
       ],
       "events": [
@@ -1585,37 +1646,67 @@
         },
         {
           "name": "menu-command",
-          "payload": "string"
+          "payload": "string | number | object"
+        },
+        {
+          "name": "retry",
+          "payload": "void"
         }
       ],
       "states": [
         "default",
+        "loading",
+        "empty",
+        "error",
+        "refreshing",
         "stacked",
         "expanded"
       ],
       "tokens": [
-        "--eb-widget-h",
-        "--eb-widget-head-pad",
-        "--eb-widget-tool-h",
-        "--eb-widget-body-pad",
-        "--eb-surface",
-        "--eb-surface-subtle",
         "--eb-border",
+        "--eb-border-container",
+        "--eb-card-pad",
+        "--eb-danger",
+        "--eb-duration-fast",
+        "--eb-ease",
+        "--eb-font-metric",
+        "--eb-font-metric-line",
+        "--eb-font-metric-track",
+        "--eb-font-small",
+        "--eb-primary",
+        "--eb-primary-soft",
+        "--eb-radius-control",
         "--eb-radius-panel",
         "--eb-radius-small",
-        "--eb-card-pad",
+        "--eb-space-1",
+        "--eb-space-12",
+        "--eb-space-2",
+        "--eb-space-3",
+        "--eb-space-4",
         "--eb-stack-h",
-        "--eb-font-number"
+        "--eb-success",
+        "--eb-surface",
+        "--eb-surface-active",
+        "--eb-surface-subtle",
+        "--eb-text",
+        "--eb-text-muted",
+        "--eb-warning",
+        "--eb-widget-body-pad",
+        "--eb-widget-h",
+        "--eb-widget-head-pad",
+        "--eb-widget-tool-h"
       ],
       "a11y": [
-        "放大与更多按钮有可访问名称",
-        "放大态用 aria-pressed 表达"
+        "根 section 通过 aria-labelledby 关联标题 id，标题默认 h3 可用 titleTag 调整",
+        "loading 与 refreshing 同步 aria-busy=true；loading 文案 role=status，error 文案 role=alert",
+        "放大按钮 aria-pressed 表达状态；菜单按钮 aria-haspopup=menu 且 aria-expanded 跟随开合"
       ],
       "forbidden": [
-        "一个挂件塞三个以上指标",
-        "整行挂件同构（版式相同只换数值）",
+        "一个挂件塞三个以上核心指标",
+        "无关指标、宽图与筛选控件硬塞进同一行挤压（宽图放 is-wide 下一行）",
         "放大后只把常驻内容横向拉散",
-        "密度切换时裁掉挂件内容"
+        "密度切换时裁掉挂件内容",
+        "后台刷新时用 loading 清空已有数据造成闪烁（改用 refreshing）"
       ]
     },
     {
@@ -2361,7 +2452,7 @@
       ],
       "tokens": [
         "--eb-surface",
-        "--eb-surface-subtle",
+        "--eb-surface-subtle", "--eb-segmented-bg",
         "--eb-border"
       ],
       "a11y": [
@@ -3336,7 +3427,7 @@
         "selected"
       ],
       "tokens": [
-        "--eb-table-header-bg-color",
+        "--eb-space-1", "--eb-table-header-bg-color",
         "--eb-table-row-hover-bg-color",
         "--eb-table-font-size",
         "--eb-row-h",
@@ -4250,7 +4341,8 @@
       "status": "stable",
       "purpose": "触发单一动作，表达操作层级。",
       "useWhen": [
-        "提交、确认、取消或打开下一层"
+        "提交、确认、取消或打开下一层",
+        "柔色强调或轻量次要操作优先用 variant=\"soft\"（浅底深字）或 variant=\"subtle\"（浅底+浅描边），避免整块高饱和彩色按钮堆砌"
       ],
       "avoidWhen": [
         "导航优先使用链接",
@@ -4277,10 +4369,82 @@
         "disabled"
       ],
       "tokens": [
-        "--eb-control-h",
-        "--eb-radius-control",
-        "--eb-action",
-        "--eb-primary"
+        "--eb-border-color",
+        "--eb-border-color-dark",
+        "--eb-border-color-light",
+        "--eb-border-hover",
+        "--eb-button-active-bg-color",
+        "--eb-button-active-border-color",
+        "--eb-button-active-text-color",
+        "--eb-button-bg-color",
+        "--eb-button-border-color",
+        "--eb-button-disabled-bg-color",
+        "--eb-button-disabled-border-color",
+        "--eb-button-disabled-text-color",
+        "--eb-button-hover-bg-color",
+        "--eb-button-hover-border-color",
+        "--eb-button-hover-text-color",
+        "--eb-button-text-color",
+        "--eb-color-danger",
+        "--eb-color-danger-dark-2",
+        "--eb-color-danger-light-3",
+        "--eb-color-danger-light-5",
+        "--eb-color-danger-light-7",
+        "--eb-color-danger-light-8",
+        "--eb-color-danger-light-9",
+        "--eb-color-info",
+        "--eb-color-info-dark-2",
+        "--eb-color-info-light-3",
+        "--eb-color-info-light-5",
+        "--eb-color-info-light-7",
+        "--eb-color-info-light-8",
+        "--eb-color-info-light-9",
+        "--eb-color-primary",
+        "--eb-color-primary-dark-2",
+        "--eb-color-primary-light-3",
+        "--eb-color-primary-light-5",
+        "--eb-color-primary-light-7",
+        "--eb-color-primary-light-8",
+        "--eb-color-primary-light-9",
+        "--eb-color-success",
+        "--eb-color-success-dark-2",
+        "--eb-color-success-light-3",
+        "--eb-color-success-light-5",
+        "--eb-color-success-light-7",
+        "--eb-color-success-light-8",
+        "--eb-color-success-light-9",
+        "--eb-color-warning",
+        "--eb-color-warning-dark-2",
+        "--eb-color-warning-light-3",
+        "--eb-color-warning-light-5",
+        "--eb-color-warning-light-7",
+        "--eb-color-warning-light-8",
+        "--eb-color-warning-light-9",
+        "--eb-component-size",
+        "--eb-component-size-large",
+        "--eb-component-size-small",
+        "--eb-duration-base",
+        "--eb-ease-out",
+        "--eb-fill-color-blank",
+        "--eb-fill-color-light",
+        "--eb-focus-ring",
+        "--eb-font-size-base",
+        "--eb-font-size-xs",
+        "--eb-font-weight-medium",
+        "--eb-motion-duration-hover",
+        "--eb-motion-ease-standard",
+        "--eb-radius-circle",
+        "--eb-radius-full",
+        "--eb-radius-md",
+        "--eb-space-1",
+        "--eb-surface-active",
+        "--eb-surface-hover",
+        "--eb-surface-subtle",
+        "--eb-text",
+        "--eb-text-color-placeholder",
+        "--eb-text-color-primary",
+        "--eb-text-color-regular",
+        "--eb-text-muted"
       ],
       "a11y": [
         "键盘可触发",
@@ -5073,9 +5237,40 @@
         "readonly"
       ],
       "tokens": [
-        "--eb-control-h",
-        "--eb-border",
-        "--eb-focus-ring"
+        "--eb-border-color",
+        "--eb-border-color-hover",
+        "--eb-color-danger",
+        "--eb-color-danger-light-9",
+        "--eb-color-primary",
+        "--eb-component-size",
+        "--eb-component-size-large",
+        "--eb-component-size-small",
+        "--eb-disabled-bg-color",
+        "--eb-disabled-border-color",
+        "--eb-disabled-text-color",
+        "--eb-duration-fast",
+        "--eb-ease-out",
+        "--eb-fill-color-blank",
+        "--eb-font-size-base",
+        "--eb-font-size-xs",
+        "--eb-input-border-color",
+        "--eb-input-border-radius",
+        "--eb-input-focus-border-color",
+        "--eb-input-height",
+        "--eb-input-hover-border-color",
+        "--eb-input-icon-color",
+        "--eb-input-placeholder-color",
+        "--eb-input-text-color",
+        "--eb-line-height-base",
+        "--eb-motion-duration",
+        "--eb-motion-ease-out",
+        "--eb-primary-soft",
+        "--eb-radius-md",
+        "--eb-space-1",
+        "--eb-text-color-placeholder",
+        "--eb-text-color-regular",
+        "--eb-text-color-secondary",
+        "--eb-transition-duration-fast"
       ],
       "a11y": [
         "有可见标签",
@@ -5129,9 +5324,30 @@
         "error"
       ],
       "tokens": [
-        "--eb-control-h",
-        "--eb-border",
-        "--eb-focus-ring"
+        "--eb-border-color",
+        "--eb-border-color-hover",
+        "--eb-color-primary",
+        "--eb-component-size",
+        "--eb-component-size-large",
+        "--eb-component-size-small",
+        "--eb-disabled-bg-color",
+        "--eb-disabled-border-color",
+        "--eb-disabled-text-color",
+        "--eb-duration-fast",
+        "--eb-ease-out",
+        "--eb-fill-color-blank",
+        "--eb-fill-color-light",
+        "--eb-font-size-base",
+        "--eb-input-number-height",
+        "--eb-primary-soft",
+        "--eb-radius-md",
+        "--eb-radius-small",
+        "--eb-surface-hover",
+        "--eb-text-color-placeholder",
+        "--eb-text-color-primary",
+        "--eb-text-color-regular",
+        "--eb-text-color-secondary",
+        "--eb-transition-duration-fast"
       ],
       "a11y": [
         "增减按钮有可访问名称",
@@ -5663,7 +5879,12 @@
         "选项超过两个，改用 EbRadioGroup 或 EbSegmented",
         "改动影响范围大且需要二次确认，改用 EbPopconfirm 包裹"
       ],
-      "slots": [],
+      "slots": [
+        {
+          "name": "description",
+          "purpose": "label 下方的说明文字（label + description 组成开关右侧双行富标签）"
+        }
+      ],
       "events": [
         {
           "name": "update:modelValue",
@@ -5681,9 +5902,27 @@
         "disabled"
       ],
       "tokens": [
-        "--eb-primary",
-        "--eb-border",
-        "--eb-control-h"
+        "--eb-border-color",
+        "--eb-color-primary",
+        "--eb-color-white",
+        "--eb-component-size",
+        "--eb-duration-base",
+        "--eb-duration-fast",
+        "--eb-ease-out",
+        "--eb-font-size-base",
+        "--eb-font-size-xs",
+        "--eb-motion-ease-standard",
+        "--eb-primary-soft",
+        "--eb-radius-circle",
+        "--eb-radius-full",
+        "--eb-shadow-1",
+        "--eb-switch-core-height",
+        "--eb-switch-core-width",
+        "--eb-switch-off-color",
+        "--eb-switch-on-color",
+        "--eb-text-color-primary",
+        "--eb-text-color-regular",
+        "--eb-text-muted"
       ],
       "a11y": [
         "开关带 role=switch 与当前状态",
@@ -6862,8 +7101,18 @@
         "default"
       ],
       "tokens": [
-        "--eb-primary",
-        "--eb-border"
+        "--eb-color-danger",
+        "--eb-color-primary",
+        "--eb-color-success",
+        "--eb-color-warning",
+        "--eb-color-white",
+        "--eb-duration-slow",
+        "--eb-fill-color",
+        "--eb-font-size-xs",
+        "--eb-motion-ease-standard",
+        "--eb-radius-full",
+        "--eb-space-2",
+        "--eb-text-color-regular"
       ],
       "a11y": [
         "进度值有 aria-label"

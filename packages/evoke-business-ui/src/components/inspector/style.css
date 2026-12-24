@@ -8,8 +8,8 @@
   min-width: 0;
   max-height: calc(100vh - var(--eb-content-pad) * 2);
   overflow: hidden;
-  background: var(--eb-surface);
-  border: 1px solid var(--eb-border);
+  background: var(--eb-surface-subtle);
+  border: 1px solid transparent;
   border-radius: var(--eb-radius-panel);
   color: var(--eb-text);
 }
@@ -57,8 +57,8 @@
   display: flex;
   align-items: flex-start;
   gap: var(--eb-space-2);
-  padding: 14px 12px 12px 18px;
-  border-bottom: 1px solid var(--eb-border);
+  padding: 16px 16px 8px 18px;
+  border-bottom: 0;
 }
 
 .eb-inspector__heading {
@@ -125,9 +125,9 @@
   display: flex;
   justify-content: flex-end;
   gap: var(--eb-space-2);
-  padding: 12px 14px;
-  background: var(--eb-surface);
-  border-top: 1px solid var(--eb-border);
+  padding: 8px 16px 16px;
+  background: transparent;
+  border-top: 0;
 }
 
 /* 入场/出场与抽屉同一套（时长曲线取 --eb-motion-*）：从右缘整块滑入，

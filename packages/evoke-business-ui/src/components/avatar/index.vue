@@ -64,6 +64,7 @@ const sizeClass = computed(() => {
 const avatarStyle = computed(() => {
   if (typeof resolvedSize.value === 'number') {
     return {
+      '--eb-avatar-size': `${resolvedSize.value}px`,
       width: `${resolvedSize.value}px`,
       height: `${resolvedSize.value}px`,
       lineHeight: `${resolvedSize.value}px`,

@@ -88,10 +88,12 @@
   border-radius: var(--eb-radius-md);
 }
 
-/* ─── 分页 ─── */
+/* ─── 分页：与表尾保持呼吸感，fit 模式下不被压缩；无内距宿主容器的左右/底部留白由宿主规则补齐，避免双份内缩 ─── */
 .eb-data-table__pagination {
   display: flex;
   justify-content: flex-end;
+  flex-shrink: 0;
+  padding-top: var(--eb-space-1);
 }
 
 /* ─── 高度自适应（fit）：撑满 flex 父容器剩余空间，表格内部滚动 ─── */

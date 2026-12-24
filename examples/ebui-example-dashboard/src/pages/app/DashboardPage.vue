@@ -1,132 +1,91 @@
 <template>
   <!-- recipe: workspace-board -->
-  <!-- primary-audit: 顶栏主操作 / Inspector 动作 / 表格批量处理 / 空态重建分属不同上下文，任意一屏同时可见不超过 2 个 -->
+  <!-- primary-audit: 顶栏新建主操作、勾选后批量发货、Inspector 履约推进与整体空态新建分属互斥上下文，同一屏最多 1–2 个 -->
   <eb-app-shell
-    title="云眠家居"
-    subtitle="积云数合 · 运营中台"
+    title="云眠数科"
+    subtitle="运营中台"
     logo-text="云"
     :active-menu="activeModule"
     :active-title="activeModuleMeta.label"
-    :breadcrumb-items="[{ label: '云眠家居', icon: 'store' }, { label: activeModuleMeta.label, icon: activeModuleMeta.icon }]"
+    :breadcrumb-items="[{ label: '云眠数科' }, { label: '运营中台' }]"
     :collapsed="collapsed"
     :is-dark="isDark"
-    :default-openeds="[]"
-    search-placeholder="搜索订单、商品或命令"
+    search-placeholder="搜索订单号、买家或功能"
     @update:collapsed="collapsed = $event"
     @search="commandVisible = true"
   >
     <template #menu>
-      <eb-menu-item-group>
-        <template #title>
-          <button
-            class="eb-app-shell__nav-toggle"
-            type="button"
-            :aria-expanded="openGroups.core"
-            @click="openGroups.core = !openGroups.core"
-          >核心经营<eb-icon name="caret-top" :size="12" /></button>
-        </template>
-        <template v-if="openGroups.core">
-          <eb-menu-item index="dashboard" @click="switchModule('dashboard')">
-            <eb-icon name="dashboard" :size="16" /><span>运营工作台</span>
-          </eb-menu-item>
-          <eb-menu-item index="orders" @click="switchModule('orders')">
-            <eb-icon name="bill" :size="16" /><span>订单管理</span>
-            <span class="eb-app-shell__nav-count">{{ activeOrderCount }}</span>
-          </eb-menu-item>
-          <eb-menu-item index="goods" @click="switchModule('goods')">
-            <eb-icon name="goods" :size="16" /><span>商品与库存</span>
-            <span
-              v-if="lowStockCount"
-              class="eb-app-shell__nav-count eb-app-shell__nav-count--dot"
-            >{{ lowStockCount }}</span>
-          </eb-menu-item>
-        </template>
+      <eb-menu-item-group title="核心经营">
+        <eb-menu-item index="dashboard" @click="switchModule('dashboard')">
+          <eb-icon name="dashboard" :size="16" /><span>运营工作台</span>
+        </eb-menu-item>
+        <eb-menu-item index="orders" @click="switchModule('orders')">
+          <eb-icon name="bill" :size="16" /><span>订单管理</span>
+          <span class="nav-count">{{ activeOrderCount }}</span>
+        </eb-menu-item>
+        <eb-menu-item index="goods" @click="switchModule('goods')">
+          <eb-icon name="goods" :size="16" /><span>商品与库存</span>
+          <span v-if="lowStockCount" class="nav-count">{{ lowStockCount }}</span>
+        </eb-menu-item>
       </eb-menu-item-group>
 
-      <eb-menu-item-group>
-        <template #title>
-          <button
-            class="eb-app-shell__nav-toggle"
-            type="button"
-            :aria-expanded="openGroups.growth"
-            @click="openGroups.growth = !openGroups.growth"
-          >增长与类目<eb-icon name="caret-top" :size="12" /></button>
-        </template>
-        <template v-if="openGroups.growth">
-          <eb-menu-item index="marketing" @click="switchModule('marketing')">
-            <eb-icon name="marketing" :size="16" /><span>营销活动</span>
-            <span class="eb-app-shell__nav-count">{{ runningCampaignCount }}</span>
-          </eb-menu-item>
-          <eb-menu-item index="categories" @click="switchModule('categories')">
-            <eb-icon name="tags" :size="16" /><span>分类概览</span>
-            <span class="eb-app-shell__nav-count">{{ categories.length }}</span>
-          </eb-menu-item>
-        </template>
+      <eb-menu-item-group title="增长与类目">
+        <eb-menu-item index="marketing" @click="switchModule('marketing')">
+          <eb-icon name="marketing" :size="16" /><span>营销活动</span>
+          <span class="nav-count">{{ runningCampaignCount }}</span>
+        </eb-menu-item>
+        <eb-menu-item index="categories" @click="switchModule('categories')">
+          <eb-icon name="tags" :size="16" /><span>分类概览</span>
+          <span class="nav-count">{{ categories.length }}</span>
+        </eb-menu-item>
       </eb-menu-item-group>
     </template>
 
     <template #sidebar-utility>
-      <a
-        class="eb-app-shell__utility-item"
-        href="https://evoke-business-ui.wil-works.com"
-        target="_blank"
-        rel="noopener noreferrer"
-      ><eb-icon name="question-circle" :size="16" /><span>帮助中心</span><eb-icon name="top-right" :size="14" /></a>
-      <button class="eb-app-shell__utility-item" type="button" @click="commandVisible = true">
-        <eb-icon name="setting" :size="16" /><span>命令面板</span>
-      </button>
-      <button class="eb-app-shell__utility-item" type="button" @click="refresh">
-        <eb-icon name="refresh-right" :size="16" /><span>刷新经营数据</span>
-      </button>
+      <eb-button text class="side-action" @click="guideVisible = true">
+        <eb-icon name="question-circle" :size="16" /><span>操作指南</span>
+      </eb-button>
+      <eb-button text class="side-action" @click="refresh">
+        <eb-icon name="refresh-right" :size="16" /><span>刷新数据</span>
+      </eb-button>
     </template>
 
     <template #sidebar-footer>
-      <eb-avatar class="ngd-account-avatar" :size="34">运</eb-avatar>
-      <span class="eb-app-shell__account-copy">
-        <strong class="eb-app-shell__account-name">林运营</strong>
-        <small class="eb-app-shell__account-desc">ops@yunmian.cn</small>
+      <eb-avatar class="account-avatar" :size="32">林</eb-avatar>
+      <span class="account-copy">
+        <strong class="account-name">林晓</strong>
+        <small class="account-desc">linxiao@yunmian.cn</small>
       </span>
-      <button
-        class="eb-app-shell__icon-btn"
-        type="button"
+      <eb-button
+        variant="ghost"
+        circle
         :aria-label="isDark ? '切换浅色主题' : '切换暗色主题'"
+        :title="isDark ? '切换浅色主题' : '切换暗色主题'"
         @click="toggleDark"
       >
         <eb-icon :name="isDark ? 'sunny' : 'moon'" :size="16" />
-      </button>
+      </eb-button>
     </template>
 
     <template #topbar-actions>
-      <eb-dropdown trigger="click" @command="runViewCommand">
-        <button class="eb-app-shell__action" type="button"><eb-icon name="layout" :size="16" /><span>视图</span></button>
-        <template #dropdown>
-          <eb-dropdown-menu>
-            <eb-dropdown-item command="refresh" icon="refresh-right" label="刷新数据" />
-            <eb-dropdown-item command="density" icon="list-check" label="切换紧凑排版" />
-            <eb-dropdown-item command="stack" icon="file-copy" label="切换堆叠卡片" />
-            <eb-dropdown-item command="theme" icon="contrast" label="切换明暗主题" />
-            <eb-dropdown-item command="export" icon="download" label="导出订单 CSV" divided />
-          </eb-dropdown-menu>
-        </template>
-      </eb-dropdown>
-      <button class="eb-app-shell__action" type="button" @click="simulateError">
-        <eb-icon name="alert" :size="16" /><span>异常态</span>
-      </button>
+      <eb-button text @click="exportOrdersCsv">
+        <eb-icon name="download" :size="14" /><span>导出 CSV</span>
+      </eb-button>
     </template>
 
     <template #topbar-primary>
       <eb-button type="primary" @click="openPrimaryAction">
-        <eb-icon name="plus" :size="14" />{{ activeModule === 'goods' ? '新建商品' : '新建活动' }}
+        <eb-icon name="plus" :size="14" />{{ activeModuleMeta.primaryLabel }}
       </eb-button>
     </template>
 
     <eb-data-workspace
       ref="workspaceRef"
+      v-model:inspector-open="inspectorOpen"
       :title="activeModuleMeta.label"
       :description="workspaceSummary"
       :state="workspaceState"
-      :framed="isFramedMain"
-      :widgets-expanded="maximized !== ''"
+      :framed="isMainFramed"
       :selection-count="orderSelection.length"
       :inspector-title="inspectorHeader.title"
       :inspector-subtitle="inspectorHeader.subtitle"
@@ -135,167 +94,68 @@
       @inspector-close="closeInspector"
     >
       <template #aside>
-        <span class="ngd-aside__stamp">更新于 {{ updatedAt }}</span>
+        <span class="updated-stamp">更新于 {{ updatedAt }}</span>
       </template>
 
-      <!-- 经营挂件行：仅工作台主视角呈现，四块不等宽，152px 固定行高 -->
-      <template v-if="activeModule === 'dashboard' && shownWidgets.length && workspaceState === 'default'" #widgets>
-        <eb-widget
-          v-if="isShown('gmv')"
-          title="今日 GMV"
-          icon="income"
-          expandable
-          :expanded="maximized === 'gmv'"
-          :menu="widgetMenu"
-          @expand="toggleMax('gmv')"
-          @menu-command="hideWidget('gmv')"
-        >
-          <div class="ngd-tile">
-            <div class="ngd-tile__text">
-              <span class="eb-widget__value">¥{{ gmvWan }}<span class="eb-widget__unit">万</span></span>
-              <span class="eb-widget__trend is-good"><eb-icon name="arrow-up" :size="12" />较昨日 +12.6%</span>
-            </div>
-            <div class="ngd-tile__visual">
-              <span class="ngd-bars" aria-hidden="true">
-                <i
-                  v-for="(bar, idx) in gmvBars"
-                  :key="idx"
-                  :class="{ 'is-hot': idx >= gmvBars.length - 2 }"
-                  :style="{ height: `${bar}%` }"
-                />
-              </span>
-            </div>
-          </div>
+      <!-- 4 个普通等高 KPI：一行排满，只放数值与业务口径趋势 -->
+      <template v-if="activeModule === 'dashboard' && workspaceState === 'default'" #widgets>
+        <eb-widget title="订单成交额" icon="income" class="kpi-card">
+          <div class="kpi-value">¥{{ gmvWan }}<span class="kpi-unit">万</span></div>
+          <p class="kpi-trend">较昨日同期 +12.6%</p>
         </eb-widget>
-
-        <eb-widget
-          v-if="isShown('orders')"
-          title="有效订单"
-          icon="bill"
-          expandable
-          :expanded="maximized === 'orders'"
-          :menu="widgetMenu"
-          @expand="toggleMax('orders')"
-          @menu-command="hideWidget('orders')"
-        >
-          <div class="ngd-tile">
-            <div class="ngd-tile__text">
-              <span class="eb-widget__value">{{ validOrderCount.toLocaleString('zh-CN') }}<span class="eb-widget__unit">单</span></span>
-              <span class="eb-widget__trend">支付转化 4.7% · 退款率 3.4%</span>
-            </div>
-            <div class="ngd-tile__visual ngd-tile__visual--split">
-              <div class="ngd-legend" aria-hidden="true">
-                <span v-for="(item, idx) in channelShare.pieData" :key="item.name" class="ngd-legend__item">
-                  <i :class="`is-tone-${idx}`" />{{ item.name }}<b>{{ item.value }}%</b>
-                </span>
-              </div>
-              <div class="ngd-split" role="img" :aria-label="channelSplitLabel">
-                <i
-                  v-for="(item, idx) in channelShare.pieData"
-                  :key="item.name"
-                  :class="`is-tone-${idx}`"
-                  :style="{ flexGrow: item.value }"
-                />
-              </div>
-            </div>
-          </div>
+        <eb-widget title="有效订单" icon="bill" class="kpi-card">
+          <div class="kpi-value">{{ validOrderCount }}<span class="kpi-unit">单</span></div>
+          <p class="kpi-trend">待付款 {{ countOrderStatus('unpaid') }} · 待发货 {{ countOrderStatus('paid') }}</p>
         </eb-widget>
-
-        <eb-widget
-          v-if="isShown('members')"
-          title="活跃会员"
-          icon="team"
-          expandable
-          :expanded="maximized === 'members'"
-          :menu="widgetMenu"
-          @expand="toggleMax('members')"
-          @menu-command="hideWidget('members')"
-        >
-          <div class="ngd-tile">
-            <div class="ngd-tile__text">
-              <span class="eb-widget__value">{{ activeMembers.toLocaleString('zh-CN') }}<span class="eb-widget__unit">人</span></span>
-              <span class="eb-widget__trend is-good"><eb-icon name="arrow-up" :size="12" />近 7 日 +3.1%</span>
-            </div>
-            <div class="ngd-tile__visual">
-              <svg class="ngd-spark" viewBox="0 0 100 32" preserveAspectRatio="none" aria-hidden="true">
-                <path class="ngd-spark__area" :d="memberSparkArea" />
-                <path class="ngd-spark__line" :d="memberSparkLine" />
-              </svg>
-            </div>
-          </div>
+        <eb-widget title="客单价" icon="wallet" class="kpi-card">
+          <div class="kpi-value">¥{{ avgOrderAmount }}<span class="kpi-unit">/ 单</span></div>
+          <p class="kpi-trend">覆盖 {{ activeChannelCount }} 个销售渠道</p>
         </eb-widget>
-
-        <eb-widget
-          v-if="isShown('trend')"
-          class="is-wide"
-          title="近 7 日 GMV 与退款趋势（万元）"
-          icon="line-chart"
-          flush
-          expandable
-          :expanded="maximized === 'trend'"
-          :menu="widgetMenu"
-          @expand="toggleMax('trend')"
-          @menu-command="hideWidget('trend')"
-        >
-          <eb-chart class="ngd-chart" :options="gmvChartOptions" height="100%" />
+        <eb-widget title="库存预警" icon="goods" class="kpi-card">
+          <div class="kpi-value">{{ lowStockCount }}<span class="kpi-unit">款</span></div>
+          <p class="kpi-trend">安全库存线为 10 件</p>
         </eb-widget>
       </template>
 
-      <!-- 视图切换条 -->
-      <template v-if="workspaceState === 'default' && currentViewOptions.length" #views>
-        <eb-segmented v-model="subView" :options="currentViewOptions" aria-label="切换视角" />
+      <!-- 订单管理模块：视图切换只承担表格 / 看板分支 -->
+      <template v-if="workspaceState === 'default' && activeModule === 'orders'" #views>
+        <eb-segmented v-model="viewMode" :options="orderViewOptions" aria-label="切换表格与看板视图" />
       </template>
 
-      <!-- 右侧按需披露工具：只留工作台专属的挂件开关（筛选已并入快筛条右侧） -->
-      <template v-if="workspaceState === 'default' && activeModule === 'dashboard'" #views-actions>
-        <eb-popover
-          trigger="click"
-          placement="bottom-end"
-          :width="216"
-          title="显示挂件"
-        >
-          <button class="eb-app-shell__action" type="button"><eb-icon name="layout-grid" :size="16" /><span>挂件</span></button>
-          <template #content>
-            <eb-checkbox-group v-model="shownWidgets" class="ngd-choice-group" aria-label="显示的挂件">
-              <eb-checkbox label="gmv">今日 GMV</eb-checkbox>
-              <eb-checkbox label="orders">有效订单与转化</eb-checkbox>
-              <eb-checkbox label="members">活跃会员</eb-checkbox>
-              <eb-checkbox label="trend">近 7 日走势图</eb-checkbox>
-            </eb-checkbox-group>
-          </template>
-        </eb-popover>
-      </template>
-
-      <!-- 状态快筛条（订单表与商品表显示） -->
-      <template v-if="workspaceState === 'default' && (showOrderFilters || activeModule === 'goods')" #filters>
-        <template v-if="showOrderFilters">
-          <eb-segmented v-model="orderStatusFilter" :options="orderStatusOptions" size="small" aria-label="按订单状态筛选" />
-          <span class="ngd-result-count">共 {{ filteredOrders.length }} 笔</span>
-        </template>
-        <template v-else>
-          <eb-segmented v-model="goodsScopeFilter" :options="goodsScopeOptions" size="small" aria-label="按库存与状态筛选" />
-          <span class="ngd-result-count">共 {{ filteredGoods.length }} 款</span>
-        </template>
-      </template>
-
-      <!-- 筛选开关：与快筛条同行右侧，不再独占一行 -->
-      <template v-if="workspaceState === 'default' && (showOrderFilters || activeModule === 'goods')" #filters-actions>
-        <eb-popover trigger="click" placement="bottom-end" :width="264" title="筛选条件">
-          <button class="eb-app-shell__action" type="button">
-            <eb-icon name="filter" :size="16" /><span>筛选</span>
-            <i v-if="hasFilter" class="ngd-action-dot" aria-hidden="true" />
-          </button>
-          <template #content>
-            <div class="ngd-filter">
-              <eb-input v-model="keyword" placeholder="搜索单号、买家或商品名" prefix-icon="search" aria-label="关键词" />
-              <eb-radio-group v-model="channelFilter" class="ngd-choice-group" aria-label="渠道筛选">
-                <eb-radio label="all">全部渠道</eb-radio>
-                <eb-radio v-for="ch in CHANNELS" :key="ch" :label="ch">{{ ch }}</eb-radio>
-              </eb-radio-group>
-              <button v-if="hasFilter" class="eb-app-shell__action ngd-filter__clear" type="button" @click="clearFilter">清除筛选</button>
-            </div>
-          </template>
-        </eb-popover>
+      <!-- 非总览模块的工具筛选条：一组状态筛选 + 关键词搜索 -->
+      <template v-if="workspaceState === 'default' && activeModule !== 'dashboard'" #filters>
+        <eb-segmented
+          v-if="activeModule === 'orders'"
+          v-model="orderStatusFilter"
+          :options="orderStatusOptions"
+          size="small"
+          aria-label="按订单状态筛选"
+        />
+        <eb-segmented
+          v-else-if="activeModule === 'goods'"
+          v-model="goodsScopeFilter"
+          :options="goodsScopeOptions"
+          size="small"
+          aria-label="按库存与上架状态筛选"
+        />
+        <eb-select
+          v-else-if="activeModule === 'categories'"
+          v-model="selectedCategoryId"
+          :options="categorySelectOptions"
+          size="small"
+          class="filter-category"
+          aria-label="选择商品类目"
+        />
+        <eb-input
+          v-model="keyword"
+          size="small"
+          class="filter-keyword"
+          :placeholder="activeModule === 'goods' || activeModule === 'categories' ? '商品名称或编码' : '订单号或买家'"
+          prefix-icon="search"
+          aria-label="关键词搜索"
+        />
+        <eb-button v-if="hasFilter" text size="small" @click="clearFilter">清空筛选</eb-button>
+        <span class="result-count">{{ filterResultText }}</span>
       </template>
 
       <!-- 勾选后浮现的批量操作 -->
@@ -304,30 +164,67 @@
         <eb-button size="small" @click="clearSelection">取消选择</eb-button>
       </template>
 
-      <!-- 1. 工作台 · 实时订单 / 订单管理 -->
-      <template v-if="showOrderTable">
+      <!-- 1. 运营工作台总览：主区顶部 2:1 图表卡 + 订单明细 -->
+      <div v-if="activeModule === 'dashboard'" class="overview-body">
+        <div class="chart-grid">
+          <eb-card
+            title="近 7 日成交额与目标"
+            description="按日汇总有效订单（万元），虚线为成交目标"
+            :hoverable="false"
+          >
+            <eb-chart :options="gmvChartOptions" height="200px" />
+          </eb-card>
+          <eb-card
+            title="渠道成交占比"
+            description="各销售渠道有效成交额占比"
+            :hoverable="false"
+          >
+            <eb-chart :options="channelChartOptions" height="200px" />
+          </eb-card>
+        </div>
+
+        <div class="list-toolbar">
+          <eb-segmented v-model="viewMode" :options="orderViewOptions" aria-label="切换订单表格与看板" />
+          <div class="list-toolbar-right">
+            <eb-input
+              v-model="keyword"
+              size="small"
+              class="filter-keyword"
+              placeholder="搜索订单号或买家"
+              prefix-icon="search"
+              aria-label="搜索订单"
+            />
+            <eb-select
+              v-model="orderStatusFilter"
+              :options="orderStatusOptions"
+              size="small"
+              class="filter-select"
+              aria-label="按订单状态筛选"
+            />
+            <eb-button v-if="hasFilter" text size="small" @click="clearFilter">清空筛选</eb-button>
+          </div>
+        </div>
+
         <eb-data-table
-          v-if="filteredOrders.length"
+          v-if="viewMode === 'table' && displayedOrders.length"
           ref="orderTableRef"
-          class="ngd-table"
-          :data="displayedOrders"
+          :data="filteredOrders"
           :columns="orderColumns"
-          :total="activeModule === 'orders' ? filteredOrders.length : 0"
-          :page="orderPage"
-          :page-size="orderPageSize"
-          :show-pagination="activeModule === 'orders'"
-          :show-total="activeModule === 'orders'"
+          :total="0"
+          :show-pagination="false"
+          :show-total="false"
           :selectable="true"
+          :operations-width="64"
+          :operations-fixed="false"
           :table-attrs="{ highlightCurrentRow: true, stripe: false }"
-          @page-change="onOrderPageChange"
           @row-click="inspectOrder"
           @selection-change="orderSelection = $event"
         >
           <template #buyer="{ row }">
-            <span class="ngd-buyer"><span class="ngd-buyer__mark">{{ row.buyer.slice(0, 1) }}</span>{{ row.buyer }}</span>
+            <span class="buyer-cell"><span class="buyer-mark">{{ row.buyer.slice(0, 1) }}</span>{{ row.buyer }}</span>
           </template>
           <template #amount="{ row }">
-            <span class="ngd-money">¥{{ row.amount.toLocaleString('zh-CN') }}</span>
+            <span class="money">¥{{ row.amount.toLocaleString('zh-CN') }}</span>
           </template>
           <template #status="{ row }">
             <eb-tag :type="ORDER_STATUS_MAP[row.status]?.type || 'info'" effect="light">
@@ -335,119 +232,110 @@
             </eb-tag>
           </template>
           <template #createdAt="{ row }">
-            <span class="ngd-time">{{ stableOrderTime(row.id) }}</span>
+            <span class="time-text">{{ row.createdAt || stableOrderTime(row.id) }}</span>
           </template>
           <template #operations="{ row }">
             <eb-button link size="small" @click.stop="inspectOrder(row)">详情</eb-button>
           </template>
         </eb-data-table>
+
+        <eb-board v-else-if="viewMode === 'board' && filteredOrders.length" :columns="orderBoardColumns" :column-action="false">
+          <template #default="{ column }">
+            <eb-board-card
+              v-for="item in ordersOfStatus(column.key)"
+              :key="`ord-${item.id}`"
+              :id="item.orderNo"
+              :title="item.buyer"
+              :aside="`¥${item.amount.toLocaleString('zh-CN')}`"
+              :parent="`${item.channel} · ${ORDER_STATUS_MAP[item.status]?.label || item.status}`"
+              :selected="inspected?.kind === 'order' && inspected.data.id === item.id"
+              @click="inspectOrder(item)"
+            />
+            <div v-if="!ordersOfStatus(column.key).length" class="board-empty">暂无该状态订单</div>
+          </template>
+        </eb-board>
+
         <eb-empty-state
           v-else
-          class="ngd-filter-empty"
+          class="filter-empty"
           icon="search"
           title="没有匹配的订单"
-          description="更换关键词、渠道或状态筛选后再试。"
+          description="调整状态筛选或更换关键词后再试。"
         >
-          <template #actions><eb-button @click="clearFilter">清除筛选</eb-button></template>
+          <template #actions><eb-button @click="clearFilter">清空筛选</eb-button></template>
+        </eb-empty-state>
+      </div>
+
+      <!-- 2. 订单管理 -->
+      <template v-else-if="activeModule === 'orders'">
+        <eb-data-table
+          v-if="viewMode === 'table' && displayedOrders.length"
+          ref="orderTableRef"
+          :data="displayedOrders"
+          :columns="orderColumns"
+          :total="filteredOrders.length"
+          :page="orderPage"
+          :page-size="orderPageSize"
+          :show-pagination="true"
+          :show-total="false"
+          :selectable="true"
+          :operations-width="64"
+          :operations-fixed="false"
+          :table-attrs="{ highlightCurrentRow: true, stripe: false }"
+          @page-change="onOrderPageChange"
+          @row-click="inspectOrder"
+          @selection-change="orderSelection = $event"
+        >
+          <template #buyer="{ row }">
+            <span class="buyer-cell"><span class="buyer-mark">{{ row.buyer.slice(0, 1) }}</span>{{ row.buyer }}</span>
+          </template>
+          <template #amount="{ row }">
+            <span class="money">¥{{ row.amount.toLocaleString('zh-CN') }}</span>
+          </template>
+          <template #status="{ row }">
+            <eb-tag :type="ORDER_STATUS_MAP[row.status]?.type || 'info'" effect="light">
+              {{ ORDER_STATUS_MAP[row.status]?.label || row.status }}
+            </eb-tag>
+          </template>
+          <template #createdAt="{ row }">
+            <span class="time-text">{{ row.createdAt || stableOrderTime(row.id) }}</span>
+          </template>
+          <template #operations="{ row }">
+            <eb-button link size="small" @click.stop="inspectOrder(row)">详情</eb-button>
+          </template>
+        </eb-data-table>
+
+        <eb-board v-else-if="viewMode === 'board' && filteredOrders.length" :columns="orderBoardColumns" :column-action="false">
+          <template #default="{ column }">
+            <eb-board-card
+              v-for="item in ordersOfStatus(column.key)"
+              :key="`ord-${item.id}`"
+              :id="item.orderNo"
+              :title="item.buyer"
+              :aside="`¥${item.amount.toLocaleString('zh-CN')}`"
+              :parent="`${item.channel} · ${ORDER_STATUS_MAP[item.status]?.label || item.status}`"
+              :selected="inspected?.kind === 'order' && inspected.data.id === item.id"
+              @click="inspectOrder(item)"
+            />
+            <div v-if="!ordersOfStatus(column.key).length" class="board-empty">暂无该状态订单</div>
+          </template>
+        </eb-board>
+
+        <eb-empty-state
+          v-else
+          class="filter-empty"
+          icon="search"
+          title="没有匹配的订单"
+          description="调整状态筛选、渠道或关键词后再试。"
+        >
+          <template #actions><eb-button @click="clearFilter">清空筛选</eb-button></template>
         </eb-empty-state>
       </template>
 
-      <!-- 2. 工作台 · 待办与预警看板 -->
-      <eb-board v-else-if="activeModule === 'dashboard' && subView === 'board'" :columns="opsBoardColumns">
-        <template #column-header="{ column }">
-          <eb-icon class="eb-board__column-icon" :class="`is-${column.tone}`" :name="column.icon" :size="16" />
-          <h2 class="eb-board__column-title">{{ column.label }}</h2>
-          <span class="eb-board__column-count">{{ column.count }}</span>
-        </template>
-        <template #default="{ column }">
-          <template v-if="column.key === 'todos'">
-            <eb-board-card
-              v-for="item in pendingTodos"
-              :key="`todo-${item.id}`"
-              :id="`TODO-${item.id}`"
-              :title="item.title"
-              :aside="item.tag"
-              :priority="item.urgent ? 'urgent' : 'normal'"
-              parent="今日运营待办"
-              :selected="inspected?.kind === 'todo' && inspected.data.id === item.id"
-              @click="inspectTodo(item)"
-            />
-            <div v-if="!pendingTodos.length" class="eb-board__empty">全部待办已处理完毕</div>
-          </template>
-          <template v-else-if="column.key === 'stock'">
-            <eb-board-card
-              v-for="item in lowStockGoods"
-              :key="`stock-${item.id}`"
-              :id="item.id"
-              :title="item.name"
-              :aside="`余 ${item.stock} 件`"
-              :priority="item.stock <= 5 ? 'urgent' : 'normal'"
-              :parent="item.category"
-              :selected="inspected?.kind === 'good' && inspected.data.id === item.id"
-              @click="inspectGood(item)"
-            />
-            <div v-if="!lowStockGoods.length" class="eb-board__empty">库存均处于安全水位</div>
-          </template>
-          <template v-else>
-            <eb-board-card
-              v-for="item in notices"
-              :key="`notice-${item.id}`"
-              :id="`公告 #${item.id}`"
-              :title="item.title"
-              :date="item.time"
-              priority="low"
-              parent="平台通知"
-              :selected="inspected?.kind === 'notice' && inspected.data.id === item.id"
-              @click="inspectNotice(item)"
-            />
-          </template>
-        </template>
-      </eb-board>
-
-      <!-- 3. 工作台 · 渠道洞察 -->
-      <div v-else-if="activeModule === 'dashboard' && subView === 'channels'" class="ngd-channels">
-        <section class="ngd-panel">
-          <header class="ngd-panel__head">
-            <div>
-              <h2 class="ngd-panel__title">销售渠道占比</h2>
-              <p class="ngd-panel__sub">按今日支付 GMV 统计，四渠道合计 ¥{{ gmvWan }} 万</p>
-            </div>
-          </header>
-          <div class="ngd-panel__chart">
-            <eb-chart :options="channelChartOptions" height="100%" />
-          </div>
-        </section>
-
-        <section class="ngd-panel">
-          <header class="ngd-panel__head">
-            <div>
-              <h2 class="ngd-panel__title">渠道实时明细</h2>
-              <p class="ngd-panel__sub">点击任意渠道快速切到对应订单队列</p>
-            </div>
-          </header>
-          <ul class="ngd-channel-list">
-            <li v-for="(row, idx) in channelBreakdown" :key="row.name" class="ngd-channel-row">
-              <button class="ngd-channel-btn" type="button" @click="filterByChannel(row.name)">
-                <span class="ngd-channel-btn__name">
-                  <i class="ngd-channel-btn__dot" :class="`is-tone-${idx}`" />
-                  <strong>{{ row.name }}</strong>
-                  <small>{{ row.orders }} 笔订单</small>
-                </span>
-                <span class="ngd-channel-btn__stat">
-                  <b>¥{{ row.gmv.toLocaleString('zh-CN') }}</b>
-                  <small>占比 {{ row.share }}%</small>
-                </span>
-              </button>
-            </li>
-          </ul>
-        </section>
-      </div>
-
-      <!-- 4. 商品与库存模块 -->
+      <!-- 3. 商品与库存 -->
       <template v-else-if="activeModule === 'goods'">
         <eb-data-table
           v-if="filteredGoods.length"
-          class="ngd-table"
           :data="filteredGoods"
           :columns="goodsColumns"
           :total="0"
@@ -457,38 +345,33 @@
           @row-click="inspectGood"
         >
           <template #name="{ row }">
-            <div class="ngd-good-cell">
+            <div class="good-cell">
               <strong>{{ row.name }}</strong>
               <small>{{ row.spec }}</small>
             </div>
           </template>
           <template #price="{ row }">
-            <span class="ngd-money">¥{{ row.price.toLocaleString('zh-CN') }}</span>
+            <span class="money">¥{{ row.price.toLocaleString('zh-CN') }}</span>
           </template>
           <template #stock="{ row }">
-            <eb-tag :type="row.stock <= 10 ? 'danger' : 'info'" effect="light">
-              {{ row.stock }} 件{{ row.stock <= 10 ? ' · 低库存' : '' }}
-            </eb-tag>
+            <eb-tag v-if="row.stock <= 10" type="warning" effect="light">{{ row.stock }} 件 · 偏低</eb-tag>
+            <span v-else>{{ row.stock }} 件</span>
           </template>
           <template #listed="{ row }">
-            <eb-tag :type="row.listed ? 'success' : 'info'" effect="light">{{ row.listed ? '在售' : '已下架' }}</eb-tag>
+            <eb-tag v-if="!row.listed" type="info" effect="light">已下架</eb-tag>
+            <span v-else>在售</span>
           </template>
           <template #operations="{ row }">
             <eb-button link size="small" @click.stop="inspectGood(row)">管理</eb-button>
           </template>
         </eb-data-table>
-        <eb-empty-state v-else class="ngd-filter-empty" icon="goods" title="没有符合条件的商品" description="请清空筛选或新建商品。">
-          <template #actions><eb-button @click="clearFilter">清除筛选</eb-button></template>
+        <eb-empty-state v-else class="filter-empty" icon="goods" title="没有符合条件的商品" description="清空筛选或新建商品后再查看。">
+          <template #actions><eb-button @click="clearFilter">清空筛选</eb-button></template>
         </eb-empty-state>
       </template>
 
-      <!-- 5. 营销活动看板 -->
-      <eb-board v-else-if="activeModule === 'marketing'" :columns="campaignBoardColumns">
-        <template #column-header="{ column }">
-          <eb-icon class="eb-board__column-icon" :class="`is-${column.tone}`" :name="column.icon" :size="16" />
-          <h2 class="eb-board__column-title">{{ column.label }}</h2>
-          <span class="eb-board__column-count">{{ column.count }}</span>
-        </template>
+      <!-- 4. 营销活动看板 -->
+      <eb-board v-else-if="activeModule === 'marketing'" :columns="campaignBoardColumns" :column-action="false">
         <template #default="{ column }">
           <eb-board-card
             v-for="camp in campaignsOf(column.key)"
@@ -496,106 +379,82 @@
             :id="`ACT-${String(camp.id).padStart(3, '0')}`"
             :title="camp.name.trim()"
             :aside="`${camp.progress}%`"
-            :priority="camp.status === 'running' ? 'urgent' : 'normal'"
-            :parent="`${CAMPAIGN_TYPE[camp.type] || '活动'} · ${camp.start} ~ ${camp.end}`"
+            :parent="`${CAMPAIGN_TYPE[camp.type] || '活动'} · ${camp.start} 至 ${camp.end}`"
             :selected="inspected?.kind === 'campaign' && inspected.data.id === camp.id"
             @click="inspectCampaign(camp)"
           />
-          <div v-if="!campaignsOf(column.key).length" class="eb-board__empty">暂无{{ column.label }}活动</div>
+          <div v-if="!campaignsOf(column.key).length" class="board-empty">暂无{{ column.label }}活动</div>
         </template>
       </eb-board>
 
-      <!-- 6. 分类概览（左类目列表 + 右聚合商品） -->
-      <div v-else-if="activeModule === 'categories'" class="ngd-categories">
-        <section class="ngd-panel">
-          <header class="ngd-panel__head">
-            <div>
-              <h2 class="ngd-panel__title">商品类目</h2>
-              <p class="ngd-panel__sub">点选类目查看对应商品明细</p>
-            </div>
-          </header>
-          <ul class="ngd-cat-list">
-            <li v-for="cat in flatCategories" :key="cat.id">
-              <button
-                type="button"
-                class="ngd-cat-btn"
-                :class="{ 'is-child': cat.isChild, 'is-active': selectedCategoryId === cat.id }"
-                @click="selectedCategoryId = cat.id"
-              >
-                <span>{{ cat.name }}</span>
-                <span class="ngd-cat-btn__count">{{ cat.goodsCount }}</span>
-              </button>
-            </li>
-          </ul>
-        </section>
+      <!-- 5. 分类概览：类目选择 + 主区单层表格 -->
+      <eb-data-table
+        v-else-if="activeModule === 'categories' && categoryGoods.length"
+        :data="categoryGoods"
+        :columns="goodsColumns"
+        :total="0"
+        :show-total="false"
+        :show-pagination="false"
+        :table-attrs="{ highlightCurrentRow: true, stripe: false }"
+        @row-click="inspectGood"
+      >
+        <template #name="{ row }">
+          <div class="good-cell">
+            <strong>{{ row.name }}</strong>
+            <small>{{ row.spec }}</small>
+          </div>
+        </template>
+        <template #price="{ row }">
+          <span class="money">¥{{ row.price.toLocaleString('zh-CN') }}</span>
+        </template>
+        <template #stock="{ row }">
+          <eb-tag v-if="row.stock <= 10" type="warning" effect="light">{{ row.stock }} 件 · 偏低</eb-tag>
+          <span v-else>{{ row.stock }} 件</span>
+        </template>
+        <template #listed="{ row }">
+          <eb-tag v-if="!row.listed" type="info" effect="light">已下架</eb-tag>
+          <span v-else>在售</span>
+        </template>
+        <template #operations="{ row }">
+          <eb-button link size="small" @click.stop="inspectGood(row)">详情</eb-button>
+        </template>
+      </eb-data-table>
 
-        <section class="ngd-panel">
-          <header class="ngd-panel__head">
-            <div>
-              <h2 class="ngd-panel__title">{{ currentCategory?.name || '全部商品' }}</h2>
-              <p class="ngd-panel__sub">该类目下聚合展示 {{ categoryGoods.length }} 款样本商品</p>
-            </div>
-            <eb-tag :type="currentCategory?.status === 'enabled' ? 'success' : 'info'" effect="light">
-              {{ currentCategory?.status === 'enabled' ? '已启用' : '已停用' }}
-            </eb-tag>
-          </header>
-          <eb-data-table
-            class="ngd-table"
-            :data="categoryGoods"
-            :columns="goodsColumns"
-            :total="0"
-            :show-total="false"
-            :show-pagination="false"
-            :table-attrs="{ highlightCurrentRow: true, stripe: false }"
-            @row-click="inspectGood"
-          >
-            <template #name="{ row }">
-              <div class="ngd-good-cell">
-                <strong>{{ row.name }}</strong>
-                <small>{{ row.spec }}</small>
-              </div>
-            </template>
-            <template #price="{ row }">
-              <span class="ngd-money">¥{{ row.price.toLocaleString('zh-CN') }}</span>
-            </template>
-            <template #stock="{ row }">
-              <eb-tag :type="row.stock <= 10 ? 'danger' : 'info'" effect="light">{{ row.stock }} 件</eb-tag>
-            </template>
-            <template #listed="{ row }">
-              <eb-tag :type="row.listed ? 'success' : 'info'" effect="light">{{ row.listed ? '在售' : '已下架' }}</eb-tag>
-            </template>
-            <template #operations="{ row }">
-              <eb-button link size="small" @click.stop="inspectGood(row)">详情</eb-button>
-            </template>
-          </eb-data-table>
-        </section>
-      </div>
+      <eb-empty-state
+        v-else-if="activeModule === 'categories'"
+        class="filter-empty"
+        icon="goods"
+        title="该类目下暂无匹配商品"
+        description="切换其他类目或清空筛选条件。"
+      >
+        <template #actions><eb-button @click="clearFilter">清空筛选</eb-button></template>
+      </eb-empty-state>
 
-      <!-- 空态 -->
+      <!-- 整体空态 -->
       <template #empty>
-        <eb-empty-state icon="inbox" title="暂无经营数据" description="重新同步后将展示今日交易与库存态势。">
-          <template #actions><eb-button type="primary" @click="refresh">立即同步</eb-button></template>
+        <eb-empty-state icon="inbox" title="暂无经营数据" description="同步订单与商品数据后展示经营态势。">
+          <template #actions><eb-button type="primary" @click="refresh">重新同步</eb-button></template>
         </eb-empty-state>
       </template>
 
       <!-- 右侧停靠上下文面板 -->
       <template #inspector>
-        <div v-if="inspected?.kind === 'order'" class="ngd-detail">
-          <div class="ngd-detail__lead">
+        <div v-if="inspected?.kind === 'order'" class="detail">
+          <div class="detail-lead">
             <eb-tag :type="ORDER_STATUS_MAP[inspected.data.status]?.type || 'info'" effect="light">
               {{ ORDER_STATUS_MAP[inspected.data.status]?.label }}
             </eb-tag>
-            <span class="ngd-detail__amount">¥{{ inspected.data.amount.toLocaleString('zh-CN') }}</span>
+            <span class="detail-amount">¥{{ inspected.data.amount.toLocaleString('zh-CN') }}</span>
           </div>
-          <dl class="ngd-detail__meta">
+          <dl class="detail-meta">
             <dt>买家</dt><dd>{{ inspected.data.buyer }}</dd>
             <dt>成交渠道</dt><dd>{{ inspected.data.channel }}</dd>
-            <dt>下单时间</dt><dd>{{ stableOrderTime(inspected.data.id) }}</dd>
-            <dt>履约仓</dt><dd>华东智能总仓</dd>
+            <dt>下单时间</dt><dd>{{ inspected.data.createdAt || stableOrderTime(inspected.data.id) }}</dd>
+            <dt>履约仓</dt><dd>华东中心仓</dd>
           </dl>
-          <section class="ngd-detail__section">
-            <h3 class="ngd-detail__heading">履约链路</h3>
-            <ol class="ngd-timeline">
+          <section class="detail-section">
+            <h3 class="detail-heading">履约进度</h3>
+            <ol class="timeline">
               <li v-for="step in orderTimeline(inspected.data)" :key="step.title" :class="`is-${step.state}`">
                 <strong>{{ step.title }}</strong>
                 <small>{{ step.note }}</small>
@@ -604,156 +463,154 @@
           </section>
         </div>
 
-        <div v-else-if="inspected?.kind === 'good'" class="ngd-detail">
-          <div class="ngd-detail__lead">
-            <eb-tag :type="inspected.data.listed ? 'success' : 'info'" effect="light">
+        <div v-else-if="inspected?.kind === 'good'" class="detail">
+          <div class="detail-lead">
+            <eb-tag :type="inspected.data.listed ? 'primary' : 'info'" effect="light">
               {{ inspected.data.listed ? '在售' : '已下架' }}
             </eb-tag>
-            <span class="ngd-detail__amount">¥{{ inspected.data.price.toLocaleString('zh-CN') }}</span>
+            <span class="detail-amount">¥{{ inspected.data.price.toLocaleString('zh-CN') }}</span>
           </div>
-          <dl class="ngd-detail__meta">
+          <dl class="detail-meta">
             <dt>规格描述</dt><dd>{{ inspected.data.spec }}</dd>
             <dt>所属类目</dt><dd>{{ inspected.data.category }}</dd>
             <dt>当前库存</dt><dd>{{ inspected.data.stock }} 件</dd>
             <dt>商品编码</dt><dd>{{ inspected.data.id }}</dd>
           </dl>
-          <div v-if="inspected.data.stock <= 10" class="ngd-alert" role="alert">
-            <eb-icon name="alert" :size="15" /><span>库存低于安全线（10 件），建议立即补货。</span>
-          </div>
+          <p v-if="inspected.data.stock <= 10" class="detail-note">库存低于安全线 10 件，建议尽快补货。</p>
         </div>
 
-        <div v-else-if="inspected?.kind === 'todo'" class="ngd-detail">
-          <div class="ngd-detail__lead">
-            <eb-tag :type="inspected.data.urgent ? 'danger' : 'info'" effect="light">
-              {{ inspected.data.urgent ? '紧急处理' : '常规事项' }}
-            </eb-tag>
-            <eb-tag effect="light">{{ inspected.data.tag }}</eb-tag>
-          </div>
-          <p class="ngd-detail__copy">{{ inspected.data.title }}。处理后将自动从今日待办队列移除并计入当班日志。</p>
-        </div>
-
-        <div v-else-if="inspected?.kind === 'campaign'" class="ngd-detail">
-          <div class="ngd-detail__lead">
+        <div v-else-if="inspected?.kind === 'campaign'" class="detail">
+          <div class="detail-lead">
             <eb-tag :type="CAMPAIGN_STATUS_MAP[inspected.data.status]?.type || 'info'" effect="light">
               {{ CAMPAIGN_STATUS_MAP[inspected.data.status]?.label }}
             </eb-tag>
-            <span class="ngd-detail__amount">{{ inspected.data.progress }}%</span>
+            <span class="detail-amount">{{ inspected.data.progress }}%</span>
           </div>
-          <dl class="ngd-detail__meta">
+          <dl class="detail-meta">
             <dt>活动类型</dt><dd>{{ CAMPAIGN_TYPE[inspected.data.type] || inspected.data.type }}</dd>
             <dt>开始日期</dt><dd>{{ inspected.data.start }}</dd>
             <dt>结束日期</dt><dd>{{ inspected.data.end }}</dd>
             <dt>目标完成度</dt><dd>{{ inspected.data.progress }}%</dd>
           </dl>
         </div>
-
-        <div v-else-if="inspected?.kind === 'notice'" class="ngd-detail">
-          <div class="ngd-detail__lead">
-            <eb-tag type="info" effect="light">平台公告</eb-tag>
-            <small class="ngd-detail__time">{{ inspected.data.time }}</small>
-          </div>
-          <p class="ngd-detail__copy">{{ inspected.data.title }}。请各门店与仓配负责人按公告节点做好准备。</p>
-        </div>
       </template>
 
       <template #inspector-footer>
         <template v-if="inspected?.kind === 'order'">
-          <span v-if="['completed', 'cancelled'].includes(inspected.data.status)" class="ngd-detail__note">
-            {{ inspected.data.status === 'completed' ? '订单已签收完成。' : '订单已取消，无需后续操作。' }}
+          <span v-if="['completed', 'cancelled'].includes(inspected.data.status)" class="detail-foot-note">
+            {{ inspected.data.status === 'completed' ? '订单已签收完成' : '订单已取消' }}
           </span>
           <template v-else>
             <eb-popconfirm title="确认取消该订单？" confirm-button-text="取消订单" cancel-button-text="保留" @confirm="cancelInspectedOrder">
               <eb-button>取消订单</eb-button>
             </eb-popconfirm>
-            <eb-button v-if="inspected.data.status === 'paid'" type="primary" @click="shipInspectedOrder">标记发货</eb-button>
+            <eb-button v-if="inspected.data.status === 'unpaid'" type="primary" @click="markOrderPaid">确认收款</eb-button>
+            <eb-button v-else-if="inspected.data.status === 'paid'" type="primary" @click="shipInspectedOrder">标记发货</eb-button>
             <eb-button v-else-if="inspected.data.status === 'shipped'" type="primary" @click="completeInspectedOrder">确认签收</eb-button>
           </template>
         </template>
 
         <template v-else-if="inspected?.kind === 'good'">
-          <eb-button @click="toggleGoodListing">{{ inspected.data.listed ? '下架商品' : '立即上架' }}</eb-button>
-          <eb-button type="primary" @click="restockGood">快速补货 +20</eb-button>
-        </template>
-
-        <template v-else-if="inspected?.kind === 'todo'">
-          <eb-button type="primary" @click="completeTodo">标记已完成</eb-button>
+          <eb-button @click="toggleGoodListing">{{ inspected.data.listed ? '下架' : '上架' }}</eb-button>
+          <eb-button type="primary" @click="restockGood">补货 +20</eb-button>
         </template>
 
         <template v-else-if="inspected?.kind === 'campaign'">
-          <span v-if="inspected.data.status === 'ended'" class="ngd-detail__note">活动已结束并归档。</span>
-          <eb-button v-else-if="inspected.data.status === 'pending'" type="primary" @click="startCampaign">立即上线</eb-button>
-          <eb-popconfirm v-else title="确认提前结束该营销活动？" confirm-button-text="提前结束" cancel-button-text="继续运行" @confirm="endCampaign">
+          <span v-if="inspected.data.status === 'ended'" class="detail-foot-note">活动已结束归档</span>
+          <eb-button v-else-if="inspected.data.status === 'pending'" type="primary" @click="startCampaign">上线活动</eb-button>
+          <eb-popconfirm v-else title="确认提前结束该活动？" confirm-button-text="结束活动" cancel-button-text="继续运行" @confirm="endCampaign">
             <eb-button type="danger">提前结束</eb-button>
           </eb-popconfirm>
-        </template>
-
-        <template v-else-if="inspected?.kind === 'notice'">
-          <eb-button @click="closeInspector">我知道了</eb-button>
         </template>
       </template>
     </eb-data-workspace>
 
-    <!-- 新建营销活动 -->
-    <eb-dialog v-model="campaignDialog" title="新建营销活动" width="460px">
-      <p class="ngd-dialog-note">创建后自动出现在营销活动看板，可随时在详情面板上线或结束。</p>
-      <form id="ngd-campaign-form" class="ngd-form" @submit.prevent="submitCampaign">
-        <div class="ngd-field">
-          <label for="ngd-camp-name">活动名称</label>
-          <eb-input id="ngd-camp-name" v-model="campaignForm.name" required placeholder="例如：深秋焕新满 500 减 80" />
+    <!-- 新建订单 -->
+    <eb-dialog v-model="orderDialog" title="新建订单" width="460px">
+      <form id="ops-order-form" class="form" @submit.prevent="submitOrder">
+        <div class="field">
+          <label for="ops-order-buyer">买家姓名</label>
+          <eb-input id="ops-order-buyer" v-model="orderForm.buyer" required placeholder="输入买家姓名" />
         </div>
-        <div class="ngd-field-row">
-          <div class="ngd-field">
-            <label for="ngd-camp-type">活动类型</label>
-            <eb-select id="ngd-camp-type" v-model="campaignForm.type" :options="campaignTypeOptions" />
+        <div class="field-row">
+          <div class="field">
+            <label for="ops-order-amount">订单金额（元）</label>
+            <eb-input id="ops-order-amount" v-model="orderForm.amount" type="number" min="1" required placeholder="0" />
           </div>
-          <div class="ngd-field">
-            <label for="ngd-camp-start">开始日期</label>
-            <eb-input id="ngd-camp-start" v-model="campaignForm.start" required placeholder="2026-10-01" />
+          <div class="field">
+            <label for="ops-order-channel">成交渠道</label>
+            <eb-select id="ops-order-channel" v-model="orderForm.channel" :options="channelSelectOptions" />
           </div>
         </div>
       </form>
       <template #footer>
-        <eb-button @click="campaignDialog = false">取消</eb-button>
-        <eb-button type="primary" native-type="submit" form="ngd-campaign-form">创建活动</eb-button>
+        <eb-button @click="orderDialog = false">取消</eb-button>
+        <eb-button type="primary" native-type="submit" form="ops-order-form">创建订单</eb-button>
       </template>
     </eb-dialog>
 
     <!-- 新建商品 -->
     <eb-dialog v-model="goodsDialog" title="新建商品" width="460px">
-      <p class="ngd-dialog-note">新建后默认在售，库存低于 10 件将自动进入库存预警列。</p>
-      <form id="ngd-goods-form" class="ngd-form" @submit.prevent="submitGood">
-        <div class="ngd-field">
-          <label for="ngd-good-name">商品名称</label>
-          <eb-input id="ngd-good-name" v-model="goodsForm.name" required placeholder="例如：纯棉水洗四件套 · 燕麦" />
+      <form id="ops-goods-form" class="form" @submit.prevent="submitGood">
+        <div class="field">
+          <label for="ops-good-name">商品名称</label>
+          <eb-input id="ops-good-name" v-model="goodsForm.name" required placeholder="云感纯棉四件套 · 雾灰" />
         </div>
-        <div class="ngd-field-row">
-          <div class="ngd-field">
-            <label for="ngd-good-price">售价（元）</label>
-            <eb-input id="ngd-good-price" v-model="goodsForm.price" type="number" min="1" required placeholder="699" />
+        <div class="field-row">
+          <div class="field">
+            <label for="ops-good-price">售价（元）</label>
+            <eb-input id="ops-good-price" v-model="goodsForm.price" type="number" min="1" required placeholder="699" />
           </div>
-          <div class="ngd-field">
-            <label for="ngd-good-stock">初始库存</label>
-            <eb-input id="ngd-good-stock" v-model="goodsForm.stock" type="number" min="0" required placeholder="30" />
+          <div class="field">
+            <label for="ops-good-stock">初始库存</label>
+            <eb-input id="ops-good-stock" v-model="goodsForm.stock" type="number" min="0" required placeholder="30" />
           </div>
-        </div>
-        <div class="ngd-field">
-          <label for="ngd-good-spec">规格卖点</label>
-          <eb-input id="ngd-good-spec" v-model="goodsForm.spec" placeholder="例如：60 支长绒棉 / 1.8m" />
         </div>
       </form>
       <template #footer>
         <eb-button @click="goodsDialog = false">取消</eb-button>
-        <eb-button type="primary" native-type="submit" form="ngd-goods-form">确认上架</eb-button>
+        <eb-button type="primary" native-type="submit" form="ops-goods-form">保存商品</eb-button>
       </template>
     </eb-dialog>
 
-    <eb-command-palette v-model="commandVisible" :commands="commands" placeholder="搜索订单、商品或切换经营视图…" />
+    <!-- 新建活动 -->
+    <eb-dialog v-model="campaignDialog" title="新建活动" width="460px">
+      <form id="ops-campaign-form" class="form" @submit.prevent="submitCampaign">
+        <div class="field">
+          <label for="ops-camp-name">活动名称</label>
+          <eb-input id="ops-camp-name" v-model="campaignForm.name" required placeholder="秋冬焕新满减专场" />
+        </div>
+        <div class="field">
+          <label for="ops-camp-type">活动类型</label>
+          <eb-select id="ops-camp-type" v-model="campaignForm.type" :options="campaignTypeOptions" />
+        </div>
+      </form>
+      <template #footer>
+        <eb-button @click="campaignDialog = false">取消</eb-button>
+        <eb-button type="primary" native-type="submit" form="ops-campaign-form">创建活动</eb-button>
+      </template>
+    </eb-dialog>
+
+    <!-- 业务内操作指南 -->
+    <eb-dialog v-model="guideVisible" title="运营中台操作指南" width="480px">
+      <ul class="guide-list">
+        <li><strong>订单流转：</strong>待付款订单确认收款后转为已支付，再经标记发货、确认签收完成履约。</li>
+        <li><strong>库存补货：</strong>库存不高于 10 件的商品计入库存预警，在商品详情面板可一键补货。</li>
+        <li><strong>活动管理：</strong>新建活动默认未开始，可在右侧详情面板上线运行或提前结束。</li>
+        <li><strong>全局检索：</strong>使用顶栏搜索或快捷键 ⌘K 直接检索订单号、买家并打开对应订单详情。</li>
+      </ul>
+      <template #footer>
+        <eb-button type="primary" @click="guideVisible = false">知道了</eb-button>
+      </template>
+    </eb-dialog>
+
+    <eb-command-palette v-model="commandVisible" :commands="commands" placeholder="搜索订单号、买家或切换模块…" />
   </eb-app-shell>
 </template>
 
 <script setup>
-import { computed, onBeforeUnmount, reactive, ref } from 'vue'
-import { EbMessage, closeAllPoppers, isStacked, setDensity, setStacked, useDarkMode } from '@wil-works/evoke-business-ui'
+import { computed, nextTick, onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue'
+import { EbMessage, closeAllPoppers, useDarkMode } from '@wil-works/evoke-business-ui'
 import { widgetOptions } from '@wil-works/evoke-charts'
 import {
   CAMPAIGN_STATUS,
@@ -765,53 +622,54 @@ import {
   channelShare,
   gmvTrend,
   goods,
-  notices,
   orders,
-  todos,
 } from '../mock.js'
 
 const { isDark, toggleDark } = useDarkMode()
 const collapsed = ref(false)
-const openGroups = reactive({ core: true, growth: true })
 const activeModule = ref('dashboard')
-const subView = ref('orders')
+const viewMode = ref('table')
 const keyword = ref('')
 const channelFilter = ref('all')
 const orderStatusFilter = ref('all')
 const goodsScopeFilter = ref('all')
+const selectedCategoryId = ref(0)
 const orderPage = ref(1)
 const orderPageSize = ref(10)
 const orderSelection = ref([])
-const shownWidgets = ref(['gmv', 'orders', 'members', 'trend'])
-const maximized = ref('')
-const selectedCategoryId = ref(categories[0]?.id ?? 1)
 const inspected = ref(null)
-const workspaceRef = ref(null)
-const orderTableRef = ref(null)
+const inspectorOpen = ref(false)
 const commandVisible = ref(false)
-const campaignDialog = ref(false)
+const guideVisible = ref(false)
+const orderDialog = ref(false)
 const goodsDialog = ref(false)
+const campaignDialog = ref(false)
 const loading = ref(false)
 const loadError = ref(false)
 const updatedAt = ref('12:00')
-const doneTodoIds = ref([])
+const themeTick = ref(0)
+const workspaceRef = ref(null)
+const orderTableRef = ref(null)
 const forcedState = typeof window !== 'undefined' ? new URLSearchParams(window.location.search).get('state') : null
 let timer = null
 
 const ORDER_STATUS_MAP = Object.fromEntries(ORDER_STATUS.map((s) => [s.value, s]))
 const CAMPAIGN_STATUS_MAP = Object.fromEntries(CAMPAIGN_STATUS.map((s) => [s.value, s]))
-const widgetMenu = [{ command: 'hide', label: '隐藏挂件', icon: 'hide' }]
 
 const MODULES = {
-  dashboard: { label: '运营工作台', icon: 'dashboard' },
-  orders: { label: '订单管理', icon: 'bill' },
-  goods: { label: '商品与库存', icon: 'goods' },
-  marketing: { label: '营销活动', icon: 'marketing' },
-  categories: { label: '分类概览', icon: 'tags' },
+  dashboard: { label: '运营工作台', icon: 'dashboard', primaryLabel: '新建订单' },
+  orders: { label: '订单管理', icon: 'bill', primaryLabel: '新建订单' },
+  goods: { label: '商品与库存', icon: 'goods', primaryLabel: '新建商品' },
+  marketing: { label: '营销活动', icon: 'marketing', primaryLabel: '新建活动' },
+  categories: { label: '分类概览', icon: 'tags', primaryLabel: '新建商品' },
 }
 
 const activeModuleMeta = computed(() => MODULES[activeModule.value] || MODULES.dashboard)
 
+const orderViewOptions = [
+  { label: '表格', value: 'table' },
+  { label: '看板', value: 'board' },
+]
 const orderStatusOptions = [
   { label: '全部', value: 'all' },
   ...ORDER_STATUS.map((s) => ({ label: s.label, value: s.value })),
@@ -819,47 +677,62 @@ const orderStatusOptions = [
 const goodsScopeOptions = [
   { label: '全部商品', value: 'all' },
   { label: '在售', value: 'listed' },
-  { label: '低库存预警', value: 'low' },
+  { label: '库存预警', value: 'low' },
   { label: '已下架', value: 'off' },
 ]
+const channelSelectOptions = CHANNELS.map((ch) => ({ label: ch, value: ch }))
 const campaignTypeOptions = Object.entries(CAMPAIGN_TYPE).map(([value, label]) => ({ label, value }))
 
 const orderColumns = [
-  { prop: 'orderNo', label: '订单编号', width: 176 },
-  { prop: 'buyer', label: '买家', minWidth: 112, slot: 'buyer' },
-  { prop: 'channel', label: '成交渠道', width: 118 },
-  { prop: 'amount', label: '金额', width: 108, slot: 'amount', align: 'right' },
-  { prop: 'status', label: '状态', width: 92, slot: 'status' },
-  { prop: 'createdAt', label: '下单时间', width: 162, slot: 'createdAt' },
+  { prop: 'orderNo', label: '订单编号', minWidth: 172 },
+  { prop: 'buyer', label: '买家', minWidth: 100, slot: 'buyer' },
+  { prop: 'channel', label: '成交渠道', width: 104 },
+  { prop: 'amount', label: '金额', width: 96, slot: 'amount', align: 'right' },
+  { prop: 'status', label: '状态', width: 88, slot: 'status' },
+  { prop: 'createdAt', label: '下单时间', width: 138, slot: 'createdAt' },
 ]
-
-function stableOrderTime(id) {
-  const idx = Math.max(0, (Number(id) || 1) - 1)
-  const day = Math.max(1, 6 - Math.floor(idx / 6))
-  const hour = String(9 + (idx % 12)).padStart(2, '0')
-  const min = String((idx * 17) % 60).padStart(2, '0')
-  return `2026-09-0${day} ${hour}:${min}`
-}
 
 const goodsColumns = [
   { prop: 'id', label: '编码', width: 84 },
   { prop: 'name', label: '商品名称', minWidth: 210, slot: 'name' },
   { prop: 'category', label: '类目', width: 104 },
   { prop: 'price', label: '售价', width: 98, slot: 'price', align: 'right' },
-  { prop: 'stock', label: '库存', width: 120, slot: 'stock' },
-  { prop: 'listed', label: '状态', width: 84, slot: 'listed' },
+  { prop: 'stock', label: '库存', width: 124, slot: 'stock' },
+  { prop: 'listed', label: '状态', width: 96, slot: 'listed' },
 ]
 
+const orderForm = reactive({ buyer: '', amount: '', channel: CHANNELS[0] })
+const goodsForm = reactive({ name: '', price: '', stock: '30' })
 const campaignForm = reactive({ name: '', type: 'full', start: '2026-10-01' })
-const goodsForm = reactive({ name: '', price: '', stock: '30', spec: '' })
 
 /* ── 派生指标与筛选 ── */
-const hasFilter = computed(() => keyword.value.trim() !== '' || channelFilter.value !== 'all')
-const pendingTodos = computed(() => todos.filter((t) => !doneTodoIds.value.includes(t.id)))
+const hasFilter = computed(() =>
+  keyword.value.trim() !== '' ||
+  channelFilter.value !== 'all' ||
+  orderStatusFilter.value !== 'all' ||
+  goodsScopeFilter.value !== 'all' ||
+  selectedCategoryId.value !== 0,
+)
+
+const validOrders = computed(() => orders.filter((o) => o.status !== 'cancelled'))
 const lowStockGoods = computed(() => goods.filter((g) => g.stock <= 10))
 const lowStockCount = computed(() => lowStockGoods.value.length)
 const activeOrderCount = computed(() => orders.filter((o) => ['unpaid', 'paid'].includes(o.status)).length)
 const runningCampaignCount = computed(() => campaigns.filter((c) => c.status === 'running').length)
+const activeChannelCount = computed(() => new Set(validOrders.value.map((o) => o.channel)).size)
+const avgOrderAmount = computed(() =>
+  validOrders.value.length
+    ? Math.round(validOrders.value.reduce((s, o) => s + o.amount, 0) / validOrders.value.length).toLocaleString('zh-CN')
+    : 0,
+)
+
+function countOrderStatus(status) {
+  return orders.filter((o) => o.status === status).length
+}
+
+function ordersOfStatus(status) {
+  return filteredOrders.value.filter((o) => o.status === status)
+}
 
 const filteredOrders = computed(() => {
   const q = keyword.value.trim().toLowerCase()
@@ -889,34 +762,7 @@ const filteredGoods = computed(() => {
   })
 })
 
-const gmvWan = computed(() => {
-  const extra = orders.filter((o) => o.status === 'shipped' || o.status === 'completed').reduce((s, o) => s + o.amount, 0)
-  return ((1260000 + extra) / 10000).toFixed(1)
-})
-const validOrderCount = computed(() => 3213 + orders.filter((o) => o.status !== 'cancelled').length)
-const activeMembers = 28617
-const gmvBars = gmvTrend.series[0].data.map((v) => Math.round((v / 130) * 100))
-const MEMBER_SPARK = [26400, 26820, 27100, 27480, 27920, 28260, 28617]
-const memberSparkLine = MEMBER_SPARK.map(
-  (v, i) => `${i ? 'L' : 'M'}${((i / (MEMBER_SPARK.length - 1)) * 100).toFixed(1)} ${(30 - ((v - 26000) / 2800) * 26).toFixed(1)}`,
-).join(' ')
-const memberSparkArea = `${memberSparkLine} L100 32 L0 32 Z`
-
-const channelSplitLabel = computed(
-  () => `渠道占比：${channelShare.pieData.map((d) => `${d.name} ${d.value}%`).join('，')}`,
-)
-
-const channelBreakdown = computed(() =>
-  channelShare.pieData.map((item) => {
-    const list = orders.filter((o) => o.channel === item.name && o.status !== 'cancelled')
-    return {
-      name: item.name,
-      share: item.value,
-      orders: list.length,
-      gmv: list.reduce((sum, o) => sum + o.amount, 0),
-    }
-  }),
-)
+const gmvWan = computed(() => (validOrders.value.reduce((s, o) => s + o.amount, 0) / 10000).toFixed(1))
 
 const flatCategories = computed(() => {
   const list = []
@@ -929,48 +775,53 @@ const flatCategories = computed(() => {
   return list
 })
 
-const currentCategory = computed(() => flatCategories.value.find((c) => c.id === selectedCategoryId.value) || flatCategories.value[0])
+const categorySelectOptions = computed(() => [
+  { label: '全部类目', value: 0 },
+  ...flatCategories.value.map((c) => ({ label: c.isChild ? `　${c.name}` : c.name, value: c.id })),
+])
 
 const categoryGoods = computed(() => {
-  const target = categories.find((c) => c.id === selectedCategoryId.value)
-  if (target) {
-    const ids = new Set([target.id, ...(target.children || []).map((c) => c.id)])
-    return goods.filter((g) => ids.has(g.categoryId))
+  const q = keyword.value.trim().toLowerCase()
+  let list = goods
+  if (selectedCategoryId.value !== 0) {
+    const target = categories.find((c) => c.id === selectedCategoryId.value)
+    if (target) {
+      const ids = new Set([target.id, ...(target.children || []).map((c) => c.id)])
+      list = goods.filter((g) => ids.has(g.categoryId))
+    } else {
+      list = goods.filter((g) => g.categoryId === selectedCategoryId.value)
+    }
   }
-  return goods.filter((g) => g.categoryId === selectedCategoryId.value)
+  return q ? list.filter((g) => `${g.id} ${g.name} ${g.spec}`.toLowerCase().includes(q)) : list
 })
 
-const currentViewOptions = computed(() => {
-  if (activeModule.value === 'dashboard') {
-    return [
-      { label: '实时订单', value: 'orders' },
-      { label: '待办与预警', value: 'board' },
-      { label: '渠道洞察', value: 'channels' },
-    ]
-  }
-  return []
-})
-
-const showOrderTable = computed(() => activeModule.value === 'orders' || (activeModule.value === 'dashboard' && subView.value === 'orders'))
-const showOrderFilters = computed(() => showOrderTable.value)
-const isFramedMain = computed(() => showOrderTable.value || activeModule.value === 'goods')
-
-const opsBoardColumns = computed(() => [
-  { key: 'todos', label: '紧急待办', icon: 'flag', tone: 'warning', count: pendingTodos.value.length },
-  { key: 'stock', label: '库存预警', icon: 'alert', tone: 'danger', count: lowStockGoods.value.length },
-  { key: 'notices', label: '平台公告', icon: 'bell', tone: 'neutral', count: notices.length },
-])
+const orderBoardColumns = computed(() =>
+  ORDER_STATUS.map((s) => ({
+    key: s.value,
+    label: s.label,
+    icon: 'bill',
+    tone: 'neutral',
+    count: ordersOfStatus(s.value).length,
+  })),
+)
 
 const campaignBoardColumns = computed(() => [
-  { key: 'running', label: '进行中', icon: 'marketing', tone: 'success', count: campaignsOf('running').length },
-  { key: 'pending', label: '未开始', icon: 'clock', tone: 'warning', count: campaignsOf('pending').length },
-  { key: 'ended', label: '已结束', icon: 'check', tone: 'neutral', count: campaignsOf('ended').length },
+  { key: 'running', label: '进行中', icon: 'marketing', tone: 'neutral', count: campaignsOf('running').length },
+  { key: 'pending', label: '未开始', icon: 'clock', tone: 'neutral', count: campaignsOf('pending').length },
+  { key: 'ended', label: '已结束', icon: 'check-circle', tone: 'neutral', count: campaignsOf('ended').length },
 ])
 
-function campaignsOf(status) {
-  const q = keyword.value.trim().toLowerCase()
-  return campaigns.filter((c) => c.status === status && (!q || c.name.toLowerCase().includes(q)))
-}
+const isMainFramed = computed(() => {
+  if (activeModule.value === 'goods' || activeModule.value === 'categories') return true
+  return activeModule.value === 'orders' && viewMode.value === 'table'
+})
+
+const filterResultText = computed(() => {
+  if (activeModule.value === 'goods') return `共 ${filteredGoods.value.length} 款`
+  if (activeModule.value === 'categories') return `共 ${categoryGoods.value.length} 款`
+  if (activeModule.value === 'marketing') return `${runningCampaignCount.value} 场活动进行中`
+  return `共 ${filteredOrders.value.length} 笔`
+})
 
 const workspaceState = computed(() => {
   if (forcedState) return forcedState
@@ -980,77 +831,97 @@ const workspaceState = computed(() => {
 })
 
 const workspaceSummary = computed(() => {
-  if (workspaceState.value !== 'default') return '汇总今日 GMV、订单履约与库存预警，一站式处理运营异常。'
-  if (activeModule.value === 'orders') return `当前共有 ${orders.length} 笔样本订单，其中 ${activeOrderCount.value} 笔待支付或待发货。`
-  if (activeModule.value === 'goods') return `在售商品 ${goods.filter((g) => g.listed).length} 款，${lowStockCount.value} 款低于安全库存线。`
-  if (activeModule.value === 'marketing') return `${runningCampaignCount.value} 场活动进行中，点击卡片可在右侧快速调整状态。`
-  if (activeModule.value === 'categories') return `共 ${categories.length} 个一级类目，右侧按子树实时聚合对应商品。`
-  return `今日截至 ${updatedAt.value}，待处理订单 ${activeOrderCount.value} 笔，低库存预警 ${lowStockCount.value} 款，紧急待办 ${pendingTodos.value.length} 项。`
+  if (workspaceState.value !== 'default') return '汇总成交、履约与库存动态，集中处理日常运营事项。'
+  if (activeModule.value === 'orders') return `共 ${orders.length} 笔订单，${activeOrderCount.value} 笔待支付或待发货。`
+  if (activeModule.value === 'goods') return `在售 ${goods.filter((g) => g.listed).length} 款，${lowStockCount.value} 款库存低于安全线。`
+  if (activeModule.value === 'marketing') return `${runningCampaignCount.value} 场活动进行中，${campaigns.length} 场活动纳入年度排期。`
+  if (activeModule.value === 'categories') return `共 ${categories.length} 个一级类目，按类目查看在售商品与库存水位。`
+  return `有效订单 ${validOrderCount.value} 笔，待履约 ${activeOrderCount.value} 笔，库存预警 ${lowStockCount.value} 款。`
 })
+const validOrderCount = computed(() => validOrders.value.length)
 
 const inspectorHeader = computed(() => {
   if (!inspected.value) return { title: '', subtitle: '' }
   const { kind, data } = inspected.value
   if (kind === 'order') return { title: data.buyer, subtitle: data.orderNo }
   if (kind === 'good') return { title: data.name, subtitle: `${data.id} · ${data.category}` }
-  if (kind === 'todo') return { title: '运营待办', subtitle: `${data.tag} · #${data.id}` }
-  if (kind === 'campaign') return { title: data.name.trim(), subtitle: `ACT-${String(data.id).padStart(3, '0')}` }
-  return { title: '平台公告', subtitle: data.time }
+  return { title: data.name?.trim() || '活动详情', subtitle: `ACT-${String(data.id).padStart(3, '0')}` }
 })
 
-/* ── 图表配置 ── */
+/* ── 图表配置：单主色 + 中性灰对比，饼环用主色明度阶 ── */
+function readCssToken(name) {
+  if (typeof window === 'undefined') return ''
+  return getComputedStyle(document.documentElement).getPropertyValue(name).trim()
+}
+
 const gmvChartOptions = computed(() => {
   void isDark.value
+  void themeTick.value
+  const primary = readCssToken('--eb-color-primary') || readCssToken('--eb-primary')
+  const muted = readCssToken('--eb-text-muted')
+  const target = gmvTrend.series[0].data.map((v) => Math.round(v * 0.92 * 10) / 10)
   return widgetOptions({
     type: 'line',
+    title: '',
     smooth: true,
     labels: gmvTrend.labels,
+    legend: { show: true, position: 'bottom' },
     series: [
-      { name: 'GMV（万元）', data: gmvTrend.series[0].data, lineWidth: 1.75, showSymbol: false, area: true },
-      { name: '退款额（万元）', data: gmvTrend.series[1].data, lineWidth: 1.5, showSymbol: false },
+      { name: '成交额', data: gmvTrend.series[0].data, color: primary, lineWidth: 2, showSymbol: false, area: true },
+      { name: '目标', data: target, color: muted, lineWidth: 1.5, showSymbol: false, lineStyle: { type: 'dashed' } },
     ],
-    yAxis: { min: 0, max: 140 },
-    // y 轴有三位数刻度（100），预设左 28 放不下，左留白放宽到 36
+    yAxis: { min: 0 },
     padding: { left: 36 },
-    ariaLabel: '近 7 日 GMV 与退款额走势',
+    ariaLabel: '近 7 日成交额与成交目标走势',
   })
 })
 
 const channelChartOptions = computed(() => {
   void isDark.value
+  void themeTick.value
+  const colors = [
+    readCssToken('--eb-color-primary'),
+    readCssToken('--eb-color-primary-light-5'),
+    readCssToken('--eb-color-primary-light-7'),
+    readCssToken('--eb-text-muted'),
+  ]
+  const pieData = channelShare.pieData.map((item, idx) => ({ ...item, color: colors[idx % colors.length] }))
   return {
     type: 'doughnut',
-    innerRadius: 0.58,
-    pieData: channelShare.pieData,
+    title: '',
+    piePercentMode: true,
+    innerRadius: 0.6,
+    pieData,
     animation: { enabled: false },
     legend: { show: true, position: 'bottom' },
     theme: { backgroundColor: 'transparent' },
-    ariaLabel: '销售渠道占比环形图',
+    ariaLabel: '销售渠道成交占比环形图',
   }
+})
+
+watch(isDark, () => {
+  nextTick(() => {
+    themeTick.value += 1
+  })
+})
+
+onMounted(() => {
+  themeTick.value += 1
+  const now = new Date()
+  updatedAt.value = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`
+})
+
+watch([keyword, orderStatusFilter, channelFilter], () => {
+  orderPage.value = 1
 })
 
 /* ── 交互动作 ── */
 function switchModule(mod) {
-  // 换页面语义：先把打开着的浮层收掉，避免它跟着新模块继续挂在 body 上
   closeAllPoppers()
   activeModule.value = mod
-  if (mod === 'dashboard') subView.value = 'orders'
-  orderPage.value = 1
+  clearFilter()
   clearSelection()
   closeInspector()
-}
-
-function isShown(key) {
-  return shownWidgets.value.includes(key) && (maximized.value === '' || maximized.value === key)
-}
-
-function toggleMax(key) {
-  maximized.value = maximized.value === key ? '' : key
-}
-
-function hideWidget(key) {
-  shownWidgets.value = shownWidgets.value.filter((k) => k !== key)
-  if (maximized.value === key) maximized.value = ''
 }
 
 function clearFilter() {
@@ -1058,12 +929,8 @@ function clearFilter() {
   channelFilter.value = 'all'
   orderStatusFilter.value = 'all'
   goodsScopeFilter.value = 'all'
-}
-
-function filterByChannel(name) {
-  channelFilter.value = name
-  subView.value = 'orders'
-  EbMessage.info(`已筛选「${name}」订单`)
+  selectedCategoryId.value = 0
+  orderPage.value = 1
 }
 
 function onOrderPageChange({ page, pageSize }) {
@@ -1072,16 +939,17 @@ function onOrderPageChange({ page, pageSize }) {
 }
 
 function clearSelection() {
-  orderTableRef.value?.clearSelection()
+  orderTableRef.value?.clearSelection?.()
   orderSelection.value = []
 }
 
 function openInspector(payload) {
   inspected.value = payload
-  workspaceRef.value?.openInspector()
+  inspectorOpen.value = true
 }
 
 function closeInspector() {
+  inspectorOpen.value = false
   inspected.value = null
 }
 
@@ -1093,33 +961,44 @@ function inspectGood(row) {
   openInspector({ kind: 'good', data: row })
 }
 
-function inspectTodo(item) {
-  openInspector({ kind: 'todo', data: item })
-}
-
 function inspectCampaign(item) {
   openInspector({ kind: 'campaign', data: item })
 }
 
-function inspectNotice(item) {
-  openInspector({ kind: 'notice', data: item })
+function campaignsOf(status) {
+  const q = keyword.value.trim().toLowerCase()
+  return campaigns.filter((c) => c.status === status && (!q || c.name.toLowerCase().includes(q)))
+}
+
+function stableOrderTime(id) {
+  const idx = Math.max(0, (Number(id) || 1) - 1)
+  const day = Math.max(1, 6 - Math.floor(idx / 6))
+  const hour = String(9 + (idx % 12)).padStart(2, '0')
+  const min = String((idx * 17) % 60).padStart(2, '0')
+  return `2026-09-0${day} ${hour}:${min}`
 }
 
 function orderTimeline(order) {
-  const placed = { title: '买家下单并生成单据', note: `${stableOrderTime(order.id)} · ${order.channel}`, state: 'done' }
+  const placed = { title: '买家下单并生成单据', note: `${order.createdAt || stableOrderTime(order.id)} · ${order.channel}`, state: 'done' }
   if (order.status === 'cancelled') {
-    return [placed, { title: '订单已取消', note: '系统释放预占库存', state: 'alert' }]
+    return [placed, { title: '订单已取消', note: '系统已释放预占库存', state: 'alert' }]
   }
   if (order.status === 'unpaid') {
-    return [placed, { title: '等待买家支付', note: '30 分钟未支付自动关闭', state: 'current' }, { title: '仓库拣货发货', note: '支付后触发', state: 'wait' }]
+    return [placed, { title: '等待买家支付', note: '确认收款后进入发货流程', state: 'current' }, { title: '仓库拣货发货', note: '支付后触发', state: 'wait' }]
   }
   if (order.status === 'paid') {
     return [placed, { title: '买家已完成支付', note: '待仓库打单发货', state: 'current' }, { title: '确认签收', note: '发货后流转', state: 'wait' }]
   }
   if (order.status === 'shipped') {
-    return [placed, { title: '华东仓已发出', note: '干线运输中', state: 'current' }, { title: '确认签收', note: '预计明日送达', state: 'wait' }]
+    return [placed, { title: '仓库已发出', note: '干线运输中', state: 'current' }, { title: '确认签收', note: '物流送达后确认', state: 'wait' }]
   }
-  return [placed, { title: '仓库已发出', note: '物流已签收', state: 'done' }, { title: '订单已完成', note: '资金已结算', state: 'done' }]
+  return [placed, { title: '仓库已发出', note: '物流已送达', state: 'done' }, { title: '订单已完成', note: '资金已结算', state: 'done' }]
+}
+
+function markOrderPaid() {
+  if (inspected.value?.kind !== 'order') return
+  inspected.value.data.status = 'paid'
+  EbMessage.success(`订单 ${inspected.value.data.orderNo} 已确认收款`)
 }
 
 function shipInspectedOrder() {
@@ -1143,7 +1022,7 @@ function cancelInspectedOrder() {
 function batchShipOrders() {
   const targets = orderSelection.value.filter((row) => row.status === 'paid')
   if (!targets.length) {
-    EbMessage.info('选中订单中没有「已支付待发货」记录')
+    EbMessage.warning('所选订单中没有待发货的已支付订单')
     return
   }
   targets.forEach((row) => { row.status = 'shipped' })
@@ -1163,17 +1042,10 @@ function restockGood() {
   EbMessage.success(`${inspected.value.data.name} 已补货 20 件`)
 }
 
-function completeTodo() {
-  if (inspected.value?.kind !== 'todo') return
-  doneTodoIds.value = [...doneTodoIds.value, inspected.value.data.id]
-  EbMessage.success('待办已标记完成')
-  closeInspector()
-}
-
 function startCampaign() {
   if (inspected.value?.kind !== 'campaign') return
   inspected.value.data.status = 'running'
-  inspected.value.data.progress = 12
+  inspected.value.data.progress = 10
   EbMessage.success('活动已上线运行')
 }
 
@@ -1181,16 +1053,53 @@ function endCampaign() {
   if (inspected.value?.kind !== 'campaign') return
   inspected.value.data.status = 'ended'
   inspected.value.data.progress = 100
-  EbMessage.warning('活动已提前结束')
+  EbMessage.success('活动已提前结束并归档')
 }
 
 function openPrimaryAction() {
-  if (activeModule.value === 'goods') goodsDialog.value = true
-  else campaignDialog.value = true
+  if (activeModule.value === 'goods' || activeModule.value === 'categories') goodsDialog.value = true
+  else if (activeModule.value === 'marketing') campaignDialog.value = true
+  else openOrderDialog()
+}
+
+function openOrderDialog() {
+  orderForm.buyer = ''
+  orderForm.amount = ''
+  orderForm.channel = CHANNELS[0]
+  orderDialog.value = true
+}
+
+function submitOrder() {
+  const buyer = orderForm.buyer.trim()
+  const amount = Number(orderForm.amount)
+  if (!buyer || !(amount > 0)) {
+    EbMessage.warning('请填写买家姓名与有效金额')
+    return
+  }
+  const nextId = Math.max(0, ...orders.map((o) => Number(o.id) || 0)) + 1
+  const now = new Date()
+  const createdAt = `2026-09-06 ${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`
+  orders.unshift({
+    id: nextId,
+    orderNo: `SO-2026-0906-${String(880 + nextId).slice(-5)}`,
+    buyer,
+    channel: orderForm.channel,
+    amount,
+    status: 'paid',
+    createdAt,
+  })
+  clearFilter()
+  orderPage.value = 1
+  viewMode.value = 'table'
+  orderDialog.value = false
+  EbMessage.success(`订单 ${buyer} 已创建`)
 }
 
 function submitCampaign() {
-  if (!campaignForm.name.trim()) return
+  if (!campaignForm.name.trim()) {
+    EbMessage.warning('请填写活动名称')
+    return
+  }
   const nextId = Math.max(0, ...campaigns.map((c) => c.id)) + 1
   campaigns.unshift({
     id: nextId,
@@ -1204,16 +1113,20 @@ function submitCampaign() {
   campaignDialog.value = false
   campaignForm.name = ''
   activeModule.value = 'marketing'
+  keyword.value = ''
   EbMessage.success('营销活动已创建')
 }
 
 function submitGood() {
-  if (!goodsForm.name.trim() || !Number(goodsForm.price)) return
+  if (!goodsForm.name.trim() || !(Number(goodsForm.price) > 0)) {
+    EbMessage.warning('请填写商品名称与有效售价')
+    return
+  }
   const nextNo = 101 + goods.length
   goods.unshift({
     id: `G-${nextNo}`,
     name: goodsForm.name.trim(),
-    spec: goodsForm.spec.trim() || '标准规格',
+    spec: '标准规格 · 新品入库',
     categoryId: 11,
     category: '四件套',
     price: Number(goodsForm.price),
@@ -1223,72 +1136,65 @@ function submitGood() {
   goodsDialog.value = false
   goodsForm.name = ''
   goodsForm.price = ''
-  goodsForm.spec = ''
+  activeModule.value = 'goods'
+  goodsScopeFilter.value = 'all'
+  keyword.value = ''
   EbMessage.success('新商品已上架')
 }
 
 function exportOrdersCsv() {
   if (typeof document === 'undefined') return
   const header = '订单编号,买家,渠道,金额,状态,下单时间'
-  const lines = filteredOrders.value.map((r) => [r.orderNo, r.buyer, r.channel, r.amount, ORDER_STATUS_MAP[r.status]?.label || r.status, r.createdAt].join(','))
+  const lines = filteredOrders.value.map((r) => [
+    r.orderNo,
+    r.buyer,
+    r.channel,
+    r.amount,
+    ORDER_STATUS_MAP[r.status]?.label || r.status,
+    r.createdAt || stableOrderTime(r.id),
+  ].join(','))
   const blob = new Blob(['\uFEFF' + [header, ...lines].join('\n')], { type: 'text/csv;charset=utf-8;' })
   const url = URL.createObjectURL(blob)
   const link = document.createElement('a')
   link.href = url
   link.download = 'yunmian-orders.csv'
   link.click()
-  URL.revokeObjectURL(url)
+  setTimeout(() => URL.revokeObjectURL(url), 1000)
   EbMessage.success(`已导出 ${filteredOrders.value.length} 笔订单`)
 }
 
 function refresh() {
   loadError.value = false
   loading.value = true
+  closeInspector()
   clearTimeout(timer)
   timer = setTimeout(() => {
     loading.value = false
     const now = new Date()
     updatedAt.value = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`
     EbMessage.success('经营数据已同步')
-  }, 260)
-}
-
-function simulateError() {
-  loadError.value = !loadError.value
-  if (loadError.value) closeInspector()
-}
-
-function runViewCommand(cmd) {
-  if (cmd === 'refresh') refresh()
-  else if (cmd === 'density') {
-    const compact = document.documentElement.dataset.ebDensity !== 'compact'
-    setDensity(compact ? 'compact' : 'default')
-  } else if (cmd === 'stack') {
-    setStacked(!isStacked())
-  } else if (cmd === 'theme') {
-    toggleDark()
-  } else if (cmd === 'export') {
-    exportOrdersCsv()
-  }
+  }, 320)
 }
 
 const commands = computed(() => [
-  { id: 'mod-dashboard', label: '切换到运营工作台', group: '视图切换', icon: 'dashboard', action: () => switchModule('dashboard') },
-  { id: 'mod-orders', label: '切换到订单管理', group: '视图切换', icon: 'bill', action: () => switchModule('orders') },
-  { id: 'mod-goods', label: '切换到商品与库存', group: '视图切换', icon: 'goods', action: () => switchModule('goods') },
-  { id: 'mod-marketing', label: '切换到营销活动', group: '视图切换', icon: 'marketing', action: () => switchModule('marketing') },
-  { id: 'mod-categories', label: '切换到分类概览', group: '视图切换', icon: 'tags', action: () => switchModule('categories') },
-  { id: 'act-camp', label: '新建营销活动', group: '快捷操作', icon: 'plus', action: () => { campaignDialog.value = true } },
+  { id: 'mod-dashboard', label: '切换到运营工作台', group: '模块导航', icon: 'dashboard', action: () => switchModule('dashboard') },
+  { id: 'mod-orders', label: '切换到订单管理', group: '模块导航', icon: 'bill', action: () => switchModule('orders') },
+  { id: 'mod-goods', label: '切换到商品与库存', group: '模块导航', icon: 'goods', action: () => switchModule('goods') },
+  { id: 'mod-marketing', label: '切换到营销活动', group: '模块导航', icon: 'marketing', action: () => switchModule('marketing') },
+  { id: 'mod-categories', label: '切换到分类概览', group: '模块导航', icon: 'tags', action: () => switchModule('categories') },
+  { id: 'act-order', label: '新建订单', group: '快捷操作', icon: 'plus', action: openOrderDialog },
   { id: 'act-good', label: '新建商品', group: '快捷操作', icon: 'goods', action: () => { goodsDialog.value = true } },
+  { id: 'act-camp', label: '新建活动', group: '快捷操作', icon: 'marketing', action: () => { campaignDialog.value = true } },
   { id: 'act-export', label: '导出当前订单 CSV', group: '快捷操作', icon: 'download', action: exportOrdersCsv },
-  ...orders.slice(0, 6).map((o) => ({
-    id: `ord-${o.orderNo}`,
+  ...orders.map((o) => ({
+    id: `ord-${o.id}-${o.orderNo}`,
     label: `${o.orderNo} · ${o.buyer}（¥${o.amount}）`,
-    group: '最近订单',
+    group: '订单直达',
     icon: 'bill',
     action: () => {
-      activeModule.value = 'dashboard'
-      subView.value = 'orders'
+      activeModule.value = 'orders'
+      clearFilter()
+      viewMode.value = 'table'
       inspectOrder(o)
     },
   })),
@@ -1298,438 +1204,204 @@ onBeforeUnmount(() => clearTimeout(timer))
 </script>
 
 <style scoped>
-.ngd-aside__stamp {
-  color: var(--eb-text-muted);
-  font-size: var(--eb-font-small);
-  font-variant-numeric: tabular-nums;
-}
-
-.eb-avatar.eb-avatar.ngd-account-avatar {
-  color: color-mix(in srgb, var(--eb-primary) 70%, var(--eb-text));
-  background: color-mix(in srgb, var(--eb-primary) 20%, var(--eb-surface));
-  font-weight: 600;
-}
-
-/* ── 挂件内部瓷片 ── */
-.ngd-tile {
-  flex: 1;
-  min-height: 0;
-  display: flex;
-  flex-direction: column;
-}
-
-.ngd-tile__text {
-  display: flex;
-  flex-direction: column;
-}
-
-.ngd-tile__visual {
-  flex: 1;
-  min-height: 24px;
-  display: flex;
-  align-items: flex-end;
-  margin-top: 6px;
-}
-
-.ngd-tile__visual--split {
-  flex-direction: column;
-  justify-content: center;
-  gap: var(--eb-space-2);
-}
-
-.ngd-legend {
-  display: none;
-}
-
-.ngd-legend__item {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  color: var(--eb-text-secondary);
-  font-size: var(--eb-font-small);
-}
-
-.ngd-legend__item b {
-  color: var(--eb-text);
-  font-weight: 600;
-  font-variant-numeric: tabular-nums;
-}
-
-.ngd-legend__item i {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-}
-
-.ngd-split {
-  width: 100%;
-  height: 12px;
-  display: flex;
-  gap: 2px;
-  overflow: hidden;
-  border-radius: var(--eb-radius-small);
-}
-
-.ngd-split i {
-  flex: 0 1 0;
-  min-width: 0;
-  border-radius: 2px;
-}
-
-.is-tone-0 {
-  background: var(--eb-chart-1);
-}
-
-.is-tone-1 {
-  background: var(--eb-chart-2);
-}
-
-.is-tone-2 {
-  background: var(--eb-chart-3);
-}
-
-.is-tone-3 {
-  background: var(--eb-chart-4);
-}
-
-.ngd-bars {
-  width: 100%;
-  height: 100%;
-  display: flex;
-  align-items: flex-end;
-  gap: 4px;
-  padding-bottom: 1px;
-  border-bottom: 1px solid var(--eb-chart-track);
-}
-
-.ngd-bars i {
-  flex: 1;
-  min-width: 0;
-  min-height: 4px;
-  background: var(--eb-chart-track);
-  border-radius: 2px 2px 0 0;
-}
-
-.ngd-bars i.is-hot {
-  background: var(--eb-chart-1);
-}
-
-.ngd-spark {
-  width: 100%;
-  height: 100%;
-}
-
-.ngd-spark__line {
-  fill: none;
-  stroke: var(--eb-chart-2);
-  stroke-width: 1.5;
-  vector-effect: non-scaling-stroke;
-}
-
-.ngd-spark__area {
-  fill: color-mix(in srgb, var(--eb-chart-2) 14%, transparent);
-}
-
-.ngd-chart {
-  flex: 1;
-  min-height: 0;
-}
-
-.eb-workspace__widgets.is-expanded .ngd-tile {
-  flex-direction: row;
-  align-items: center;
-  gap: 8%;
-}
-
-.eb-workspace__widgets.is-expanded .ngd-tile__text {
-  flex: 0 0 auto;
-}
-
-.eb-workspace__widgets.is-expanded .ngd-tile__visual {
-  height: var(--eb-widget-h);
-  margin-top: 0;
-}
-
-.eb-workspace__widgets.is-expanded .ngd-legend {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--eb-space-2) var(--eb-space-4);
-}
-
-/* ── 筛选、表格与渠道面板 ── */
-.ngd-choice-group {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-
-.ngd-filter {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-}
-
-.ngd-filter__clear {
-  align-self: flex-start;
-  color: var(--eb-text-secondary);
-}
-
-.ngd-action-dot {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: var(--eb-primary);
-}
-
-.ngd-result-count {
+.nav-count {
   margin-left: auto;
   color: var(--eb-text-muted);
-  font-size: var(--eb-font-small);
+  font-size: var(--eb-font-micro);
   font-variant-numeric: tabular-nums;
 }
 
-.ngd-table {
+.side-action {
   width: 100%;
-}
-
-.ngd-buyer {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
+  justify-content: flex-start;
+  color: var(--eb-text-secondary);
   font-weight: 500;
 }
 
-.ngd-buyer__mark {
-  width: 24px;
-  height: 24px;
-  display: inline-grid;
-  place-items: center;
-  border-radius: 6px;
-  background: var(--eb-surface-subtle);
-  color: var(--eb-text-secondary);
-  font-size: var(--eb-font-small);
+.account-avatar {
+  flex: 0 0 auto;
+  color: var(--eb-color-primary);
+  background: var(--eb-primary-soft);
   font-weight: 600;
 }
 
-.ngd-money {
-  font-weight: 600;
-  font-variant-numeric: tabular-nums;
-}
-
-.ngd-good-cell {
+.account-copy {
+  min-width: 0;
+  flex: 1;
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  line-height: 1.25;
 }
 
-.ngd-good-cell strong {
+.account-name {
+  overflow: hidden;
   color: var(--eb-text);
-  font-weight: 550;
+  font-size: var(--eb-font-body);
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
-.ngd-good-cell small {
+.account-desc {
+  margin-top: var(--eb-space-1);
+  overflow: hidden;
   color: var(--eb-text-muted);
   font-size: var(--eb-font-micro);
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
-.ngd-filter-empty {
-  padding: 56px 24px;
+.updated-stamp,
+.result-count {
+  color: var(--eb-text-muted);
+  font-size: var(--eb-font-small);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
 }
 
-.ngd-channels,
-.ngd-categories {
+.result-count {
+  margin-left: auto;
+}
+
+.kpi-value {
+  color: var(--eb-text);
+  font-size: var(--eb-font-metric);
+  font-weight: 600;
+  line-height: var(--eb-font-metric-line);
+  letter-spacing: var(--eb-font-metric-track);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.kpi-unit {
+  margin-left: var(--eb-space-1);
+  color: var(--eb-text-muted);
+  font-size: var(--eb-font-small);
+  font-weight: 400;
+}
+
+.kpi-trend {
+  margin-top: var(--eb-space-3);
+  color: var(--eb-text-secondary);
+  font-size: var(--eb-font-small);
+  line-height: 1.4;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.chart-grid {
   display: grid;
-  grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
-  gap: 16px;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  gap: var(--eb-space-4);
+  margin-bottom: var(--eb-space-5);
 }
 
-.ngd-categories {
-  grid-template-columns: 248px minmax(0, 1fr);
-}
-
-.ngd-panel {
+.list-toolbar {
   display: flex;
-  flex-direction: column;
-  min-width: 0;
-  padding: var(--eb-space-5);
-  background: var(--eb-surface);
-  border: 1px solid var(--eb-border);
-  border-radius: var(--eb-radius-panel);
-  box-shadow: var(--eb-shadow-card);
-}
-
-.ngd-panel__head {
-  display: flex;
-  align-items: flex-start;
+  flex-wrap: wrap;
+  align-items: center;
   justify-content: space-between;
-  gap: 12px;
+  gap: var(--eb-space-3);
   margin-bottom: var(--eb-space-3);
 }
 
-.ngd-panel__title {
-  margin: 0;
-  color: var(--eb-text);
-  font-size: 14px;
-  font-weight: 600;
-  line-height: 1.4;
-}
-
-.ngd-panel__sub {
-  margin: 4px 0 0;
-  color: var(--eb-text-muted);
-  font-size: var(--eb-font-small);
-}
-
-.ngd-panel__chart {
-  height: 276px;
-}
-
-.ngd-channel-list,
-.ngd-cat-list {
+.list-toolbar-right {
   display: flex;
-  flex-direction: column;
-  gap: 6px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.ngd-channel-btn {
-  width: 100%;
-  display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 12px;
-  background: var(--eb-surface-subtle);
-  border: 0;
-  border-radius: var(--eb-radius-control);
-  cursor: pointer;
-  text-align: left;
-  font-family: inherit;
-  transition: background-color var(--eb-duration-fast) var(--eb-ease);
+  gap: var(--eb-space-2);
 }
 
-.ngd-channel-btn:hover {
-  background: var(--eb-surface-hover);
+.filter-keyword {
+  width: 200px;
 }
 
-.ngd-channel-btn__name {
+.filter-select {
+  width: 116px;
+}
+
+.filter-category {
+  width: 152px;
+}
+
+.buyer-cell {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
-  color: var(--eb-text);
-  font-size: var(--eb-font-body);
+  gap: var(--eb-space-2);
+  font-weight: 500;
 }
 
-.ngd-channel-btn__name small {
-  color: var(--eb-text-muted);
+.buyer-mark {
+  width: var(--eb-space-6);
+  height: var(--eb-space-6);
+  display: inline-grid;
+  place-items: center;
+  border-radius: var(--eb-radius-small);
+  background: var(--eb-surface-subtle);
+  color: var(--eb-text-secondary);
   font-size: var(--eb-font-small);
+  font-weight: 600;
 }
 
-.ngd-channel-btn__dot {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
+.money {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
 }
 
-.ngd-channel-btn__stat {
+.time-text {
+  color: var(--eb-text-secondary);
+  font-variant-numeric: tabular-nums;
+}
+
+.good-cell {
   display: flex;
   flex-direction: column;
-  align-items: flex-end;
-  gap: 2px;
-  font-variant-numeric: tabular-nums;
+  gap: var(--eb-space-1);
 }
 
-.ngd-channel-btn__stat b {
+.good-cell strong {
   color: var(--eb-text);
-  font-size: var(--eb-font-body);
-  font-weight: 600;
-}
-
-.ngd-channel-btn__stat small {
-  color: var(--eb-text-muted);
-  font-size: var(--eb-font-micro);
-}
-
-.ngd-cat-btn {
-  width: 100%;
-  height: var(--eb-control-h);
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 0 var(--eb-space-2);
-  color: var(--eb-text-secondary);
-  background: transparent;
-  border: 0;
-  border-radius: var(--eb-radius-control);
-  cursor: pointer;
-  font-family: inherit;
-  font-size: var(--eb-font-body);
   font-weight: 500;
-  transition:
-    background-color var(--eb-duration-fast) var(--eb-ease),
-    color var(--eb-duration-fast) var(--eb-ease);
 }
 
-.ngd-cat-btn.is-child {
-  padding-left: 24px;
-  font-weight: 450;
-}
-
-.ngd-cat-btn:hover {
-  color: var(--eb-text);
-  background: var(--eb-surface-hover);
-}
-
-.ngd-cat-btn.is-active {
-  color: var(--eb-text);
-  background: var(--eb-surface-active);
-  font-weight: 600;
-}
-
-.ngd-cat-btn__count {
+.good-cell small {
   color: var(--eb-text-muted);
   font-size: var(--eb-font-micro);
-  font-variant-numeric: tabular-nums;
+}
+
+.filter-empty {
+  min-height: 240px;
+  padding: var(--eb-space-8) var(--eb-space-4);
+}
+
+.board-empty {
+  color: var(--eb-text-muted);
+  font-size: var(--eb-font-small);
+  padding: var(--eb-space-3) 0;
 }
 
 /* ── Inspector 详情 ── */
-.ngd-detail {
+.detail {
   display: flex;
   flex-direction: column;
   gap: var(--eb-space-4);
 }
 
-.ngd-detail__lead {
+.detail-lead {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
+  gap: var(--eb-space-3);
 }
 
-.ngd-detail__amount {
+.detail-amount {
   color: var(--eb-text);
-  font-size: 20px;
-  font-weight: 650;
+  font-size: var(--eb-font-metric);
+  font-weight: 600;
   font-variant-numeric: tabular-nums;
-  letter-spacing: -0.02em;
 }
 
-.ngd-detail__time,
-.ngd-detail__note {
-  color: var(--eb-text-muted);
-  font-size: var(--eb-font-small);
-}
-
-.ngd-detail__copy {
-  margin: 0;
-  color: var(--eb-text-secondary);
-  font-size: var(--eb-font-body);
-  line-height: 1.65;
-}
-
-.ngd-detail__meta {
+.detail-meta {
   display: grid;
   grid-template-columns: 76px minmax(0, 1fr);
   gap: var(--eb-space-2) var(--eb-space-3);
@@ -1737,127 +1409,137 @@ onBeforeUnmount(() => clearTimeout(timer))
   font-size: var(--eb-font-body);
 }
 
-.ngd-detail__meta dt {
+.detail-meta dt {
   color: var(--eb-text-muted);
 }
 
-.ngd-detail__meta dd {
+.detail-meta dd {
   margin: 0;
   color: var(--eb-text);
   font-weight: 500;
 }
 
-.ngd-alert {
-  display: flex;
-  align-items: flex-start;
-  gap: 8px;
-  padding: var(--eb-space-2) var(--eb-space-3);
-  color: var(--eb-danger);
-  background: color-mix(in srgb, var(--eb-danger) 10%, var(--eb-surface));
-  border-radius: var(--eb-radius-control);
+.detail-note,
+.detail-foot-note {
+  margin: 0;
+  color: var(--eb-text-secondary);
   font-size: var(--eb-font-small);
   line-height: 1.5;
 }
 
-.ngd-detail__section {
+.detail-foot-note {
+  margin-right: auto;
+}
+
+.detail-section {
   display: flex;
   flex-direction: column;
   gap: var(--eb-space-2);
 }
 
-.ngd-detail__heading {
+.detail-heading {
   margin: 0;
   color: var(--eb-text);
   font-size: var(--eb-font-body);
   font-weight: 600;
 }
 
-.ngd-timeline {
+.timeline {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: var(--eb-space-3);
   margin: 0;
-  padding: 0 0 0 16px;
+  padding-left: var(--eb-space-4);
   list-style: none;
   border-left: 1px solid var(--eb-border);
 }
 
-.ngd-timeline li {
+.timeline li {
   position: relative;
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: var(--eb-space-1);
 }
 
-.ngd-timeline li::before {
+.timeline li::before {
   content: '';
   position: absolute;
-  left: -20px;
-  top: 6px;
-  width: 7px;
-  height: 7px;
+  left: calc(-1 * var(--eb-space-4) - var(--eb-space-1));
+  top: var(--eb-space-1);
+  width: var(--eb-space-2);
+  height: var(--eb-space-2);
   border-radius: 50%;
   background: var(--eb-border-strong);
 }
 
-.ngd-timeline li.is-done::before {
-  background: var(--eb-success);
+.timeline li.is-done::before,
+.timeline li.is-current::before {
+  background: var(--eb-color-primary);
 }
 
-.ngd-timeline li.is-current::before {
-  background: var(--eb-primary);
+.timeline li.is-alert::before {
+  background: var(--eb-warning);
 }
 
-.ngd-timeline li.is-alert::before {
-  background: var(--eb-danger);
-}
-
-.ngd-timeline strong {
+.timeline strong {
   color: var(--eb-text);
   font-size: var(--eb-font-body);
-  font-weight: 550;
+  font-weight: 500;
 }
 
-.ngd-timeline small {
+.timeline small {
   color: var(--eb-text-muted);
   font-size: var(--eb-font-small);
 }
 
-/* ── 弹窗表单 ── */
-.ngd-dialog-note {
-  margin: 0 0 16px;
-  color: var(--eb-text-secondary);
-  font-size: var(--eb-font-body);
-}
-
-.ngd-form {
+/* ── 表单与指南 ── */
+.form {
   display: flex;
   flex-direction: column;
   gap: var(--eb-space-3);
 }
 
-.ngd-field {
+.field {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: var(--eb-space-2);
 }
 
-.ngd-field label {
+.field label {
   color: var(--eb-text-secondary);
   font-size: var(--eb-font-small);
   font-weight: 500;
 }
 
-.ngd-field-row {
+.field-row {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 12px;
+  gap: var(--eb-space-3);
 }
 
-@media (max-width: 900px) {
-  .ngd-channels,
-  .ngd-categories {
+.guide-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--eb-space-3);
+  margin: 0;
+  padding-left: var(--eb-space-5);
+  color: var(--eb-text-secondary);
+  font-size: var(--eb-font-body);
+  line-height: 1.6;
+}
+
+.guide-list strong {
+  color: var(--eb-text);
+}
+
+@media (max-width: 640px) {
+  .chart-grid,
+  .field-row {
     grid-template-columns: minmax(0, 1fr);
+  }
+
+  .filter-keyword {
+    width: 100%;
   }
 }
 </style>

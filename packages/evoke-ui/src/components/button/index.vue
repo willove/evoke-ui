@@ -17,7 +17,7 @@
     :type="href ? undefined : nativeType"
     :href="href || undefined"
     :target="href ? target || undefined : undefined"
-    :rel="href ? rel || (target === '_blank' ? 'noopener' : undefined) : undefined"
+    :rel="href ? rel || (target === '_blank' ? 'noopener noreferrer' : undefined) : undefined"
     :disabled="href ? undefined : disabled || loading"
     :aria-disabled="disabled || loading"
     @click="handleClick"
@@ -42,7 +42,7 @@
  * variant：primary 蓝色实心 / dark 墨色实心（launchos 黑胶囊 CTA）/
  *          soft 柔和底（remixicon 头部下载钮）/ outline / ghost
  * 默认 radius-lg 圆润矩形，pill 转全圆胶囊
- * href 传入时渲染为 <a>（站内/外链跳转），target="_blank" 自动补 noopener
+ * href 传入时渲染为 <a>（站内/外链跳转），target="_blank" 自动补 noopener noreferrer
  */
 import { ref, computed, useSlots } from 'vue'
 import EvIcon from '../icon/index.vue'
@@ -78,7 +78,7 @@ const props = defineProps({
   href: { type: String, default: undefined },
   /** 链接打开方式（href 存在时生效） */
   target: { type: String, default: undefined },
-  /** rel 属性（href + target="_blank" 时默认 noopener） */
+  /** rel 属性（href + target="_blank" 时默认 noopener noreferrer） */
   rel: { type: String, default: undefined },
 })
 

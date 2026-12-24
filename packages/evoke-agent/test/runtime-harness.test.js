@@ -127,7 +127,8 @@ describe('配方与骨架一一对应', () => {
   })
 
   it('业务配方的默认态断言包含横向溢出检查，图表骨架验证画布真实绘制', () => {
-    const withCanvas = ['dashboard-overview', 'kpi-card', 'order-approval', 'ranking', 'trend-widget', 'workspace-board', 'workspace-list']
+    // workspace-list 挂件区改为可选纯数值 KPI（骨架默认不含图表），不再强制 canvasPainted
+    const withCanvas = ['dashboard-overview', 'kpi-card', 'order-approval', 'ranking', 'trend-widget', 'workspace-board']
     for (const id of BUSINESS_RECIPES) {
       const entry = catalog.recipes.find(({ recipe }) => recipe.id === id)
       const defaults = entry.recipe.verification.runtime.stateAssertions.default

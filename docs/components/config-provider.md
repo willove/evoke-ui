@@ -168,9 +168,9 @@ const role = ref('admin')
 | namespace | String | `'eb'` | 类名前缀（保留扩展位） |
 | zIndex | Number | `2000` | 弹层 z-index 基准（保留扩展位） |
 | platform | String | `'auto'` | 容器环境 `auto` / `desktop` / `mobile`；移动端下 Select、DatePicker 呈底部弹出形态 |
-| themeColor | String | — | 运行时主色（十六进制）；注入后 7 档色阶自动跟随（默认外观下图表配色以色系为准，不随主色），卸载时恢复默认 |
-| density | String | — | 全局密度 `compact` / `default` / `loose`，作用于 `html[data-eb-density]` |
-| glass | Boolean | `false` | 全局磨砂，作用于 `html[data-eb-glass]`；容器组件级 glass prop 可单独覆盖 |
+| themeColor | String | — | 运行时主色（十六进制）；注入后色阶自动跟随；卸载或清空 prop 时回退到外层 Provider 或宿主色 |
+| density | String | — | 全局密度 `compact` / `default` / `loose`，作用于 `html[data-eb-density]`；未传时继承外层或宿主密度 |
+| glass | Boolean | —（继承外层/宿主，最终默认关） | 全局磨砂，作用于 `html[data-eb-glass]`；容器组件级 glass prop 可单独覆盖 |
 | semantic | Object | — | 运行时语义色 `{ success, warning, danger, info }`（十六进制），各生成完整梯度 |
 | persistTheme | Boolean | `false` | 持久化主题到 localStorage（`eb-theme-config`）；挂载时存档优先于声明式 prop，变更自动保存 |
 | permissions | Array | — | 权限码表；`v-permission` / `EbAuth` / `usePermission` 的判定来源 |
@@ -188,6 +188,6 @@ setDensity('compact')      // 全局密度
 
 ### 接入说明
 
-- **size**：输入类组件（Input / Select / InputNumber / DatePicker / Cascader / Checkbox / Radio 等）经 `useFormItem` 自动继承；Button 已单独接入。组件显式传入的 `size` 始终优先。
-- **themeColor / density**：作用于 `documentElement`（全局语义），同页多 Provider 时以最深挂载的为准。
-- **permissions**：未提供时回退到 `setPermissions()` 设置的全局码表。
+- **size**：输入类组件（Input / Select / InputNumber / DatePicker / Cascader / Checkbox / Radio 等）经 `useFormItem` 自动继承；Button 同样支持。组件显式传入的 `size`（包括显式 `default`）始终优先；嵌套 Provider 未声明 `size` 时继承外层。
+- **主题层栈（themeColor / semantic / series / density / glass）**：作用于 `documentElement`（全局 CSS 变量语义，因此同屏同时可见区域共享当前生效层，并非 DOM 局部作用域）。多个 Provider 同时存在时，后挂载层对**自己显式给出的字段**优先；某字段未给出或动态清空时继承外层，内层卸载不影响外层。全部卸载后恢复宿主预先调用 `setPrimaryColor()` / `setDensity()` / `setGlass()` 的基础值，不再全局清空宿主主题。
+- **权限与预留位**：`permissions` 未提供时回退到 `setPermissions()` 的全局码表；`namespace` 与 `zIndex` 当前仅通过 context 下发，尚未改变类名前缀或弹层 z-index 基准（预留能力）。

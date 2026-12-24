@@ -24,7 +24,7 @@ export const EXAMPLE_EDITIONS = {
     app: 'ebui-example-crud-list/src/pages/app/CrudListPage.vue',
   },
   'step-form': {
-    legacy: 'ebui-example-step-form/src/pages/StepFormPage.vue',
+    legacy: 'ebui-example-step-form/src/pages/AppCreateForm.vue',
     app: null,
   },
   detail: {
@@ -40,11 +40,11 @@ export const EXAMPLE_EDITIONS = {
     app: null,
   },
   'ai-workbench': {
-    legacy: 'ebui-example-ai/src/pages/AiWorkbenchPage.vue',
+    legacy: 'ebui-example-ai/src/pages/AiWorkbench.vue',
     app: null,
   },
   mobile: {
-    legacy: 'ebui-example-mobile/src/pages/MobileWorkspace.vue',
+    legacy: 'ebui-example-mobile/src/pages/MobileHome.vue',
     app: null,
   },
 }

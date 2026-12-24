@@ -10,6 +10,15 @@ export const pt = {
       popover: 'Popover',
       colorPicker: 'Seletor de cores',
     },
+    widget: {
+      expand: 'Expandir widget',
+      collapse: 'Restaurar widget',
+      more: 'Mais ações do widget',
+      loading: 'Carregando…',
+      empty: 'Sem dados',
+      error: 'Falha ao carregar. Tente novamente mais tarde.',
+      retry: 'Tentar novamente',
+    },
     colorpicker: {
       confirm: 'Confirmar',
       clear: 'Limpar',

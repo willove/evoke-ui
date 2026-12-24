@@ -10,7 +10,7 @@
 /* ─── 按钮 ─── */
 
 /* 主按钮改石墨色；禁用态落中性色，不用半透明品牌色 */
-html:root .eb-button.eb-button--primary.eb-button:not(.is-plain):not(.is-link):not(.is-text) {
+html:root .eb-button.eb-button--primary.eb-button:not(.is-plain):not(.is-link):not(.is-text):not(.is-soft):not(.is-subtle):not(.is-outline) {
   --eb-button-bg-color: var(--eb-action);
   --eb-button-border-color: var(--eb-action);
   --eb-button-text-color: var(--eb-action-text);
@@ -26,7 +26,7 @@ html:root .eb-button.eb-button--primary.eb-button:not(.is-plain):not(.is-link):n
 }
 
 /* 默认按钮悬停保持中性：底色浅一档、描边加深一档，不跳强调色 */
-html:root .eb-button.eb-button:not(.eb-button--primary):not(.eb-button--success):not(.eb-button--warning):not(.eb-button--danger):not(.eb-button--info):not(.is-ghost):not(.is-link):not(.is-text) {
+html:root .eb-button.eb-button:not(.eb-button--primary):not(.eb-button--success):not(.eb-button--warning):not(.eb-button--danger):not(.eb-button--info):not(.is-ghost):not(.is-link):not(.is-text):not(.is-soft):not(.is-subtle):not(.is-outline) {
   --eb-button-hover-bg-color: var(--eb-surface-hover);
   --eb-button-hover-border-color: var(--eb-border-hover);
   --eb-button-hover-text-color: var(--eb-text);
@@ -320,12 +320,30 @@ html:root .eb-json-viewer__btn:hover {
 /* 卡片：标题、内容、底部属于同一张卡 */
 html:root .eb-card.eb-card .eb-card__header {
   border-bottom-color: transparent;
+  padding-bottom: 0;
+}
+html:root .eb-card.eb-card .eb-card__header + .eb-card__body {
+  padding-top: var(--eb-space-3);
 }
 html:root .eb-card.eb-card .eb-card__footer {
   border-top-color: transparent;
 }
 html:root .eb-section-card.eb-section-card .eb-section-card__header {
   border-bottom-color: transparent;
+}
+
+/* 大边界交给「浅灰画布 + 白卡」的明度差：容器默认不画外圈描边，非交互区块卡不做 hover 假反馈 */
+html:root .eb-card.eb-card {
+  --eb-card-border-color: transparent;
+}
+html:root .eb-card.eb-card.is-hoverable:hover {
+  border-color: transparent;
+}
+html:root .eb-section-card.eb-section-card,
+html:root .eb-section-card.eb-section-card:hover,
+html:root .eb-stat-card.eb-stat-card,
+html:root .eb-stat-card.eb-stat-card:hover {
+  border-color: transparent;
 }
 
 /* 对话框、抽屉的底部操作区 */
@@ -389,6 +407,22 @@ html:root .eb-table.eb-table .eb-table__body > tfoot > tr:last-child > .eb-table
   border-bottom-color: transparent;
 }
 
+/* 容器层数 ≤ 1（与 DataWorkspace is-framed 同一原则推广到所有容器卡）：
+   外层 Card / SectionCard / Widget 已经是白底容器，内部表格与描述列表不再画外框、圆角与第二层白底 */
+html:root .eb-card .eb-table.eb-table,
+html:root .eb-section-card .eb-table.eb-table,
+html:root .eb-widget .eb-table.eb-table {
+  border-color: transparent;
+  border-radius: 0;
+}
+html:root .eb-card .eb-descriptions.eb-descriptions .eb-descriptions__body,
+html:root .eb-section-card .eb-descriptions.eb-descriptions .eb-descriptions__body,
+html:root .eb-widget .eb-descriptions.eb-descriptions .eb-descriptions__body {
+  border-color: transparent;
+  border-radius: 0;
+  background-color: transparent;
+}
+
 /* 日历：标题行不画线，格子不画竖线；星期行与每行的横线保留 */
 html:root .eb-calendar__header {
   border-bottom-color: transparent;
@@ -397,12 +431,18 @@ html:root .eb-calendar__cell {
   border-right-color: transparent;
 }
 
-/* 描述列表：浅淡灰（--eb-border）圆角外框与极轻内部细线，比表格（--eb-border-strong + 深底表头）更轻、区隔数据表 */
+/* 描述列表：兑现 border 语义。默认 border=false 不画外框与白底圆角壳，只留极浅行间横线帮助跨列对行；
+   显式 border=true（.is-bordered）才画 --eb-border 外框与内部网格线 */
 html:root .eb-descriptions.eb-descriptions .eb-descriptions__body {
+  border-color: transparent;
+  border-radius: 0;
+  background-color: transparent;
+  overflow: hidden;
+}
+html:root .eb-descriptions.eb-descriptions.is-bordered .eb-descriptions__body {
   border: 1px solid var(--eb-border);
   border-radius: var(--eb-radius-panel);
   background-color: var(--eb-surface);
-  overflow: hidden;
 }
 html:root .eb-descriptions.eb-descriptions .eb-descriptions__table {
   border-collapse: separate;
@@ -602,7 +642,7 @@ html:root .eb-timeline {
 }
 
 /* ─── 第四批：布局壳与移动端 ─── */
-/* 应用壳的线已经由 --eb-sidebar-border / --eb-header-border 两个令牌接手：侧栏不画线，顶栏留一条。
+/* 应用壳的线由 --eb-sidebar-border / --eb-header-border 两个令牌接手：浅色白壳侧栏右线与顶栏底线同走 --eb-border 极浅线衔接，暗色侧栏透明。
    页头、工具栏、布局容器与内容区本身不画线，字号、圆角随令牌走 */
 /* 品牌块：不再带主色光晕，靠色块本身立住 */
 html:root .eb-layout__logo-mark {
@@ -701,4 +741,60 @@ html:root .eb-stack__item:not(.is-top):not(.is-peeled) .eb-stack__card {
 /* 圆形的那一摞：每个圆外圈留一道页面底色的细边，把叠在一起的圆分开；被压住的圆同样不带投影 */
 html:root .eb-stack__item:not(.is-top):not(.is-peeled) .eb-stack__circle {
   box-shadow: 0 0 0 2px var(--eb-bg-color);
+}
+
+/* ── 文本动作（link / text）色阶契约 ──
+   tokens.css 约定：action 石墨用于主按钮；primary 紫用于链接、焦点、选中与数据图形。
+   1. link 是可发现的行内链接动作，默认使用 primary 紫，不随正文黑字；
+   2. text 是更轻一档的中性文字按钮（保持正文色、悬停浅灰底）；
+   3. 显式传入 type（danger / warning / success）的 link 与 text 必须使用对应语义色，
+      且选择器权重高于通用 .is-link / .is-text，不能被覆盖成黑字。 */
+html:root .eb-button.eb-button.is-link,
+html:root .eb-button.eb-button.is-link.eb-button--primary {
+  --eb-button-text-color: var(--eb-color-primary);
+  --eb-button-hover-text-color: var(--eb-color-primary-dark-2);
+  --eb-button-active-text-color: var(--eb-color-primary-dark-2);
+  --eb-button-hover-bg-color: transparent;
+  --eb-button-border-color: transparent;
+  --eb-button-hover-border-color: transparent;
+}
+
+html:root .eb-button.eb-button.is-link.eb-button--danger,
+html:root .eb-button.eb-button.is-text.eb-button--danger {
+  --eb-button-text-color: var(--eb-color-danger);
+  --eb-button-hover-text-color: var(--eb-color-danger-dark-2);
+  --eb-button-active-text-color: var(--eb-color-danger-dark-2);
+}
+
+html:root .eb-button.eb-button.is-link.eb-button--warning,
+html:root .eb-button.eb-button.is-text.eb-button--warning {
+  --eb-button-text-color: var(--eb-color-warning);
+  --eb-button-hover-text-color: var(--eb-color-warning-dark-2);
+  --eb-button-active-text-color: var(--eb-color-warning-dark-2);
+}
+
+html:root .eb-button.eb-button.is-link.eb-button--success,
+html:root .eb-button.eb-button.is-text.eb-button--success {
+  --eb-button-text-color: var(--eb-color-success);
+  --eb-button-hover-text-color: var(--eb-color-success-dark-2);
+  --eb-button-active-text-color: var(--eb-color-success-dark-2);
+}
+
+html:root .eb-button.eb-button.is-text,
+html:root .eb-button.eb-button.is-text.eb-button--primary {
+  --eb-button-text-color: var(--eb-text);
+  --eb-button-hover-text-color: var(--eb-text);
+  --eb-button-hover-bg-color: var(--eb-surface-hover);
+}
+
+html:root .eb-button.eb-button.is-text.eb-button--danger:hover,
+html:root .eb-button.eb-button.is-text.eb-button--warning:hover,
+html:root .eb-button.eb-button.is-text.eb-button--success:hover {
+  --eb-button-hover-bg-color: var(--eb-surface-hover);
+}
+
+/* 表格选中与悬停停留在同一档浅紫，避免鼠标停在选择行上时跳成较深紫块 */
+html:root .eb-table.eb-table .eb-table__row.is-selected:hover .eb-table__cell,
+html:root .eb-table.eb-table .eb-table__row.current-row:hover .eb-table__cell {
+  background-color: var(--eb-primary-soft);
 }

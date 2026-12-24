@@ -5,18 +5,26 @@ import knowledgeSource from '../../examples/ebui-example-knowledge/src/pages/Kno
 
 # 知识库
 
-面向「知识内容整理、知识图谱、问答库」的协作办公场景：AppLayout 骨架内三个模块 —— 知识文档（目录树导航 + 文章列表）、问答库（分类 + 关键词双维检索的展开式问答卡）、知识图谱（固定布局关系图 + 节点关联详情与文档联动）。
+面向「知识内容整理、知识图谱、问答库」的协作办公场景：统一 `EbAppShell` 应用壳（云眠数科 · 知识空间）内三个模块 —— 知识文档（目录树 + 检索筛选 + 正文阅读与编辑）、问答库（分类与关键词检索 + 折叠问答）、知识图谱（关系图与节点详情联动文档阅读）。
 
 <a class="bd-live-link" href="/examples/live/knowledge">在全屏示例中心打开「知识库」</a>
+
+## 在线预览
+
+试试：点任意文档标题进入右侧正文阅读视图，「编辑文档」保存后标题与正文同步更新；「新建文档」选择目录提交后出现在对应分类；「新增问答」会展开新发布的问答；图谱右侧点击相关文档可直接跳回阅读视图。
+
+<DocExample :code="knowledgeSource">
+  <KnowledgeConsole />
+</DocExample>
 
 ## 组件构成
 
 | 组件 | 在本场景中的角色 |
 | --- | --- |
-| AppLayout / Menu | 后台骨架与三模块导航 |
+| AppShell / Menu | 统一品牌壳与三模块导航，顶栏通知 Popover 绑定真实未读数并可直达文档 |
 | Tree | 知识目录树：`filter-node-method` + `filter()` 搜索、选中筛选文章（再点取消） |
-| DataTable + CellStack + StatusTag | 文章列表（标题 + 标签双行单元格、浏览量右对齐、发布状态） |
-| Segmented + Input | 问答分类切换与关键词检索的组合筛选 |
+| DataTable + Dialog | 文档列表、正文阅读视图与新建/编辑弹窗（更新同一响应式数据源） |
+| Segmented + Collapse | 问答分类与关键词双维筛选，使用折叠面板组织问答内容 |
 | DetailDescriptions | 图谱节点属性（节点类型 / 关联节点数 / 挂载文档数） |
 | SVG 关系图 | 固定布局知识图谱（原生 SVG 连线 + 绝对定位节点按钮），点选联动邻居高亮 |
 
@@ -24,9 +32,9 @@ import knowledgeSource from '../../examples/ebui-example-knowledge/src/pages/Kno
 
 **目录树与列表联动**。树节点选中时聚合该层级（含子级）下的全部文章；再点一次同一节点取消筛选回到全量——两级语义靠一个可空 `categoryId` 实现。
 
-**问答卡的自管理展开**。问答展开状态用 reactive Set 维护（`toggle(id)` 增删），配合 `v-show` 做无动画瞬时展开；「有帮助 +1」直接变更 mock 计数，演示乐观更新。
+**阅读、编辑与新建共享同一份响应式数据**。点击文档标题进入右侧阅读视图，编辑保存直接写回 `articles` 条目并刷新 `updatedAt`；新建文档写入对应目录分类后立即可见。`EbCollapse` 负责问答展开，「有帮助」按钮每人限点一次防止重复计数。
 
-**零依赖知识图谱**。节点坐标（百分比）与边关系均为静态数据，SVG `viewBox 0 0 100 100` + `preserveAspectRatio="none"` 平铺到容器；点选节点后邻居边与节点高亮、其余降透明度，右侧面板展示节点属性、关联知识（可跳转）与相关文档（标题 / 分类包含节点名即关联）。
+**零依赖知识图谱**。节点坐标（百分比）与边关系均为静态数据，SVG `viewBox 0 0 100 100` + `preserveAspectRatio="none"` 平铺到容器；点选节点后关联连线与邻居节点高亮（统一使用主色与边框令牌），右侧展示节点属性、关联知识标签与相关文档；点击相关文档直接切换到知识文档模块并打开该文正文。
 
 ## 本地运行
 

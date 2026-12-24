@@ -14,7 +14,7 @@
  * provide 菜单契约：activeIndex/openedMenus/unique-opened/select（router 模式跳转）；
  * 手柄：EbMenuItem / EbSubMenu / EbMenuItemGroup
  */
-import { provide, ref, toRef, watch, inject } from 'vue'
+import { provide, ref, toRef, watch, inject, getCurrentInstance } from 'vue'
 
 const props = defineProps({
   mode: {
@@ -36,7 +36,9 @@ const props = defineProps({
 
 const emit = defineEmits(['select', 'open', 'close'])
 
-const routerInjection = inject('router', null)
+// 兼容 Vue Router 4 Symbol 键（globalProperties.$router 由 app.use(router) 官方安装），同时保留显式字符串注入
+const instance = getCurrentInstance()
+const routerInjection = inject('router', null) || instance?.appContext.config.globalProperties.$router || null
 
 const activeIndex = ref(props.defaultActive)
 const openedMenus = ref([...props.defaultOpeneds])

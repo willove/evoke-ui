@@ -1,103 +1,116 @@
 {
   "schemaVersion": 1,
   "id": "dashboard-overview",
-  "version": "1.1.0",
-  "updatedAt": "2026-12-17",
+  "version": "1.2.0",
+  "updatedAt": "2026-12-24",
   "title": "经营总览看板",
   "status": "reference",
-  "intent": "一屏看核心经营指标、趋势与渠道构成，并跟进重点客户。",
+  "intent": "一屏看核心经营指标、趋势与渠道构成，并跟进重点客户；时间范围与渠道筛选联动 KPI 与图表，主内容区承载图表与客户表。",
   "primaryTask": "看顶部 KPI → 看趋势 / 渠道图 → 切时间范围与渠道 → 跟进重点客户",
   "reference": "examples/ebui-example-dashboard/src/pages/app/DashboardPage.vue",
   "skeleton": "packages/evoke-business-ui/contracts/skeletons/dashboard-overview.vue",
   "components": [
     {
       "id": "data-workspace",
-      "role": "页面骨架与四态"
+      "role": "页面工作区骨架与四态（嵌入应用壳，不重复套壳）"
     },
     {
       "id": "widget",
-      "role": "核心指标与图表挂件"
+      "role": "四个等高核心 KPI 挂件（随时间范围与渠道联动）"
+    },
+    {
+      "id": "card",
+      "role": "主内容区顶部趋势与渠道构成图表卡"
+    },
+    {
+      "id": "section-card",
+      "role": "重点客户跟进表区块容器（padding=false）"
     },
     {
       "id": "chart",
-      "role": "趋势与渠道构成图"
+      "role": "单主色成交趋势线图与主色梯度渠道环图"
     },
     {
       "id": "segmented",
       "role": "时间范围与渠道筛选"
     },
     {
+      "id": "input",
+      "role": "客户关键词搜索"
+    },
+    {
       "id": "data-table",
-      "role": "重点客户跟进表"
+      "role": "重点客户跟进表（含成交金额列）"
     },
     {
       "id": "empty-state",
       "role": "筛选无结果与整体空态"
+    },
+    {
+      "id": "dialog",
+      "role": "客户跟进记录对话框"
+    },
+    {
+      "id": "tag",
+      "role": "客户等级标签（重点主色、普通中性）"
     }
   ],
   "structure": [
     {
       "order": 1,
-      "slot": "aside",
-      "component": "data-workspace",
-      "required": false,
-      "rule": "页头右侧放协作成员或状态摘要，不放操作按钮"
-    },
-    {
-      "order": 2,
       "slot": "actions",
       "component": "data-workspace",
       "required": true,
-      "rule": "页头只放次操作；强调主操作经应用壳 topbar-primary 传入"
+      "rule": "页头只放导出次操作"
     },
     {
-      "order": 3,
+      "order": 2,
       "slot": "widgets",
       "component": "data-workspace",
       "required": true,
-      "rule": "四个 KPI 挂件 + 两块 is-wide 图表挂件（趋势、渠道构成）"
+      "rule": "只放四个等高普通 KPI 挂件占满一行，绝不放 is-wide 宽图挖洞"
     },
     {
-      "order": 4,
+      "order": 3,
       "slot": "views",
       "component": "data-workspace",
       "required": true,
-      "rule": "时间范围切换放在视图行"
+      "rule": "时间范围切换放在视图行并真实联动 KPI 与图表"
     },
     {
-      "order": 5,
+      "order": 4,
       "slot": "filters",
       "component": "data-workspace",
       "required": true,
-      "rule": "渠道筛选与结果计数，最多一组"
+      "rule": "渠道筛选（tab 角色）与关键词搜索、结果计数同组"
     },
     {
-      "order": 6,
+      "order": 5,
       "slot": "default",
       "component": "data-workspace",
       "required": true,
-      "rule": "重点客户跟进表，筛选无果时替换成空态"
+      "rule": "上方两栏图表行（左趋势 2fr 右环图 1fr），下方重点客户跟进表；筛选无果给清空出口"
     },
     {
-      "order": 7,
+      "order": 6,
       "slot": "empty",
       "component": "data-workspace",
       "required": true,
-      "rule": "整体无数据时给接入数据源或切换时间范围的下一步"
+      "rule": "整体无数据时给接入数据源真实恢复出口"
+    },
+    {
+      "order": 7,
+      "slot": "default",
+      "component": "widget",
+      "required": true,
+      "rule": "KPI 挂件只放核心数值与一句口径说明"
     },
     {
       "order": 8,
       "slot": "default",
-      "component": "widget",
-      "required": true,
-      "rule": "KPI 挂件只放核心数值与一句趋势，不塞操作按钮"
-    },
-    {
-      "order": 9,
-      "slot": "default",
       "component": "chart",
       "required": true,
-      "rule": "趋势图用 line / area，渠道构成用 pie / doughnut；选项不写死颜色"
+      "rule": "趋势用单系列 line 不指定 color，渠道环图用 pieData 配主色 light-5/light-7 梯度 hex（canvas 不支持 var()）"
     }
   ],
   "dataShape": {
@@ -140,19 +153,18 @@
     }
   ],
   "tokens": [
-    "--eb-surface",
-    "--eb-surface-subtle",
-    "--eb-text",
-    "--eb-text-secondary",
-    "--eb-text-muted",
-    "--eb-border",
-    "--eb-radius-control",
-    "--eb-radius-panel",
+    "--eb-font-number",
+    "--eb-font-small",
+    "--eb-font-weight-medium",
+    "--eb-font-weight-regular",
+    "--eb-font-weight-semibold",
     "--eb-space-1",
     "--eb-space-2",
-    "--eb-space-3",
-    "--eb-font-small",
-    "--eb-font-number"
+    "--eb-space-4",
+    "--eb-space-6",
+    "--eb-text",
+    "--eb-text-muted",
+    "--eb-text-secondary"
   ],
   "forbidden": [
     "把核心指标摊成等大卡片阵列代替数据挂件",
@@ -162,11 +174,11 @@
     "空态与筛选无结果共用一套文案"
   ],
   "acceptance": [
-    "第一行四个 KPI 挂件，第二行两块图表明细挂件，视觉重心明确",
-    "趋势图表达时间变化，渠道构成用占比图且组成项不超过 5 个",
-    "时间范围与渠道筛选只各留一组，不铺满工具栏",
-    "筛选无结果与整体无数据文案不同，各自给出下一步",
-    "所有间距、字号、圆角都来自 --eb-* 令牌，图表颜色走主题令牌"
+    "第一行四个等高 KPI 挂件，主内容顶部两栏图表、下方重点客户跟进表，视觉重心与留白清晰",
+    "趋势图标签数与数据点数严格一致并随时间范围变化；渠道构成用 pieData 且配主色系单色梯度",
+    "时间范围与渠道筛选联动 KPI、趋势与表格；等级标签用 primary/info 不用橙绿反语义",
+    "筛选无结果（关键词或渠道无匹配）与整体无数据文案不同，清空筛选同时还原渠道与关键词",
+    "图表 canvas 颜色全部传解析后的真实 hex/rgb 或通过组件默认色槽读取，不传 var() 字符串"
   ],
   "verification": {
     "contract": "pnpm spec:contract",
@@ -205,12 +217,12 @@
           {
             "type": "count",
             "target": ".eb-widget",
-            "equals": 6
+            "equals": 4
           },
           {
             "type": "text",
             "target": ".db-count",
-            "equals": "共 3 条重点客户"
+            "equals": "共 9 条重点客户"
           },
           {
             "type": "text",
@@ -283,12 +295,12 @@
             {
               "type": "count",
               "target": ".eb-table__row",
-              "equals": 2
+              "equals": 4
             },
             {
               "type": "text",
               "target": ".db-count",
-              "contains": "共 2 条重点客户"
+              "contains": "共 4 条重点客户"
             }
           ]
         },
@@ -296,11 +308,9 @@
           "name": "filter-empty-state",
           "steps": [
             {
-              "type": "click",
-              "target": {
-                "role": "tab",
-                "name": "分销"
-              }
+              "type": "fill",
+              "target": "input[placeholder=\"搜索客户名称或负责人\"]",
+              "value": "不存在的客户xyz"
             }
           ],
           "assertions": [
@@ -321,6 +331,11 @@
         {
           "name": "clear-filter",
           "steps": [
+            {
+              "type": "fill",
+              "target": "input[placeholder=\"搜索客户名称或负责人\"]",
+              "value": "不存在的客户xyz"
+            },
             {
               "type": "click",
               "target": {
@@ -345,7 +360,7 @@
             {
               "type": "text",
               "target": ".db-count",
-              "contains": "共 3 条重点客户"
+              "contains": "共 9 条重点客户"
             }
           ]
         },
@@ -365,7 +380,7 @@
             {
               "type": "text",
               "target": ".db-count",
-              "contains": "共 3 条重点客户"
+              "contains": "共 9 条重点客户"
             }
           ]
         }

@@ -1,6 +1,6 @@
 <template>
   <div
-    v-bind="$attrs"
+    v-bind="rootAttrs"
     class="eb-select"
     :class="[{ 'is-disabled': isDisabled, 'is-multiple': multiple, 'is-filterable': filterable, 'is-focus': isFocused, 'eb-ripple-off': ripple === false }, sizeClass]"
     @mouseenter="hovering = true"
@@ -11,6 +11,9 @@
       class="eb-select__wrapper"
       :class="{ 'is-hovering': hovering && !isDisabled, 'is-focused': isFocused, 'is-disabled': isDisabled }"
       role="combobox"
+      :id="field.id.value"
+      :aria-invalid="field.ariaAttrs.value['aria-invalid']"
+      :aria-describedby="comboboxDescribedBy"
       :tabindex="isDisabled ? -1 : 0"
       :aria-expanded="dropdownVisible"
       aria-haspopup="listbox"
@@ -196,7 +199,7 @@ import EbVirtualList from '../virtual-list/index.vue'
 import { useFloating } from '../../composables/useFloating'
 import { useZIndex } from '../../composables/useZIndex'
 import { useClickOutside } from '../../composables/useClickOutside'
-import { useFormItem, triggerFormValidate } from '../../composables/useFormItem'
+import { useFormItem, useFormField, triggerFormValidate } from '../../composables/useFormItem'
 import { useLocale } from '../../composables/useLocale'
 import { usePlatform } from '../../composables/usePlatform'
 import { provideSelectContext } from './select-context'
@@ -285,6 +288,18 @@ const { size: formSize, disabled: formDisabled, formItem } = useFormItem({
   size: toRef(props, 'size'),
   disabled: toRef(props, 'disabled'),
 })
+const field = useFormField({
+  id: computed(() => (attrs.id ? String(attrs.id) : undefined)),
+})
+
+// id / 表单错误描述落到 role=combobox 触发器上；根容器只保留 class/style/data 等容器属性
+const rootAttrs = computed(() => {
+  const { id: _id, 'aria-invalid': _invalid, 'aria-describedby': _described, ...rest } = attrs
+  return rest
+})
+const comboboxDescribedBy = computed(() =>
+  [attrs['aria-describedby'], field.ariaAttrs.value['aria-describedby']].filter(Boolean).join(' ') || undefined,
+)
 const isDisabled = computed(() => formDisabled.value || props.disabled)
 
 const { zIndex, next: nextZIndex } = useZIndex()

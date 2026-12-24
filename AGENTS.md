@@ -42,3 +42,18 @@
 - **标题与主体共用同一个容器**：区块的左右边界对整个区块生效一次。禁止只给主体内层 `div` 手写 `max-width`——那会让标题通栏、卡片居中，同一区块出现两条左边界。
 - **宽度只来自档位令牌**：页面私写的像素 `max-width` 一律禁止；比档位更窄的阅读测宽（如描述 560px）下沉到组件内部排版，不用第二个容器实现。
 - **判定（截图可查）**：每个标准区块，标题左边缘与主体左边缘 x 相同（居中对齐的区块量中轴）；全页只有「内容容器边」与「出血大件边」两种边界，找不到第三种像素值。
+
+## 视觉回归与基线
+
+- 视觉回归覆盖 ui / business / charts 三站：`pnpm visual`（先构建三站再全量对比）或 `pnpm visual:only`（dist 已最新时）；Linux 固定环境用 `pnpm visual:linux` / `pnpm visual:update:linux`（Playwright 官方 `v1.63.0-noble` 容器，Ubuntu + 镜像字体 + Chromium 版本随镜像锁定）。
+- **基线按平台隔离**：Linux 只读写 `visual/**/*-linux.png`，绝不复用 Darwin 图片；无基线或不匹配直接失败（`updateSnapshots: 'none'`），不再自动补写。
+- **CI 永不更新基线**：更新只允许在非 CI 环境显式执行 `pnpm visual:update`（当前平台）或 `pnpm visual:update:linux`，更新前先确保页面语义守卫与 `pnpm test:agent-runtime` 通过。
+- **基线更新单独提交**：提交信息附变化图片清单与原因；CI 失败时上传 `test-results/visual/`（actual / expected / diff / trace）。详见 `visual/README.md`。
+- 三站视觉回归在 PR 与 `main` 均全量运行；失败阻断合并，无基线时按失败处理，不得以截图相似度替代语义验收。
+
+## Charts 性能基线（EvChart / 3D 变更必跑）
+
+- 性能基线命令：`pnpm bench:charts`（真实 Chromium，预热 5 + 采样 10，11 个固定场景）；产物 `artifacts/charts-bench/charts-bench.{json,md}`，基线 `bench/charts/baseline.json`。
+- 改 `packages/evoke-charts/src/**` 或 3D 渲染路径前，先确认当前基线；改动后用 `pnpm bench:charts -- --baseline bench/charts/baseline.json` 做 before/after 对照并附报告路径。
+- 初始阶段仅报告不设门禁：|Δp50| 超过 20% 需查明原因（同机同环境复测、核对离散度），不得以放宽探针或改预算掩盖回归。
+- 场景、口径、清理校验与已知竞态见 `bench/charts/README.md`。

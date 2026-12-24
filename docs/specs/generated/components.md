@@ -18,7 +18,7 @@
 | `EbCol` | composition | stable | 24 栅格的列容器：须配合行使用，控制占比、偏移与断点表现。 |
 | `EbConfigProvider` | composition | stable | 为组件树提供全局默认配置：尺寸、运行时主题色、语义色、密度、语言包与权限集合。 |
 | `EbContainer` | composition | stable | 应用布局的 flex 容器：与顶栏、侧栏、主内容、底栏区块搭配搭建后台框架。 |
-| `EbDataWorkspace` | composition | stable | 组织页头、挂件区、视图切换、筛选、选择、主内容和 Inspector，统一任务页结构。桌面宽度下 Inspector 停靠在右侧，页头到主内容整体让位重排。 |
+| `EbDataWorkspace` | composition | stable | 组织页头、挂件区、视图切换、筛选、选择、主内容和 Inspector，统一任务页结构。挂件区为四列换行栅格（可整槽省略）；Inspector 默认浮层覆盖，传 inspector-mode="push" 时作为流内右栏与主内容并排占宽。 |
 | `EbDivider` | composition | stable | 区隔内容的分割线，渲染为 role=separator 的容器，支持水平与垂直方向及带文案的分割。 |
 | `EbFooter` | composition | stable | 应用布局的底栏区块：高度可调，通常与顶栏、侧栏、主内容搭配。 |
 | `EbHeader` | composition | stable | 应用布局的顶栏区块：高度可调，通常与侧栏、主内容、底栏搭配。 |
@@ -37,7 +37,7 @@
 | `EbText` | composition | stable | 基础文本排版组件：type 提供语义配色，size 控制字号，truncated 控制截断，支持复制。 |
 | `EbTitle` | composition | stable | 排版标题：按级别渲染对应层级的标题元素，支持可复制文本。 |
 | `EbWatermark` | composition | stable | 内容保护：在容器上平铺文字或图片水印，默认覆盖整个父容器区域，用于防止敏感页面截图外泄。 |
-| `EbWidget` | composition | stable | 任务页挂件卡：图标标题、可选说明与右上角工具位，正文由使用方填充。 |
+| `EbWidget` | composition | stable | 任务页与看板挂件卡：统一图标标题、说明、工具/动作位与 footer，并内建 default/loading/empty/error 状态及 refreshing 后台刷新提示。 |
 | `EbAffix` | navigation | stable | 把元素钉在可视区间：滚动越过后固定在指定距顶或距底位置，常用于工具栏与操作条常驻。 |
 | `EbAnchor` | navigation | stable | 长页面区块导航：滚动时自动高亮当前区块，点击平滑滚动到目标位置，带滑动轴线指示。 |
 | `EbAnchorLink` | navigation | stable | 锚点的单项：声明目标区块与显示标题。 |
@@ -181,7 +181,7 @@
 - 不适用：嵌入式页面或对话框内容；只需要局部布局
 - 槽位：`sidebar-logo`、`menu`、`sidebar-utility`、`sidebar-footer`、`topbar-left`、`theme-toggle`、`topbar-search`、`topbar-actions`、`topbar-primary`、`default`
 - 状态：default、collapsed
-- 令牌：`--eb-sidebar-w`、`--eb-header-h`、`--eb-content-pad`、`--eb-topbar`、`--eb-control-h`、`--eb-shell-gap`
+- 令牌：`--eb-sidebar-w`、`--eb-header-h`、`--eb-content-pad`、`--eb-topbar`、`--eb-control-h`、`--eb-shell-gap`、`--eb-sidebar-border`
 - 禁止：顶栏放一个以上的强调主操作；把与当前页面主任务无关的操作放进顶栏；在菜单槽位塞非导航内容；用分隔线切分侧栏的品牌、导航与账户区
 
 ### EbAppToolbar
@@ -249,9 +249,9 @@
 - 用途：信息聚合的卡片容器：头部、内容区与底部插入区，悬浮时边框微深并浮现投影，适合仪表盘、列表与详情等信息块。
 - 适用：多条相关信息需要聚成一个可扫读单元；卡片自身可点击、可拖拽或可悬浮反馈
 - 不适用：需要标准标题加右侧操作的分组，改用 EbSectionCard；一屏出现六个以上等大卡片，改用 EbDataTable 或列表；卡片内再放一层卡片
-- 槽位：`header`、`default`、`footer`
+- 槽位：`header`、`default`、`footer`、`title`、`description`
 - 状态：default、hoverable、selected
-- 令牌：`--eb-surface`、`--eb-border`、`--eb-radius-panel`
+- 令牌：`--eb-bg-color`、`--eb-border`、`--eb-border-color-dark`、`--eb-border-container`、`--eb-card-bg-color`、`--eb-card-border-color`、`--eb-card-border-radius`、`--eb-card-padding`、`--eb-card-shadow`、`--eb-card-shadow-hover`、`--eb-duration-base`、`--eb-ease-out`、`--eb-font-small`、`--eb-font-weight-medium`、`--eb-glass-bg`、`--eb-glass-blur`、`--eb-glass-saturate`、`--eb-radius-lg`、`--eb-space-1`、`--eb-space-4`、`--eb-text-color-primary`、`--eb-text-muted`
 - 禁止：等大卡片阵列；卡片里再套卡片；用投影叠加边框表达同一层级的深度
 
 ### EbCol
@@ -286,13 +286,13 @@
 
 ### EbDataWorkspace
 
-- 用途：组织页头、挂件区、视图切换、筛选、选择、主内容和 Inspector，统一任务页结构。桌面宽度下 Inspector 停靠在右侧，页头到主内容整体让位重排。
+- 用途：组织页头、挂件区、视图切换、筛选、选择、主内容和 Inspector，统一任务页结构。挂件区为四列换行栅格（可整槽省略）；Inspector 默认浮层覆盖，传 inspector-mode="push" 时作为流内右栏与主内容并排占宽。
 - 适用：列表、审批、工单等数据任务页；需要同屏列表与上下文
 - 不适用：纯展示页；单表单流程
 - 槽位：`aside`、`actions`、`widgets`、`views`、`views-actions`、`filters`、`selection-actions`、`default`、`loading`、`empty`、`empty-actions`、`error`、`inspector-header`、`inspector`、`inspector-footer`
 - 状态：default、inspected、loading、empty、error
 - 令牌：`--eb-surface`、`--eb-border`、`--eb-radius-panel`、`--eb-inspector-w`、`--eb-content-pad-x`、`--eb-workspace-max`、`--eb-widget-h`、`--eb-stack-h`
-- 禁止：在骨架内硬编码业务请求；默认态同时出现多个强调主按钮；省略 loading / empty / error；页头与挂件区各用一套左右边界；让面板改变主内容的宽度或位置
+- 禁止：在骨架内硬编码业务请求；默认态同时出现多个强调主按钮；省略 loading / empty / error；页头与挂件区各用一套左右边界；默认 overlay 模式让面板改变主内容宽度；需要并排让位必须显式传 inspector-mode="push"（≤1220px 自动回落模态抽屉）
 
 ### EbDivider
 
@@ -476,13 +476,13 @@
 
 ### EbWidget
 
-- 用途：任务页挂件卡：图标标题、可选说明与右上角工具位，正文由使用方填充。
-- 适用：页头下方的一行概览挂件；一个数值配一个微图形
-- 不适用：三张以上只剩数值的同构指标卡；挂件内再嵌面板
-- 槽位：`actions`、`default`
-- 状态：default、stacked、expanded
-- 令牌：`--eb-widget-h`、`--eb-widget-head-pad`、`--eb-widget-tool-h`、`--eb-widget-body-pad`、`--eb-surface`、`--eb-surface-subtle`、`--eb-border`、`--eb-radius-panel`、`--eb-radius-small`、`--eb-card-pad`、`--eb-stack-h`、`--eb-font-number`
-- 禁止：一个挂件塞三个以上指标；整行挂件同构（版式相同只换数值）；放大后只把常驻内容横向拉散；密度切换时裁掉挂件内容
+- 用途：任务页与看板挂件卡：统一图标标题、说明、工具/动作位与 footer，并内建 default/loading/empty/error 状态及 refreshing 后台刷新提示。
+- 适用：看板或工作区中的指标、迷你趋势、进度环、排行等内容挂件；需要统一卡片头部工具位（放大/菜单）或挂件级四态与重试编排的内容块；3–4 个同维度可比 KPI 组成的指标条（同一行内的同构指标排列）
+- 不适用：纯静态的紧凑数值横排且不需要卡片头部或挂件状态（改用 stat-card / stat-row）；应用级左右分栏窗格或跨挂件共享筛选（用 app-shell / data-workspace 槽位承载）
+- 槽位：`actions`、`title`、`caption`、`default`、`loading`、`empty`、`error`、`footer`、`description`
+- 状态：default、loading、empty、error、refreshing、stacked、expanded
+- 令牌：`--eb-border`、`--eb-border-container`、`--eb-card-pad`、`--eb-danger`、`--eb-duration-fast`、`--eb-ease`、`--eb-font-metric`、`--eb-font-metric-line`、`--eb-font-metric-track`、`--eb-font-small`、`--eb-primary`、`--eb-primary-soft`、`--eb-radius-control`、`--eb-radius-panel`、`--eb-radius-small`、`--eb-space-1`、`--eb-space-12`、`--eb-space-2`、`--eb-space-3`、`--eb-space-4`、`--eb-stack-h`、`--eb-success`、`--eb-surface`、`--eb-surface-active`、`--eb-surface-subtle`、`--eb-text`、`--eb-text-muted`、`--eb-warning`、`--eb-widget-body-pad`、`--eb-widget-h`、`--eb-widget-head-pad`、`--eb-widget-tool-h`
+- 禁止：一个挂件塞三个以上核心指标；无关指标、宽图与筛选控件硬塞进同一行挤压（宽图放 is-wide 下一行）；放大后只把常驻内容横向拉散；密度切换时裁掉挂件内容；后台刷新时用 loading 清空已有数据造成闪烁（改用 refreshing）
 
 ### EbAffix
 
@@ -651,7 +651,7 @@
 - 不适用：选项超过五个；选项需要说明文字
 - 槽位：无
 - 状态：default、disabled
-- 令牌：`--eb-surface`、`--eb-surface-subtle`、`--eb-border`
+- 令牌：`--eb-surface`、`--eb-surface-subtle`、`--eb-segmented-bg`、`--eb-border`
 - 禁止：用它表达提交类动作；同屏叠放三组以上分段控件
 
 ### EbStep
@@ -871,7 +871,7 @@
 - 不适用：移动端主任务不适合横向表格；每行信息差异极大
 - 槽位：`[column.prop]`、`operations`、`toolbar`
 - 状态：default、loading、empty、selected
-- 令牌：`--eb-table-header-bg-color`、`--eb-table-row-hover-bg-color`、`--eb-table-font-size`、`--eb-row-h`、`--eb-cell-pad-x`、`--eb-cell-pad-y`
+- 令牌：`--eb-space-1`、`--eb-table-header-bg-color`、`--eb-table-row-hover-bg-color`、`--eb-table-font-size`、`--eb-row-h`、`--eb-cell-pad-x`、`--eb-cell-pad-y`
 - 禁止：每行都堆满操作按钮；同屏同时使用斑马纹和选中整行底色；用私有 DOM 选择器改核心布局
 
 ### EbDescriptions
@@ -1087,11 +1087,11 @@
 ### EbButton
 
 - 用途：触发单一动作，表达操作层级。
-- 适用：提交、确认、取消或打开下一层
+- 适用：提交、确认、取消或打开下一层；柔色强调或轻量次要操作优先用 variant="soft"（浅底深字）或 variant="subtle"（浅底+浅描边），避免整块高饱和彩色按钮堆砌
 - 不适用：导航优先使用链接；多个同权重动作并列
 - 槽位：`default`
 - 状态：default、hover、active、focus、loading、disabled
-- 令牌：`--eb-control-h`、`--eb-radius-control`、`--eb-action`、`--eb-primary`
+- 令牌：`--eb-border-color`、`--eb-border-color-dark`、`--eb-border-color-light`、`--eb-border-hover`、`--eb-button-active-bg-color`、`--eb-button-active-border-color`、`--eb-button-active-text-color`、`--eb-button-bg-color`、`--eb-button-border-color`、`--eb-button-disabled-bg-color`、`--eb-button-disabled-border-color`、`--eb-button-disabled-text-color`、`--eb-button-hover-bg-color`、`--eb-button-hover-border-color`、`--eb-button-hover-text-color`、`--eb-button-text-color`、`--eb-color-danger`、`--eb-color-danger-dark-2`、`--eb-color-danger-light-3`、`--eb-color-danger-light-5`、`--eb-color-danger-light-7`、`--eb-color-danger-light-8`、`--eb-color-danger-light-9`、`--eb-color-info`、`--eb-color-info-dark-2`、`--eb-color-info-light-3`、`--eb-color-info-light-5`、`--eb-color-info-light-7`、`--eb-color-info-light-8`、`--eb-color-info-light-9`、`--eb-color-primary`、`--eb-color-primary-dark-2`、`--eb-color-primary-light-3`、`--eb-color-primary-light-5`、`--eb-color-primary-light-7`、`--eb-color-primary-light-8`、`--eb-color-primary-light-9`、`--eb-color-success`、`--eb-color-success-dark-2`、`--eb-color-success-light-3`、`--eb-color-success-light-5`、`--eb-color-success-light-7`、`--eb-color-success-light-8`、`--eb-color-success-light-9`、`--eb-color-warning`、`--eb-color-warning-dark-2`、`--eb-color-warning-light-3`、`--eb-color-warning-light-5`、`--eb-color-warning-light-7`、`--eb-color-warning-light-8`、`--eb-color-warning-light-9`、`--eb-component-size`、`--eb-component-size-large`、`--eb-component-size-small`、`--eb-duration-base`、`--eb-ease-out`、`--eb-fill-color-blank`、`--eb-fill-color-light`、`--eb-focus-ring`、`--eb-font-size-base`、`--eb-font-size-xs`、`--eb-font-weight-medium`、`--eb-motion-duration-hover`、`--eb-motion-ease-standard`、`--eb-radius-circle`、`--eb-radius-full`、`--eb-radius-md`、`--eb-space-1`、`--eb-surface-active`、`--eb-surface-hover`、`--eb-surface-subtle`、`--eb-text`、`--eb-text-color-placeholder`、`--eb-text-color-primary`、`--eb-text-color-regular`、`--eb-text-muted`
 - 禁止：一屏多个强调主操作；按钮文案使用“点击这里”；用禁用代替解释
 
 ### EbButtonGroup
@@ -1261,7 +1261,7 @@
 - 不适用：选项固定且超过 5 个；需要多行说明
 - 槽位：无
 - 状态：default、focus、error、disabled、readonly
-- 令牌：`--eb-control-h`、`--eb-border`、`--eb-focus-ring`
+- 令牌：`--eb-border-color`、`--eb-border-color-hover`、`--eb-color-danger`、`--eb-color-danger-light-9`、`--eb-color-primary`、`--eb-component-size`、`--eb-component-size-large`、`--eb-component-size-small`、`--eb-disabled-bg-color`、`--eb-disabled-border-color`、`--eb-disabled-text-color`、`--eb-duration-fast`、`--eb-ease-out`、`--eb-fill-color-blank`、`--eb-font-size-base`、`--eb-font-size-xs`、`--eb-input-border-color`、`--eb-input-border-radius`、`--eb-input-focus-border-color`、`--eb-input-height`、`--eb-input-hover-border-color`、`--eb-input-icon-color`、`--eb-input-placeholder-color`、`--eb-input-text-color`、`--eb-line-height-base`、`--eb-motion-duration`、`--eb-motion-ease-out`、`--eb-primary-soft`、`--eb-radius-md`、`--eb-space-1`、`--eb-text-color-placeholder`、`--eb-text-color-regular`、`--eb-text-color-secondary`、`--eb-transition-duration-fast`
 - 禁止：仅用 placeholder 代替标签；错误只显示在全局提示
 
 ### EbInputNumber
@@ -1271,7 +1271,7 @@
 - 不适用：取值在有限几个档位之间，改用 EbRadioGroup 或 EbSegmented；需要拖动调整且范围较大，改用 EbSlider；输入的是金额等需要格式化的长数字，改用 EbInput 加格式化
 - 槽位：`addon-before`、`addon-after`
 - 状态：default、focus、disabled、readonly、error
-- 令牌：`--eb-control-h`、`--eb-border`、`--eb-focus-ring`
+- 令牌：`--eb-border-color`、`--eb-border-color-hover`、`--eb-color-primary`、`--eb-component-size`、`--eb-component-size-large`、`--eb-component-size-small`、`--eb-disabled-bg-color`、`--eb-disabled-border-color`、`--eb-disabled-text-color`、`--eb-duration-fast`、`--eb-ease-out`、`--eb-fill-color-blank`、`--eb-fill-color-light`、`--eb-font-size-base`、`--eb-input-number-height`、`--eb-primary-soft`、`--eb-radius-md`、`--eb-radius-small`、`--eb-surface-hover`、`--eb-text-color-placeholder`、`--eb-text-color-primary`、`--eb-text-color-regular`、`--eb-text-color-secondary`、`--eb-transition-duration-fast`
 - 禁止：让用户自由输入超出 min 与 max 的值再静默纠正；用数值输入承载枚举选择
 
 ### EbMention
@@ -1389,9 +1389,9 @@
 - 用途：开关：在两态之间即时切换，支持加载中、激活文案与自定义值。
 - 适用：开关状态立即生效且无需确认；两项互斥且语义是开与关
 - 不适用：切换需要提交后才生效，改用 EbCheckbox；选项超过两个，改用 EbRadioGroup 或 EbSegmented；改动影响范围大且需要二次确认，改用 EbPopconfirm 包裹
-- 槽位：无
+- 槽位：`description`
 - 状态：default、checked、loading、disabled
-- 令牌：`--eb-primary`、`--eb-border`、`--eb-control-h`
+- 令牌：`--eb-border-color`、`--eb-color-primary`、`--eb-color-white`、`--eb-component-size`、`--eb-duration-base`、`--eb-duration-fast`、`--eb-ease-out`、`--eb-font-size-base`、`--eb-font-size-xs`、`--eb-motion-ease-standard`、`--eb-primary-soft`、`--eb-radius-circle`、`--eb-radius-full`、`--eb-shadow-1`、`--eb-switch-core-height`、`--eb-switch-core-width`、`--eb-switch-off-color`、`--eb-switch-on-color`、`--eb-text-color-primary`、`--eb-text-color-regular`、`--eb-text-muted`
 - 禁止：把开关用在需要点保存才生效的表单里而不说明；用开关承载三个以上状态
 
 ### EbTextarea
@@ -1631,7 +1631,7 @@
 - 不适用：多个进度条同屏竞争
 - 槽位：`default`
 - 状态：default
-- 令牌：`--eb-primary`、`--eb-border`
+- 令牌：`--eb-color-danger`、`--eb-color-primary`、`--eb-color-success`、`--eb-color-warning`、`--eb-color-white`、`--eb-duration-slow`、`--eb-fill-color`、`--eb-font-size-xs`、`--eb-motion-ease-standard`、`--eb-radius-full`、`--eb-space-2`、`--eb-text-color-regular`
 - 禁止：进度色写死不走主题
 
 ### EbResult

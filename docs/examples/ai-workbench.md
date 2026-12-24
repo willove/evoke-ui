@@ -6,14 +6,14 @@ import aiSource from '../../examples/ebui-example-ai/src/pages/AiWorkbench.vue?r
 # AI 运营助手工作台
 
 面向「运营问答、报告与文案」的 AI 助手场景：[AiConsole](/chat/ai-console) 工作台嵌入
-AppLayout 后台骨架，演示大模型调用的完整接线——场景路由、深度思考流、联网检索引用、
+`EbAppShell` 统一后台壳，演示大模型调用的完整接线——场景路由、深度思考流、联网检索引用、
 模型切换、停止生成。transport 为 mock 实现（无真实网络），换成你的 fetch / SSE 即是生产形态。
 
 <a class="bd-live-link" href="/examples/live/ai-workbench">在全屏示例中心打开「AI 运营助手」</a>
 
 ## 在线预览
 
-预览即 `examples/ebui-example-ai` 工程的真实页面：侧边菜单可切换，输入台可发消息（mock 流式回复），深度思考 / 联网检索会真实改变回复形态，生成中可点停止。
+预览即 `examples/ebui-example-ai` 工程的真实页面：左侧切换「经营分析 / 渠道诊断 / 活动复盘」可载入各自历史会话或「新建会话」，输入台发送后收到流式运营分析回复，联网检索开关会真实触发指标查询审批、工具结果与渠道指标对比表，生成中可停止。
 
 <DocExample :code="aiSource">
   <AiWorkbench />
@@ -23,7 +23,7 @@ AppLayout 后台骨架，演示大模型调用的完整接线——场景路由�
 
 | 组件 | 在本场景中的角色 |
 | --- | --- |
-| AppLayout / Menu | 后台骨架与导航（演示聚焦智能助手，其余模块占位） |
+| AppShell / Menu | 统一「云眠数科 · 智能运营助手」壳；侧栏菜单直接作为真实会话导航，高亮跟随 `activeConversationId` |
 | **AiConsole** | 工作台编排：欢迎标题（高亮渐变词）+ 示例问题 + 输入台 + 会话流 |
 | AiPromptBox（内嵌） | 模型 pill / 场景 chips / 深度思考与联网检索开关 / 额度胶囊 / 停止钮 |
 | ChatList / ChatMessage（内嵌） | 会话流：markdown 渲染、思考过程折叠、重新生成 |
@@ -37,8 +37,7 @@ AiConsole；transport 里拿 `context`（`{ scene, capabilities, model }`）路�
 - 按场景选回复模板（诊断 / 报告 / 文案 / 数据解读四套）；
 - 「深度思考」开启时先 `appendThinkContent` 流思考段，再 `stopThinking` 转正文；
 - 「联网检索」开启时正文前插入资料引用（引用块渲染）——先弹**审批面板**接管输入区（Enter 允许一次 /
-  Esc 拒绝），批准后跑两只工具卡演示运行过程：一只用 `appendToolCallResult` 流式出结果（自动展开 +
-  光标 + 贴底），一只直接完成，组标题从「正在执行 2 个步骤」结算到「执行了 2 个步骤（用时 X）」；
+  Esc 拒绝），批准后执行「查询渠道指标库」与「汇总周报数据」两只业务工具卡：一只用 `appendToolCallResult` 流式输出渠道指标结果，一只汇总周报分组，正文末尾附带 Markdown 渠道指标对比表；
   拒绝则基于已有上下文作答并写明未授权；批准后再补一次**澄清提问**（对比口径，Enter 前进 / Esc 取消），
   选中的口径写进回答前缀——两次接管串在一条链上，演示「审批优先于提问」；
 - 全程 `setInterval` 打字模拟流，**transport 返回 Promise 直到流结束**——提前 resolve 会让

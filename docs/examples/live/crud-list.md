@@ -1,6 +1,6 @@
 <script setup>
-// 全屏示例子站点 — 标准 CRUD 列表（按站点版本自动隔离加载旧版或默认外观重构版）
+// 全屏预览 — 会员资产台账（EbAppShell 应用壳，铺满整个舞台）
 import CrudListExample from '@example-page/crud-list'
 </script>
 
-<CrudListExample class="example-live__app--flow" />
+<CrudListExample class="example-live__app--shell" />

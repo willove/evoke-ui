@@ -20,10 +20,21 @@ evoke-business-ui 的版本演进，最新在上。完整的变更明细（含�
 <script setup>
 const releases = [
   {
+    version: 'v2.3.0',
+    date: '2026-12-25',
+    title: '按钮柔色变体与表单富标签 · 壳层白底灰突出与收起态 · Widget 边框与智能高度 · 12 配方与模板重构',
+    latest: true,
+    bullets: [
+      'EbButton 新增 variant（soft/subtle/outline 等柔色与线框族），Card/Widget 新增 description、Switch 新增 label/description 富标签，输入框聚焦 3px 柔光环、进度环双行等宽数字',
+      '浅色画布 #f6f7f9 与白卡明度分层（Card/SectionCard/StatCard 默认无外框，Widget 保留默认外框），Widget 纯文字内容自适应高度、带迷你图自动伸展贴底（新增 min-height prop）',
+      '侧栏改为白底灰突出（与顶栏连成 L 形白壳），--eb-sidebar-* 令牌集中可在 html:root 自定义；修复收起态品牌区顶死与底部文字溢出，收起态保留头像与明暗切换',
+      'Segmented 浅色轨道独立令牌清晰可辨、表格分页不贴底边且单页隐藏规则配套示例修正；12 个业务配方骨架、9 个场景模板与 admin 脚手架统一重构，contracts 与骨架随包发布',
+    ],
+  },
+  {
     version: 'v2.2.0',
     date: '2026-12-16',
     title: '随包校验内核 · AST 结构与槽位 · 条件必需与偏离 · 存量迁移',
-    latest: true,
     bullets: [
       '新增 @wil-works/evoke-business-ui/spec 导出（scripts/spec）、contracts/class-owners.json 与令牌样式源随 npm 包发布，安装态项目即可执行原生控件 / 硬编码色 / 刻度等深度静态规则',
       'verify 结构检查改用 Vue AST（注释/字符串标签不算数）并补必需槽位校验；Pug 模板明确报 pug-template；配方支持 requiredWhen 条件必需与 plan/页面偏离 warning，summary 标明 scope / partial / unchecked',

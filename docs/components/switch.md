@@ -74,9 +74,23 @@ handleAsyncChange 定义见页面顶部 script：模拟 800ms 请求后提交新
   <eb-input model-value="系统配置说明" :disabled="!adminV" style="margin-top: 12px;" />
 </DemoBlock>
 
+## 固定标签与说明句（label + description）
+
+`active-text` 会随开关状态切换文案；设置页常见的是「固定标签 + 说明句」：用 `label` 与 `description`（或 `#description` 插槽）组合成双行富标签，开关在左、文字在右，自动垂直居中并适配行高。
+
+<DemoBlock>
+<div style="display:flex;flex-direction:column;gap:16px;max-width:420px">
+  <eb-switch v-model="notify1" label="交易提醒" description="入账、提现与转账实时通知。" />
+  <eb-switch v-model="notify2" label="安全提醒" description="异地登录尝试与账号变更。" />
+  <eb-switch :model-value="false" label="产品动态" description="新功能资讯与活动邮件。" />
+</div>
+</DemoBlock>
+
 ## API
 
 <ApiTable title="Switch Props" :rows="[
+  { name: 'label', desc: '固定标签（不随状态切换文案），位于开关右侧首行并作为 aria-label', type: 'string', default: '空字符串' },
+  { name: 'description', desc: '标签下方的弱化说明句，与 label 组成双行富标签', type: 'string', default: '空字符串' },
   { name: 'v-model', desc: '绑定值（与 active-value 比较判定开态）', type: 'string | number | boolean', default: 'false' },
   { name: 'active-value', desc: '打开时的值', type: 'string | number | boolean', default: 'true' },
   { name: 'inactive-value', desc: '关闭时的值', type: 'string | number | boolean', default: 'false' },
@@ -100,3 +114,4 @@ handleAsyncChange 定义见页面顶部 script：模拟 800ms 请求后提交新
   { name: 'blur', desc: '使内部 input 失焦', type: '() => void', default: '—' },
   { name: 'ref', desc: '内部原生 input 元素引用', type: 'HTMLInputElement', default: '—' },
 ]" />
+

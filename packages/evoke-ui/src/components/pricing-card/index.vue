@@ -4,9 +4,9 @@
       <slot name="badge">{{ badge }}</slot>
     </span>
 
-    <h3 class="ev-pricing-card__title">
+    <component :is="titleTag" class="ev-pricing-card__title">
       <slot name="title">{{ title }}</slot>
-    </h3>
+    </component>
     <p v-if="description || $slots.description" class="ev-pricing-card__description">
       <slot name="description">{{ description }}</slot>
     </p>
@@ -30,10 +30,14 @@
       </slot>
     </ul>
 
-    <div class="ev-pricing-card__footer">
+    <div v-if="actionText || $slots.action || $slots.footer" class="ev-pricing-card__footer">
       <slot name="action">
         <EvButton
+          v-if="actionText"
           :variant="featured ? 'primary' : 'dark'"
+          :href="actionHref"
+          :target="actionTarget"
+          :rel="actionRel"
           block
           :pill="pill"
           @click="emit('action')"
@@ -50,6 +54,7 @@
 /**
  * EvPricingCard — 定价卡（launchos 定价区语言）
  * featured 深色主推卡 + lime 徽章 + 划线原价 + 橙色促销注记 + 勾选特性列表
+ * actionHref 传入时复用 EvButton 的 <a> 渲染；titleTag 对齐页面标题层级
  */
 import EvButton from '../button/index.vue'
 import EvIcon from '../icon/index.vue'
@@ -65,6 +70,8 @@ const props = defineProps({
   /** 磨砂底色浓度（%），内联覆盖 --ev-glass-bg；缺省跟随令牌 */
   tint: { type: [Number, String], default: undefined },
   title: { type: String, default: '' },
+  /** 标题标签（默认 h3，对齐 EvSection 的 h2 标题） */
+  titleTag: { type: String, default: 'h3', validator: (v) => ['h2', 'h3', 'h4'].includes(v) },
   description: { type: String, default: '' },
   /** 价格文案（如「¥46」或「Free」） */
   price: { type: String, default: '' },
@@ -79,6 +86,12 @@ const props = defineProps({
   /** 深色主推形态 */
   featured: { type: Boolean, default: false },
   actionText: { type: String, default: '' },
+  /** 动作跳转地址（传入后动作渲染为 <a>） */
+  actionHref: { type: String, default: undefined },
+  /** 动作链接打开方式（actionHref 存在时生效） */
+  actionTarget: { type: String, default: undefined },
+  /** 动作链接 rel（target=_blank 默认 noopener noreferrer） */
+  actionRel: { type: String, default: undefined },
   /** 动作按钮胶囊形态 */
   pill: { type: Boolean, default: true },
 })

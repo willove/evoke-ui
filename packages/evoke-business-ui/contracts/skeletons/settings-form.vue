@@ -1,15 +1,17 @@
 <!--
   骨架 · 资料与偏好设置页（settings-form）
-  主任务：查看当前资料 → 修改字段 → 离开前保存或放弃 → 得到保存结果。
+  主任务：查看当前资料 → 修改字段 → 离开前保存或放弃（未保存拦截离开）→ 吸底保存条得到保存结果。
   用法：由 evoke scaffold 从计划生成；只替换标 @fill 的字段、校验规则与保存请求。
-  不要：字段一多就平铺一屏（分组或折叠高级项）；未保存离开不提示；用原生 input/select。
+  不要：字段一多就平铺一屏；未保存离开不提示；输入框与下拉框宽窄不一；用原生 input/select。
 -->
 <template>
   <!-- recipe: settings-form -->
-  <div class="st-page" :aria-busy="state === 'loading'">
-    <eb-page-header title="个人设置" subtitle="账号资料与通知偏好" />
+  <div class="st-page" :aria-busy="viewState === 'loading'">
+    <eb-page-header title="个人设置" subtitle="账号资料与通知偏好" show-back back-text="返回" @back="requestBack" />
 
-    <template v-if="state === 'default' || state === 'dirty'">
+    <p v-if="backNotice" class="st-notice" role="status">{{ backNotice }}</p>
+
+    <div v-if="viewState === 'default' || viewState === 'dirty'" class="st-content">
       <eb-section-card title="基本资料">
         <eb-form ref="profileFormRef" :model="profile" :rules="rules" label-width="96px" class="st-form">
           <eb-form-item label="姓名" prop="name">
@@ -50,51 +52,68 @@
         </div>
       </eb-section-card>
 
+      <!-- 吸底保存条：sticky 底部定位 + 表面色 + 上边框 + 柔和投影 -->
       <div class="st-actions">
         <span v-if="dirty" class="st-actions__tip">有未保存的修改</span>
+        <span v-else class="st-actions__saved">全部修改已保存</span>
         <eb-button :disabled="!dirty || saving" @click="reset">放弃修改</eb-button>
-        <eb-button type="primary" :loading="saving" :disabled="!dirty" @click="save">保存设置</eb-button>
+        <eb-button type="primary" :loading="saving" :disabled="!dirty || saving" @click="save">保存设置</eb-button>
       </div>
-    </template>
+    </div>
 
-    <eb-section-card v-else-if="state === 'loading'" title="个人设置">
+    <!-- 非默认状态：PageHeader 下简洁无标题面板，不重复「个人设置」卡头 -->
+    <eb-section-card v-else-if="viewState === 'loading'">
       <p class="st-state" role="status">正在加载账号资料…</p>
     </eb-section-card>
 
-    <eb-section-card v-else-if="state === 'error'" title="个人设置">
+    <eb-section-card v-else-if="viewState === 'error'">
       <eb-empty-state icon="warning" title="账号资料加载失败" description="请检查网络后重试，修改前不会覆盖已有资料。">
         <template #actions><eb-button type="primary" @click="load">重新加载</eb-button></template>
       </eb-empty-state>
     </eb-section-card>
 
-    <eb-section-card v-else title="个人设置">
+    <eb-section-card v-else>
       <eb-empty-state icon="user" title="尚未开通账号资料" description="请联系管理员完成账号初始化后再设置资料。">
-        <template #actions><eb-button @click="emit('back')">返回工作台</eb-button></template>
+        <template #actions><eb-button @click="leaveDirectly">返回工作台</eb-button></template>
       </eb-empty-state>
     </eb-section-card>
+
+    <!-- 未保存离开拦截确认 -->
+    <eb-dialog v-model="leaveDialogVisible" title="放弃未保存的修改？" width="440px">
+      <p class="st-leave__text">你尚未保存资料或通知偏好的修改，离开后这些修改将丢失。</p>
+      <template #footer>
+        <eb-button @click="leaveDialogVisible = false">继续编辑</eb-button>
+        <eb-button type="primary" @click="discardAndLeave">放弃修改并离开</eb-button>
+      </template>
+    </eb-dialog>
   </div>
 </template>
 
 <script setup>
 /**
  * 资料与偏好设置页骨架。
- * 表单值与初始快照分开保存：dirty 只比较是否有改动，保存成功后才刷新快照。
+ * 表单值与最近保存快照分开保存：dirty 只比较差异，保存成功才刷新快照；离开（页头返回/关闭页面）在 dirty 时真实拦截。
  */
-import { computed, reactive, ref } from 'vue'
+import { computed, getCurrentInstance, onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue'
 
 const props = defineProps({
   state: { type: String, default: 'default' },
 })
 const emit = defineEmits(['back', 'saved', 'retry'])
+const instance = getCurrentInstance()
 
+const viewState = ref(props.state)
 const profileFormRef = ref(null)
 const saving = ref(false)
+const leaveDialogVisible = ref(false)
+const backNotice = ref('')
 
 // @fill 换成当前登录账号资料
-const profile = reactive({ name: '周航', email: 'zhouhang@example.com', dept: 'delivery', bio: '负责华南区域交付与客户成功。' })
-// state="dirty" 用「已有一项改动未保存」开局，方便演示与验收未保存提示；默认态与快照一致
+const DEFAULT_PROFILE = { name: '周航', email: 'zhouhang@example.com', dept: 'delivery', bio: '负责华南区域交付与客户成功。' }
+const profile = reactive({ ...DEFAULT_PROFILE })
 const preferences = reactive({ approval: true, weekly: props.state === 'dirty' })
-const snapshot = ref(JSON.stringify({ profile, preferences: { approval: true, weekly: false } }))
+const buildSnapshot = (p, pref) => JSON.stringify({ profile: { ...p }, preferences: { ...pref } })
+const snapshot = ref(buildSnapshot(DEFAULT_PROFILE, { approval: true, weekly: false }))
 
 const rules = {
   name: [{ required: true, message: '请输入姓名', trigger: 'blur' }],
@@ -105,21 +124,32 @@ const rules = {
   dept: [{ required: true, message: '请选择所属部门', trigger: 'change' }],
 }
 
-// 当前值与最近一次保存的快照比较，有差异即提示未保存（字段少时简单序列化足够）
-const currentSnapshot = computed(() => JSON.stringify({ profile, preferences }))
+const currentSnapshot = computed(() => buildSnapshot(profile, preferences))
 const dirty = computed(() => currentSnapshot.value !== snapshot.value)
 
-/** 放弃修改：回到上次保存的快照 */
+watch(() => props.state, (val) => {
+  viewState.value = val
+  if (val === 'dirty' && !dirty.value) {
+    const last = JSON.parse(snapshot.value)
+    preferences.weekly = !last.preferences.weekly
+  } else if (val !== 'dirty') {
+    reset()
+  }
+})
+
+/** 放弃修改：回到上次保存的快照并清除遗留校验提示 */
 function reset() {
   const last = JSON.parse(snapshot.value)
   Object.assign(profile, last.profile)
   Object.assign(preferences, last.preferences)
+  profileFormRef.value?.clearValidate?.()
 }
 
-/** @fill 换成真实保存请求；成功后再刷新 snapshot 并 emit('saved') */
+/** @fill 换成真实保存请求；校验通过后才刷新 snapshot 并 emit('saved') */
 async function save() {
   try {
-    await profileFormRef.value?.validate?.()
+    const valid = await profileFormRef.value?.validate?.()
+    if (valid === false) return
   } catch {
     return
   }
@@ -127,17 +157,55 @@ async function save() {
   try {
     await Promise.resolve()
     snapshot.value = currentSnapshot.value
-    emit('saved')
+    emit('saved', { ...profile })
   } finally {
     saving.value = false
   }
 }
 
-/** @fill 换成加载账号资料的请求；三态由请求结果决定。重试交给外层监听 retry */
-function load() {
-  emit('retry')
+function doBack() {
+  emit('back')
+  if (!instance?.vnode.props?.onBack) {
+    backNotice.value = '已记录返回请求；接入应用路由后由路由接管跳转'
+  }
 }
-void load
+
+function requestBack() {
+  if (dirty.value) leaveDialogVisible.value = true
+  else doBack()
+}
+
+function leaveDirectly() {
+  viewState.value = 'default'
+  doBack()
+}
+
+function discardAndLeave() {
+  reset()
+  leaveDialogVisible.value = false
+  doBack()
+}
+
+function onBeforeUnload(event) {
+  if (!dirty.value) return
+  event.preventDefault()
+  event.returnValue = ''
+}
+
+onMounted(() => {
+  if (typeof window !== 'undefined') window.addEventListener('beforeunload', onBeforeUnload)
+})
+onBeforeUnmount(() => {
+  if (typeof window !== 'undefined') window.removeEventListener('beforeunload', onBeforeUnload)
+})
+
+/** @fill 换成加载账号资料请求；emit retry 同时本地恢复 default，外层不监听也有效 */
+async function load() {
+  emit('retry')
+  await Promise.resolve()
+  reset()
+  viewState.value = 'default'
+}
 </script>
 
 <style scoped>
@@ -146,13 +214,24 @@ void load
   flex-direction: column;
   gap: var(--eb-space-4);
 }
-.st-form {
+.st-content {
   display: flex;
   flex-direction: column;
   gap: var(--eb-space-4);
+  max-width: 57.5rem;
+}
+.st-notice {
+  margin: 0;
+  color: var(--eb-text-muted);
+  font-size: var(--eb-font-small);
+}
+.st-form {
+  display: flex;
+  flex-direction: column;
+  max-width: 40rem;
 }
 .st-select {
-  width: 240px;
+  width: 100%;
 }
 .st-pref {
   display: flex;
@@ -174,27 +253,44 @@ void load
 .st-pref__title {
   color: var(--eb-text);
   font-size: var(--eb-font-body);
-  font-weight: 500;
+  font-weight: var(--eb-font-weight-medium);
 }
 .st-pref__desc {
   color: var(--eb-text-secondary);
   font-size: var(--eb-font-small);
 }
 .st-actions {
+  position: sticky;
+  bottom: 0;
+  z-index: 2;
   display: flex;
   align-items: center;
   justify-content: flex-end;
   gap: var(--eb-space-2);
+  max-width: 57.5rem;
+  padding: var(--eb-space-3) var(--eb-space-5);
+  background: var(--eb-surface);
+  border-radius: var(--eb-radius-panel);
+  box-shadow: var(--eb-shadow-panel);
 }
 .st-actions__tip {
   margin-right: auto;
-  color: var(--eb-warning);
+  color: var(--eb-text);
+  font-size: var(--eb-font-small);
+}
+.st-actions__saved {
+  margin-right: auto;
+  color: var(--eb-text-muted);
   font-size: var(--eb-font-small);
 }
 .st-state {
   margin: 0;
-  padding: var(--eb-space-5) 0;
   color: var(--eb-text-secondary);
-  font-size: var(--eb-font-small);
+  font-size: var(--eb-font-body);
+}
+.st-leave__text {
+  margin: 0;
+  color: var(--eb-text-secondary);
+  font-size: var(--eb-font-body);
 }
 </style>

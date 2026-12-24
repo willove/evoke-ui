@@ -43,7 +43,9 @@
 
 ## 挂件区与单列放大
 
-放进 `#widgets` 的 [Widget](/components/widget) 会等宽并排成一行，行高固定；给单个挂件加 `class="is-wide"` 可跨两格。当某个挂件触发放大时，把 `widgets-expanded` 设为 `true`，挂件区会切到单列并增高行高（360px）；容器宽 ≤ 859px 时挂件区会自动折成 3 列，`is-wide` 独占一行。
+`#widgets` 是可选插槽（没有挂件时整块挂件区不渲染、不占间距）。放进 `#widgets` 的 [Widget](/components/widget) 默认按**容器宽度**排成四列换行栅格：四个普通挂件正好一行，普通挂件 `min-height` 取 `--eb-widget-h`（默认 152px），同行按最高项对齐。宽图或排行可给外层加 `class="is-wide"` 跨 2 列（`min-height: 280px`；宽图建议放在第二行自成一排，或与同样较高的挂件同行）。栅格按容器断点自适应：容器宽 ≤ 959px 折为 2 列（此时 `is-wide` 独占一行），≤ 599px 变为单列，窄屏不出现挂件横向滚动条。
+
+当某个挂件触发放大时，把 `widgets-expanded` 设为 `true`，挂件区会切到单列并增高行高到 360px（`is-wide` 此时也不再跨列）。注意：挂件栅格按工作区**容器宽度**计算，因此 `push` 面板让位后挂件会自动按新容器宽度折行。
 
 <DemoBlock>
   <eb-data-workspace
@@ -98,7 +100,6 @@
       </eb-widget>
       <eb-widget
         v-if="!expandedKey || expandedKey === 'amount'"
-        class="is-wide"
         title="审批金额"
         caption="本月累计"
         icon="bar-chart-h"
@@ -112,7 +113,7 @@
         <span class="eb-widget__trend is-up">较上月 +14.2%<span class="eb-widget__trend-period"> · 已通过 34 笔</span></span>
       </eb-widget>
     </template>
-    <p style="margin: 0; font-size: 13px; color: var(--eb-text-secondary)">点击任一挂件右上角的放大图标可查看单列放大效果。</p>
+    <p style="margin: 0; font-size: 13px; color: var(--eb-text-secondary)">点击任一挂件右上角的放大图标可查看单列 360px 放大效果。</p>
   </eb-data-workspace>
 </DemoBlock>
 
@@ -159,11 +160,21 @@
 
 不传这个 prop 就是非受控（默认），`openInspector()` / `closeInspector()` 照常可用。两者不会打架：**传了值就完全听外部的**，实例方法只负责发出 `update:inspector-open`。这个值表示「要不要打开」，不等于「此刻是否看得见」——面板没有内容时依旧不显示。
 
+### Inspector 布局模式：overlay（默认）与 push
+
+- `inspector-mode="overlay"`（默认）：面板浮在工作区右缘（`docked`），配合 `inspector-modal`（默认 `true`）铺遮罩、锁滚动；设 `inspector-modal=false` 可得到「开着面板继续点表格其它行」的无遮罩对照浏览。两种情况下打开面板都**不改变主内容宽度**。
+- `inspector-mode="push"`：桌面（视口 > 1220px）面板流内停靠在右侧（`docked=false`），主内容让出一列宽度给面板并排显示（`modal=false`、无遮罩，方便边对照边勾选）。窄屏（视口 ≤ 1220px）push 自动回落为模态抽屉：恢复 `inspector-modal`（默认 `true`）的遮罩、`role="dialog"`、焦点圈禁与页面滚动锁，不再挤压窄屏表格。注意不要用 `<template v-if="cond" #inspector>` 在 false 分支只留注释当关闭手段，请同时维护 `inspector-open`。
+
 <DemoBlock>
+  <div style="margin-bottom: 12px; display: flex; align-items: center; gap: 10px; flex-wrap: wrap">
+    <eb-segmented v-model="inspectorMode" :options="inspectorModeOptions" />
+    <span style="font-size: 12px; color: var(--eb-text-muted)">点击表格「查看」打开面板；窄屏（≤1220px）push 自动转模态抽屉</span>
+  </div>
   <div style="position: relative; transform: translateZ(0); min-height: 360px; overflow: hidden; --eb-shell-gap: 0px; --eb-header-h: 0px; --eb-content-pad: 12px; --eb-content-pad-x: 12px; --eb-inspector-w: 280px">
     <eb-data-workspace
       ref="inspectWsRef"
       title="待办订单"
+      :inspector-mode="inspectorMode"
       framed
       :selection-count="selectedIds.length"
       :inspector-title="activeRow?.customer || ''"
@@ -216,8 +227,9 @@
   { name: 'inspector-title', desc: '内置上下文面板标题', type: 'string', default: '空字符串' },
   { name: 'inspector-subtitle', desc: '内置上下文面板副标题', type: 'string', default: '空字符串' },
   { name: 'inspector-open', desc: '上下文面板开合，支持 v-model:inspector-open；不传为受控与否的分界——不传即非受控，由实例方法控制', type: 'boolean | undefined', default: 'undefined' },
-  { name: 'inspector-modal', desc: '内置上下文面板是否带遮罩，默认开（面板压在页面上，与抽屉同义）；需要开着面板继续点别的行时传 false', type: 'boolean', default: 'true' },
-  { name: 'inspector-modal-blur', desc: '内置上下文面板的遮罩形态：false 纯色；true 默认 2px 模糊；数字或字符串指定强度', type: 'boolean | number | string', default: 'true' },
+  { name: 'inspector-mode', desc: '上下文面板布局模式：overlay 浮层覆盖（默认）；push 桌面（>1220px）流内并排让位、窄屏（≤1220px）回落模态抽屉', type: 'string', default: 'overlay' },
+  { name: 'inspector-modal', desc: '内置上下文面板是否带遮罩，默认开（面板压在页面上，与抽屉同义）；overlay 下可设 false 保持对照浏览，push 窄屏抽屉建议保持 true', type: 'boolean', default: 'true' },
+  { name: 'inspector-modal-blur', desc: '内置上下文面板的遮罩形态：false 纯色；true 默认 2px 模糊；数字或字符串指定强度（桌面 push 无遮罩时忽略）', type: 'boolean | number | string', default: 'true' },
   { name: 'selection-count', desc: '当前勾选数量，大于 0 时在主内容顶部展示批量选择条', type: 'number', default: '0' },
 ]" />
 
@@ -225,7 +237,7 @@
   { name: 'default', desc: '主内容区（state 为 default 时渲染）', type: '—', default: '—' },
   { name: 'aside', desc: '页头标题右侧、动作区左侧的补充区（如成员头像组）', type: '—', default: '—' },
   { name: 'actions', desc: '页头最右侧操作按钮区', type: '—', default: '—' },
-  { name: 'widgets', desc: '指标与图表挂件区，子项加 is-wide 类名可跨两格', type: '—', default: '—' },
+  { name: 'widgets', desc: '可选的指标与图表挂件区（四列换行栅格），子项加 is-wide 类名可跨两格', type: '—', default: '—' },
   { name: 'views', desc: '工具条左侧的视图切换控件（如 Segmented）', type: '—', default: '—' },
   { name: 'views-actions', desc: '工具条右侧的辅助图标按钮', type: '—', default: '—' },
   { name: 'filters', desc: '视图工具条下方的筛选控件行，自动折行', type: '—', default: '—' },
@@ -298,6 +310,11 @@ function onRetry() {
 }
 
 const inspectWsRef = ref(null)
+const inspectorMode = ref('overlay')
+const inspectorModeOptions = [
+  { label: '浮层覆盖 overlay', value: 'overlay' },
+  { label: '并排让位 push', value: 'push' },
+]
 const selectedIds = ref([])
 const activeRow = ref(null)
 const inspectRows = [

@@ -14,6 +14,16 @@ evoke-ui 的版本演进，最新在上。完整的变更明细（含行为变�
 <script setup>
 const releases = [
   {
+    tag: 'v1.3.0',
+    date: '2026-12-25',
+    title: '官网组件 ARIA 键盘交互 · 标题层级 titleTag · 定价卡链接动作',
+    bullets: [
+      'FAQ 对齐 WAI-ARIA Accordion：aria-controls/region/inert 关联，支持上下方向键循环与 Home/End 跳首尾问题；SearchBox 远程下拉改为标准 combobox + aria-activedescendant，移除 option 内嵌按钮',
+      'Section / FeatureGrid / Cta / PricingCard 新增 titleTag 对齐页面标题层级；PricingCard 新增 actionHref / actionTarget / actionRel 链接动作，footer 无内容时不渲染空壳',
+      'Button 外链 target=_blank 默认补 noopener noreferrer；ai-prompt-box 样式括号修正恢复生产构建；官网 2 个整页配方骨架支持四态与运行时验收',
+    ],
+  },
+  {
     tag: 'v1.2.0',
     date: '2026-12-16',
     title: 'Agent 配方契约 · 官网整页配方与案例补齐',

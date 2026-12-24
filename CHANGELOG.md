@@ -2,7 +2,34 @@
 
 本库遵循 [Semantic Versioning](https://semver.org/)。
 
-## Unreleased
+## [business-ui 2.3.0 / ui 1.3.0 / charts 2.6.1 / agent 0.3.0] — 2026-12-25
+
+> minor / patch：组件 API 与默认外观秩序修整（柔色变体、标题说明层级、Widget 边框与高度自适应、侧栏白壳与收起态、Segmented 轨道、表格分页边距），12 个业务配方骨架、9 个场景模板与中后台脚手架统一重构；Agent CLI 补齐浏览器运行时验收内核；evoke-ui 官网组件补齐 ARIA 键盘模式与标题层级；evoke-charts 渲染容错补丁；随版发布 Linux 固定镜像视觉基线 CI 与图表性能基准工具。
+
+### business-ui 2.3.0
+
+- **按钮与表单控件层级**：`EbButton` 新增 `variant`（`solid` / `soft` / `subtle` / `outline` / `ghost` / `link`，默认 graphite 主按钮逻辑不受影响）；`EbSwitch` 新增 `label` / `description` 富标签与正确的键盘焦点环；`EbInput` / `EbTextarea` / `EbInputNumber` 聚焦增加 3px 主色柔光环，InputNumber 步进钮改为圆角浮块样式；`EbProgress` 环心支持双行排版并补等宽数字；`EbInput` / `EbInputNumber` / `EbSelect` 补齐 FormField 关联 ARIA
+- **卡片与挂件容器**：`EbCard` 新增 `title` / `description` / `titleTag`（头、体、底水平内边距统一 `--eb-card-padding`，无框靠浅灰画布 `#f6f7f9` 与白卡 `#ffffff` 明度分层）；`EbWidget` 新增 `description` 与 `#description` 插槽、`minHeight` 可选 prop——默认保留 `--eb-border-container` 外框；纯文字挂件不硬撑最小高度、被同行撑高时垂直居中，带迷你图正文末位图表自动伸展贴底；32px 柔底圆角图标锚点
+- **壳层、收起态与控件细节**：`AppShell` / 侧栏令牌收口 `tokens.css`（浅色白侧栏配灰色选中块与极浅右线，与顶栏连成 L 形白壳；`--eb-sidebar-*` 可在 `html:root` 覆盖）；修复 `AppShell` 收起态品牌区顶死、辅助按钮与账户文字溢出（兼容业务自定义类名与 `EbButton` 直子节点），收起时保留头像与明暗切换图标竖排居中；`EbSegmented` 新增 `--eb-segmented-bg`（浅色轨道 `#ececef`，在白卡与灰画布上均清晰）与同心圆角；`EbInspector` 内容同步与滚动锁时序修复（消除插槽在渲染外调用的全部历史告警），`DataWorkspace` Inspector push/overlay 与窄屏回落完善；`SectionCard` 标题与正文间距收紧，通栏无内距容器表格与分页不叠外框、分页距底 16px 不贴边
+- **12 个业务配方骨架与契约整体重构**：统一四列等高 KPI（去 `.is-wide` 挖洞）、单主色/同色相阶图表取色（读取真实 `--eb-*` 计算值）、无卡中卡与 Inspector 无底色字段；`order-approval` 回归纯工作区、`settings-form` 真吸底保存与离开确认、`workspace-list` 真分页/双视图/CRUD/CSV 导出等；12 个配方版本与契约、生成文档、`agent-manifest.json` 同步更新
+- **场景模板与中后台脚手架重构**：9 个场景模板统一「云眠数科」品牌与入口（本地 dev 与 live 同源），清理假交互 toast 与全局密度污染、筛选维度混排与 `undefined` 字段等；`ebui-admin-scaffold` 修复透明壳变量与 `EbPopover` / 命令面板快捷键 / 表头国际化问题，首页三段式与成员/订单真实跨路由 CRUD 及 CSV 导出、分页档位合理可见；文档与契约正文去除外部对标字样，撤回缩略图画廊改为工程目录列表
+
+### Charts 性能基线与报告（PR-08）
+
+- **独立基准入口（复用 runtime harness）**：`examples/evoke-agent-runtime/bench.html` + `src/bench/`——`probe.js` 跟踪 Canvas 2D 绘制调用/帧耗时、rAF、定时器、ResizeObserver/MutationObserver 与事件监听；`scenarios.js` 提供 11 个固定种子场景（折线/面积 1 万与 10 万点含 null 断段和 dataZoom、散点 1 万点连续 hover、日历热力 365 天、4 级树图/旭日各 164 节点、3D 柱林 80 柱 / 散点 2000 点 / 曲面 40×40）；`main.js` 暴露 `window.__chartBench.runSample(id)` 采集首帧、更新、hover、resize、3D 投影/绘制拆分与 destroy 清理
+- **受维护命令与产物**：根脚本新增 `bench:charts`（`bench/charts/run.mjs`）——启动 Vite harness 与真实 Chromium，按预热 5 + 采样 10 聚合 p50/p95、min–max、样本标准差 σ 与 CV，记录浏览器/Playwright/OS/CPU/DPR/数据规模/提交 SHA，输出 `artifacts/charts-bench/charts-bench.json` 与 `charts-bench.md`；支持 `--warmup / --samples / --only / --baseline / --save-baseline / --out-dir`
+- **统计与基线对照**：`bench/charts/stats.mjs` 提供纯函数统计、基线对比（p50/p95 Δ%、±20% ⚠ 提示）与 Markdown 生成，配套 `stats.test.js` 5 条单测随 `pnpm test` 运行；首个基线写入 `bench/charts/baseline.json`（首个场景基线：`line-100k` 首帧 p50/p95 88.10/92.88ms、抽稀代表点 3,123 / 40,000；`scatter-10k` 首帧 12.40/13.93ms、首帧绘制调用 40,125；`surface3d-grid` 首帧 12.00/13.21ms、3D 投影/绘制 7.15/2.60ms）
+- **清理与阶段策略**：全部 11 场景 × 10 样本 `destroy` 清理 10/10 通过（rAF/定时器/Observer/监听归零、destroy 后事件零绘制、2D 画布宽高归零；Vue Transition `whenTransitionEnds` 180ms 兜底定时器不计入泄漏）；当前 `gate.enforced=false` 仅报告不设门禁，待离散度稳定后再设预算
+- **基准发现（留 PR-09D）**：挂载后同一 tick 内 `update()` 可能被初始 `ResizeObserver` 回调的 `debouncedRender(false)` 覆盖并因尺寸未变提前返回而丢帧；基准等两帧让初始回调落定后再测更新，PR-08 不夹带 EvChart 行为改动，已在 `bench/charts/README.md` 记录
+
+### 视觉回归 Linux 基线与 CI（PR-07）
+
+- **固定 Linux 视觉环境**：CI 新增独立 `visual` job，整个 job 运行在 `mcr.microsoft.com/playwright:v1.63.0-noble`（Ubuntu 24.04 + 镜像自带 Chromium 与字体；`@playwright/test@1.63.0` 与 lockfile、镜像 tag 同版本）；固定 viewport 1280×800、DPR 1、zh-CN、Asia/Shanghai、workers 1，三站构建后执行全量截图对比
+- **平台隔离与无基线明确失败**：`playwright.config.mjs` 显式固定 `snapshotPathTemplate`（`{-snapshotSuffix}` 生成 `-darwin.png` / `-linux.png`）并设置 `updateSnapshots: 'none'`，缺失或不匹配的基线直接失败且不自动写入；Linux 只读写 `*-linux.png`，新增 **177 张 Linux 独立基线**（ui 146 + business 9 + charts 22），不复用 Darwin 图片；配置层对 CI `--update-snapshots` 直接抛错，`scripts/visual-update-guard.mjs` 再次拦截
+- **截图前语义守卫**：`visual/helpers.mjs` 新增 `assertPageHealth`（`#app` 根、标题非空、正文非空、404 特征）并在 ui / business / charts 截图前调用；保留图表 `assertNoEmptyState` 与官网容器边界守卫；更新基线前要求 `pnpm test:agent-runtime` 语义通过
+- **本地可复现 Linux 流程**：新增 `scripts/visual-linux.mjs`（按 `git ls-files` 导出干净副本到固定镜像内 `pnpm install`、构建三包/三站与 Playwright，不回写宿主 `node_modules`），根脚本新增 `visual:linux`（校验不改文件）、`visual:update:linux`（更新并输出新增/修改/陈旧清单）、`stability N`（更新后连续 N 轮验证）
+- **失败产物**：`use.trace: 'retain-on-failure'`、`outputDir: 'test-results/visual'`；CI 失败时上传 actual / expected / diff 与 trace
+- **验证**：Linux 固定镜像内执行 update + 连续两轮全量：**181/181 通过**（8.9m / 8.1m / 8.2m，0 失败）；本机 Darwin 定向 `business 站 · home` 仍命中既有 `-darwin.png` 基线通过；新增 `visual/README.md` 记录环境、平台隔离、语义守卫与基线更新单独提交流程
 
 ### UI 配方与运行时 CI（PR-06C）
 
@@ -36,7 +63,7 @@
 - 版本：`workspace-list 1.1.0`、`workspace-board 1.1.0`、`workspace-detail 1.1.0`、`order-approval 0.5.0`、`step-form 1.1.0`、`settings-form 1.2.0`、`audit-log 1.1.0`、`dashboard-overview 1.1.0`、`kpi-card 1.1.1`、`progress-ring 1.0.1`、`ranking 1.1.1`、`trend-widget 1.0.1`；manifest 与生成配方文档同步
 - 测试：新增 `runtime-business.test.js`（12 条 / 90 用例，真实 Chromium）与 `runtime-harness.test.js`（7 条：协议解析、32 配方骨架映射、状态覆盖与断言完整性）；`runtime.test.js` 增至 13 条
 
-### agent（未发布）
+### agent 0.3.0
 
 - **可选 Runtime runner（PR-05）**：新增 `runtime.mjs`，顶层不引入 Playwright；仅请求 runtime 时从消费方动态解析 `@playwright/test` / `playwright`，缺失输出 `runtime-unavailable`。支持配方 `verification.runtime` 或 `--runtime-file`：受控动作 `click/fill/press/hover/focus` 与断言 `visible/hidden/text/count/attribute/noHorizontalOverflow/canvasPainted/noPageError/noConsoleError`，拒绝未知字段与任意脚本
 - **运行时 CLI 与分层报告**：`verify --runtime --base-url <url> [--url <path>] [--runtime-file <json>] [--require-complete] [--artifacts <dir>]`；新增 `runtime --recipe <id>` 子命令。默认态跑全部主题×视口，其余状态跑首主题×首视口，交互按显式组合追加；每用例独立 context，自动捕获 `pageerror` 与白名单外 `console.error`，失败可存全页截图

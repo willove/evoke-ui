@@ -14,6 +14,16 @@ evoke-charts 的版本演进，最新在上。完整的变更明细（含行为�
 <script setup>
 const releases = [
   {
+    tag: 'v2.6.1',
+    date: '2026-12-25',
+    title: '画布卸载渲染守卫 · 饼族 labels+series 兼容归一',
+    bullets: [
+      '渲染入口增加 canvas / params / options 空值守卫，画布卸载或切换后的残留重绘直接安全跳过，不再触发 getContext 异常',
+      '饼 / 环 / 玫瑰图兼容误传 labels + series 的调用：未传 pieData 而给了 series 时自动按 labels 映射归一为 pieData，避免空切片图层异常',
+      '随版发布固定 Linux 镜像视觉基线与独立 runtime 验收流水线配套契约；内置 32 图型与 18 组配方契约保持不变',
+    ],
+  },
+  {
     tag: 'v2.6.0',
     date: '2026-12-16',
     title: '漏斗标签贴合斜边 · 叠加文字描边统一 · 树图分组容器化 · Agent 配方契约',

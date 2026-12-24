@@ -4,6 +4,10 @@ import { defineComponent, h, ref } from 'vue'
 import EbForm from '../src/components/form/index.vue'
 import EbFormItem from '../src/components/form/item.vue'
 import EbInput from '../src/components/input/index.vue'
+import EbInputNumber from '../src/components/input-number/index.vue'
+import EbSelect from '../src/components/select/index.vue'
+import EbOption from '../src/components/select/option.vue'
+import { useFormField } from '../src/composables/useFormItem'
 import { allowExpectedConsoleWarning } from '../../../test/console-warning-guard.js'
 
 // 非法表单用例刻意触发校验失败；async-validator 会在 console.warn 打一行，属预期输出
@@ -51,6 +55,89 @@ describe('EbForm/EbFormItem 渲染契约', () => {
   it('inline 布局类', () => {
     const wrapper = mount(EbForm, { props: { inline: true } })
     expect(wrapper.classes()).toContain('eb-form--inline')
+  })
+
+  it('嵌套字段 prop 不作为 label for；label for 与自动生成的控件 id 一致', () => {
+    const wrapper = mount(EbFormItem, {
+      props: { label: '邮箱', prop: 'user.email' },
+      slots: { default: () => h(EbInput) },
+    })
+    const labelFor = wrapper.find('label').attributes('for')
+    const inputId = wrapper.find('input').attributes('id')
+    expect(labelFor).toBeTruthy()
+    expect(labelFor).not.toBe('user.email')
+    expect(inputId).toBe(labelFor)
+  })
+
+  it('inputId 显式指定关联 id；手动 error 清空后同步移除 aria-invalid', async () => {
+    const wrapper = mount(EbFormItem, {
+      props: { label: '姓名', prop: 'name', inputId: 'custom-name', error: '外部错误' },
+      slots: { default: () => h(EbInput) },
+    })
+    const input = () => wrapper.find('input')
+    expect(wrapper.find('label').attributes('for')).toBe('custom-name')
+    expect(input().attributes('id')).toBe('custom-name')
+    expect(input().attributes('aria-invalid')).toBe('true')
+    expect(input().attributes('aria-describedby')).toBe('custom-name-error')
+
+    await wrapper.setProps({ error: '' })
+    expect(wrapper.classes()).not.toContain('is-error')
+    expect(input().attributes('aria-invalid')).toBeUndefined()
+    expect(input().attributes('aria-describedby')).toBeUndefined()
+  })
+})
+
+describe('EbForm 无障碍字段协议（useFormField）', () => {
+  it('校验失败后 input 关联 aria-invalid 与错误节点，clearValidate 后同步移除', async () => {
+    const wrapper = mount(createFormHarness({ name: '' }, { name: [{ required: true, message: '名称必填' }] }), {
+      attachTo: document.body,
+    })
+    await wrapper.findComponent(EbForm).vm.validate().catch(() => {})
+    await new Promise((r) => setTimeout(r))
+
+    const input = wrapper.find('input')
+    const error = wrapper.find('.eb-form-item__error')
+    expect(input.attributes('aria-invalid')).toBe('true')
+    expect(input.attributes('aria-describedby')).toBe(error.attributes('id'))
+    expect(error.attributes('aria-live')).toBe('polite')
+
+    wrapper.findComponent(EbForm).vm.clearValidate()
+    await new Promise((r) => setTimeout(r))
+    expect(input.attributes('aria-invalid')).toBeUndefined()
+    expect(input.attributes('aria-describedby')).toBeUndefined()
+    wrapper.unmount()
+  })
+
+  it('Input 本地 error / help 与 FormItem describedBy 合并，不丢失调用方 attrs', () => {
+    const wrapper = mount(EbFormItem, {
+      props: { label: '备注', prop: 'note', error: '字段错误' },
+      slots: {
+        default: () => h(EbInput, { help: '辅助说明', error: '控件错误', 'aria-describedby': 'external-id' }),
+      },
+      attachTo: document.body,
+    })
+    const ids = wrapper.find('input').attributes('aria-describedby').split(' ')
+    expect(ids).toHaveLength(3)
+    expect(ids).toContain('external-id')
+    expect(document.getElementById(ids.find((id) => id.includes('hint'))).textContent).toContain('控件错误')
+  })
+
+  it('公开 useFormField 让自定义输入组件自动接入 label 关联与错误 ARIA', async () => {
+    const CustomControl = defineComponent({
+      setup() {
+        const field = useFormField()
+        return () => h('input', { class: 'custom-control', ...field.ariaAttrs.value })
+      },
+    })
+    const wrapper = mount(EbFormItem, {
+      props: { label: '自定义', prop: 'custom', error: '自定义错误' },
+      slots: { default: () => h(CustomControl) },
+    })
+    const control = wrapper.find('.custom-control')
+    expect(control.attributes('id')).toBe(wrapper.find('label').attributes('for'))
+    expect(control.attributes('aria-invalid')).toBe('true')
+    await wrapper.setProps({ error: '' })
+    expect(control.attributes('aria-invalid')).toBeUndefined()
   })
 })
 
@@ -242,5 +329,52 @@ describe('EbForm scrollToError', () => {
       await new Promise((r) => setTimeout(r))
       expect(spy).not.toHaveBeenCalled()
     })
+  })
+})
+
+describe('FormField ARIA 扩面：InputNumber 与 Select', () => {
+  it('InputNumber 原生 input 获得 id 与错误描述，根容器不重复 id；自定义 id 唯一且清除错误同步恢复', async () => {
+    const wrapper = mount(EbFormItem, {
+      props: { label: '年龄', prop: 'age', inputId: 'custom-age', error: '不能超过 100' },
+      slots: { default: () => h(EbInputNumber, { modelValue: 120, id: 'custom-age' }) },
+      attachTo: document.body,
+    })
+    const root = wrapper.find('.eb-input-number')
+    const input = wrapper.find('input')
+    expect(root.attributes('id')).toBeUndefined()
+    expect(input.attributes('id')).toBe('custom-age')
+    expect(wrapper.find('label').attributes('for')).toBe('custom-age')
+    expect(document.querySelectorAll('#custom-age')).toHaveLength(1)
+    expect(input.attributes('aria-invalid')).toBe('true')
+    expect(input.attributes('aria-describedby')).toBe(wrapper.find('.eb-form-item__error').attributes('id'))
+
+    await wrapper.setProps({ error: '' })
+    expect(input.attributes('aria-invalid')).toBeUndefined()
+    expect(input.attributes('aria-describedby')).toBeUndefined()
+    wrapper.unmount()
+  })
+
+  it('Select combobox 触发器承接 label for 与错误 ARIA，根容器不占用 id', async () => {
+    const wrapper = mount(EbFormItem, {
+      props: { label: '城市', prop: 'city', inputId: 'custom-city', error: '请选择城市' },
+      slots: {
+        default: () => h(EbSelect, { modelValue: '', id: 'custom-city' }, () => [
+          h(EbOption, { label: '杭州', value: 'hz' }),
+        ]),
+      },
+      attachTo: document.body,
+    })
+    expect(wrapper.find('.eb-select').attributes('id')).toBeUndefined()
+    const combo = wrapper.find('.eb-select__wrapper')
+    expect(combo.attributes('role')).toBe('combobox')
+    expect(combo.attributes('id')).toBe('custom-city')
+    expect(wrapper.find('label').attributes('for')).toBe('custom-city')
+    expect(combo.attributes('aria-invalid')).toBe('true')
+    expect(combo.attributes('aria-describedby')).toBe(wrapper.find('.eb-form-item__error').attributes('id'))
+
+    await wrapper.setProps({ error: '' })
+    expect(combo.attributes('aria-invalid')).toBeUndefined()
+    expect(combo.attributes('aria-describedby')).toBeUndefined()
+    wrapper.unmount()
   })
 })

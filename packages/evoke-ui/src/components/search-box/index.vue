@@ -24,6 +24,9 @@
       role="combobox"
       :aria-expanded="panelOpen"
       aria-autocomplete="list"
+      aria-haspopup="listbox"
+      :aria-controls="panelOpen ? listboxId : undefined"
+      :aria-activedescendant="panelOpen && activeIndex >= 0 ? optionId(activeIndex) : undefined"
       @input="onInput"
       @focus="inputFocused = true"
       @blur="onInputBlur"
@@ -37,25 +40,27 @@
       <slot name="suffix" />
     </div>
 
-    <!-- 远程搜索结果（select 下拉形态） -->
-    <ul v-if="panelOpen" class="ev-search-box__dropdown" role="listbox">
-      <li v-if="remoteLoading" class="ev-search-box__option is-state">
+    <!-- 远程搜索结果（combobox + aria-activedescendant，焦点留在 input，不在 option 内嵌 button） -->
+    <ul v-if="panelOpen" :id="listboxId" class="ev-search-box__dropdown" role="listbox">
+      <li v-if="remoteLoading" class="ev-search-box__option is-state" aria-live="polite">
         <EvIcon name="search" :size="14" /> 搜索中…
       </li>
       <template v-else>
-        <li v-for="(option, i) in remoteResults" :key="i" role="option" :aria-selected="i === activeIndex">
-          <button
-            type="button"
-            class="ev-search-box__option"
-            :class="{ 'is-active': i === activeIndex }"
-            @mousedown.prevent="choose(option)"
-            @mouseenter="activeIndex = i"
-          >
-            <span class="ev-search-box__option-title">{{ option.title }}</span>
-            <span v-if="option.description" class="ev-search-box__option-desc">{{ option.description }}</span>
-          </button>
+        <li
+          v-for="(option, i) in remoteResults"
+          :id="optionId(i)"
+          :key="i"
+          role="option"
+          class="ev-search-box__option"
+          :class="{ 'is-active': i === activeIndex }"
+          :aria-selected="i === activeIndex"
+          @mousedown.prevent="choose(option)"
+          @mouseenter="activeIndex = i"
+        >
+          <span class="ev-search-box__option-title">{{ option.title }}</span>
+          <span v-if="option.description" class="ev-search-box__option-desc">{{ option.description }}</span>
         </li>
-        <li v-if="!remoteResults.length" class="ev-search-box__option is-state">无匹配结果</li>
+        <li v-if="!remoteResults.length" class="ev-search-box__option is-state" role="status">无匹配结果</li>
       </template>
     </ul>
   </div>
@@ -71,7 +76,7 @@
  * 输入经 debounce 防抖调用，结果以 select 下拉形态呈现；
  * ↑↓ 选择、Enter 确认、Esc 关闭；选中派发 select 事件并回填搜索词。
  */
-import { computed, onBeforeUnmount, ref } from 'vue'
+import { computed, onBeforeUnmount, ref, useId } from 'vue'
 import EvIcon from '../icon/index.vue'
 import EvSelect from '../select/index.vue'
 
@@ -125,26 +130,34 @@ function onCategoryChange(v) {
 }
 
 // ─── 远程搜索 ───
+const listboxId = `ev-search-listbox-${useId()}`
+const optionId = (i) => `${listboxId}-option-${i}`
 const inputRef = ref(null)
 const inputFocused = ref(false)
 const remoteLoading = ref(false)
+const remoteQueried = ref(false)
 const remoteResults = ref([])
 const activeIndex = ref(-1)
 let debounceTimer = null
+let blurTimer = null
 let requestSeq = 0
 
+// 空结果也保持面板可见（加载结束后展示“无匹配结果”），直到 Esc / 选中 / 清空词
 const panelOpen = computed(() =>
-  !!props.remote && inputFocused.value && (remoteLoading.value || remoteResults.value.length > 0)
+  !!props.remote && inputFocused.value && (remoteLoading.value || remoteQueried.value)
 )
 
 function scheduleRemote(keyword) {
   if (debounceTimer) clearTimeout(debounceTimer)
   if (!keyword) {
+    requestSeq += 1
     remoteLoading.value = false
+    remoteQueried.value = false
     remoteResults.value = []
     activeIndex.value = -1
     return
   }
+  remoteQueried.value = true
   remoteLoading.value = true
   debounceTimer = setTimeout(() => runRemote(keyword), props.debounce)
 }
@@ -185,21 +198,27 @@ function choose(option) {
 }
 
 function closePanel() {
+  if (debounceTimer) clearTimeout(debounceTimer)
+  requestSeq += 1
   inputFocused.value = false
   remoteLoading.value = false
+  remoteQueried.value = false
   remoteResults.value = []
   activeIndex.value = -1
 }
 
 function onInputBlur() {
   // 延迟到 mousedown 选中逻辑之后再收起面板
-  setTimeout(() => {
+  clearTimeout(blurTimer)
+  blurTimer = setTimeout(() => {
     inputFocused.value = false
   }, 120)
 }
 
 onBeforeUnmount(() => {
   if (debounceTimer) clearTimeout(debounceTimer)
+  if (blurTimer) clearTimeout(blurTimer)
+  requestSeq += 1
 })
 </script>
 

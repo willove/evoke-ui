@@ -1,38 +1,50 @@
 {
   "schemaVersion": 1,
   "id": "audit-log",
-  "version": "1.1.0",
-  "updatedAt": "2026-12-17",
+  "version": "1.2.0",
+  "updatedAt": "2026-12-24",
   "title": "操作审计日志页",
   "status": "reference",
-  "intent": "查看谁在什么时候改了什么，按操作类型筛选并展开变更前后值，复核高风险操作。",
+  "intent": "看谁在什么时候改了什么：类型与关键词筛选联动时间线和四个 KPI，展开变更前后值，空态走真实搜索无结果路径。",
   "primaryTask": "看审计总览 → 按类型筛选 → 展开变更前后值 → 定位高风险操作",
   "reference": "docs/components/audit-timeline.md",
   "skeleton": "packages/evoke-business-ui/contracts/skeletons/audit-log.vue",
   "components": [
     {
       "id": "data-workspace",
-      "role": "页面结构、四态与筛选区"
+      "role": "页面工作区骨架与四态（嵌入应用壳，不重复套壳）"
     },
     {
       "id": "widget",
-      "role": "审计事件与高风险操作计数"
+      "role": "四个由审计数据计算的等高 KPI"
     },
     {
       "id": "segmented",
-      "role": "按操作类型筛选"
+      "role": "#filters 槽内的操作类型筛选（全部/高风险/配置/登录）"
+    },
+    {
+      "id": "input",
+      "role": "#filters 槽内的关键词搜索"
     },
     {
       "id": "audit-timeline",
-      "role": "按时间倒序的操作记录与字段级 diff"
+      "role": "审计时间线与变更前后值展开"
     },
     {
       "id": "empty-state",
-      "role": "筛选无结果与整体无记录"
+      "role": "筛选无结果与整库空态"
+    },
+    {
+      "id": "dialog",
+      "role": "审计保留策略设置对话框"
+    },
+    {
+      "id": "select",
+      "role": "日志保留天数选择"
     },
     {
       "id": "button",
-      "role": "刷新与空态下一步"
+      "role": "导出、刷新与恢复操作按钮"
     }
   ],
   "structure": [
@@ -41,47 +53,40 @@
       "slot": "actions",
       "component": "data-workspace",
       "required": true,
-      "rule": "页头只放刷新等次操作"
+      "rule": "页头放导出日志与刷新两个次操作"
     },
     {
       "order": 2,
       "slot": "widgets",
       "component": "data-workspace",
       "required": true,
-      "rule": "审计事件总数与高风险操作数两块挂件"
+      "rule": "四个等高普通 KPI 占满四列栅格，不留右半空白"
     },
     {
       "order": 3,
-      "slot": "views",
-      "component": "data-workspace",
-      "required": true,
-      "rule": "操作类型筛选用一组 Segmented"
-    },
-    {
-      "order": 4,
       "slot": "filters",
       "component": "data-workspace",
       "required": true,
-      "rule": "只放结果计数或范围说明，不再叠加第二组筛选"
+      "rule": "类型筛选 Segmented、关键词搜索与真实结果计数放在 #filters 槽；不占用 #views 视图槽"
     },
     {
-      "order": 5,
+      "order": 4,
       "slot": "default",
       "component": "data-workspace",
       "required": true,
-      "rule": "审计记录用 EbAuditTimeline 按时间倒序；有 diff 时允许展开"
+      "rule": "EbAuditTimeline 展示可展开 diff；筛选无结果时给一键清空筛选出口"
     },
     {
-      "order": 6,
+      "order": 5,
       "slot": "empty",
       "component": "data-workspace",
       "required": true,
-      "rule": "整体无记录时给前往权限设置的下一步"
+      "rule": "整库无审计记录空态，「前往权限设置」打开保留策略设置对话框并通知宿主"
     }
   ],
   "dataShape": {
     "records": "Array<{ id, operator, action, createdAt, detail?, category?: string, diff?: Array<{ field, before, after }> }>",
-    "scope": "\"all\" | \"high-risk\" | \"config\""
+    "scope": "\"all\" | \"high-risk\" | \"config\" | \"login\""
   },
   "stateMatrix": [
     {
@@ -116,20 +121,15 @@
     }
   ],
   "tokens": [
-    "--eb-surface",
-    "--eb-surface-subtle",
-    "--eb-text",
-    "--eb-text-secondary",
-    "--eb-text-muted",
-    "--eb-border",
-    "--eb-radius-control",
-    "--eb-radius-panel",
+    "--eb-font-number",
+    "--eb-font-small",
+    "--eb-font-weight-regular",
+    "--eb-font-weight-semibold",
     "--eb-space-1",
     "--eb-space-2",
-    "--eb-space-3",
-    "--eb-font-small",
-    "--eb-font-number",
-    "--eb-warning"
+    "--eb-text",
+    "--eb-text-muted",
+    "--eb-text-secondary"
   ],
   "forbidden": [
     "把审计记录做成纯文本列表丢掉变更前后值",
@@ -138,11 +138,10 @@
     "写死颜色或页面级 max-width 像素"
   ],
   "acceptance": [
-    "每条记录至少包含操作者、动作与时间；无操作者显示「系统」",
-    "仅当存在 diff 时允许展开，before 为空时显示（空）而非 undefined",
-    "高风险操作数量可一眼看到，筛选后计数与列表一致",
-    "筛选无结果与整体无记录文案不同，各有下一步",
-    "颜色与间距只用 --eb-* 令牌"
+    "类型筛选放在 #filters 槽与关键词搜索组合使用，不占用 #views，也不设置无数据的假分类",
+    "四个 KPI 由真实记录计算并与四列栅格对齐；所有分类（含登录）都有真实 mock 数据",
+    "空态通过真实搜索无匹配关键词触发，点击「清空筛选」同时清空关键词与类型筛选恢复全部记录",
+    "所有间距、字号、圆角来自 --eb-* 令牌"
   ],
   "verification": {
     "contract": "node tools/agent/cli.mjs recipes verify",
@@ -175,17 +174,17 @@
           {
             "type": "count",
             "target": ".eb-widget",
-            "equals": 2
+            "equals": 4
           },
           {
             "type": "text",
             "target": ".al-count",
-            "contains": "共 3 条记录"
+            "contains": "共 7 条记录"
           },
           {
             "type": "count",
             "target": ".eb-audit-timeline__item",
-            "equals": 3
+            "equals": 7
           },
           {
             "type": "noHorizontalOverflow"
@@ -249,12 +248,12 @@
             {
               "type": "count",
               "target": ".eb-audit-timeline__item",
-              "equals": 1
+              "equals": 2
             },
             {
               "type": "text",
               "target": ".al-count",
-              "contains": "共 1 条记录"
+              "contains": "共 2 条记录"
             },
             {
               "type": "visible",
@@ -268,11 +267,9 @@
           "name": "filter-no-result",
           "steps": [
             {
-              "type": "click",
-              "target": {
-                "role": "tab",
-                "name": "登录"
-              }
+              "type": "fill",
+              "target": "input[placeholder=\"搜索操作人或操作内容\"]",
+              "value": "无匹配关键词zzz999"
             }
           ],
           "assertions": [
@@ -285,8 +282,37 @@
               "type": "visible",
               "target": {
                 "role": "button",
-                "name": "查看全部记录"
+                "name": "清空筛选"
               }
+            }
+          ]
+        },
+        {
+          "name": "clear-filter-recovers",
+          "steps": [
+            {
+              "type": "fill",
+              "target": "input[placeholder=\"搜索操作人或操作内容\"]",
+              "value": "无匹配关键词zzz999"
+            },
+            {
+              "type": "click",
+              "target": {
+                "role": "button",
+                "name": "清空筛选"
+              }
+            }
+          ],
+          "assertions": [
+            {
+              "type": "text",
+              "target": ".al-count",
+              "contains": "共 7 条记录"
+            },
+            {
+              "type": "count",
+              "target": ".eb-audit-timeline__item",
+              "equals": 7
             }
           ]
         },
@@ -329,7 +355,7 @@
             {
               "type": "text",
               "target": ".al-count",
-              "contains": "共 3 条记录"
+              "contains": "共 7 条记录"
             }
           ]
         }

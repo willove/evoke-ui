@@ -52,9 +52,12 @@
     "spec:docs": "node packages/evoke-business-ui/scripts/spec-contract.mjs --write-docs",
     "visual": "pnpm docs-web:build && pnpm docs:build && pnpm docs-charts:build && playwright test",
     "visual:only": "playwright test",
-    "visual:update": "pnpm docs-web:build && pnpm docs:build && pnpm docs-charts:build && playwright test --update-snapshots",
+    "visual:update": "node scripts/visual-update-guard.mjs && pnpm docs-web:build && pnpm docs:build && pnpm docs-charts:build && playwright test --update-snapshots",
+    "visual:linux": "node scripts/visual-linux.mjs test",
+    "visual:update:linux": "node scripts/visual-update-guard.mjs && node scripts/visual-linux.mjs update",
     "visual:preview:business": "cd docs && pnpm exec vitepress preview --port 4174",
-    "visual:preview:charts": "cd docs-charts && pnpm exec vitepress preview --port 4175"
+    "visual:preview:charts": "cd docs-charts && pnpm exec vitepress preview --port 4175",
+    "bench:charts": "node bench/charts/run.mjs"
   },
   "devDependencies": {
     "@playwright/test": "^1.63.0",

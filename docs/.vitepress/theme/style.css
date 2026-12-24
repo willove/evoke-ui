@@ -1206,9 +1206,13 @@ html.dark .api-table__type {
   min-height: 100%;
 }
 
-/* 骨架型示例（旧版 AppLayout 100vh）：让出顶栏高度，避免舞台内多出 44px 滚动 */
-.example-live__stage .example-live__app--shell:not(.eb-app-shell) {
-  height: calc(100vh - var(--live-bar-h)) !important;
+/* 非应用壳的流式舞台页面：给统一画布底色与水平内边距，保证内容左缘与顶部工具条对齐 */
+.example-live__stage .example-live__app--flow:not(:has(.eb-app-shell)),
+.example-live__stage .example-live__app--shell:not(:has(.eb-app-shell)):not(.eb-app-shell) {
+  box-sizing: border-box;
+  min-height: calc(100vh - var(--live-bar-h));
+  padding: var(--eb-space-5, 20px) var(--eb-space-6, 24px);
+  background: var(--eb-page, #fff);
 }
 
 /* 默认外观应用壳（EbAppShell）在全屏示例舞台中：铺满全部空间并创建 fixed 包含块，避免 Inspector 盖住微型顶栏 */
@@ -1289,10 +1293,7 @@ html.dark .api-table__type {
   line-height: inherit;
 }
 
-/* 流式页面示例：撑满舞台即可，滚动交给舞台（默认外观应用壳自己控制浮层高度） */
-.example-live__stage .example-live__app--flow:not(.eb-app-shell) {
-  min-height: 100%;
-}
+
 
 /* 文档页里的「全屏体验」入口链接 */
 .bd-live-link {
@@ -1574,22 +1575,56 @@ html.dark .ov-card__art {
   color: var(--bd-text-2, #646e7d);
 }
 
-/* ── 示例顶栏窄屏适配：切换区横向滚动，隐藏品牌文案 ── */
+/* ── 示例顶栏：紧凑切换器 + 真实度标识 + 说明/源码入口 ── */
+.example-live__bar {
+  gap: 10px;
+  padding: 0 var(--eb-space-4, 16px);
+}
 .example-live__switch {
-  min-width: 0;
-  overflow-x: auto;
-  scrollbar-width: none;
+  flex: 0 1 220px;
+  min-width: 140px;
 }
-.example-live__switch::-webkit-scrollbar {
-  display: none;
+.example-live__select {
+  width: 100%;
 }
-.example-live__switch .eb-segmented__items {
-  width: max-content;
+.example-live__kind {
+  flex-shrink: 0;
+  padding: 2px 8px;
+  border: 1px solid var(--eb-border-color, #e0e3ea);
+  border-radius: var(--eb-radius-sm, 4px);
+  background: var(--eb-surface-subtle, #f4f5f7);
+  color: var(--eb-text-secondary, #6b7280);
+  font-size: 12px;
+  line-height: 1.5;
+  white-space: nowrap;
+}
+.example-live__link {
+  flex-shrink: 0;
+  color: var(--eb-text-color-primary, #111827);
+  font-size: 13px;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.example-live__link:hover {
+  color: var(--eb-color-primary, #5a5bdc);
 }
 @media (max-width: 640px) {
+  .example-live__bar {
+    gap: 8px;
+    padding: 0 12px;
+  }
   .example-live__brand,
-  .example-live__divider {
+  .example-live__divider,
+  .example-live__kind,
+  .example-live__link--source {
     display: none;
+  }
+  .example-live__back-text {
+    display: none;
+  }
+  .example-live__switch {
+    flex: 1 1 auto;
+    min-width: 0;
   }
 }
 

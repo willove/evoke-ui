@@ -35,6 +35,7 @@
 | 属性 | 说明 | 类型 | 默认值 |
 | --- | --- | --- | --- |
 | title | 标题 | string | — |
+| title-tag | 标题标签 | `'h2' \| 'h3' \| 'h4'` | `'h2'` |
 | description | 描述 | string | — |
 | tinted | 淡蓝灰光带底 | boolean | `true` |
 | container | 内部容器宽度档 | `'narrow' \| 'default' \| 'wide' \| 'full'` | `'narrow'` |

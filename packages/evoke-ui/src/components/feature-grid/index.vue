@@ -10,7 +10,7 @@
         <EvIcon :name="item.icon" :size="variant === 'bullets' ? 20 : 22" />
       </span>
       <div class="ev-feature__text">
-        <h4 class="ev-feature__title">{{ item.title }}</h4>
+        <component :is="titleTag" class="ev-feature__title">{{ item.title }}</component>
         <p v-if="item.description" class="ev-feature__description">{{ item.description }}</p>
       </div>
     </div>
@@ -30,6 +30,8 @@ import { revealElement } from '../../directives/reveal'
 const props = defineProps({
   /** [{ icon, title, description }] */
   items: { type: Array, default: () => [] },
+  /** 特性标题标签（默认 h3，紧接页面 h2 区块标题，避免标题层级跳到 h4） */
+  titleTag: { type: String, default: 'h3', validator: (v) => ['h2', 'h3', 'h4'].includes(v) },
   variant: {
     type: String,
     default: 'cards',

@@ -94,6 +94,8 @@ function runLayers(renderCtx, at) {
   });
 }
 function renderChart(canvas, params) {
+  // 画布卸载/切换后的残留重绘直接安全跳过，绝不把 undefined 画布交给 getContext
+  if (!canvas || !params || !params.options) return;
   const {
     options: rawOptions,
     ctx: externalCtx,
@@ -116,7 +118,11 @@ function renderChart(canvas, params) {
     focusSeries = null,
     hoveredToolbox = null
   } = params;
-  const logApplied = applyLogTransform(rawOptions);
+  // 饼/环/玫瑰图兼容误传 labels + series 的调用：归一为 pieData，避免空切片图层异常
+  const pieCompat = ['pie', 'doughnut', 'rose'].includes(rawOptions.type) && !Array.isArray(rawOptions.pieData) && Array.isArray(rawOptions.series)
+    ? { ...rawOptions, pieData: (rawOptions.labels || []).map((label, i) => ({ label, value: Number(rawOptions.series?.[0]?.data?.[i]) || 0 })) }
+    : rawOptions;
+  const logApplied = applyLogTransform(pieCompat);
   // 缺 data 的系列按空系列渲染（不改用户对象），不让渲染管线直接抛进错误态
   const options = (logApplied.series || []).some((s) => !s.data)
     ? { ...logApplied, series: logApplied.series.map((s) => s.data ? s : { ...s, data: [] }) }

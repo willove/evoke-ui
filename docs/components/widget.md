@@ -1,8 +1,53 @@
 # Widget 挂件卡
 
-工作台与任务页顶部使用的指标 / 图表容器：自带图标、标题、说明文字与右上角工具位（放大切换与溢出菜单），正文区域交给业务填充。
+工作台与任务页顶部使用的指标 / 图表容器：自带图标、标题、说明文字与右上角工具位（放大切换与溢出菜单），并内建挂件级的加载、空态、错误重试与后台刷新编排，正文区域交给业务填充。
 
-与通用 [Card](/components/card) 相比，`Widget` 约定好了最小高度（默认 152px，放大态 360px）、标题栏窄宽下自动隐藏 `caption`（标题容器 ≤ 130px 时收起）以及贴底绘制的 `flush` 模式，直接放进 [DataWorkspace](/components/data-workspace) 的 `#widgets` 即可齐行排布。
+与通用 [Card](/components/card) 相比，`Widget` 默认保留 `--eb-border-container` 外框，并按内容智能分配高度：正文含迷你图/图表或无 `min-height` 覆盖的挂件取 `--eb-widget-h`（默认 152px）并由末尾图表伸展贴底；纯文字内容不硬撑高度、按内容紧凑排列，被同行卡片撑高时自动垂直居中吸收空间（可用 `min-height` 显式指定，展开态 360px）。同时具备标题栏窄宽下自动隐藏 `caption`（标题容器 ≤ 130px 时收起）、根 `section` 的 `aria-labelledby` 关联以及贴底绘制的 `flush` 模式，直接放进 [DataWorkspace](/components/data-workspace) 的 `#widgets` 即可齐行排布。
+
+## 选型分工：Widget、StatCard 与 Card
+
+- **EbWidget**：工作台 / 工作区顶部的业务挂件容器。需要统一头部动作（放大、菜单）、独立四态与后台刷新（`refreshing`）时选它；3–4 个同维度可比 KPI 也可以组成同构 `Widget` 卡条（见 [Agent 配方说明](/guide/agent) 中的 `kpi-card` 等挂件配方）。
+- **EbStatCard / EbStatRow**：纯静态指标陈列（图标 + 数值 + 环比），没有挂件级请求状态与工具位编排时更轻。
+- **EbCard / EbSectionCard**：通用内容分组容器，不承担工作台挂件行高、工具位与挂件四态约定。
+- 标准业务组合（KPI 卡、进度环、排行榜、迷你趋势卡）优先复用**配方骨架**而不是新造薄壳组件：`kpi-card`、`progress-ring`、`ranking`、`trend-widget` 均已内置 `EbWidget` 四态并转发 `retry` 事件。
+
+## 四态编排与后台刷新
+
+用 `state` 管理挂件正文状态：`loading`（首次加载）渲染骨架与状态文案并卸载正文/图表；`empty` 显示空态；`error` 显示 `role="alert"` 局部错误与「重试」按钮（点击触发 `retry`，设 `retryable=false` 可隐藏按钮）。
+
+`refreshing` 专门用于 `state="default"` 下的**后台轮询 / 刷新**：保留当前正文与图表不清空，只在卡片顶部显示 2px 进度条并设置 `aria-busy="true"`，避免闪烁。请不要在已有旧数据的后台刷新时把 `state` 切回 `loading` 清空内容。
+
+四组默认文案来自当前语言包（`widget.loading` 等），也可分别用 `loading-text`、`empty-text`、`error-text`、`retry-text` 覆盖；各态正文可通过同名插槽 `#loading` / `#empty` / `#error` 完全自定义。
+
+<DemoBlock>
+  <div style="margin-bottom: 12px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center">
+    <eb-segmented v-model="demoState" :options="widgetStateOptions" />
+    <eb-button size="small" :disabled="demoState !== 'default'" @click="toggleDemoRefresh">{{ demoRefreshing ? '停止后台刷新' : '模拟后台刷新' }}</eb-button>
+    <span v-if="retryCount" style="font-size: 12px; color: var(--eb-text-muted)">已触发重试 {{ retryCount }} 次</span>
+  </div>
+  <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px">
+    <eb-widget
+      title="近 7 日成交趋势"
+      description="按自然日汇总已确认订单成交额"
+      caption="万元"
+      icon="line-chart"
+      :state="demoState"
+      :refreshing="demoRefreshing"
+      loading-text="正在加载走势…"
+      empty-text="当前周期暂无成交记录"
+      error-text="走势数据加载失败，请稍后重试。"
+      flush
+      :style="{ minHeight: '190px' }"
+      @retry="onWidgetRetry"
+    >
+      <eb-chart :options="trendOptions" height="108px" />
+      <template #footer>
+        <span>统计周期：近 7 日</span>
+        <eb-button text size="small" type="primary" @click="demoState = 'default'; demoRefreshing = false">恢复默认</eb-button>
+      </template>
+    </eb-widget>
+  </div>
+</DemoBlock>
 
 ## 指标与贴底图表
 
@@ -103,7 +148,7 @@
 | 类名 | 用途 |
 | --- | --- |
 | `eb-widget__metric` | 主数值与单位的基线对齐行 |
-| `eb-widget__value` | 等宽数字主值（24px） |
+| `eb-widget__value` | 等宽数字主值（字号取 `--eb-font-metric`，默认 28px） |
 | `eb-widget__unit` | 主值后的弱化单位文字 |
 | `eb-widget__trend` | 数值下方的趋势说明行，可搭配 `is-up` / `is-down` / `is-good` / `is-bad` 着色 |
 | `eb-widget__trend-period` | 趋势行内保持弱化灰色的统计周期文字 |
@@ -112,8 +157,15 @@
 
 <ApiTable title="Widget Props" :rows="[
   { name: 'title', desc: '挂件标题（必填）', type: 'string', default: '—' },
-  { name: 'caption', desc: '标题右侧的弱化说明文字，标题区窄于 130px 时自动隐藏', type: 'string', default: '空字符串' },
+  { name: 'title-tag', desc: '标题语义标签（页面已有 h1/h2 时默认 h3，可按层级调为 h2/h4）', type: 'string', default: 'h3' },
+  { name: 'caption', desc: '标题右侧的弱化短标签说明，标题区窄于 130px 时自动隐藏', type: 'string', default: '空字符串' },
+  { name: 'description', desc: '标题下方的弱化说明句（适合解释口径或数据来源）', type: 'string', default: '空字符串' },
   { name: 'icon', desc: '标题左侧的图标名', type: 'string', default: '空字符串' },
+  { name: 'min-height', desc: '最小高度（Number 按 px 计，String 传任意 CSS 长度）；不传时含迷你图/画布挂件取 --eb-widget-h，纯文字挂件按内容自适应', type: 'number | string', default: 'undefined（自适应）' },
+  { name: 'state', desc: '挂件状态：default / loading / empty / error', type: 'string', default: 'default' },
+  { name: 'refreshing', desc: '后台刷新中：仅 state=default 时生效，保留正文并显示顶部进度条与 aria-busy', type: 'boolean', default: 'false' },
+  { name: 'retryable', desc: 'error 状态是否显示默认重试按钮（自定义 #error 插槽时不生效）', type: 'boolean', default: 'true' },
+  { name: 'loading-text / empty-text / error-text / retry-text', desc: '对应状态默认文案，缺省使用当前语言包 widget.*', type: 'string', default: '空字符串（取语言包）' },
   { name: 'flush', desc: '去掉正文底部内边距，适合图表延伸到卡片底缘', type: 'boolean', default: 'false' },
   { name: 'expandable', desc: '是否显示右上角放大 / 还原图标按钮', type: 'boolean', default: 'false' },
   { name: 'expanded', desc: '当前是否处于放大态，控制按钮图标与 aria-pressed', type: 'boolean', default: 'false' },
@@ -122,13 +174,18 @@
 ]" />
 
 <ApiTable title="Widget Slots" :rows="[
-  { name: 'default', desc: '挂件正文内容（数值、列表或图表）', type: '—', default: '—' },
-  { name: 'actions', desc: '自定义右上角区域，传入后会整体替换默认的放大按钮与溢出菜单', type: '—', default: '—' },
+  { name: 'default', desc: '挂件正文内容（仅在 state=default 时挂载）', type: '—', default: '—' },
+  { name: 'title / caption', desc: '自定义标题与右侧短标签内容（外框与标题标签仍由组件渲染）', type: '—', default: '—' },
+  { name: 'description', desc: '标题下方弱化说明句的自定义内容', type: '—', default: '—' },
+  { name: 'actions', desc: '自定义右上角区域；插槽实际有内容时才整体替换默认工具位（条件为假不留空壳）', type: '—', default: '—' },
+  { name: 'loading / empty / error', desc: '分别覆盖首次加载骨架、空态与错误重试占位', type: '—', default: '—' },
+  { name: 'footer', desc: '底部操作 / 统计口径栏，插槽实际有内容时才渲染', type: '—', default: '—' },
 ]" />
 
 <ApiTable title="Widget Events" :rows="[
   { name: 'expand', desc: '点击放大 / 还原按钮时触发', type: '() => void', default: '—' },
-  { name: 'menu-command', desc: '选中溢出菜单项时触发，回传对应项的 command', type: '(command: string) => void', default: '—' },
+  { name: 'menu-command', desc: '选中溢出菜单项时触发，回传对应项的 command', type: '(command: string | number | object) => void', default: '—' },
+  { name: 'retry', desc: 'error 状态点击默认「重试」按钮时触发，由业务层重新拉取该挂件数据', type: '() => void', default: '—' },
 ]" />
 
 <script setup>
@@ -153,6 +210,29 @@ const widgetMenu = [
   { command: 'refresh', label: '刷新数据', icon: 'refresh-right' },
   { command: 'export', label: '导出明细', icon: 'download', divided: true },
 ]
+
+const demoState = ref('default')
+const demoRefreshing = ref(false)
+const retryCount = ref(0)
+const widgetStateOptions = [
+  { label: '正常', value: 'default' },
+  { label: '首次加载', value: 'loading' },
+  { label: '空态', value: 'empty' },
+  { label: '失败', value: 'error' },
+]
+let demoRefreshTimer = null
+function toggleDemoRefresh() {
+  demoRefreshing.value = !demoRefreshing.value
+  clearTimeout(demoRefreshTimer)
+  if (demoRefreshing.value) {
+    demoRefreshTimer = setTimeout(() => { demoRefreshing.value = false }, 6000)
+  }
+}
+function onWidgetRetry() {
+  retryCount.value += 1
+  demoState.value = 'loading'
+  setTimeout(() => { demoState.value = 'default' }, 800)
+}
 
 function onMenuCommand(command) {
   EbMessage.info(`执行挂件操作：${command}`)

@@ -1,6 +1,6 @@
 {
   "name": "@wil-works/evoke-agent",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Evoke Agent Kit — 配方驱动的前端页面生成、计划与验收 CLI（Evoke UI 框架配套）",
   "type": "module",
   "bin": {

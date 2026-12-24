@@ -9,6 +9,7 @@
 - 图表固定夹具在 `src/chart-fixtures.js`（不写进配方或发布包）；`src/chart-type-matrix.js` 登记 32 图型覆盖矩阵（18 默认配方 + 13 浏览器抽测 + 1 项单测依据）。
 - 流程数据全部固定、无网络请求；主题通过 `html.dark` + `data-theme` 固定，不读 `localStorage` 或系统偏好；`html` 预留 `scrollbar-gutter: stable`。
 - `#app[data-ready="true"]` 在挂载后两帧写入，作为运行时验收的 `ready` 信号；`.agent-runtime[data-retry-count]` 暴露 retry 事件次数。
+- 性能基准入口为同应用的 `bench.html` + `src/bench/`（`probe.js` Canvas/资源探针、`scenarios.js` 固定场景、`main.js` 的 `window.__chartBench`），由 `pnpm bench:charts`（`bench/charts/run.mjs`）驱动真实 Chromium 并输出 JSON / Markdown 报告；详见 `bench/charts/README.md`。
 
 ## 启动
 

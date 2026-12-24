@@ -1,5 +1,7 @@
 <template>
   <div
+    :style="attrs.style"
+    v-bind="rootAttrs"
     class="eb-input-number"
     :class="[
       sizeClass,
@@ -30,6 +32,7 @@
       <input
         ref="inputRef"
         class="eb-input__inner"
+        v-bind="inputAttrs"
         :type="inputType"
         :inputmode="inputType === 'text' ? 'decimal' : undefined"
         :value="displayValue"
@@ -91,11 +94,11 @@
  * formatter/parser 控制展示与反解（focus 显原始值、blur 显格式化值）；
  * addon-before/after 框外前后缀块（插槽与 prop 二选一）
  */
-import { computed, ref, useSlots } from 'vue'
+import { computed, ref, useAttrs, useSlots } from 'vue'
 import EbIcon from '../icon/index.vue'
-import { useFormItem, triggerFormValidate } from '../../composables/useFormItem'
+import { useFormItem, useFormField, triggerFormValidate } from '../../composables/useFormItem'
 
-defineOptions({ name: 'EbInputNumber' })
+defineOptions({ inheritAttrs: false, name: 'EbInputNumber' })
 
 const props = defineProps({
   modelValue: { type: Number, default: undefined },
@@ -138,9 +141,23 @@ const inputType = computed(() => (hasFormatter.value || hasParser.value ? 'text'
 const addonBeforeVisible = computed(() => !!props.addonBefore || !!slots['addon-before'])
 const addonAfterVisible = computed(() => !!props.addonAfter || !!slots['addon-after'])
 
+const attrs = useAttrs()
 const { size: formSize, disabled: formDisabled, formItem } = useFormItem({
   size: computed(() => props.size),
   disabled: computed(() => props.disabled),
+})
+const field = useFormField({
+  id: computed(() => (attrs.id ? String(attrs.id) : undefined)),
+})
+
+// 根节点只保留 class/style；id 与 ARIA 描述唯一落在原生 input 上，避免 label 聚焦容器
+const rootAttrs = computed(() => (attrs.class ? { class: attrs.class } : {}))
+const inputAttrs = computed(() => {
+  const { class: _c, style: _s, ...rest } = attrs
+  const describedBy = [rest['aria-describedby'], field.ariaAttrs.value['aria-describedby']].filter(Boolean)
+  const result = { ...rest, ...field.ariaAttrs.value }
+  if (describedBy.length) result['aria-describedby'] = describedBy.join(' ')
+  return result
 })
 
 const isDisabled = computed(() => formDisabled.value || props.disabled)

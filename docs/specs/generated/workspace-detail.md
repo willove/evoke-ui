@@ -1,8 +1,8 @@
 # 单据详情与审批
 
-配方：`workspace-detail` · 版本：1.1.0 · 状态：`reference`
+配方：`workspace-detail` · 版本：1.2.0 · 状态：`reference`
 
-看一条记录做决定：单据正文在左，判据与审批动作在右，两边不重复。
+看一条单据做决定：无框文档正文在左，非模态对照 Inspector（无遮罩不锁滚动）在右，审批后双侧状态同步。
 
 ## 主路径
 
@@ -12,24 +12,27 @@
 
 | 组件 | 角色 |
 | --- | --- |
-| `EbDataWorkspace` | 页面骨架与四态 |
-| `EbWidget` | 单据金额与停留时长 |
-| `EbDataTable` | 单据明细行 |
-| `EbEmptyState` | 单据不存在或已撤回 |
-| `EbTag` | 单据状态与优先级 |
+| `EbDataWorkspace` | 页面工作区骨架、四态与非模态 Inspector 容器 |
+| `EbWidget` | 单据金额、件数、停留与预算偏差四个等高 KPI |
+| `EbDataTable` | 单据明细行表格 |
+| `EbEmptyState` | 单据不存在或已撤回的空态 |
+| `EbTag` | 单据状态标签（正文与 Inspector 同步） |
+| `EbInspectorSection` | 审批判据与流转记录分区 |
+| `EbPopconfirm` | 通过与驳回的二次确认 |
+| `EbDialog` | 转交审批人对话框 |
+| `EbSelect` | 转交人选择 |
 
 ## 结构
 
 | 顺序 | 槽位 | 组件 | 必需 | 规则 |
 | --- | --- | --- | --- | --- |
-| 1 | `actions` | `EbDataWorkspace` | 是 | 页头只放次操作（返回），强调主操作留给审批区 |
-| 2 | `widgets` | `EbDataWorkspace` | 否 | 最多两块：单据金额与停留时长 |
-| 3 | `default` | `EbDataWorkspace` | 是 | 一块表面承托正文，内部靠留白分组，不画分隔线 |
-| 4 | `empty` | `EbDataWorkspace` | 是 | 单据不存在时给出返回出口 |
-| 5 | `inspector` | `EbDataWorkspace` | 是 | 判据在前（金额、超时、风险提示），流转记录在后 |
-| 6 | `inspector-footer` | `EbDataWorkspace` | 是 | 驳回、转交、通过；通过是唯一强调主操作 |
-| 7 | `default` | `EbWidget` | 否 | 一块挂件只放一个数值 |
-| 8 | `toolbar` | `EbDataTable` | 否 | 明细表不需要分页时关掉分页与总数 |
+| 1 | `actions` | `EbDataWorkspace` | 是 | 页头只放次操作（返回列表、打开审批上下文），强调主操作留给 Inspector |
+| 2 | `widgets` | `EbDataWorkspace` | 否 | 四个等高普通 KPI 正好占满四列栅格，不留右半空白 |
+| 3 | `default` | `EbDataWorkspace` | 是 | 无外层描边与底色的文档正文（.sk-sheet 只保留纵向间距），内部靠留白分组 |
+| 4 | `empty` | `EbDataWorkspace` | 是 | 单据不存在时给出返回出口（页头返回此时隐藏，避免同名双按钮） |
+| 5 | `inspector` | `EbDataWorkspace` | 是 | 判据在前（状态、金额、节点），流转记录在后；dl 无边无底色 |
+| 6 | `inspector-footer` | `EbDataWorkspace` | 是 | 驳回（二次确认）、转交（对话框选人）、通过（二次确认唯一主按钮）；处理后显示结果与撤销入口 |
+| 7 | `default` | `EbWidget` | 否 | 一块挂件只放一个核心数值与口径说明 |
 
 ## 状态矩阵
 
@@ -58,11 +61,11 @@
 
 ## 验收
 
-1. 强调主操作只在审批区，页头只有次操作
-2. 正文每个字段只出现一次，Inspector 不重复
-3. 流转记录按时间正序，未完成的那一步没有勾选态
-4. 驳回需要二次确认并说明后果
-5. 所有间距、字号、圆角都来自 --eb-* 令牌
+1. 强调主操作只在 Inspector 底部审批区，页头只有次操作
+2. 正文状态 Tag 与 Inspector 状态 Tag 同源联动（待审批 / 已通过 / 已驳回）
+3. 默认 Inspector 为非模态对照面板（:inspector-modal="false"），不铺遮罩不锁滚动，关闭与 Esc 焦点归还正常
+4. 驳回需要二次确认并说明后果，转交通过对话框真实更新当前审批人
+5. 正文 .sk-sheet 不叠加外层卡片框；所有间距、字号、圆角来自 --eb-* 令牌
 
 ## 校验
 

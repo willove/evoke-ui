@@ -48,7 +48,14 @@
 }
 
 .eb-input.eb-input .eb-input__wrapper.is-focus {
-  box-shadow: 0 0 0 1px var(--eb-input-focus-border-color, var(--eb-color-primary)) inset;
+  box-shadow:
+    0 0 0 1px var(--eb-input-focus-border-color, var(--eb-color-primary)) inset,
+    0 0 0 3px var(--eb-primary-soft);
+}
+.eb-input.eb-input .eb-input__wrapper.is-error.is-focus {
+  box-shadow:
+    0 0 0 1px var(--eb-color-danger) inset,
+    0 0 0 3px var(--eb-color-danger-light-9);
 }
 
 .eb-input.eb-input .eb-input__wrapper.is-disabled {
@@ -160,7 +167,9 @@
   box-shadow: 0 0 0 1px var(--eb-input-hover-border-color, var(--eb-text-color-placeholder)) inset;
 }
 .eb-textarea.eb-textarea .eb-textarea__inner:focus {
-  box-shadow: 0 0 0 1px var(--eb-input-focus-border-color, var(--eb-color-primary)) inset;
+  box-shadow:
+    0 0 0 1px var(--eb-input-focus-border-color, var(--eb-color-primary)) inset,
+    0 0 0 3px var(--eb-primary-soft);
 }
 .eb-textarea.eb-textarea.is-disabled .eb-textarea__inner {
   background-color: var(--eb-disabled-bg-color);

@@ -10,6 +10,15 @@ export const ko = {
       popover: '팝오버',
       colorPicker: '색상 선택기',
     },
+    widget: {
+      expand: '위젯 확대',
+      collapse: '위젯 원래 크기로',
+      more: '위젯 추가 작업',
+      loading: '불러오는 중…',
+      empty: '데이터 없음',
+      error: '불러오지 못했습니다. 잠시 후 다시 시도하세요.',
+      retry: '다시 시도',
+    },
     colorpicker: {
       confirm: '확인',
       clear: '지우기',

@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
   "id": "ranking",
-  "version": "1.1.1",
-  "updatedAt": "2026-12-17",
+  "version": "1.2.0",
+  "updatedAt": "2026-12-24",
   "title": "排行榜",
   "status": "reference",
   "intent": "看多个类目的数值排序与差距。",
@@ -45,37 +45,30 @@
     },
     {
       "state": "loading",
-      "behavior": "骨架占位"
+      "behavior": "EbWidget 内建骨架占位并设 aria-busy=true，正文（含图表）不挂载"
     },
     {
       "state": "empty",
-      "behavior": "空态占位"
+      "behavior": "EbWidget 空态文案占位（可用 #empty 插槽覆写），正文不挂载"
     },
     {
       "state": "error",
-      "behavior": "显示错误占位，图表不渲染"
+      "behavior": "EbWidget 局部错误提示（role=alert）与重试按钮，点击 emit retry；正文不挂载"
     }
   ],
   "keyboard": [
     {
-      "keys": "Tab",
-      "behavior": "聚焦图表容器"
+      "keys": "Tab / Shift+Tab",
+      "behavior": "聚焦挂件头部按钮或可交互图表画布，画布聚焦后方向键在数据点间巡历"
     }
   ],
   "tokens": [
-    "--eb-canvas",
-    "--eb-page",
-    "--eb-surface",
-    "--eb-surface-subtle",
-    "--eb-text",
-    "--eb-text-secondary",
-    "--eb-border",
-    "--eb-border-strong"
+    "--eb-space-10"
   ],
   "forbidden": [
     "排序不按值从大到小",
     "写死图表色值",
-    "类目过多不滚动"
+    "类目超过 8 项仍硬塞进单卡排行（应先做 Top N 聚合或“查看全部”入口）"
   ],
   "acceptance": [
     "类目按值从大到小排列",
@@ -121,6 +114,12 @@
           },
           {
             "type": "noHorizontalOverflow"
+          },
+          {
+            "type": "noPageError"
+          },
+          {
+            "type": "noConsoleError"
           }
         ],
         "loading": [
@@ -132,22 +131,40 @@
           },
           {
             "type": "text",
-            "target": ".ranking__state",
+            "target": ".ranking .eb-widget__state",
             "equals": "正在加载排行…"
+          },
+          {
+            "type": "noPageError"
+          },
+          {
+            "type": "noConsoleError"
           }
         ],
         "empty": [
           {
             "type": "text",
-            "target": ".ranking__state",
+            "target": ".ranking .eb-widget__state",
             "equals": "暂无排行数据"
+          },
+          {
+            "type": "noPageError"
+          },
+          {
+            "type": "noConsoleError"
           }
         ],
         "error": [
           {
             "type": "text",
-            "target": ".ranking__state",
+            "target": ".ranking .eb-widget__state",
             "equals": "排行加载失败，请稍后重试。"
+          },
+          {
+            "type": "noPageError"
+          },
+          {
+            "type": "noConsoleError"
           }
         ]
       }

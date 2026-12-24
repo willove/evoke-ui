@@ -19,6 +19,13 @@ export interface FormContext {
 export interface FormItemContext {
   size: Ref<string>
   disabled?: Ref<boolean>
+  /** 关联控件 id（label for / aria-labelledby 共用，默认自动生成，非字段路径） */
+  inputId?: ComputedRef<string>
+  labelId?: string
+  /** 当前校验或手动错误文本（无错误为空字符串） */
+  error?: ComputedRef<string>
+  /** 当前可见错误节点 id 列表（用于 aria-describedby） */
+  describedBy?: ComputedRef<string | undefined>
   validate?: (trigger: 'blur' | 'change') => Promise<unknown> | undefined
 }
 
@@ -67,6 +74,36 @@ export function useFormItem(options: UseFormItemOptions = {}): {
   })
 
   return { form, formItem, size, disabled }
+}
+
+export interface UseFormFieldOptions {
+  /** 自定义控件自身 id（优先于 FormItem inputId） */
+  id?: Ref<string | undefined> | string
+}
+
+/**
+ * useFormField — 自定义输入组件接入 EbFormItem 的无障碍协议
+ * 返回 id / labelFor / error 与可直接 v-bind 到原生控件的 ariaAttrs。
+ */
+export function useFormField(options: UseFormFieldOptions = {}): {
+  formItem: FormItemContext | null
+  id: ComputedRef<string | undefined>
+  labelFor: ComputedRef<string | undefined>
+  error: ComputedRef<string>
+  ariaAttrs: ComputedRef<Record<string, string | boolean>>
+} {
+  const formItem = inject<FormItemContext | null>(formItemContextKey, null)
+  const id = computed(() => unref(options.id) || formItem?.inputId?.value || undefined)
+  const labelFor = computed(() => id.value || formItem?.inputId?.value)
+  const error = computed(() => formItem?.error?.value || '')
+  const ariaAttrs = computed<Record<string, string | boolean>>(() => {
+    const attrs: Record<string, string | boolean> = {}
+    if (id.value) attrs.id = id.value
+    if (error.value) attrs['aria-invalid'] = 'true'
+    if (formItem?.describedBy?.value) attrs['aria-describedby'] = formItem.describedBy.value
+    return attrs
+  })
+  return { formItem, id, labelFor, error, ariaAttrs }
 }
 
 /**

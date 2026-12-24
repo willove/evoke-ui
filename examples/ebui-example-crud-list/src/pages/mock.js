@@ -37,7 +37,7 @@ function makeMember(i) {
     id: 10000 + i,
     name,
     phone: `138${pad((i * 7) % 100)}${pad((i * 13) % 100)}${pad((i * 3) % 100)}${i % 10}${(i + 3) % 10}`,
-    email: `member${10000 + i}@example.com`,
+    email: `member${10000 + i}@yunmian.cn`,
     level: levels[i % levels.length],
     status: statuses[i % statuses.length],
     owner: OWNERS[i % OWNERS.length],

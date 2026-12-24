@@ -117,3 +117,44 @@ jobs:
             artifacts/agent-runtime
             test-results/agent-runtime
           retention-days: 7
+
+  # Linux 视觉回归：整个 job 跑在固定官方 Playwright 镜像（Ubuntu 24.04 + 镜像自带 Chromium/字体）
+  # 只比对 *-linux.png，绝不复用 Darwin 基线；无基线或不匹配直接失败（config 固定 updateSnapshots:none）
+  # PR 与 main 均全量运行；CI 永不自动更新基线，失败上传 actual/expected/diff 与 trace
+  visual:
+    runs-on: ubuntu-latest
+    container:
+      image: mcr.microsoft.com/playwright:v1.63.0-noble
+      options: --ipc=host
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Install pnpm
+        run: npm install -g pnpm@11.1.2
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Build packages
+        run: |
+          pnpm build:eui
+          pnpm build:ebui
+          pnpm build:charts
+
+      - name: Build docs
+        run: |
+          pnpm docs-web:build
+          pnpm docs:build
+          pnpm docs-charts:build
+
+      - name: Visual regression (Linux baseline, read-only)
+        run: pnpm visual:only
+
+      - name: Upload visual failure artifacts
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: visual-failure-artifacts
+          path: |
+            test-results/visual
+          retention-days: 7

@@ -2,17 +2,37 @@
   <header class="example-live__bar">
     <a class="example-live__back" :href="pageHref('/examples/')" @click.prevent="go('/examples/')">
       <Icon name="back" :size="14" />
-      返回文档站
+      <span class="example-live__back-text">返回模板目录</span>
     </a>
     <div class="example-live__divider" />
     <span class="example-live__brand">
       <Icon name="layers" :size="14" />
-      示例中心
+      实时预览
     </span>
     <div class="example-live__switch">
-      <eb-segmented :model-value="current" :options="options" size="small" @change="onChange" />
+      <eb-select
+        :model-value="current"
+        :options="options"
+        size="small"
+        class="example-live__select"
+        @update:model-value="onChange"
+      />
     </div>
+    <span v-if="currentEntry" class="example-live__kind">{{ currentEntry.kindLabel }}</span>
     <span class="example-live__spacer" />
+    <a
+      v-if="currentEntry?.guidePath"
+      class="example-live__link"
+      :href="pageHref(currentEntry.guidePath)"
+      @click.prevent="go(currentEntry.guidePath)"
+    >使用说明</a>
+    <a
+      v-if="currentEntry"
+      class="example-live__link example-live__link--source"
+      :href="currentEntry.sourceUrl"
+      target="_blank"
+      rel="noopener noreferrer"
+    >源码</a>
     <button
       class="example-live__dark"
       type="button"
@@ -26,29 +46,30 @@
 
 <script setup>
 /**
- * 示例子站点微型顶栏 —— /examples/live/* 专用。
- * 左侧返回文档站，中间用 eb-segmented 在各示例间切换（SPA 导航，不整页刷新），
- * 右侧暗色切换与文档站共用 localStorage 'bd-dark'（DocLayout 挂载时会读取应用）。
+ * 全屏预览微型顶栏 —— /examples/live/* 专用。
+ * 由 templates.mjs 单一目录驱动：显式标注「场景模板 / 配方骨架」，提供紧凑切换器、说明页与源码链接。
  */
 import { computed, onMounted, ref } from 'vue'
 import { useRouter, withBase } from 'vitepress'
 import Icon from './Icon.vue'
 import { pageHref } from './pageHref.js'
-import { LIVE_EXAMPLES } from './meta.js'
+import { LIVE_TEMPLATE_ITEMS, findTemplateByLiveKey } from '../templates.mjs'
 
 const props = defineProps({
   current: { type: String, default: '' },
 })
 
 const router = useRouter()
+const currentEntry = computed(() => findTemplateByLiveKey(props.current))
 const options = computed(() =>
-  LIVE_EXAMPLES.map((e) => ({ label: e.name, value: e.key })),
+  LIVE_TEMPLATE_ITEMS.map((item) => ({
+    label: item.kind === 'skeleton' ? `${item.name}（骨架）` : item.name,
+    value: item.key,
+  })),
 )
 
 const isDark = ref(false)
 onMounted(() => {
-  // 与 DocLayout 共用 bd-dark 存储（html.dark 类由 DocLayout 挂载时统一应用）
-  // 图标状态以实际 class 为准：没切过的用户跟随的是系统/站点引导结果
   isDark.value = document.documentElement.classList.contains('dark')
 })
 
@@ -63,11 +84,11 @@ function toggleDark() {
 }
 
 function onChange(key) {
-  const target = LIVE_EXAMPLES.find((e) => e.key === key)
-  if (target && target.key !== props.current) go(target.path)
+  const target = LIVE_TEMPLATE_ITEMS.find((item) => item.key === key)
+  if (target && target.key !== props.current) go(target.livePath)
 }
 
-/** 站内单页跳转带上站点前缀（旧版存档站挂在 /old/ 下，裸路径会跳回正式主站） */
+/** 站内单页跳转带上站点前缀，避免硬编码绝对路径绕过 VitePress base */
 function go(path) {
   router.go(withBase(path))
 }

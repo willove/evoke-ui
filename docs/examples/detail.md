@@ -11,7 +11,7 @@ import orderDetailSource from '../../examples/ebui-example-detail/src/pages/Orde
 
 ## 在线预览
 
-试试：「修改备注」保存后基础信息与审计日志同步更新（含字段级 diff）；「取消订单」后页头状态标签、进度条与支付状态一起流转。
+试试：「提醒发货」会写入一条催发审计记录并锁定防重复；「确认发货」填写运单号后订单进入已发货并切到发货记录；点击「返回」回到订单列表可切换其他订单；运单号与「查看会员档案」会打开对应详情弹窗。
 
 <DocExample :code="orderDetailSource">
   <OrderDetailPage />
@@ -21,12 +21,12 @@ import orderDetailSource from '../../examples/ebui-example-detail/src/pages/Orde
 
 | 组件 | 在本场景中的角色 |
 | --- | --- |
-| PageHeader | 页头（`title` 必填；返回按钮与操作放 `#actions`，本组件没有内置返回键） |
+| PageHeader | 页头（`show-back` + `back-text` + `@back` 内置返回，`#tags` 放状态标签，`#actions` 只保留一个主按钮） |
 | StatusTag | 页头 / 基础信息 / 支付状态共用同一份 `statuses` 字典 |
 | Steps / Step | 订单进度（取消态把当前步覆盖为 `status="error"`） |
 | DetailDescriptions | 基础信息、买家、收货信息三处复用：`data` 源对象 + `items` 配置（`buyer.nickname` 点路径） |
 | Tabs + TabPane | 商品明细 / 发货记录 / 审计日志分区（审计日志开启 `lazy` 首次激活才渲染） |
-| DataTable + CellStack | 商品明细（名称 + 规格双行）、发货记录（运单号链接列） |
+| DataTable + CellStack | 商品明细、发货记录（运单号按钮点击打开物流轨迹弹窗） |
 | AuditTimeline | 操作留痕：`operator / action / createdAt / detail`，`diff` 数组展示字段级 before/after |
 | Avatar / Link / Tag / Divider | 买家卡片、会员档案入口、包裹状态、结算摘要分隔 |
 | Dialog + Form + Textarea | 修改备注弹窗（非空校验） |

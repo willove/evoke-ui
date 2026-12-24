@@ -226,11 +226,16 @@ const state = 'default'
     expect(declared('<!-- recipe: ghost-page -->')).toHaveLength(1)
     expect(declared('<!-- recipe: ghost-page -->')[0].message).toContain('不存在的配方')
 
-    // 声明 workspace-list 却只放了工作区：配方要求的 EbWidget 没有出现
+    // workspace-list 的 widget 已放宽为可选：组件级要求（去重后只有 data-workspace）不再缺 widget
     const missing = declared('<!-- recipe: workspace-list -->')
-    expect(missing.length).toBeGreaterThanOrEqual(1)
-    expect(missing.some((finding) => finding.message.includes('EbWidget'))).toBe(true)
-    expect(missing.every((finding) => finding.message.includes('没有出现在模板里'))).toBe(true)
+    expect(missing).toHaveLength(0)
+
+    // 仍必需 widget/chart 的 dashboard-overview 缺这两个组件时照常报告
+    const pageDash = `<template>\n<!-- recipe: dashboard-overview -->\n<eb-data-workspace :state="state" @retry="load" />\n</template>\n<script setup>const state = 'default'</script>`
+    const dashMissing = checkVueSource('fixture.vue', pageDash, registry).filter((finding) => finding.rule === 'recipe-declared')
+    expect(dashMissing.length).toBeGreaterThanOrEqual(1)
+    expect(dashMissing.some((finding) => finding.message.includes('EbWidget'))).toBe(true)
+    expect(dashMissing.every((finding) => finding.message.includes('没有出现在模板里'))).toBe(true)
   })
 
   it('Pug 模板给出明确不支持提示，不再误报 no-component 或缺失组件', () => {
@@ -645,8 +650,10 @@ describe('设计契约 — 对旧组件的默认外观映射', () => {
     // 这样「表格是一块」靠外框、行与行靠留白，线不抢内容。
     expect(bodyOf('.eb-table.eb-table')).toMatch(/border:\s*1px solid var\(--eb-border-container\)/)
     expect(bodyOf('.eb-table.eb-table--border.eb-table .eb-table__body .eb-table__cell:not(:last-child)')).toMatch(/border-right-color:\s*var\(--eb-border\)/)
-    // 描述列表整张表一套线：外框、内容格、label 列都是行线档
-    expect(bodyOf('.eb-descriptions.eb-descriptions .eb-descriptions__body')).toMatch(/border:\s*1px solid var\(--eb-border\)/)
+    // 描述列表兑现 border 语义：border=false 无外框白壳，border=true（is-bordered）才画行线档外框与网格线
+    expect(bodyOf('.eb-descriptions.eb-descriptions .eb-descriptions__body')).toMatch(/border-color:\s*transparent/)
+    expect(bodyOf('.eb-descriptions.eb-descriptions .eb-descriptions__body')).toMatch(/background-color:\s*transparent/)
+    expect(bodyOf('.eb-descriptions.eb-descriptions.is-bordered .eb-descriptions__body')).toMatch(/border:\s*1px solid var\(--eb-border\)/)
     expect(bodyOf('.eb-descriptions.eb-descriptions.is-bordered .eb-descriptions__cell')).toMatch(/border-right:\s*1px solid var\(--eb-border\)/)
     // label 列不铺底色（铺了就得给这一列单独一档线，两件事只能成对出现）
     expect(bodyOf('.eb-descriptions.eb-descriptions.is-bordered .eb-descriptions__label')).toMatch(/background-color:\s*transparent/)
@@ -657,6 +664,37 @@ describe('设计契约 — 对旧组件的默认外观映射', () => {
       /border-right-color:\s*var\(--eb-border-on-fill\)/,
     )
     expect(bodyOf('.eb-popper')).toMatch(/--eb-arrow-edge:\s*transparent/)
+  })
+
+  it('边界分层：卡片靠浅灰画布明度分层不画外框，挂件保留默认边框，内部嵌套表格与描述列表不叠外框', () => {
+    const bodyOf = (selector) =>
+      rules(read('styles/appearance.css'))
+        .filter((rule) => rule.selectors.includes(`html:root ${selector}`))
+        .map((rule) => rule.body)
+        .join('\n')
+    // 容器外圈默认去描边（含非交互 SectionCard 的 hover 假反馈）
+    expect(bodyOf('.eb-card.eb-card')).toMatch(/--eb-card-border-color:\s*transparent/)
+    expect(bodyOf('.eb-section-card.eb-section-card')).toMatch(/border-color:\s*transparent/)
+    // 容器层数 ≤ 1：外层卡片已是容器，内部表格与描述列表去掉外框、圆角与第二层白底
+    for (const sel of ['.eb-card .eb-table.eb-table', '.eb-section-card .eb-table.eb-table', '.eb-widget .eb-table.eb-table']) {
+      expect(bodyOf(sel), sel).toMatch(/border-color:\s*transparent/)
+      expect(bodyOf(sel), sel).toMatch(/border-radius:\s*0/)
+    }
+    for (const sel of [
+      '.eb-card .eb-descriptions.eb-descriptions .eb-descriptions__body',
+      '.eb-section-card .eb-descriptions.eb-descriptions .eb-descriptions__body',
+      '.eb-widget .eb-descriptions.eb-descriptions .eb-descriptions__body',
+    ]) {
+      expect(bodyOf(sel), sel).toMatch(/border-color:\s*transparent/)
+      expect(bodyOf(sel), sel).toMatch(/background-color:\s*transparent/)
+    }
+    // 明度分层前提：浅色画布 --eb-page 与卡片 --eb-surface 不能同为纯白，否则去掉外框后层次消失
+    const lightTokens = rules(read('styles/tokens.css')).find((rule) => rule.selectors.includes(':root'))?.body ?? ''
+    const pageHex = lightTokens.match(/--eb-page:\s*(#[0-9a-f]{6})/i)?.[1]?.toLowerCase()
+    const surfaceHex = lightTokens.match(/--eb-surface:\s*(#[0-9a-f]{6})/i)?.[1]?.toLowerCase()
+    expect(pageHex).toBeTruthy()
+    expect(surfaceHex).toBe('#ffffff')
+    expect(pageHex).not.toBe(surfaceHex)
   })
 
   it('有底色表面上的线（--eb-border-on-fill）要比那个底色深，浅色暗色都成立', () => {
@@ -752,9 +790,12 @@ describe('设计契约 — 对旧组件的默认外观映射', () => {
         .filter((rule) => rule.selectors.includes(`html:root ${selector}`))
         .map((rule) => rule.body)
         .join('\n')
-    // 应用壳的线交给壳的令牌：侧栏不画线，顶栏留最浅的一条
-    const mapping = rules(read('styles/tokens.css')).find((rule) => rule.selectors.includes('html:root'))?.body ?? ''
-    expect(mapping).toMatch(/--eb-sidebar-border:\s*transparent/)
+    // 应用壳的线交给壳的令牌：浅色白侧栏与顶栏同为白壳，右线与顶栏底线同走最浅的 --eb-border 衔接成 L 形边界；暗色侧栏不画线
+    const tokensCss = read('styles/tokens.css')
+    const mapping = rules(tokensCss).find((rule) => rule.selectors.includes('html:root'))?.body ?? ''
+    const darkMapping = rules(tokensCss).find((rule) => rule.selectors.includes('html.dark'))?.body ?? ''
+    expect(mapping).toMatch(/--eb-sidebar-border:\s*var\(--eb-border\)/)
+    expect(darkMapping).toMatch(/--eb-sidebar-border:\s*transparent/)
     expect(mapping).toMatch(/--eb-header-border:\s*var\(--eb-border\)/)
     // 品牌块不带主色光晕
     expect(bodyOf('.eb-layout__logo-mark')).toMatch(/box-shadow:\s*none/)
@@ -865,27 +906,27 @@ describe('设计契约 — 对旧组件的默认外观映射', () => {
     const tokens = rules(read('styles/tokens.css'))
     const light = tokens.find((rule) => rule.selectors.includes(':root'))?.body ?? ''
     const dark = tokens.find((rule) => rule.selectors.includes('html.dark') && /--eb-border/.test(rule.body))?.body ?? ''
-    expect(light).toMatch(/--eb-border:\s*#f6f6f9/)
-    expect(light).toMatch(/--eb-border-container:\s*#eeeef3/)
+    expect(light).toMatch(/--eb-border:\s*#f0f1f5/)
+    expect(light).toMatch(/--eb-border-container:\s*#e7e9ef/)
     expect(light).toMatch(/--eb-border-on-fill:\s*#e8ebf1/)
-    expect(light).toMatch(/--eb-border-strong:\s*#e4e4e9/)
-    expect(light).toMatch(/--eb-border-hover:\s*#d2d5df/)
-    expect(dark).toMatch(/--eb-border:\s*#262629/)
-    expect(dark).toMatch(/--eb-border-container:\s*#2d2d32/)
+    expect(light).toMatch(/--eb-border-strong:\s*#dfe2e8/)
+    expect(light).toMatch(/--eb-border-hover:\s*#c4c9d4/)
+    expect(dark).toMatch(/--eb-border:\s*#27272e/)
+    expect(dark).toMatch(/--eb-border-container:\s*#31323b/)
     expect(dark).toMatch(/--eb-border-on-fill:\s*#303036/)
-    expect(dark).toMatch(/--eb-border-strong:\s*#33333a/)
-    expect(dark).toMatch(/--eb-border-hover:\s*#38383f/)
+    expect(dark).toMatch(/--eb-border-strong:\s*#3e3f4b/)
+    expect(dark).toMatch(/--eb-border-hover:\s*#505260/)
     // 相邻两档要拉得开，否则「外框比行线沉一点」看不出来，悬停也没有反馈。
     // 暗色下 container 与 strong 曾经是同一个值（#2d2d32），外框和控件描边分不出层级。
     const luma = (hex) => { const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16)); return (r + g + b) / 3 }
-    expect(luma('#f6f6f9')).toBeGreaterThan(luma('#eeeef3'))
-    expect(luma('#eeeef3')).toBeGreaterThan(luma('#e4e4e9'))
-    expect(luma('#e4e4e9')).toBeGreaterThan(luma('#d2d5df'))
+    const lumaOf = (body, name) => luma(body.match(new RegExp(`${name}:\\s*(#[0-9a-fA-F]{6})`))[1])
+    const lSet = ['--eb-border', '--eb-border-container', '--eb-border-strong', '--eb-border-hover'].map((n) => lumaOf(light, n))
+    expect(lSet[0]).toBeGreaterThan(lSet[1])
+    expect(lSet[1]).toBeGreaterThan(lSet[2])
+    expect(lSet[2]).toBeGreaterThan(lSet[3])
     // 暗色是反过来的：数值越大越显眼
-    expect(luma('#262629')).toBeLessThan(luma('#2d2d32'))
-    expect(luma('#2d2d32')).toBeLessThan(luma('#303036'))
-    expect(luma('#303036')).toBeLessThan(luma('#33333a'))
-    expect(luma('#33333a')).toBeLessThan(luma('#38383f'))
+    const dSet = ['--eb-border', '--eb-border-container', '--eb-border-strong', '--eb-border-hover'].map((n) => lumaOf(dark, n))
+    for (let i = 0; i < dSet.length - 1; i++) expect(dSet[i]).toBeLessThan(dSet[i + 1])
 
     const base = rules(read('styles/appearance.css'))
     const bodyOf = (selector) => base.find((rule) => rule.selectors.includes(selector))?.body

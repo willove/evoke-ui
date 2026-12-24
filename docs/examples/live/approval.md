@@ -1,5 +1,5 @@
 <script setup>
-// 全屏示例子站点 — 审批中心（按站点版本自动隔离加载旧版或默认外观重构版）
+// 全屏预览 — 订单审批（EbAppShell 应用壳，铺满整个舞台）
 import ApprovalExample from '@example-page/approval'
 </script>
 

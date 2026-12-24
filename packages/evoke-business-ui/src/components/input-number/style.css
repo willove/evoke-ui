@@ -28,7 +28,8 @@
   border-color: var(--eb-border-color-hover);
 }
 .eb-input-number.eb-input-number:focus-within {
-  border-color: var(--eb-input-focus-border-color);
+  border-color: var(--eb-color-primary);
+  box-shadow: 0 0 0 3px var(--eb-primary-soft);
 }
 
 .eb-input-number.eb-input-number .eb-input__wrapper {
@@ -80,9 +81,12 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 42px;
-  align-self: stretch;
-  color: var(--eb-text-color-regular);
+  width: 36px;
+  align-self: center;
+  height: calc(var(--eb-input-number-height) - 10px);
+  margin: 0 2px;
+  border-radius: var(--eb-radius-small);
+  color: var(--eb-text-color-secondary);
   background: transparent;
   cursor: pointer;
   flex-shrink: 0;
@@ -92,15 +96,18 @@
   user-select: none;
 }
 .eb-input-number.eb-input-number .eb-input-number__decrease {
-  border-right: 1px solid var(--eb-border-color);
+  border-right: 1px solid transparent;
 }
 .eb-input-number.eb-input-number .eb-input-number__increase {
-  border-left: 1px solid var(--eb-border-color);
+  border-left: 1px solid transparent;
 }
 .eb-input-number.eb-input-number .eb-input-number__decrease:hover:not(.is-disabled),
 .eb-input-number.eb-input-number .eb-input-number__increase:hover:not(.is-disabled) {
-  color: var(--eb-color-primary);
-  background-color: var(--eb-fill-color-light);
+  color: var(--eb-text-color-primary);
+  background-color: var(--eb-surface-hover);
+}
+.eb-input-number.eb-input-number .eb-input__inner {
+  font-variant-numeric: tabular-nums;
 }
 .eb-input-number.eb-input-number .eb-input-number__decrease.is-disabled,
 .eb-input-number.eb-input-number .eb-input-number__increase.is-disabled {

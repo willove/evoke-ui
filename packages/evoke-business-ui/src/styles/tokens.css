@@ -7,11 +7,11 @@
 
 :root {
   /* ── 画布与表面 ──
-     canvas 画布 / page 应用窗口与内容区 / sidebar 侧栏 / surface 卡片与面板
-     subtle 输入与胶囊底 / hover 悬停 / active 选中与表头 */
+     canvas 壳外底 / page 内容画布（浅灰承托）/ sidebar 侧栏 / topbar 顶栏 / surface 卡片与面板
+     subtle 输入与胶囊底 / hover 悬停 / active 选中与表头。卡片浮在 page 上靠明度差而非外框描边 */
   --eb-canvas: #e9e8ed;
-  --eb-page: #ffffff;
-  --eb-sidebar: #fafafa;
+  --eb-page: #f6f7f9;
+  --eb-sidebar: #ffffff;
   --eb-topbar: #ffffff;
   --eb-surface: #ffffff;
   --eb-surface-subtle: #f4f5f7;
@@ -35,11 +35,11 @@
      hover       控件悬停描边（白底约 1.44:1）
      内容靠表面色差、留白和字重分层；表格的行线压到几乎不可见，靠行高与对齐分行，
      外框才承担「这是一块」的提示。 */
-  --eb-border: #f6f6f9;
-  --eb-border-container: #eeeef3;
+  --eb-border: #f0f1f5;
+  --eb-border-container: #e7e9ef;
   --eb-border-on-fill: #e8ebf1;
-  --eb-border-strong: #e4e4e9;
-  --eb-border-hover: #d2d5df;
+  --eb-border-strong: #dfe2e8;
+  --eb-border-hover: #c4c9d4;
 
   /* ── 行动与强调 ──
      action 石墨主按钮；primary 紫，只用于链接、焦点、选中与数据图形 */
@@ -115,9 +115,9 @@
   /* 工作台默认铺满全部可用空间，不额外留外围画布边框；需要浮层窗时可由宿主覆盖 */
   --eb-shell-gap: 0px;
   --eb-widget-h: 152px;
-  --eb-widget-head-pad: 11px;
+  --eb-widget-head-pad: 14px;
   --eb-widget-tool-h: 26px;
-  --eb-widget-body-pad: 10px 14px 12px;
+  --eb-widget-body-pad: 4px 16px 16px;
   --eb-card-pad: 12px;
   /* ── 数据密度 ──
      两档，只改行高与单元格纵向内距；字号、颜色、描边、状态样式一律不动。
@@ -200,6 +200,8 @@ html:root {
   --eb-app-card-border: var(--eb-border);
   --eb-fill-color: var(--eb-surface-hover);
   --eb-fill-color-light: var(--eb-surface-subtle);
+  /* Segmented 轨道底色：需同时比白卡片与浅灰画布 #f6f7f9 深一档（surface-subtle 与画布只差 2/255 会隐形），选中滑块保持纯白 */
+  --eb-segmented-bg: var(--eb-surface-active);
   --eb-fill-color-lighter: var(--eb-surface-subtle);
   --eb-fill-color-extra-light: var(--eb-surface-subtle);
   --eb-fill-color-blank: var(--eb-surface);
@@ -254,10 +256,12 @@ html:root {
   --eb-sidebar-text: var(--eb-text-secondary);
   --eb-sidebar-text-hover: var(--eb-text);
   --eb-sidebar-text-active: var(--eb-text);
-  --eb-sidebar-hover-bg: var(--eb-surface-hover);
+  /* 白底侧栏灰突出：侧栏与顶栏同为白壳，hover 浅灰 surface-subtle、选中灰块 surface-active + 深色加粗字，平涂不叠阴影 */
+  --eb-sidebar-hover-bg: var(--eb-surface-subtle);
   --eb-sidebar-active-bg: var(--eb-surface-active);
-  /* 侧栏与内容之间不画线，靠两侧底色不同分开 */
-  --eb-sidebar-border: transparent;
+  --eb-sidebar-active-shadow: none;
+  /* 白侧栏右侧留一条极浅行线，与顶栏底线连成完整 L 形白壳，与浅灰主画布分界 */
+  --eb-sidebar-border: var(--eb-border);
   --eb-header-bg: var(--eb-topbar);
   --eb-header-border: var(--eb-border);
 }
@@ -304,16 +308,23 @@ html.dark {
   --eb-surface-subtle: #2a2a2d;
   --eb-surface-hover: #2e2e31;
   --eb-surface-active: #28272a;
+  /* 暗色侧栏与 Segmented 沿用原有暗色档，不受浅色调整影响 */
+  --eb-sidebar-text-active: var(--eb-color-primary);
+  --eb-sidebar-hover-bg: var(--eb-surface-hover);
+  --eb-sidebar-active-bg: var(--eb-primary-soft);
+  --eb-sidebar-active-shadow: none;
+  --eb-sidebar-border: transparent;
+  --eb-segmented-bg: var(--eb-surface-subtle);
 
   --eb-text: #f5f5f6;
   --eb-text-secondary: #a6a7ab;
   --eb-text-muted: #7d7f84;
 
-  --eb-border: #262629;
-  --eb-border-container: #2d2d32;
+  --eb-border: #27272e;
+  --eb-border-container: #31323b;
   --eb-border-on-fill: #303036;
-  --eb-border-strong: #33333a;
-  --eb-border-hover: #38383f;
+  --eb-border-strong: #3e3f4b;
+  --eb-border-hover: #505260;
 
   --eb-action: #f5f5f5;
   --eb-action-hover: #ffffff;
@@ -389,9 +400,9 @@ html[data-eb-density='compact'] {
   --eb-content-pad: 16px;
   --eb-content-pad-x: 20px;
   --eb-widget-h: 140px;
-  --eb-widget-head-pad: 6px;
+  --eb-widget-head-pad: 12px;
   --eb-widget-tool-h: 22px;
-  --eb-widget-body-pad: 6px 14px 6px;
+  --eb-widget-body-pad: 4px 16px 16px;
   --eb-card-pad: 10px;
   --eb-radius-panel: 6px;
 }

@@ -30,6 +30,8 @@
 
 </DemoBlock>
 
+远程搜索遵循 ARIA combobox 模式：输入框通过 `aria-controls` 关联结果 listbox，键盘上下移动只更新 `aria-activedescendant` 且焦点保留在输入框；无结果时展示“无匹配结果”，`Esc` 关闭并取消未完成的防抖请求。
+
 ## 远程搜索（下拉结果）
 
 `remote` 传入异步函数后进入远程模式：输入经防抖（默认 300ms）调用接口，

@@ -30,6 +30,10 @@ export default defineConfig({
         replacement: resolve(pkg('evoke-charts'), 'src/index.js'),
       },
       {
+        find: /^@wil-works\/evoke-charts\/3d$/,
+        replacement: resolve(pkg('evoke-charts'), 'src/3d/index.js'),
+      },
+      {
         find: /^@wil-works\/evoke-charts\/styles$/,
         replacement: resolve(pkg('evoke-charts'), 'dist/evoke-charts.css'),
       },

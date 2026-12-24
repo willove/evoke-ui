@@ -1,7 +1,7 @@
 /* EbSegmented — 分段控制器（设计令牌驱动） */
 
 .eb-segmented {
-  --seg-radius: var(--eb-radius-sm);
+  --seg-radius: var(--eb-radius-control);
   --seg-h: 28px;
   --seg-px: 12px;
   --seg-gap: 6px;
@@ -12,7 +12,7 @@
   display: inline-flex;
   align-items: center;
   padding: 2px;
-  background: var(--eb-fill-color-light);
+  background: var(--eb-segmented-bg, var(--eb-fill-color-light));
   border-radius: var(--seg-radius);
   line-height: 1;
   box-sizing: border-box;
@@ -60,7 +60,7 @@
   left: 0;
   bottom: 2px;
   background: var(--eb-bg-color);
-  border-radius: var(--seg-radius);
+  border-radius: calc(var(--seg-radius) - 2px);
   box-shadow: var(--eb-box-shadow-lighter);
   pointer-events: none;
   z-index: 1;
@@ -105,7 +105,7 @@
   padding: 0 var(--seg-px);
   border: none;
   background: transparent;
-  border-radius: var(--seg-radius);
+  border-radius: calc(var(--seg-radius) - 2px);
   font-family: inherit;
   font-size: var(--seg-font-size);
   color: var(--eb-text-color-regular);

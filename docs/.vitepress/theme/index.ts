@@ -7,6 +7,7 @@ import ApiTable from './ApiTable.vue'
 import IconGallery from './IconGallery.vue'
 import Icon from './Icon.vue'
 import ThemeCustomizer from './ThemeCustomizer.vue'
+import TemplateCatalog from './TemplateCatalog.vue'
 import EvokeBusinessUI from '@wil-works/evoke-business-ui'
 import '@wil-works/evoke-business-ui/styles'
 import EvokeChat from '@wil-works/evoke-chat'
@@ -33,5 +34,6 @@ export default {
     app.component('IconGallery', IconGallery)
     app.component('BdIcon', Icon)
     app.component('ThemeCustomizer', ThemeCustomizer)
+    app.component('TemplateCatalog', TemplateCatalog)
   },
 }

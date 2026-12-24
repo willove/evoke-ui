@@ -1,8 +1,6 @@
 # 案例
 
-组件文档讲的是「单个组件怎么用」，本分区讲的是「整页怎么拼」。每个案例都是一份
-完整的页面级模板：真实文案、真实数据结构，源码就是案例页里的那段 `<script setup>`
-与模板，直接拷走、替换文案，就是一个可上线的起点。
+本分区展示 Evoke UI 组件拼成的**整页案例与页面起点**：前 4 个是文档主题内的完整案例页（组件实现在 `docs-web/.vitepress/theme/case-sites/`），后 2 个是组件包 `contracts/skeletons/` 的配方骨架。文案、品牌与 AI 回复均为演示数据；它们的定位是**可上线的页面视觉与结构起点**，不包含后端、认证或真实支付闭环。
 
 ## 在线案例
 
@@ -62,9 +60,11 @@
 
 ## 怎么用这些案例
 
-1. **在线浏览**：每个案例页的顶部就是跑在「浏览器舞台」里的整页预览，可以点击、筛选、编辑，明暗主题切换全局生效。
-2. **拷贝源码**：案例页的 `.md` 文件（`docs-web/cases/`）就是完整源码，模板 + 数据 + 样式在一个文件里，没有隐藏依赖。
-3. **对照组件文档改**：换文案、换数据只动 `<script setup>` 里的数组；某个组件的完整 Props 与插槽，回[组件总览](/components/overview)查。
+1. **在线浏览**：案例页顶部的浏览器舞台可点击、筛选、编辑，明暗主题全局生效；「全屏打开」可在独立路由查看。
+2. **找到完整源码**（`.md` 介绍页只含导入与“关键代码”节选，不是整页源码）：
+   - 企业官网 / 个人博客 / 云笔记工作台 / AI 产品首屏：分别复制对应的 `docs-web/.vitepress/theme/case-sites/CorporateSite.vue`、`BlogSite.vue`、`NotesSite.vue`、`AiFirstScreen.vue` 及其引用的组件依赖。
+   - 产品落地页 / 客户案例页：完整源码在 `packages/evoke-ui/contracts/skeletons/product-landing.vue` 与 `case-showcase.vue`，或直接用 Agent 配方 `product-landing` / `case-showcase` 的 scaffold 流程生成。
+3. **接入业务后再上线**：替换演示品牌、文案与数据数组；AI 首屏当前是本地模拟流式文本，生产环境需把输入回调换成真实接口流（如 SSE / fetch stream + AbortController）。组件 API 回[组件总览](/components/overview)查。
 
 ## 场景路线图
 

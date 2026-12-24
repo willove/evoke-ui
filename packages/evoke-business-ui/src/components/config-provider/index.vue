@@ -7,23 +7,19 @@
  * EbConfigProvider — 全局配置（size / locale / namespace / platform / themeColor / density）
  * provide configProviderContextKey，子组件经 useConfigProvider/usePlatform 消费
  */
-import { provide, toRef, watchEffect, onUnmounted } from 'vue'
+import { computed, inject, provide, toRef, watchEffect, onUnmounted } from 'vue'
 import { configProviderContextKey } from '../../composables/useConfigProvider'
 import { syncProviderPermissions, clearProviderPermissions } from '../../composables/usePermission'
 import {
-  setPrimaryColor,
-  setSemanticColors,
-  setSeriesPalette,
-  setDensity,
-  setGlass,
-  resetTheme,
+  setThemeLayer,
+  clearThemeLayer,
   loadThemeConfig,
   saveThemeConfig,
 } from '../../utils/theme'
 
 const props = defineProps({
-  /** 全局尺寸 */
-  size: { type: String, default: 'default' },
+  /** 全局尺寸（嵌套时未传则继承外层 Provider，根级回退 default） */
+  size: { type: String, default: undefined },
   /** 语言包对象（zhCN / en / ja / zhTW，见 locale/） */
   locale: { type: Object, default: undefined },
   /** 类名前缀（保留扩展位，默认 eb） */
@@ -38,8 +34,8 @@ const props = defineProps({
   density: { type: String, default: undefined },
   /** 权限码表：v-permission 指令 / EbAuth 组件 / usePermission 的判定来源 */
   permissions: { type: Array, default: undefined },
-  /** 全局磨砂：开启后容器类组件（card/section-card/dialog/drawer…）默认玻璃质感，组件级 glass prop 可单独覆盖 */
-  glass: { type: Boolean, default: false },
+  /** 全局磨砂：开启后容器类组件默认玻璃质感；未传时继承外层 Provider 或宿主全局开关 */
+  glass: { type: Boolean, default: undefined },
   /** 运行时语义色（{ success, warning, danger, info } 十六进制），梯度随主色规则自动生成 */
   semantic: { type: Object, default: undefined },
   /** 图表系列色板（≤8 色数组），写入 --ev-color-series-1..8，内嵌图表即时换色 */
@@ -48,9 +44,13 @@ const props = defineProps({
   persistTheme: { type: Boolean, default: false },
 })
 
+const parentConfig = inject(configProviderContextKey, null)
+const resolvedSize = computed(() => props.size || parentConfig?.size?.value || 'default')
+const resolvedLocale = computed(() => props.locale || parentConfig?.locale?.value || undefined)
+
 provide(configProviderContextKey, {
-  size: toRef(props, 'size'),
-  locale: toRef(props, 'locale'),
+  size: resolvedSize,
+  locale: resolvedLocale,
   namespace: toRef(props, 'namespace'),
   zIndex: toRef(props, 'zIndex'),
   platform: toRef(props, 'platform'),
@@ -63,35 +63,22 @@ const permissionOwner = Symbol('ebPermissionProvider')
 watchEffect(() => syncProviderPermissions(permissionOwner, props.permissions))
 onUnmounted(() => clearProviderPermissions(permissionOwner))
 
-// 主题注入作用于 documentElement（全局语义）；卸载时移除注入令牌回到样式表默认
-// persistTheme 开启时：挂载即应用持久化存档（用户上次选择优先于声明式 prop），变更自动保存
+// 主题作用于 documentElement（全局语义），但按层登记：后挂载层按字段优先，卸载/清空 prop 时回退到外层或宿主值
+const themeOwner = Symbol('ebThemeLayer')
 const savedTheme = props.persistTheme ? loadThemeConfig() : null
 watchEffect(() => {
-  const primary = savedTheme?.primary || props.themeColor
-  if (primary) setPrimaryColor(primary)
-})
-watchEffect(() => {
-  const semantic = savedTheme?.semantic || props.semantic
-  if (semantic) setSemanticColors(semantic)
-})
-watchEffect(() => {
-  const series = savedTheme?.series || props.series
-  if (Array.isArray(series) && series.length) setSeriesPalette(series)
-})
-watchEffect(() => {
-  if (props.density) setDensity(props.density)
-})
-watchEffect(() => {
-  setGlass(props.glass)
+  setThemeLayer(themeOwner, {
+    primary: savedTheme?.primary || props.themeColor,
+    semantic: savedTheme?.semantic || props.semantic,
+    series: savedTheme?.series || props.series,
+    density: props.density,
+    glass: props.glass === undefined ? undefined : Boolean(props.glass),
+  })
 })
 watchEffect(() => {
   if (props.persistTheme && (props.themeColor || props.semantic || props.series)) {
     saveThemeConfig({ primary: props.themeColor, semantic: props.semantic, series: props.series })
   }
 })
-onUnmounted(() => {
-  resetTheme()
-  if (props.density) setDensity('default')
-  setGlass(false)
-})
+onUnmounted(() => clearThemeLayer(themeOwner))
 </script>

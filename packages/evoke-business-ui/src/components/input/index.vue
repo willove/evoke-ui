@@ -29,7 +29,7 @@
       class="eb-input__count"
       :class="{ 'is-exceed': isExceed }"
     >{{ textLength }} / {{ maxlength }}</span>
-    <div v-if="error || help" class="eb-input-hint" :class="{ 'is-error': !!error }">
+    <div v-if="error || help" :id="localHintId" class="eb-input-hint" :class="{ 'is-error': !!error }">
       <span v-if="error" class="hint-error">{{ error }}</span>
       <span v-else class="hint-help">{{ help }}</span>
     </div>
@@ -45,7 +45,7 @@
         'is-disabled': isDisabled,
         'is-clearable': clearable && !isDisabled,
         'is-exceed': isExceed,
-        'is-error': hasError,
+        'is-error': hasError || !!props.error,
         'is-shake': isShaking,
         'eb-ripple-off': ripple === false,
       },
@@ -54,7 +54,7 @@
   >
     <div
       class="eb-input__wrapper"
-      :class="{ 'is-focus': isFocused, 'is-disabled': isDisabled, 'is-error': hasError }"
+      :class="{ 'is-focus': isFocused, 'is-disabled': isDisabled, 'is-error': hasError || field.error.value }"
     >
       <span v-if="prefixVisible" class="eb-input__prefix">
         <eb-icon v-if="prefixIconName" :name="prefixIconName" />
@@ -102,7 +102,7 @@
         <component :is="suffixIcon" v-else-if="suffixIcon" />
       </span>
     </div>
-    <div v-if="error || help" class="eb-input-hint" :class="{ 'is-error': !!error }">
+    <div v-if="error || help" :id="localHintId" class="eb-input-hint" :class="{ 'is-error': !!error }">
       <span v-if="error" class="hint-error">{{ error }}</span>
       <span v-else class="hint-help">{{ help }}</span>
     </div>
@@ -115,9 +115,9 @@
  * 扩展能力：error / help 提示、shake 抖动提醒、clearable 默认开启
  * 表单集成：inject formItemContext，blur/change 时触发校验（validate-event 控制）
  */
-import { ref, computed, useAttrs, useSlots, watch, nextTick } from 'vue'
+import { ref, computed, useAttrs, useId, useSlots, watch, nextTick } from 'vue'
 import EbIcon from '../icon/index.vue'
-import { useFormItem, triggerFormValidate } from '../../composables/useFormItem'
+import { useFormItem, useFormField, triggerFormValidate } from '../../composables/useFormItem'
 
 defineOptions({ inheritAttrs: false, name: 'EbInput' })
 
@@ -164,20 +164,29 @@ const textareaRef = ref(null)
 const isFocused = ref(false)
 const passwordVisible = ref(false)
 const isShaking = ref(false)
-const hasError = ref(false)
-
-// 抖动动画时长，与 CSS .is-shake animation duration 对齐
-const SHAKE_DURATION_MS = 400
-
-// class/style 留在根节点，其余 attrs 透传给 input/textarea
-const inputAttrs = computed(() => {
-  const { class: _c, style: _s, ...rest } = attrs
-  return rest
-})
+const hasError = ref(!!props.error)
+const localHintId = `eb-input-hint-${useId()}`
 
 const { size: formSize, disabled: formDisabled, formItem } = useFormItem({
   size: computed(() => props.size),
   disabled: computed(() => props.disabled),
+})
+const field = useFormField({
+  id: computed(() => (attrs.id ? String(attrs.id) : undefined)),
+})
+
+// class/style 留在根节点，其余 attrs 透传给 input/textarea；合并 FormItem 与本地 hint 的 ARIA
+const inputAttrs = computed(() => {
+  const { class: _c, style: _s, ...rest } = attrs
+  const describedBy = [
+    rest['aria-describedby'],
+    field.ariaAttrs.value['aria-describedby'],
+    props.error || props.help ? localHintId : '',
+  ].filter(Boolean)
+  const result = { ...rest, ...field.ariaAttrs.value }
+  if (props.error) result['aria-invalid'] = 'true'
+  if (describedBy.length) result['aria-describedby'] = [...new Set(describedBy.join(' ').split(/\s+/).filter(Boolean))].join(' ')
+  return result
 })
 
 const sizeClass = computed(() => {

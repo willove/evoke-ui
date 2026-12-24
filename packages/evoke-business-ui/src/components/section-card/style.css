@@ -16,8 +16,11 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: var(--eb-space-3) var(--eb-space-5);
+  padding: var(--eb-space-4) var(--eb-space-5) 0;
   border-bottom: 1px solid var(--eb-border-color-light);
+}
+.eb-section-card__header + .eb-section-card__body:not(.eb-section-card__body--no-padding) {
+  padding-top: var(--eb-space-3);
 }
 .eb-section-card__header-left {
   display: flex;
@@ -35,6 +38,9 @@
 }
 .eb-section-card__body--no-padding {
   padding: 0;
+}
+.eb-section-card__body--no-padding .eb-data-table__pagination {
+  padding: var(--eb-space-1) var(--eb-space-5) var(--eb-space-4);
 }
 
 /* extra 插槽容器：多个根节点保持成组靠右，避免被 header 的 space-between 摊开 */

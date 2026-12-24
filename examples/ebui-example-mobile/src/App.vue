@@ -1,8 +1,16 @@
 <template>
-  <MobileHome />
+  <div class="mb-standalone">
+    <MobileHome />
+  </div>
 </template>
 
 <script setup>
-// 移动端示例：页面自带应用栏与底部标签栏，无需桌面外壳
 import MobileHome from './pages/MobileHome.vue'
 </script>
+
+<style scoped>
+.mb-standalone {
+  height: 100dvh;
+  background: var(--eb-canvas);
+}
+</style>

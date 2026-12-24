@@ -17,6 +17,30 @@
 </eb-card>
 </DemoBlock>
 
+## 标题与说明句（title / description）
+
+传入 `title` 与 `description` 使用组件内建双层头部：标题 14px / 600 字重，弱化说明句以 `mt-1`（4px）紧跟标题下方，头部、正文与底部水平内边距一致，保证左边缘对齐。传入 `#header` 插槽或 `header` 属性则整体接管头部。
+
+<DemoBlock>
+<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px">
+  <eb-card title="近期交易" description="最近账户的资金变动明细">
+    <p style="margin:0;color:var(--eb-text-secondary);font-size:13px">列表、图表或表单放在这里，标题与正文天然左对齐。</p>
+    <template #footer>
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <span style="font-size:12px;color:var(--eb-text-muted)">共 24 笔记录</span>
+        <eb-button size="small" variant="soft" type="primary">查看全部</eb-button>
+      </div>
+    </template>
+  </eb-card>
+  <eb-card title="通知偏好" description="按渠道管理消息接收">
+    <div style="display:flex;flex-direction:column;gap:12px">
+      <eb-switch model-value label="交易提醒" description="入账、提现与转账通知" />
+      <eb-switch :model-value="false" label="产品资讯" description="新功能与活动周报" />
+    </div>
+  </eb-card>
+</div>
+</DemoBlock>
+
 ## 阴影
 
 `shadow` 默认 never；always 常驻投影，hover 悬停时显示，均为可见的层级投影（非描边）。默认所有卡片悬浮时边框微深并显示投影，传 `:hoverable="false"` 可完全关闭悬浮反馈（如纯信息展示的静态卡片墙）。
@@ -127,7 +151,10 @@ const glassBlur = ref(14)
 ## API
 
 <ApiTable title="Card Props" :rows="[
-  { name: 'header', desc: '头部标题文字（有 header 插槽时以插槽为准）', type: 'string', default: '' },
+  { name: 'header', desc: '头部标题文字（有 #header 插槽或 header 属性时整体接管头部）', type: 'string', default: '' },
+  { name: 'title', desc: '默认头部标题文本（内建 14px 半粗样式，配合 description 使用）', type: 'string', default: '空字符串' },
+  { name: 'description', desc: '标题下方的弱化说明句（mt-1 紧跟标题）', type: 'string', default: '空字符串' },
+  { name: 'title-tag', desc: '默认头部标题 HTML 标签（如 div / h3 / h4）', type: 'string', default: 'div' },
   { name: 'shadow', desc: '阴影显示时机', type: 'always | hover | never', default: 'never' },
   { name: 'hoverable', desc: '悬浮时是否应用交互反馈（边框微深 + 投影），false 时完全静态', type: 'boolean', default: 'true' },
   { name: 'body-style', desc: '内容区样式，支持对象与字符串两种写法', type: 'object | string', default: '{}' },
@@ -137,6 +164,7 @@ const glassBlur = ref(14)
 
 <ApiTable title="Card Slots" :rows="[
   { name: 'default', desc: '卡片内容', type: '—', default: '—' },
-  { name: 'header', desc: '头部内容，覆盖 header 属性（无插槽且无 header 属性时不渲染头部）', type: '—', default: '—' },
+  { name: 'header', desc: '头部内容，覆盖默认头部（不传插槽且无 header/title/description 时不渲染头部）', type: '—', default: '—' },
+  { name: 'title / description', desc: '默认头部结构中的标题与说明句内容替换', type: '—', default: '—' },
   { name: 'footer', desc: '底部内容（有内容时才渲染底部区域）', type: '—', default: '—' },
 ]" />

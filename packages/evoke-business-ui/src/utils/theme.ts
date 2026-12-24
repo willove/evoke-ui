@@ -91,15 +91,46 @@ export function generateColorRamp(
   return ramp
 }
 
-// ─── 运行时注入状态（暗色自适应跟随用） ───
+export type DensityMode = 'compact' | 'default' | 'loose'
+
+/** ConfigProvider 声明式主题层（只覆盖显式给出的字段，未给出的继承基础值与外层层） */
+export interface ThemeLayerConfig {
+  primary?: string
+  semantic?: Partial<Record<SemanticColorKey, string>>
+  series?: Array<string | undefined | null>
+  density?: DensityMode
+  glass?: boolean
+}
+
+interface NormalizedLayer {
+  primary?: HexColor
+  semantic?: Partial<Record<SemanticColorKey, string>>
+  series?: Record<number, string>
+  density?: DensityMode
+  glass?: boolean
+}
+
+// ─── 运行时注入状态（基础层 + 声明式覆盖栈；暗色自适应跟随用） ───
 let appliedPrimary: HexColor | null = null
 let appliedSemantic: Partial<Record<SemanticColorKey, string>> | null = null
 let appliedSeries: Record<number, string> | null = null
 let darkObserver: MutationObserver | null = null
 let lastDark = false
 
+const baseTheme: Required<Pick<NormalizedLayer, 'semantic' | 'series' | 'density' | 'glass'>> & { primary: HexColor | null } = {
+  primary: null,
+  semantic: {},
+  series: {},
+  density: typeof document !== 'undefined' && document.documentElement.getAttribute('data-eb-density') !== null
+    ? (document.documentElement.getAttribute('data-eb-density') as DensityMode)
+    : 'default',
+  glass: typeof document !== 'undefined' && document.documentElement.getAttribute('data-eb-glass') === 'on',
+}
+const themeLayers = new Map<symbol, NormalizedLayer>()
+
 const SEMANTIC_KEYS: SemanticColorKey[] = ['success', 'warning', 'danger', 'info']
 const RAMP_TOKEN_NAMES = ['', '-rgb', '-light-3', '-light-5', '-light-7', '-light-8', '-light-9', '-dark-2']
+const DENSITY_MODES = new Set(['compact', 'default', 'loose'])
 
 function injectRamp(ramp: Record<string, string> | null | undefined, target?: HTMLElement | null): void {
   const el = target ?? (typeof document !== 'undefined' ? document.documentElement : null)
@@ -120,7 +151,96 @@ function dispatchThemeChange(dark: boolean): void {
   )
 }
 
-/** 暗色切换跟随：单例观察者，注入过主题后按新模式重注入全部梯度 */
+function normalizeSemanticInput(
+  colors: Partial<Record<SemanticColorKey, string>> | null | undefined,
+): Partial<Record<SemanticColorKey, string>> | null {
+  if (!colors || typeof colors !== 'object') return null
+  const result: Partial<Record<SemanticColorKey, string>> = {}
+  for (const key of SEMANTIC_KEYS) {
+    const hex = normalizeHex(colors[key])
+    if (hex) result[key] = hex
+  }
+  return Object.keys(result).length ? result : null
+}
+
+function normalizeSeriesInput(colors: Array<string | undefined | null>): Record<number, string> | null {
+  if (!Array.isArray(colors)) return null
+  const result: Record<number, string> = {}
+  colors.slice(0, 8).forEach((hex, i) => {
+    const base = normalizeHex(hex)
+    if (base) result[i + 1] = base
+  })
+  return result
+}
+
+function clearTokenProperties(el: HTMLElement): void {
+  const prefixes = ['--eb-color-primary', ...SEMANTIC_KEYS.map((k) => `--eb-color-${k}`)]
+  for (const prefix of prefixes) {
+    for (const suffix of RAMP_TOKEN_NAMES) el.style.removeProperty(`${prefix}${suffix}`)
+  }
+  for (let i = 1; i <= 8; i++) el.style.removeProperty(`--ev-color-series-${i}`)
+}
+
+function applyDensityAttr(mode: DensityMode): void {
+  if (typeof document === 'undefined') return
+  if (mode === 'default') document.documentElement.removeAttribute('data-eb-density')
+  else document.documentElement.setAttribute('data-eb-density', mode)
+}
+
+function applyGlassAttr(on: boolean): void {
+  if (typeof document === 'undefined') return
+  if (on) document.documentElement.setAttribute('data-eb-glass', 'on')
+  else document.documentElement.removeAttribute('data-eb-glass')
+}
+
+function applyThemeAttributes(): void {
+  let density = baseTheme.density
+  let glass = baseTheme.glass
+  for (const layer of themeLayers.values()) {
+    if (layer.density !== undefined) density = layer.density
+    if (layer.glass !== undefined) glass = layer.glass
+  }
+  applyDensityAttr(density)
+  applyGlassAttr(glass)
+}
+
+function applyThemeTokens(dark: boolean, emit = true): void {
+  if (typeof document === 'undefined') return
+  const el = document.documentElement
+  clearTokenProperties(el)
+
+  let primary = baseTheme.primary
+  const semantic: Partial<Record<SemanticColorKey, string>> = { ...baseTheme.semantic }
+  const series: Record<number, string> = { ...baseTheme.series }
+  for (const layer of themeLayers.values()) {
+    if (layer.primary) primary = layer.primary
+    if (layer.semantic) Object.assign(semantic, layer.semantic)
+    if (layer.series) Object.assign(series, layer.series)
+  }
+
+  if (primary) injectRamp(generateColorRamp(primary, { dark }), el)
+  for (const key of SEMANTIC_KEYS) {
+    const hex = semantic[key]
+    if (hex) injectRamp(generateColorRamp(hex, { dark, prefix: `--eb-color-${key}` }), el)
+  }
+  for (const [slot, hex] of Object.entries(series)) {
+    el.style.setProperty(`--ev-color-series-${slot}`, hex)
+  }
+
+  appliedPrimary = primary
+  appliedSemantic = Object.keys(semantic).length ? semantic : null
+  appliedSeries = Object.keys(series).length ? series : null
+  if (appliedPrimary || appliedSemantic) ensureDarkObserver()
+  else stopDarkObserver()
+  if (emit) dispatchThemeChange(dark)
+}
+
+function applyThemeState(): void {
+  applyThemeTokens(isDarkMode())
+  applyThemeAttributes()
+}
+
+/** 暗色切换跟随：单例观察者，按当前有效层重注入全部梯度 */
 function ensureDarkObserver(): void {
   if (darkObserver || typeof document === 'undefined' || typeof MutationObserver === 'undefined') return
   lastDark = isDarkMode()
@@ -128,14 +248,7 @@ function ensureDarkObserver(): void {
     const dark = isDarkMode()
     if (dark === lastDark) return
     lastDark = dark
-    if (appliedPrimary) injectRamp(generateColorRamp(appliedPrimary, { dark }), document.documentElement)
-    if (appliedSemantic) {
-      for (const key of SEMANTIC_KEYS) {
-        const hex = appliedSemantic[key]
-        if (hex) injectRamp(generateColorRamp(hex, { dark, prefix: `--eb-color-${key}` }), document.documentElement)
-      }
-    }
-    dispatchThemeChange(dark)
+    applyThemeTokens(dark)
   })
   darkObserver.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] })
 }
@@ -145,10 +258,33 @@ function stopDarkObserver(): void {
   darkObserver = null
 }
 
+/** 内部接缝：登记或更新某个 ConfigProvider 实例的主题层（owner 保持 Map 插入顺序，更新不插队） */
+export function setThemeLayer(owner: symbol, config: ThemeLayerConfig): void {
+  const prev = themeLayers.get(owner) ?? {}
+  const next: NormalizedLayer = { ...prev }
+  if (config.primary !== undefined) next.primary = normalizeHex(config.primary) || undefined
+  else if ('primary' in config) delete next.primary
+  if (config.semantic !== undefined) next.semantic = normalizeSemanticInput(config.semantic) ?? undefined
+  else if ('semantic' in config) delete next.semantic
+  if (config.series !== undefined) next.series = normalizeSeriesInput(config.series) ?? undefined
+  else if ('series' in config) delete next.series
+  if (config.density !== undefined && DENSITY_MODES.has(config.density)) next.density = config.density
+  else if ('density' in config) delete next.density
+  if (config.glass !== undefined) next.glass = config.glass
+  else if ('glass' in config) delete next.glass
+  themeLayers.set(owner, next)
+  applyThemeState()
+}
+
+/** 内部接缝：移除某个 ConfigProvider 实例的主题层并回退到外层或宿主基础值 */
+export function clearThemeLayer(owner: symbol): void {
+  if (!themeLayers.delete(owner)) return
+  applyThemeState()
+}
+
 /**
  * 运行时换主色：一条语句完成全部 7 档梯度 + rgb 三元组注入；
- * 暗色模式下梯度自动反向，且后续 html.dark 切换会跟随重注入
- * @returns 实际注入的令牌表（非法输入返回 null）
+ * 写入基础层，活动中的 Provider 覆盖层仍优先；卸载后回到此值
  */
 export function setPrimaryColor(
   hex: string,
@@ -158,44 +294,36 @@ export function setPrimaryColor(
   const dark = typeof opts.dark === 'boolean' ? opts.dark : isDarkMode()
   const ramp = generateColorRamp(hex, { dark })
   if (!ramp) return null
-  injectRamp(ramp, opts.target)
-  appliedPrimary = normalizeHex(hex)
-  appliedSemantic = appliedSemantic || {}
-  ensureDarkObserver()
-  dispatchThemeChange(dark)
+  if (opts.target) {
+    injectRamp(ramp, opts.target)
+    return ramp
+  }
+  baseTheme.primary = normalizeHex(hex)
+  applyThemeTokens(dark)
   return ramp
 }
 
-/**
- * 运行时配置语义色（success / warning / danger / info），规则同主色；
- * 只更新传入的键，其余语义色保持不变
- */
+/** 运行时配置语义色（只更新传入的合法键） */
 export function setSemanticColors(
   colors: Partial<Record<SemanticColorKey, string>> | null | undefined,
   options?: RuntimeThemeOptions | null,
 ): Partial<Record<SemanticColorKey, string>> | null {
-  if (!colors || typeof colors !== 'object') return null
   const opts = options ?? {}
   const dark = typeof opts.dark === 'boolean' ? opts.dark : isDarkMode()
-  const injected: Partial<Record<SemanticColorKey, string>> = {}
-  for (const key of SEMANTIC_KEYS) {
-    const ramp = generateColorRamp(colors[key], { dark, prefix: `--eb-color-${key}` })
-    if (!ramp) continue
-    injectRamp(ramp, opts.target)
-    injected[key] = normalizeHex(colors[key])!
+  const injected = normalizeSemanticInput(colors)
+  if (!injected) return null
+  if (opts.target) {
+    for (const [key, hex] of Object.entries(injected)) {
+      injectRamp(generateColorRamp(hex, { dark, prefix: `--eb-color-${key}` }), opts.target)
+    }
+    return injected
   }
-  if (Object.keys(injected).length === 0) return null
-  appliedSemantic = { ...(appliedSemantic || {}), ...injected }
-  ensureDarkObserver()
-  dispatchThemeChange(dark)
+  Object.assign(baseTheme.semantic, injected)
+  applyThemeTokens(dark)
   return injected
 }
 
-/**
- * 图表系列色板（--ev-color-series-1..8）：evoke-charts 按槽读取的专用数据色板，
- * 与状态语义色解耦。colors 传 ≤8 色数组（逐槽应用，未提供的槽保留默认）；
- * 空数组 / null 走 clearSeriesPalette。换色后派发 'ev-theme-change'（图表重绘）。
- */
+/** 图表系列色板：逐槽写入基础层，活动中的 Provider 覆盖层仍优先 */
 export function setSeriesPalette(
   colors: (string | undefined | null)[] | null | undefined,
   options?: RuntimeThemeOptions | null,
@@ -203,30 +331,28 @@ export function setSeriesPalette(
   const opts = options ?? {}
   const el = opts.target ?? (typeof document !== 'undefined' ? document.documentElement : null)
   if (!el || !Array.isArray(colors)) return null
-  const injected: Record<number, string> = {}
-  colors.slice(0, 8).forEach((hex, i) => {
-    const base = normalizeHex(hex)
-    if (!base) return
-    el.style.setProperty(`--ev-color-series-${i + 1}`, base)
-    injected[i + 1] = base
-  })
-  if (Object.keys(injected).length === 0) return null
-  appliedSeries = { ...(appliedSeries || {}), ...injected }
-  const dark = typeof opts.dark === 'boolean' ? opts.dark : isDarkMode()
-  dispatchThemeChange(dark)
+  const injected = normalizeSeriesInput(colors)
+  if (!injected || Object.keys(injected).length === 0) return null
+  if (opts.target) {
+    for (const [slot, hex] of Object.entries(injected)) el.style.setProperty(`--ev-color-series-${slot}`, hex)
+    return injected
+  }
+  Object.assign(baseTheme.series, injected)
+  applyThemeTokens(typeof opts.dark === 'boolean' ? opts.dark : isDarkMode())
   return injected
 }
 
-/**
- * 清除图表系列色板，回到样式表里的取值
- */
+/** 清除基础层图表系列色板（仍受活动 Provider 覆盖层约束） */
 export function clearSeriesPalette(options?: RuntimeThemeOptions | null): void {
   const opts = options ?? {}
   const el = opts.target ?? (typeof document !== 'undefined' ? document.documentElement : null)
   if (!el || typeof el.style === 'undefined') return
-  for (let i = 1; i <= 8; i++) el.style.removeProperty(`--ev-color-series-${i}`)
-  appliedSeries = null
-  dispatchThemeChange(isDarkMode())
+  if (opts.target) {
+    for (let i = 1; i <= 8; i++) el.style.removeProperty(`--ev-color-series-${i}`)
+    return
+  }
+  baseTheme.series = {}
+  applyThemeTokens(isDarkMode())
 }
 
 /** 当前运行时图表系列色板（未注入过返回 null） */
@@ -235,24 +361,23 @@ export function getSeriesPalette(): Record<number, string> | null {
 }
 
 /**
- * 重置运行时主题：移除全部注入的内联令牌（主色 + 语义色），回到样式表默认值；
+ * 重置全部运行时主题（基础层与声明式覆盖栈一并清空），回到样式表默认值；
  * 默认保留持久化存档，传 { clearStorage: true } 一并清除
  */
 export function resetTheme(options: { clearStorage?: boolean } = {}): void {
+  themeLayers.clear()
+  baseTheme.primary = null
+  baseTheme.semantic = {}
+  baseTheme.series = {}
+  baseTheme.density = 'default'
+  baseTheme.glass = false
+  applyThemeAttributes()
   appliedPrimary = null
   appliedSemantic = null
   appliedSeries = null
   stopDarkObserver()
   if (typeof document === 'undefined') return
-  const prefixes = ['--eb-color-primary', ...SEMANTIC_KEYS.map((k) => `--eb-color-${k}`)]
-  for (const prefix of prefixes) {
-    for (const suffix of RAMP_TOKEN_NAMES) {
-      document.documentElement.style.removeProperty(`${prefix}${suffix}`)
-    }
-  }
-  for (let i = 1; i <= 8; i++) {
-    document.documentElement.style.removeProperty(`--ev-color-series-${i}`)
-  }
+  clearTokenProperties(document.documentElement)
   dispatchThemeChange(isDarkMode())
   if (options.clearStorage) clearThemeConfig()
 }
@@ -307,24 +432,19 @@ export const EB_THEME_PRESETS: EbThemePreset[] = [
   { name: '石墨黑', value: '#111827' },
 ]
 
-const DENSITY_MODES = new Set(['compact', 'default', 'loose'])
-
-export type DensityMode = 'compact' | 'default' | 'loose'
-
-/** 全局磨砂开关：html[data-eb-glass]，容器类组件的 is-glass 态据此生效 */
+/** 全局磨砂开关（写入基础层）：html[data-eb-glass]，容器类组件的 is-glass 态据此生效 */
 export function setGlass(on: boolean): boolean {
   if (typeof document === 'undefined') return false
-  if (on) document.documentElement.setAttribute('data-eb-glass', 'on')
-  else document.documentElement.removeAttribute('data-eb-glass')
+  baseTheme.glass = Boolean(on)
+  applyThemeAttributes()
   return true
 }
 
-/** 全局密度切换：html[data-eb-density] */
+/** 全局密度切换（写入基础层）：html[data-eb-density] */
 export function setDensity(mode: DensityMode): boolean {
-  if (!DENSITY_MODES.has(mode)) return false
-  if (typeof document === 'undefined') return false
-  if (mode === 'default') document.documentElement.removeAttribute('data-eb-density')
-  else document.documentElement.setAttribute('data-eb-density', mode)
+  if (!DENSITY_MODES.has(mode) || typeof document === 'undefined') return false
+  baseTheme.density = mode
+  applyThemeAttributes()
   return true
 }
 

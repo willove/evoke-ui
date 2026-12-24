@@ -10,6 +10,15 @@ export const ja = {
       popover: 'ポップオーバー',
       colorPicker: 'カラーピッカー',
     },
+    widget: {
+      expand: 'ウィジェットを拡大',
+      collapse: 'ウィジェットを元に戻す',
+      more: 'その他のウィジェット操作',
+      loading: '読み込み中…',
+      empty: 'データがありません',
+      error: '読み込みに失敗しました。しばらくしてから再試行してください。',
+      retry: '再試行',
+    },
     colorpicker: {
       confirm: 'OK',
       clear: 'クリア',

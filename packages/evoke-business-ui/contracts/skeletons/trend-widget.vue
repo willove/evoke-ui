@@ -1,50 +1,89 @@
 <!--
   骨架 · 迷你趋势卡（trend-widget）
-  主任务：看一条折线或柱状的近期走势 → 可选悬浮看数值。
-  用法：复制到页面或挂件容器里；替换标 @fill 的时间点与系列。
-  不要：给挂件小图开图例、精确刻度或进场动画；写死图表色值。
+  主任务：看折线或柱状的近期走势 → 单系列纯净呈现，多系列自动给出同色系紧凑图例。
+  用法：复制到页面或挂件容器里；替换标 @fill 的标题、图型、时间点与系列数据。
+  不要：单系列强行开图例或精确刻度；多系列隐藏图例让彩线无法辨认；写死图表色值。
 -->
 <template>
   <!-- recipe: trend-widget -->
-  <eb-widget class="trend-widget" title="近 7 日成交趋势" icon="line-chart" flush :aria-busy="state === 'loading'">
-    <div v-if="state === 'default'" class="trend-widget__body">
+  <eb-widget
+    class="trend-widget"
+    :title="title"
+    icon="line-chart"
+    flush
+    :state="state"
+    loading-text="正在加载走势…"
+    empty-text="暂无走势数据"
+    error-text="走势加载失败，请稍后重试。"
+    @retry="emit('retry')"
+  >
+    <div class="trend-widget__body">
       <eb-chart :options="chartOptions" height="100%" />
     </div>
-    <p v-else-if="state === 'loading'" class="trend-widget__state" role="status">正在加载走势…</p>
-    <p v-else-if="state === 'error'" class="trend-widget__state" role="alert">走势加载失败，请稍后重试。</p>
-    <p v-else class="trend-widget__state">暂无走势数据</p>
   </eb-widget>
 </template>
 
 <script setup>
-import { computed } from 'vue'
+import { computed, onMounted, ref } from 'vue'
 import { widgetOptions } from '@wil-works/evoke-charts'
 import '@wil-works/evoke-charts/styles'
 
 const props = defineProps({
   state: { type: String, default: 'default' },
-  // @fill 时间点与一条或多条走势
+  // @fill 换成卡片标题、图型（line / bar）、时间点与一条或多条走势系列
+  title: { type: String, default: '近 7 日成交趋势' },
+  type: { type: String, default: 'line', validator: (value) => ['line', 'bar'].includes(value) },
   labels: { type: Array, default: () => ['周一', '周二', '周三', '周四', '周五', '周六', '周日'] },
   series: { type: Array, default: () => [{ name: '成交额（万元）', data: [18, 22, 21, 26, 29, 28, 34] }] },
 })
 
-const chartOptions = computed(() => widgetOptions({
-  type: 'line',
-  labels: props.labels,
-  series: props.series,
-  ariaLabel: '近 7 日成交走势',
-}))
+defineEmits(['retry'])
+
+const themeTick = ref(0)
+const SERIES_TOKENS = [
+  '--eb-color-primary',
+  '--eb-color-primary-light-5',
+  '--eb-color-primary-light-7',
+  '--eb-color-primary-dark-2',
+]
+
+function cssColor(name) {
+  if (typeof document === 'undefined') return ''
+  return getComputedStyle(document.documentElement).getPropertyValue(name).trim()
+}
+
+onMounted(() => {
+  themeTick.value += 1
+})
+
+const chartOptions = computed(() => {
+  themeTick.value
+  const multi = props.series.length > 1
+  const series = props.series.map((item, index) => {
+    if (!multi) return item
+    const color = cssColor(SERIES_TOKENS[index % SERIES_TOKENS.length])
+    return color ? { ...item, color } : item
+  })
+  return widgetOptions({
+    type: props.type,
+    labels: props.labels,
+    series,
+    legend: multi ? { show: true, position: 'bottom' } : { show: false },
+    ariaLabel: `${props.title}${multi ? `（${series.map((s) => s.name).join('、')}）` : ''}`,
+  })
+})
 </script>
 
 <style scoped>
 .trend-widget__body {
-  height: var(--eb-widget-h);
-  min-height: 120px;
+  position: relative;
+  flex: 1;
+  min-height: calc(var(--eb-space-10) * 4);
 }
-.trend-widget__state {
-  margin: 0;
-  padding: var(--eb-space-4);
-  color: var(--eb-text-secondary);
-  font-size: var(--eb-font-small);
+.trend-widget__body > .ev-chart {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
 }
 </style>

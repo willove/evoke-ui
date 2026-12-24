@@ -196,7 +196,7 @@ describe('agent 契约目录', () => {
     expect(saved.recipes.find((item) => item.id === 'step-form')).toMatchObject({
       package: 'business-ui',
       status: 'reference',
-      updatedAt: '2026-12-17',
+      updatedAt: '2026-12-24',
       stale: false,
     })
     expect(saved.recipes.find((item) => item.id === 'order-approval').skeleton).toContain('order-approval.vue')
@@ -662,11 +662,22 @@ const profile = reactive({${enumField ? " name: '', dept: '' " : " name: '', ema
     expect(report.ok).toBe(false)
     const structure = report.diagnostics.filter((item) => item.rule === 'recipe-structure')
     expect(structure.some((item) => item.message.includes('EbDataWorkspace'))).toBe(true)
-    expect(structure.some((item) => item.message.includes('EbWidget'))).toBe(true)
+    // workspace-list 的挂件区与 EbWidget 已声明为可选，缺挂件不再报结构缺失；必需组件检测由 dashboard-overview 守住
+    expect(structure.some((item) => item.message.includes('EbWidget'))).toBe(false)
 
+    const requiredWidgetFile = join(dir, 'MissingRequiredWidget.vue')
+    writeFileSync(requiredWidgetFile, `<template>
+  <!-- recipe: dashboard-overview -->
+  <eb-data-workspace :state="state" />
+</template>
+<script setup>const state = 'default'</script>`)
+    const requiredReport = await verifyRecipeFiles(catalog, [requiredWidgetFile])
+    expect(requiredReport.diagnostics.some((item) => item.rule === 'recipe-structure' && item.message.includes('EbWidget'))).toBe(true)
+
+    // 用仍为 required 的 #filters 测缺必需槽位（#widgets 已改为可选）
     const missingSlotFile = join(dir, 'MissingSlot.vue')
     const source = skeletonSource('workspace-list').replace(
-      `<template v-if="state === 'default'" #widgets>`,
+      `<template v-if="state === 'default'" #filters>`,
       `<template v-if="state === 'default'">`,
     )
     writeFileSync(missingSlotFile, source)
@@ -674,7 +685,7 @@ const profile = reactive({${enumField ? " name: '', dept: '' " : " name: '', ema
     expect(report.ok).toBe(false)
     const slot = report.diagnostics.find((item) => item.rule === 'recipe-slot')
     expect(slot).toBeTruthy()
-    expect(slot.message).toContain('#widgets')
+    expect(slot.message).toContain('#filters')
   })
 
   it('Pug 模板给出明确不支持诊断，不再误报缺组件或零组件', async () => {
@@ -843,7 +854,8 @@ const load = () => {}
     expect(result.plan.recipe).toBe('workspace-list')
     expect(validatePlan(result.plan, catalog).ok).toBe(true)
     expect(result.migration.templateLanguage).toBe('html')
-    expect(result.migration.missing.components).toEqual(expect.arrayContaining(['widget']))
+    // 可选 widget 缺失不计入迁移结构缺口；必需槽位（如 filters）仍照报
+    expect(result.migration.missing.components).not.toContain('widget')
     expect(result.migration.missing.slots.some((item) => item.slot === 'filters')).toBe(true)
     expect(result.migration.nextSteps.length).toBeGreaterThanOrEqual(3)
     expect(existsSync(planFile)).toBe(true)

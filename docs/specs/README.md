@@ -86,7 +86,7 @@
 ### 机器可读契约
 
 - `packages/evoke-business-ui/contracts/components.json`：36 个组件，含基础组件、`EbStack` 与 `Widget` / `Board` / `BoardCard` 等组合骨架。
-- `packages/evoke-business-ui/contracts/recipes/`：8 个配方。页面级三份（`workspace-list` / `workspace-board` / `workspace-detail`）各带骨架，业务级一份（`order-approval`），挂件级四份。
+- `packages/evoke-business-ui/contracts/recipes/`：12 个配方，均带可直接复制的骨架。工作区页面级四份（`workspace-list` / `workspace-board` / `workspace-detail` / `dashboard-overview`），业务流与表单级四份（`order-approval` / `step-form` / `settings-form` / `audit-log`），挂件级四份（`kpi-card` / `progress-ring` / `ranking` / `trend-widget`）。
 - `packages/evoke-business-ui/contracts/skeletons/`：三份可直接复制的最小页，自身必须过 `spec:check`。
 - `packages/evoke-business-ui/contracts/scale.json`：刻度闭合表，受管属性的允许值由令牌展开，不手写数字。
 - `packages/evoke-business-ui/contracts/schema.json`：契约结构草案。

@@ -1,34 +1,39 @@
 <template>
   <div class="sp-page">
-    <eb-page-header title="进度计划" subtitle="项目里程碑推进与任务分解">
-      <template #actions>
-        <eb-segmented v-model="projectId" :options="projectOptions" size="small" @change="onProjectChange" />
-      </template>
-    </eb-page-header>
+    <div class="sp-toolbar">
+      <p class="sp-lead">当前项目：{{ project.name }}</p>
+      <eb-segmented v-model="projectId" :options="projectOptions" size="small" />
+    </div>
 
-    <eb-section-card :title="`里程碑推进 · ${project.name}`" class="sp-block">
+    <div class="sp-kpis">
+      <div v-for="item in kpis" :key="item.label" class="sp-kpi">
+        <span class="sp-kpi__label">{{ item.label }}</span>
+        <div class="sp-kpi__value">{{ item.value }}<small v-if="item.unit">{{ item.unit }}</small></div>
+        <span class="sp-kpi__desc">{{ item.desc }}</span>
+      </div>
+    </div>
+
+    <eb-section-card :title="`里程碑推进 · ${project.code}`">
       <eb-gantt-progress :stages="project.stages" />
       <div class="sp-summary">
-        <div class="sp-summary__item">
-          <span>阶段进度</span><strong>{{ stagePercent }}%</strong>
-        </div>
-        <div class="sp-summary__item">
-          <span>交付截止</span><strong>{{ project.deadline }}</strong>
-        </div>
-        <div class="sp-summary__item">
-          <span>整体进度</span><strong>{{ project.progress }}%</strong>
-        </div>
+        <span>里程碑完成度 {{ stagePercent }}%</span>
+        <span>交付截止 {{ project.deadline }}</span>
+        <span>当前负责人 {{ project.owner }}</span>
       </div>
     </eb-section-card>
 
-    <eb-section-card class="sp-block">
+    <eb-section-card title="任务分解" class="sp-table-card">
+      <template #extra>
+        <eb-select v-model="taskStatus" :options="taskStatusOptions" style="width: 132px" />
+      </template>
       <eb-data-table
-        title="任务分解"
         show-index
-        :operations-width="130"
+        :operations-width="110"
+        :operations-fixed="false"
         :columns="columns"
-        :data="project.tasks"
+        :data="filteredTasks"
         :show-pagination="false"
+        :show-total="false"
       >
         <template #name="{ row }">
           <eb-cell-stack :main="row.name" :sub="'负责人 ' + row.owner" />
@@ -67,15 +72,12 @@ import { EbMessage } from '@wil-works/evoke-business-ui'
 import { projects, TASK_STATUS } from '../mock.js'
 
 const projectId = ref(projects[0].id)
+const taskStatus = ref('all')
 const project = computed(() => projects.find((p) => p.id === projectId.value) ?? projects[0])
 
-const projectOptions = projects.map((p) => ({ label: p.code, value: p.id }))
+const projectOptions = computed(() => projects.map((p) => ({ label: p.code, value: p.id })))
+const taskStatusOptions = [{ label: '全部任务', value: 'all' }, ...TASK_STATUS]
 
-function onProjectChange() {
-  EbMessage.info(`已切换到「${project.value.name}」`)
-}
-
-/** 供项目总览「进度计划」按钮调用：切换选中项目 */
 function selectProject(id) {
   projectId.value = id
 }
@@ -84,10 +86,27 @@ defineExpose({ selectProject })
 
 const stagePercent = computed(() => {
   const stages = project.value.stages
+  if (!stages.length) return 0
   const done = stages.filter((s) => s.status === 'completed').length
   const active = stages.some((s) => s.status === 'active') ? 0.5 : 0
   return Math.round(((done + active) / stages.length) * 100)
 })
+
+const kpis = computed(() => {
+  const tasks = project.value.tasks
+  const doneTasks = tasks.filter((t) => t.status === 'done').length
+  const blocked = tasks.filter((t) => t.status === 'blocked').length
+  return [
+    { label: '整体进度', value: project.value.progress, unit: '%', desc: '按任务完成度加权' },
+    { label: '里程碑完成度', value: stagePercent.value, unit: '%', desc: `${project.value.stages.length} 个关键阶段` },
+    { label: '已完成任务', value: doneTasks, unit: '项', desc: `共 ${tasks.length} 项分解任务` },
+    { label: '阻塞任务', value: blocked, unit: '项', desc: blocked ? '需要协调资源解除阻塞' : '当前无阻塞风险' },
+  ]
+})
+
+const filteredTasks = computed(() =>
+  project.value.tasks.filter((t) => taskStatus.value === 'all' || t.status === taskStatus.value),
+)
 
 const columns = [
   { prop: 'name', label: '任务', slot: 'name', minWidth: 210 },
@@ -99,38 +118,76 @@ const columns = [
 function complete(row) {
   row.status = 'done'
   row.progress = 100
+  const tasks = project.value.tasks
+  project.value.progress = Math.round(tasks.reduce((sum, t) => sum + t.progress, 0) / tasks.length)
   EbMessage.success(`任务「${row.name}」已完成`)
 }
 </script>
 
 <style scoped>
 .sp-page {
-  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: var(--eb-space-4);
 }
-.sp-block {
-  margin-top: 16px;
+.sp-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--eb-space-3);
+}
+.sp-lead {
+  margin: 0;
+  font-size: var(--eb-font-body);
+  color: var(--eb-text-secondary);
+}
+.sp-kpis {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: var(--eb-space-4);
+}
+.sp-kpi {
+  display: flex;
+  flex-direction: column;
+  gap: var(--eb-space-2);
+  padding: var(--eb-space-4) var(--eb-space-5);
+  background: var(--eb-surface);
+  border: 1px solid var(--eb-border);
+  border-radius: var(--eb-radius-panel);
+}
+.sp-kpi__label {
+  font-size: var(--eb-font-body);
+  color: var(--eb-text-secondary);
+}
+.sp-kpi__value {
+  font-size: var(--eb-font-metric);
+  font-weight: 650;
+  line-height: 1.1;
+  color: var(--eb-text);
+}
+.sp-kpi__value small {
+  margin-left: 4px;
+  font-size: var(--eb-font-small);
+  font-weight: 400;
+  color: var(--eb-text-muted);
+}
+.sp-kpi__desc {
+  font-size: var(--eb-font-small);
+  color: var(--eb-text-muted);
 }
 .sp-summary {
   display: flex;
   flex-wrap: wrap;
-  gap: 32px;
-  margin-top: 20px;
-  padding-top: 14px;
-  border-top: 1px solid var(--eb-border-color-extra-light, #f0f1f3);
-}
-.sp-summary__item {
-  display: flex;
-  align-items: baseline;
-  gap: 8px;
-  font-size: var(--eb-font-size-sm, 13px);
-  color: var(--eb-text-color-secondary, #8a9099);
-}
-.sp-summary__item strong {
-  font-size: 16px;
-  color: var(--eb-text-color-primary, #1f2329);
+  gap: var(--eb-space-6);
+  margin-top: var(--eb-space-5);
+  padding-top: var(--eb-space-4);
+  border-top: 1px solid var(--eb-border);
+  font-size: var(--eb-font-body);
+  color: var(--eb-text-secondary);
 }
 .sp-done {
-  font-size: 12px;
-  color: var(--eb-text-color-secondary, #8a9099);
+  font-size: var(--eb-font-small);
+  color: var(--eb-text-muted);
 }
 </style>

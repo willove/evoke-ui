@@ -7,11 +7,13 @@
         'is-checked': isChecked,
         'is-disabled': isDisabled,
         'is-loading': loading,
+        'is-rich': hasRichText,
       },
     ]"
     role="switch"
     :aria-checked="isChecked"
     :aria-disabled="isDisabled"
+    :aria-label="label || undefined"
     @click.prevent="handleToggle"
   >
     <input
@@ -36,7 +38,13 @@
         <span class="eb-switch__inner-right">{{ activeText }}</span>
       </span>
     </span>
-    <span v-if="!inlinePrompt && activeText" class="eb-switch__label eb-switch__label--active">{{ activeText }}</span>
+    <span v-if="!inlinePrompt && hasRichText" class="eb-switch__text">
+      <span v-if="label || activeText" class="eb-switch__label eb-switch__label--active">{{ label || activeText }}</span>
+      <span v-if="description || $slots.description" class="eb-switch__desc">
+        <slot name="description">{{ description }}</slot>
+      </span>
+    </span>
+    <span v-else-if="!inlinePrompt && activeText" class="eb-switch__label eb-switch__label--active">{{ activeText }}</span>
   </div>
 </template>
 
@@ -45,11 +53,13 @@
  * EbSwitch — 开关
  * 兼容 active-value/inactive-value/active-text/inactive-text/inline-prompt
  */
-import { computed, ref } from 'vue'
+import { computed, ref, useSlots } from 'vue'
 import EbIcon from '../icon/index.vue'
 import { useFormItem, triggerFormValidate } from '../../composables/useFormItem'
 
 defineOptions({ name: 'EbSwitch' })
+
+const slots = useSlots()
 
 const props = defineProps({
   modelValue: { type: [String, Number, Boolean], default: false },
@@ -62,6 +72,10 @@ const props = defineProps({
   },
   activeText: { type: String, default: '' },
   inactiveText: { type: String, default: '' },
+  /** 固定标签（不随开关状态切换文案，位于开关右侧首行） */
+  label: { type: String, default: '' },
+  /** 标签下方的弱化说明文字（与 label 组成双行富标签） */
+  description: { type: String, default: '' },
   activeValue: { type: [String, Number, Boolean], default: true },
   inactiveValue: { type: [String, Number, Boolean], default: false },
   inlinePrompt: { type: Boolean, default: false },
@@ -80,6 +94,7 @@ const { size: formSize, disabled: formDisabled, formItem } = useFormItem({
 
 const isChecked = computed(() => props.modelValue === props.activeValue)
 const isDisabled = computed(() => formDisabled.value || props.disabled)
+const hasRichText = computed(() => Boolean(props.label || props.description || slots.description))
 
 const sizeClass = computed(() => {
   const s = props.size || formSize.value

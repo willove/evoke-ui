@@ -1,10 +1,11 @@
 <template>
   <section
     class="eb-workspace"
+    :class="{ 'eb-workspace--push-inspector': inspectorMode === 'push' }"
     :aria-busy="state === 'loading'"
     :data-eb-stack="stacked ? 'on' : undefined"
   >
-    <header v-if="hasHeader" class="eb-workspace__header">
+    <header v-if="hasHeader()" class="eb-workspace__header">
       <div class="eb-workspace__heading">
         <h1 v-if="title" class="eb-workspace__title">{{ title }}</h1>
         <p v-if="description" class="eb-workspace__description">{{ description }}</p>
@@ -90,11 +91,11 @@
       <eb-inspector
         v-if="$slots.inspector"
         :model-value="isInspectorOpen"
-        docked
+        :docked="inspectorMode === 'overlay'"
         :title="inspectorTitle"
         :subtitle="inspectorSubtitle"
-        :modal="inspectorModal"
-        :modal-blur="inspectorModalBlur"
+        :modal="resolvedInspectorModal"
+        :modal-blur="resolvedInspectorModalBlur"
         @update:model-value="setInspectorOpen"
         @close="emit('inspector-close')"
       >
@@ -114,9 +115,10 @@
 /**
  * EbDataWorkspace — 数据任务工作区
  * 页头 → 挂件区 → 视图切换 → 主内容 → Inspector 的任务页骨架。
- * 只负责结构、披露与状态，不拥有业务数据；Inspector 桌面端浮在右侧，不占内容宽度。
+ * 只负责结构、披露与状态，不拥有业务数据。
+ * Inspector 两种模式：overlay（默认）浮在右缘不占宽；push 流内停靠右栏、与主内容并排占宽。
  */
-import { computed, ref, watch, useSlots } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref, watch, useSlots } from 'vue'
 import { hasSlotContent } from '../../utils/slots'
 import EbButton from '../button/index.vue'
 import EbEmptyState from '../empty-state/index.vue'
@@ -149,12 +151,37 @@ const props = defineProps({
    * （见 EbInspector），所以空数据不会留下一块空白壳。
    */
   inspectorOpen: { type: Boolean, default: undefined },
-  /** Inspector 是否带遮罩（默认开，与 Drawer 同义）；需要开着面板继续点别的行时传 false */
+  /** Inspector 布局模式：overlay 浮层覆盖（默认）；push 桌面流内并排、≤1220px 自动回落模态抽屉 */
+  inspectorMode: { type: String, default: 'overlay', validator: (v) => ['overlay', 'push'].includes(v) },
+  /** Inspector 是否带遮罩（默认开，与 Drawer 同义）；overlay 下可设 false，窄屏抽屉建议保持 true */
   inspectorModal: { type: Boolean, default: true },
   /** Inspector 遮罩形态：false 纯色；true 走默认强度（令牌 --eb-mask-blur，2px）；数字或 '8px' 指定强度 */
   inspectorModalBlur: { type: [Boolean, Number, String], default: true },
   selectionCount: { type: Number, default: 0 },
 })
+
+const isCompactViewport = ref(false)
+let compactMedia = null
+function syncCompactViewport() {
+  isCompactViewport.value = Boolean(compactMedia?.matches)
+}
+onMounted(() => {
+  if (typeof window !== 'undefined' && window.matchMedia) {
+    compactMedia = window.matchMedia('(max-width: 1220px)')
+    syncCompactViewport()
+    compactMedia.addEventListener?.('change', syncCompactViewport)
+  }
+})
+onBeforeUnmount(() => compactMedia?.removeEventListener?.('change', syncCompactViewport))
+
+// push 仅在大于 1220px 时无遮罩并排；窄屏回落 Inspector 自身的模态抽屉（遮罩 + 焦点圈禁 + 滚动锁）
+const isPushOverlayDesktop = computed(() => props.inspectorMode === 'push' && !isCompactViewport.value)
+const resolvedInspectorModal = computed(() =>
+  props.inspectorMode === 'push' ? (isCompactViewport.value ? props.inspectorModal : false) : props.inspectorModal,
+)
+const resolvedInspectorModalBlur = computed(() =>
+  isPushOverlayDesktop.value ? false : props.inspectorModalBlur,
+)
 
 const emit = defineEmits([
   'retry',
@@ -173,9 +200,7 @@ const hasViewsActions = () => hasSlotContent(slots['views-actions'])
 const hasFilters = () => hasSlotContent(slots.filters)
 const hasFiltersActions = () => hasSlotContent(slots['filters-actions'])
 
-const hasHeader = computed(
-  () => Boolean(props.title || props.description || hasAside() || hasActions()),
-)
+const hasHeader = () => Boolean(props.title || props.description || hasAside() || hasActions())
 
 /* 面板打开时主体带 is-inspected。它只是一个状态标记，不参与布局：
    面板是浮层，打开与关闭都不改变内容宽度，也不重排挂件与主内容 */

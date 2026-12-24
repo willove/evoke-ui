@@ -13,23 +13,26 @@
       "counts": {
         "registryItems": 155,
         "recipes": 12,
-        "selectionGroups": 16
+        "selectionGroups": 17
       },
       "recipes": [
         {
           "id": "audit-log",
-          "version": "1.1.0",
-          "updatedAt": "2026-12-17",
+          "version": "1.2.0",
+          "updatedAt": "2026-12-24",
           "title": "操作审计日志页",
           "status": "reference",
-          "intent": "查看谁在什么时候改了什么，按操作类型筛选并展开变更前后值，复核高风险操作。",
+          "intent": "看谁在什么时候改了什么：类型与关键词筛选联动时间线和四个 KPI，展开变更前后值，空态走真实搜索无结果路径。",
           "primaryTask": "看审计总览 → 按类型筛选 → 展开变更前后值 → 定位高风险操作",
           "components": [
             "data-workspace",
             "widget",
             "segmented",
+            "input",
             "audit-timeline",
             "empty-state",
+            "dialog",
+            "select",
             "button"
           ],
           "states": [
@@ -46,19 +49,24 @@
         },
         {
           "id": "dashboard-overview",
-          "version": "1.1.0",
-          "updatedAt": "2026-12-17",
+          "version": "1.2.0",
+          "updatedAt": "2026-12-24",
           "title": "经营总览看板",
           "status": "reference",
-          "intent": "一屏看核心经营指标、趋势与渠道构成，并跟进重点客户。",
+          "intent": "一屏看核心经营指标、趋势与渠道构成，并跟进重点客户；时间范围与渠道筛选联动 KPI 与图表，主内容区承载图表与客户表。",
           "primaryTask": "看顶部 KPI → 看趋势 / 渠道图 → 切时间范围与渠道 → 跟进重点客户",
           "components": [
             "data-workspace",
             "widget",
+            "card",
+            "section-card",
             "chart",
             "segmented",
+            "input",
             "data-table",
-            "empty-state"
+            "empty-state",
+            "dialog",
+            "tag"
           ],
           "states": [
             "default",
@@ -77,8 +85,8 @@
         },
         {
           "id": "kpi-card",
-          "version": "1.1.1",
-          "updatedAt": "2026-12-17",
+          "version": "1.3.0",
+          "updatedAt": "2026-12-24",
           "title": "KPI 指标卡",
           "status": "reference",
           "intent": "看一个核心数值及其同比或环比变化，可选迷你趋势。",
@@ -103,24 +111,29 @@
         },
         {
           "id": "order-approval",
-          "version": "0.5.0",
-          "updatedAt": "2026-12-17",
+          "version": "0.6.0",
+          "updatedAt": "2026-12-24",
           "title": "订单审批工作台",
           "status": "reference",
-          "intent": "让业务操作员在同一个视野内识别待处理订单、查看上下文并完成审批。",
-          "primaryTask": "进入工作台 → 看挂件掌握全局 → 在看板里找到待处理订单 → 点开查看上下文 → 通过或退回 → 看到结果",
+          "intent": "订单审批工作区片段：四个等高 KPI 与效率趋势、看板/表格双视图按提交时间排序，Inspector 一键通过或退回；不重复套 AppShell。",
+          "primaryTask": "看 KPI 与效率趋势 → 在看板/表格中找到目标订单 → 右侧上下文核对风险 → 通过或退回",
           "components": [
-            "app-shell",
             "data-workspace",
             "widget",
+            "card",
+            "chart",
             "board",
             "board-card",
-            "inspector-section",
-            "avatar",
-            "chart",
+            "data-table",
             "segmented",
+            "inspector-section",
             "tag",
+            "popconfirm",
             "empty-state",
+            "dialog",
+            "form",
+            "form-item",
+            "input",
             "button"
           ],
           "states": [
@@ -138,8 +151,8 @@
         },
         {
           "id": "progress-ring",
-          "version": "1.0.1",
-          "updatedAt": "2026-12-17",
+          "version": "1.2.0",
+          "updatedAt": "2026-12-24",
           "title": "进度环",
           "status": "reference",
           "intent": "看单个指标的完成百分比。",
@@ -162,8 +175,8 @@
         },
         {
           "id": "ranking",
-          "version": "1.1.1",
-          "updatedAt": "2026-12-17",
+          "version": "1.2.0",
+          "updatedAt": "2026-12-24",
           "title": "排行榜",
           "status": "reference",
           "intent": "看多个类目的数值排序与差距。",
@@ -185,11 +198,11 @@
         },
         {
           "id": "settings-form",
-          "version": "1.2.0",
-          "updatedAt": "2026-12-17",
+          "version": "1.3.0",
+          "updatedAt": "2026-12-24",
           "title": "资料与偏好设置页",
           "status": "reference",
-          "intent": "查看当前账号资料与偏好，按分组修改字段，离开前明确保存或放弃。",
+          "intent": "查看当前资料并修改：真实吸底保存条、脏检查放弃修改、未保存离开（页头返回与关闭页面）拦截确认。",
           "primaryTask": "查看资料 → 修改字段/开关 → 识别未保存改动 → 保存并得到结果",
           "components": [
             "page-header",
@@ -201,6 +214,7 @@
             "option",
             "textarea",
             "switch",
+            "dialog",
             "empty-state",
             "button"
           ],
@@ -219,11 +233,11 @@
         },
         {
           "id": "step-form",
-          "version": "1.1.0",
-          "updatedAt": "2026-12-17",
+          "version": "1.2.0",
+          "updatedAt": "2026-12-24",
           "title": "分步创建表单",
           "status": "reference",
-          "intent": "把一个复杂创建任务拆成 2–4 步，每步只填一组字段，汇总确认后提交并展示结果。",
+          "intent": "把一个复杂创建任务拆成 2–4 步：每步独立校验、无边框汇总确认、提交后展示结果与可复制凭证区。",
           "primaryTask": "开始创建 → 逐步填写并校验 → 汇总确认 → 提交 → 看结果与凭证",
           "components": [
             "page-header",
@@ -257,8 +271,8 @@
         },
         {
           "id": "trend-widget",
-          "version": "1.0.1",
-          "updatedAt": "2026-12-17",
+          "version": "1.1.0",
+          "updatedAt": "2026-12-24",
           "title": "迷你趋势卡",
           "status": "reference",
           "intent": "看一条折线或柱状的近期走势。",
@@ -281,18 +295,23 @@
         },
         {
           "id": "workspace-board",
-          "version": "1.1.0",
-          "updatedAt": "2026-12-17",
+          "version": "1.2.0",
+          "updatedAt": "2026-12-24",
           "title": "看板工作台",
           "status": "reference",
-          "intent": "一屏看状态流转，按列推进卡片：谁在等、谁卡住、接下来推哪一张。",
+          "intent": "一屏看状态流转并推进卡片：四个等高 KPI 与停留时长图看全局，看板/表格双视图与负责人筛选实时过滤，右侧浮层推进与转交。",
           "primaryTask": "看列分布 → 找卡点卡片 → 打开右侧上下文 → 推进到下一列",
           "components": [
             "data-workspace",
             "widget",
+            "card",
+            "chart",
             "board",
             "board-card",
+            "data-table",
             "segmented",
+            "inspector-section",
+            "dialog",
             "empty-state"
           ],
           "states": [
@@ -310,18 +329,22 @@
         },
         {
           "id": "workspace-detail",
-          "version": "1.1.0",
-          "updatedAt": "2026-12-17",
+          "version": "1.2.0",
+          "updatedAt": "2026-12-24",
           "title": "单据详情与审批",
           "status": "reference",
-          "intent": "看一条记录做决定：单据正文在左，判据与审批动作在右，两边不重复。",
+          "intent": "看一条单据做决定：无框文档正文在左，非模态对照 Inspector（无遮罩不锁滚动）在右，审批后双侧状态同步。",
           "primaryTask": "读正文与明细 → 看流转与风险提示 → 驳回、转交或通过",
           "components": [
             "data-workspace",
             "widget",
             "data-table",
             "empty-state",
-            "tag"
+            "tag",
+            "inspector-section",
+            "popconfirm",
+            "dialog",
+            "select"
           ],
           "states": [
             "default",
@@ -338,19 +361,26 @@
         },
         {
           "id": "workspace-list",
-          "version": "1.1.0",
-          "updatedAt": "2026-12-17",
+          "version": "1.3.0",
+          "updatedAt": "2026-12-24",
           "title": "列表工作台",
           "status": "reference",
-          "intent": "一屏管多条记录：看汇总、按状态筛选、批量修改、点开一行看详情。",
-          "primaryTask": "看汇总挂件 → 切状态筛选 → 勾选批量处理 → 点行打开右侧详情",
+          "intent": "一屏管多条记录：按状态与关键词筛选、批量启用或删除、切换表格与看板双视图、点开一行在右侧浮层处理详情。",
+          "primaryTask": "筛状态与关键词 → 批量处理或切换双视图 → 点行打开右侧浮层详情 → 编辑或删除档案",
           "components": [
             "data-workspace",
             "widget",
             "data-table",
+            "board",
+            "board-card",
             "segmented",
+            "input",
             "empty-state",
-            "popover"
+            "popover",
+            "inspector-section",
+            "dialog",
+            "form",
+            "popconfirm"
           ],
           "states": [
             "default",

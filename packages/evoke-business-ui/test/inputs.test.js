@@ -369,3 +369,17 @@ describe('EbInputNumber', () => {
     expect(css).toMatch(/is-with-addon \.eb-input__wrapper\s*\{[^}]*min-width:\s*56px/)
   })
 })
+
+describe('EbSwitch 固定标签与说明句', () => {
+  it('label/description 渲染双行富标签且 aria-label 关联标签，active-text 行为保持兼容', () => {
+    const rich = mount(EbSwitch, { props: { label: '交易提醒', description: '入账与转账通知' } })
+    expect(rich.classes()).toContain('is-rich')
+    expect(rich.attributes('aria-label')).toBe('交易提醒')
+    expect(rich.find('.eb-switch__desc').text()).toBe('入账与转账通知')
+    expect(rich.find('.eb-switch__label').text()).toBe('交易提醒')
+
+    const legacy = mount(EbSwitch, { props: { activeText: '已开启' } })
+    expect(legacy.classes()).not.toContain('is-rich')
+    expect(legacy.find('.eb-switch__label--active').text()).toBe('已开启')
+  })
+})
