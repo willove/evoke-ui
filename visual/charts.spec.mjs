@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test'
-import { settle } from './helpers.mjs'
+import { assertPageHealth, settle } from './helpers.mjs'
 
 /**
  * charts 站（docs-charts/）视觉基线 — 精选稳定页面 + 暗色轮次
@@ -55,6 +55,7 @@ async function assertNoEmptyState(page, path) {
 async function shoot(page, path, name) {
   await page.goto(path, { waitUntil: 'networkidle' })
   await settle(page, { extraMs: 1800 }) // 覆盖图表入场动画（默认约 1s）+ 布局收敛
+  await assertPageHealth(page, path)
   await assertNoEmptyState(page, path)
   await expect(page).toHaveScreenshot(`${name}.png`, { fullPage: true })
 }

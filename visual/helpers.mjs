@@ -1,3 +1,25 @@
+import { expect } from '@playwright/test'
+
+/**
+ * 截图前语义守卫：先确认页面确实渲染出内容，再允许进入像素比对。
+ * 只拦「整页空白 / 挂载根缺失 / 404」这类语义损坏——页面内部业务断言由
+ * Agent runtime 与各 spec 自己的守卫（图表空态、容器边界）负责。
+ */
+export async function assertPageHealth(page, path) {
+  const health = await page.evaluate(() => {
+    const root = document.querySelector('#app')
+    const text = (document.body?.innerText || '').replace(/\s+/g, ' ').trim()
+    const title = document.title.trim()
+    const notFound = Boolean(document.querySelector('.NotFound'))
+      || /^404\b/.test(title)
+    return { hasRoot: Boolean(root), textLength: text.length, title, notFound }
+  })
+  expect(health.hasRoot, `${path} 缺少 #app 挂载根`).toBe(true)
+  expect(health.title, `${path} 页面标题为空`).not.toBe('')
+  expect(health.textLength, `${path} 正文内容为空`).toBeGreaterThan(30)
+  expect(health.notFound, `${path} 命中 404 页面特征`).toBe(false)
+}
+
 /**
  * 视觉回归共享工具（各 spec 复用）
  * settle：等字体 / 懒加载图片 / 布局收敛后再截图；extraMs 供 canvas 图表页

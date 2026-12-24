@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test'
-import { freezeClock } from './helpers.mjs'
+import { assertPageHealth, freezeClock } from './helpers.mjs'
 
 /**
  * ui 站视觉基线 — 精选稳定页面
@@ -103,6 +103,7 @@ for (const [name, path] of PAGES) {
       )
     })
     await page.waitForTimeout(250) // 字体替换 / 布局收敛余量
+    await assertPageHealth(page, path)
     await expect(page).toHaveScreenshot(`${name}.png`, { fullPage: true })
   })
 }
@@ -133,6 +134,7 @@ for (const [name, path] of PAGES) {
     })
     expect(darkOn, '暗色类应已挂载').toBe(true)
     await page.waitForTimeout(250)
+    await assertPageHealth(page, path)
     await expect(page).toHaveScreenshot(`dark-${name}.png`, { fullPage: true })
   })
 }

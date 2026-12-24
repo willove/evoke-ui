@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test'
-import { settle } from './helpers.mjs'
+import { assertPageHealth, settle } from './helpers.mjs'
 
 /**
  * business 站（docs/）视觉基线 — 精选稳定页面 + 暗色轮次
@@ -27,6 +27,7 @@ async function shoot(page, path, name) {
   // 桌面侧栏里的选中链接。「导航」分组在桌面宽度下是隐藏的，不能当等待目标；首页没有侧栏分组
   const active = page.locator('.bd-sidebar__group:not(.bd-sidebar__group--nav) .bd-sidebar__link.is-active')
   await expect(active).toHaveCount(path === '/' ? 0 : 1)
+  await assertPageHealth(page, path)
   await settle(page)
   await expect(page).toHaveScreenshot(`${name}.png`, { fullPage: true })
 }
