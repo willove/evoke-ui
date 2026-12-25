@@ -12,14 +12,16 @@
       },
     ]"
     :style="tableStyle"
+    :data-state="loading ? 'loading' : displayData.length === 0 ? 'empty' : 'default'"
+    :aria-busy="loading || undefined"
   >
     <div class="eb-table__inner-wrapper">
       <!-- 列挂载区（EbTableColumn 自身渲染 null，仅触发注册） -->
-      <div class="eb-table__column-slot" style="display: none">
+      <div ref="columnSlotRef" class="eb-table__column-slot" style="display: none">
         <slot />
       </div>
       <!-- 表头（横向滚动时 scrollLeft 随表体同步） -->
-      <div ref="headerWrapperRef" class="eb-table__header-wrapper">
+      <div v-if="showHeader" ref="headerWrapperRef" class="eb-table__header-wrapper">
         <table class="eb-table__header" :style="tableSizeStyle">
           <colgroup>
             <col
@@ -50,7 +52,8 @@
                       v-if="!isRadioSelection"
                       :model-value="isAllSelected"
                       :indeterminate="isIndeterminate"
-                      :disabled="data.length === 0"
+                      :disabled="data.length === 0 || selectableRowCount === 0"
+                      aria-label="全选"
                       @change="toggleAllSelection"
                     />
                   </template>
@@ -68,7 +71,8 @@
                       v-if="col.sortable"
                       type="button"
                       class="eb-table__sort-wrapper"
-                      :aria-label="t('table.sort')"
+                      :data-state="sortState.prop === col.prop && sortState.order ? sortState.order : 'none'"
+                      :aria-label="col.label ? `${col.label} ${t('table.sort')}` : t('table.sort')"
                       @click.stop="handleSortClick(col)"
                     >
                       <span class="sort-caret ascending" :class="{ active: sortState.prop === col.prop && sortState.order === 'ascending' }" />
@@ -79,8 +83,9 @@
                       v-if="col.filters && col.filters.length"
                       type="button"
                       class="eb-table__column-filter-trigger"
-                      :class="{ 'is-open': openFilterKey === col.id }"
-                      :aria-label="t('table.filter')"
+                      :class="{ 'is-open': openFilterKey === col.id, 'is-active': (appliedFilters[col.id] || []).length > 0 }"
+                      :data-state="openFilterKey === col.id ? 'open' : 'closed'"
+                      :aria-label="col.label ? `${col.label} ${t('table.filter')}` : t('table.filter')"
                       :aria-expanded="openFilterKey === col.id"
                       aria-haspopup="dialog"
                       @click.stop="toggleFilter(col, $event)"
@@ -135,6 +140,7 @@
                     rowClassOf(row, rowIndex),
                   ]"
                   :data-row-index="rowIndex"
+                  :data-state="isSelected(row) ? 'selected' : isCurrentRow(row) ? 'current' : undefined"
                   :tabindex="keyboardRowIndex === rowIndex ? 0 : -1"
                   @click="handleRowClick(row, rowIndex, $event)"
                   @dblclick="emit('row-dblclick', row, rowIndex, $event)"
@@ -161,33 +167,42 @@
                           cell.col.className,
                           { 'is-ellipsis': cell.col.showOverflowTooltip, 'is-selection': cell.col.type === 'selection' },
                         ]"
-                        :title="cell.col.showOverflowTooltip ? textOf(cell.col, row, rowIndex) : undefined"
+                        :title="cell.col.showOverflowTooltip ? titleOf(cell.col, row, rowIndex) : undefined"
                       >
                         <!-- selection（radio 模式选中即唯一值，重复点击不触发变更） -->
                         <template v-if="cell.col.type === 'selection'">
                           <eb-radio
                             v-if="isRadioSelection"
+                            class="eb-table__selection-radio"
                             :model-value="isSelected(row)"
                             :label="true"
                             :disabled="cell.col.selectable ? !cell.col.selectable(row, rowIndex) : false"
+                            @click.stop
                             @change="toggleRowSelection(row, true, rowIndex)"
-                          />
+                          >
+                            <template #default><span style="display: none" /></template>
+                          </eb-radio>
                           <eb-checkbox
                             v-else
                             :model-value="isSelected(row)"
                             :disabled="cell.col.selectable ? !cell.col.selectable(row, rowIndex) : false"
+                            @click.stop
                             @change="toggleRowSelection(row, $event, rowIndex)"
                           />
                         </template>
                         <!-- expand -->
                         <template v-else-if="cell.col.type === 'expand'">
-                          <span
+                          <button
+                            type="button"
                             class="eb-table__expand-icon"
                             :class="{ 'eb-table__expand-icon--expanded': isRowExpanded(row) }"
+                            :aria-expanded="isRowExpanded(row)"
+                            :data-state="isRowExpanded(row) ? 'open' : 'closed'"
+                            aria-label="展开行"
                             @click.stop="toggleRowExpansion(row)"
                           >
                             <eb-icon name="arrow-right" :size="12" />
-                          </span>
+                          </button>
                         </template>
                         <!-- index -->
                         <template v-else-if="cell.col.type === 'index'">
@@ -197,13 +212,17 @@
                         <template v-else>
                           <template v-if="cell.index === firstNormalColIndex && rowHasChildren(row)">
                             <span class="eb-table__indent" :style="indentStyle(rowLevel(row))" />
-                            <span
+                            <button
+                              type="button"
                               class="eb-table__expand-icon"
                               :class="{ 'eb-table__expand-icon--expanded': rowExpanded(row) }"
+                              :aria-expanded="rowExpanded(row)"
+                              :data-state="rowExpanded(row) ? 'open' : 'closed'"
+                              aria-label="展开子级"
                               @click.stop="toggleTreeExpand(row)"
                             >
                               <eb-icon name="arrow-right" :size="12" />
-                            </span>
+                            </button>
                           </template>
                           <template v-else-if="cell.index === firstNormalColIndex && rowLevel(row) > 0">
                             <span class="eb-table__indent" :style="indentStyle(rowLevel(row) * 18 + 14)" />
@@ -221,7 +240,7 @@
                             <span
                               v-else
                               class="eb-table__editable-text"
-                              :title="cell.col.showOverflowTooltip ? textOf(cell.col, row, rowIndex) : undefined"
+                              :title="cell.col.showOverflowTooltip ? titleOf(cell.col, row, rowIndex) : undefined"
                               @click.stop="startEdit(rowIndex, cell.col)"
                             >{{ textOf(cell.col, row, rowIndex) }}</span>
                           </template>
@@ -275,7 +294,7 @@
         <!-- 加载遮罩：盖在表体可视区，不随滚动内容移动。
              淡入淡出走统一预设（eb-fade）：此前 v-if 直接插拔，加载结束时整块白布瞬间消失 -->
         <Transition name="eb-fade">
-          <div v-if="loading" class="eb-table__loading-mask eb-mask-blurred">
+          <div v-if="loading" class="eb-table__loading-mask eb-mask-blurred" role="status" aria-label="加载中">
             <eb-spin size="small" />
           </div>
         </Transition>
@@ -288,6 +307,9 @@
         v-if="openFilterColumn"
         ref="filterPanelRef"
         class="eb-table__filter"
+        role="dialog"
+        data-state="open"
+        :aria-label="t('table.filter')"
         :style="filterPanelStyle"
       >
         <div class="eb-table__filter-list">
@@ -419,17 +441,36 @@ const { t } = useLocale()
 const { size: formSize } = useFormItem({ size: toRef(props, 'size') })
 
 const rootRef = ref(null)
-const columns = ref([])
-/** 拖拽后的列宽覆盖：uid → px（columns 快照是普通对象，不能直接靠它触发渲染） */
+const columnSlotRef = ref(null)
+const columns = shallowRef([])
+/** 拖拽后的列宽覆盖：uid → px（column.vue 以 shallowReactive 同步快照属性） */
 const resizedWidths = reactive({})
 const uidSeed = { n: 0 }
 
 // ─── 列注册 ───
+/** 按插槽锚点在 DOM 中的真实顺序排序，避免 v-if 后插入的条件列永远排到末尾 */
+function sortColumnsBySlotOrder() {
+  const list = columns.value
+  if (list.length < 2) return
+  const sorted = [...list].sort((a, b) => {
+    const na = a.getAnchorEl?.()
+    const nb = b.getAnchorEl?.()
+    if (!na || !nb || na === nb || typeof na.compareDocumentPosition !== 'function') return 0
+    const pos = na.compareDocumentPosition(nb)
+    if (pos & Node.DOCUMENT_POSITION_FOLLOWING) return -1
+    if (pos & Node.DOCUMENT_POSITION_PRECEDING) return 1
+    return 0
+  })
+  const changed = sorted.some((c, i) => c !== list[i])
+  if (changed) columns.value = sorted
+}
+
 function registerColumn(col) {
   if (!columns.value.includes(col)) {
     // id 加唯一 uid（同 prop 多列场景）
-    col.uid = `${col.id || 'col'}-${++uidSeed.n}`
-    columns.value.push(col)
+    if (!col.uid) col.uid = `${col.id || 'col'}-${++uidSeed.n}`
+    columns.value = [...columns.value, col]
+    nextTick(sortColumnsBySlotOrder)
   }
 }
 
@@ -437,12 +478,20 @@ function unregisterColumn(col) {
   columns.value = columns.value.filter((c) => c !== col)
 }
 
+onMounted(sortColumnsBySlotOrder)
+
 provideTableContext({
   registerColumn,
   unregisterColumn,
+  sortColumns: sortColumnsBySlotOrder,
 })
 
-const renderColumns = computed(() => columns.value)
+const renderColumns = computed(() => {
+  const list = columns.value
+  // 订阅列快照的元数据版本（filters / sortOrders / sortBy 内容真实变化时递增一次）
+  for (const c of list) void c._metaRev
+  return list
+})
 // 树形缩进/箭头挂在第一个业务列上
 const firstNormalColIndex = computed(() => {
   const special = new Set(['selection', 'expand', 'index'])
@@ -735,23 +784,43 @@ function expandKeyOf(row) {
 
 // ─── 单元格渲染 ───
 function textOf(col, row, rowIndex) {
-  if (col.formatter) return col.formatter(row, col, row?.[col.prop], rowIndex)
+  if (typeof col.formatter === 'function') {
+    const out = col.formatter(row, col, row?.[col.prop], rowIndex)
+    return out === null || out === undefined ? '' : out
+  }
   const v = row?.[col.prop]
   return v === null || v === undefined ? '' : String(v)
 }
 
+function titleOf(col, row, rowIndex) {
+  const v = textOf(col, row, rowIndex)
+  return v === null || typeof v === 'object' ? '' : String(v)
+}
+
 function renderCell(col, row, rowIndex) {
-  return col.slots?.default?.({ row, $index: rowIndex, column: col })
+  try {
+    return col.slots?.default?.({ row, $index: rowIndex, column: col })
+  } catch {
+    return textOf(col, row, rowIndex)
+  }
 }
 
 function renderHeader(col, index) {
-  return col.slots?.header?.({ column: col, $index: index })
+  try {
+    return col.slots?.header?.({ column: col, $index: index })
+  } catch {
+    return col.label
+  }
 }
 
 const expandColumn = computed(() => columns.value.find((c) => c.type === 'expand'))
 
 function renderExpand(row, rowIndex) {
-  return expandColumn.value?.slots?.default?.({ row, $index: rowIndex })
+  try {
+    return expandColumn.value?.slots?.default?.({ row, $index: rowIndex, column: expandColumn.value }) ?? ''
+  } catch {
+    return ''
+  }
 }
 
 function indexText(col, rowIndex) {
@@ -797,8 +866,17 @@ function sort(prop, order) {
 
 /** 实例方法：clearSort() */
 function clearSort() {
+  const prevProp = sortState.prop
+  const prevOrder = sortState.order
   sortState.prop = ''
   sortState.order = ''
+  if (prevProp || prevOrder) {
+    emit('sort-change', {
+      prop: prevProp,
+      order: null,
+      column: columns.value.find((c) => c.prop === prevProp),
+    })
+  }
 }
 
 function handleHeaderClick(col, e) {
@@ -941,7 +1019,7 @@ const filteredData = computed(() => {
   let list = sortedData.value
   for (const col of columns.value) {
     const values = appliedFilters[col.id]
-    if (!values?.length || !col.filterMethod) continue
+    if (!values?.length || typeof col.filterMethod !== 'function') continue
     list = list.filter((row) => values.some((v) => col.filterMethod(v, row, col)))
   }
   return list
@@ -1106,10 +1184,15 @@ function toggleRowSelection(row, selected, rowIndex) {
   emitSelectionChange(selection.value)
 }
 
+const selectableRowCount = computed(() => {
+  const col = columns.value.find((c) => c.type === 'selection')
+  return displayData.value.filter((row, i) => !col?.selectable || col.selectable(row, i)).length
+})
+
 const isAllSelected = computed(() => {
-  if (!displayData.value.length) return false
+  if (selectableRowCount.value === 0) return false
+  const col = columns.value.find((c) => c.type === 'selection')
   return displayData.value.every((row, i) => {
-    const col = columns.value.find((c) => c.type === 'selection')
     if (col?.selectable && !col.selectable(row, i)) return true
     return isSelected(row)
   })
@@ -1125,11 +1208,14 @@ const isIndeterminate = computed(() => {
   return selectedCount > 0 && selectedCount < selectableRows.length
 })
 
-function toggleAllSelection() {
+function toggleAllSelection(checked) {
   // radio 单选无全选语义
   if (isRadioSelection.value) return
-  if (isAllSelected.value) {
-    // 取消全部
+  let shouldSelect = typeof checked === 'boolean' ? checked : !isAllSelected.value
+  // 半选态下若 selectOnIndeterminate=false，点击全选框应清空已选而非选中全部
+  if (isIndeterminate.value && !props.selectOnIndeterminate) shouldSelect = false
+  if (!shouldSelect) {
+    // 取消全部（半选取消时也清掉当前不可选行之外的全部当前页选中，与全选语义一致）
     selection.value = selection.value.filter(
       (r) => !displayData.value.some((row) => isSameRow(r, row))
     )
@@ -1178,37 +1264,36 @@ function setCurrentRow(row) {
 // ─── 树形数据：children 字段扁平化渲染（level 缩进 + 展开箭头） ───
 const treeChildrenField = computed(() => props.treeProps?.children ?? 'children')
 const expandedTreeKeys = ref(new Set())
-const treeLevelMap = ref(new Map())
-const treeNodeKeyMap = ref(new Map())
+// 非响应式查找表：在 displayData 计算时同步填充，模板随后读取，避免在 computed 内写 ref 触发额外副作用
+const treeLevelMap = new Map()
+const treeNodeKeyMap = new Map()
 let treeInitDone = false
 
 const displayData = computed(() => {
   const field = treeChildrenField.value
   const list = filteredData.value
   const hasTree = list.some((r) => Array.isArray(r?.[field]) && r[field].length > 0)
-  if (!hasTree) {
-    treeLevelMap.value = new Map()
-    return list
-  }
+  treeLevelMap.clear()
+  treeNodeKeyMap.clear()
+  if (!hasTree) return list
 
-  const levels = new Map()
-  const nodeKeys = new Map()
+  const nextExpanded = new Set(expandedTreeKeys.value)
   const out = []
   const expandInit = props.defaultExpandAll && !treeInitDone
   const walk = (rows, base, level) => rows.forEach((r, i) => {
-    const key = `${base}${i}`
-    nodeKeys.set(r, key)
-    levels.set(r, level)
+    // 有 rowKey 时用业务 key 作为展开键，排序/筛选导致行序变化也不串展开状态
+    const key = props.rowKey ? String(rowKeyOf(r)) : `${base}${i}`
+    treeNodeKeyMap.set(r, key)
+    treeLevelMap.set(r, level)
     out.push(r)
     const kids = Array.isArray(r?.[field]) ? r[field] : []
     if (kids.length) {
-      if (expandInit && !expandedTreeKeys.value.has(key)) expandedTreeKeys.value.add(key)
-      if (expandedTreeKeys.value.has(key)) walk(kids, `${key}-`, level + 1)
+      if (expandInit) nextExpanded.add(key)
+      if (nextExpanded.has(key)) walk(kids, `${base}${i}-`, level + 1)
     }
   })
   walk(list, '', 0)
-  treeLevelMap.value = levels
-  treeNodeKeyMap.value = nodeKeys
+  if (expandInit) expandedTreeKeys.value = nextExpanded
   treeInitDone = true
   return out
 })
@@ -1242,6 +1327,9 @@ function focusRowByIndex(index) {
 }
 
 function handleRowKeydown(row, index, e) {
+  if (e.isComposing || e.keyCode === 229) return
+  // 行内 input / button / checkbox 上的按键交给子控件处理（如编辑框输入空格）
+  if (e.target !== e.currentTarget) return
   const total = displayData.value.length
   let target = null
   if (e.key === 'ArrowDown') target = Math.min(index + 1, total - 1)
@@ -1260,8 +1348,8 @@ function handleRowKeydown(row, index, e) {
   focusRowByIndex(target)
 }
 
-const treeKeyOf = (row) => treeNodeKeyMap.value.get(row)
-const rowLevel = (row) => treeLevelMap.value.get(row) ?? 0
+const treeKeyOf = (row) => treeNodeKeyMap.get(row)
+const rowLevel = (row) => treeLevelMap.get(row) ?? 0
 const rowHasChildren = (row) => {
   const kids = row?.[treeChildrenField.value]
   return Array.isArray(kids) && kids.length > 0
@@ -1270,7 +1358,7 @@ const rowExpanded = (row) => expandedTreeKeys.value.has(treeKeyOf(row))
 /** 树形展开 key 集合：把内部路径 key 还原为业务行 key（未设 rowKey 时为行引用，未命中保留路径 key） */
 function treeExpandedKeysOf(set) {
   const rowByPath = new Map()
-  for (const [row, path] of treeNodeKeyMap.value.entries()) rowByPath.set(path, row)
+  for (const [row, path] of treeNodeKeyMap.entries()) rowByPath.set(path, row)
   return [...set].map((path) => {
     const row = rowByPath.get(path)
     return row === undefined ? path : expandKeyOf(row)
@@ -1362,9 +1450,10 @@ const isEditing = (index, col) =>
   editingCell.value?.index === index && editingCell.value?.prop === col.prop
 
 function startEdit(index, col) {
-  if (editingCell.value) commitEdit(editingCell.value.index, { prop: editingCell.value.prop })
+  if (editingCell.value) commitEdit(editingCell.value.index, editingCell.value.col)
   const row = displayData.value[index]
-  editingCell.value = { index, prop: col.prop }
+  if (!row) return
+  editingCell.value = { index, prop: col.prop, row, col }
   editDraft.value = row?.[col.prop] ?? ''
   nextTick(() => {
     rootRef.value?.querySelector('.eb-table__edit-input')?.focus?.()
@@ -1373,14 +1462,19 @@ function startEdit(index, col) {
 
 function commitEdit(index, col) {
   if (!editingCell.value) return
-  const row = displayData.value[index]
-  const prop = col.prop
+  const session = editingCell.value
+  const row = session.row ?? displayData.value[index]
+  const prop = session.prop ?? col.prop
   const oldValue = row?.[prop]
   const value = editDraft.value
   editingCell.value = null
   editDraft.value = ''
   if (row == null || String(oldValue ?? '') === String(value)) return
-  row[prop] = value
+  try {
+    row[prop] = value
+  } catch {
+    // 冻结行不原地改值，仍通过 cell-change 交由受控方更新
+  }
   emit('cell-change', { row, prop, value, oldValue, $index: index })
 }
 

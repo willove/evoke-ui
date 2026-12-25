@@ -202,6 +202,35 @@
   transform: translateY(-4px);
 }
 
+/* Reka Select 状态与定位补丁 */
+.eb-select__popper.eb-select__dropdown {
+  position: relative;
+  min-width: var(--reka-select-trigger-width, 150px);
+  box-sizing: border-box;
+  max-width: var(--reka-select-content-available-width, calc(100vw - 24px));
+  z-index: 2000;
+}
+
+.eb-select__popper.eb-select__dropdown .eb-select-dropdown__options {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.eb-select__popper.eb-select__dropdown .eb-select-dropdown__item[data-highlighted]:not(.is-disabled) {
+  background-color: var(--eb-fill-color-light);
+}
+
+.eb-select__popper.eb-select__dropdown .eb-select-dropdown__item[data-state='checked']:not(.is-disabled) {
+  color: var(--eb-color-primary);
+  font-weight: var(--eb-font-weight-medium);
+}
+
+.eb-select__popper.eb-select__dropdown .eb-select-dropdown__item[data-disabled] {
+  color: var(--eb-text-color-disabled);
+  cursor: not-allowed;
+}
+
 /* ── 移动端（platform=mobile）：底部弹出选择面板 ── */
 .eb-select__sheet-mask {
   position: fixed;

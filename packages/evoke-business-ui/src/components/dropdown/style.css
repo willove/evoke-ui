@@ -53,6 +53,16 @@
   min-width: 140px;
 }
 
+.eb-dropdown__popper.eb-dropdown__popper {
+  position: relative;
+  outline: none;
+}
+
+.eb-dropdown__popper .eb-dropdown-menu__item[data-highlighted]:not(.is-disabled) {
+  background-color: var(--eb-fill-color-light);
+  color: var(--eb-color-primary);
+}
+
 /* 过渡 */
 .eb-dropdown-fade-enter-active,
 .eb-dropdown-fade-leave-active {

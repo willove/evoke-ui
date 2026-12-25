@@ -4,8 +4,18 @@
 export const zhTW = {
   name: 'zh-tw',
   eb: {
+    drawer: {
+      label: '抽屜面板',
+    },
+    provenance: {
+      updatedPrefix: '更新於',
+    },
     common: {
       close: '關閉',
+      cancel: '取消',
+      confirm: '確認',
+      loading: '載入中',
+      drawer: '抽屜面板',
       dialog: '對話框',
       popover: '氣泡卡片',
       colorPicker: '顏色選擇器',

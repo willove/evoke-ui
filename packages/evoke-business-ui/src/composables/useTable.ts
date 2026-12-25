@@ -67,12 +67,13 @@ export function useTable<T = Record<string, unknown>>(
   const error = ref<unknown>(null)
 
   let runSeq = 0
+  let skipPaginationWatch = false
 
   async function run(overrides: Record<string, unknown> = {}): Promise<void> {
     if (typeof fetchFn !== 'function') return
     const seq = ++runSeq
     const query: Record<string, unknown> = withPagination
-      ? { ...params, ...overrides, page: pagination.page, pageSize: pagination.pageSize }
+      ? { page: pagination.page, pageSize: pagination.pageSize, ...params, ...overrides }
       : { ...params, ...overrides }
     loading.value = true
     error.value = null
@@ -107,7 +108,13 @@ export function useTable<T = Record<string, unknown>>(
   /** 变更筛选并回到第 1 页 */
   function search(filters: Record<string, unknown> = {}): Promise<void> {
     Object.assign(params, filters)
-    if (withPagination) pagination.page = 1
+    if (withPagination && pagination.page !== 1) {
+      skipPaginationWatch = true
+      pagination.page = 1
+      const p = run()
+      Promise.resolve().then(() => { skipPaginationWatch = false })
+      return p
+    }
     return run()
   }
 
@@ -122,7 +129,13 @@ export function useTable<T = Record<string, unknown>>(
       if (!(key in defaultParams)) delete params[key]
     }
     Object.assign(params, defaultParams)
-    if (withPagination) pagination.page = 1
+    if (withPagination && pagination.page !== 1) {
+      skipPaginationWatch = true
+      pagination.page = 1
+      const p = run()
+      Promise.resolve().then(() => { skipPaginationWatch = false })
+      return p
+    }
     return run()
   }
 
@@ -140,7 +153,10 @@ export function useTable<T = Record<string, unknown>>(
   if (withPagination) {
     watch(
       () => ({ page: pagination.page, pageSize: pagination.pageSize }),
-      () => run(),
+      () => {
+        if (skipPaginationWatch) return
+        run()
+      },
     )
   }
 

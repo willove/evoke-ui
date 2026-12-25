@@ -18,10 +18,12 @@
         :rows="rows"
         :name="name"
         :autocomplete="autocomplete"
+        :aria-invalid="isError ? 'true' : undefined"
         @input="handleInput"
         @blur="handleBlur"
         @focus="handleFocus"
         @change="handleChange"
+        @keyup="handleKeyup"
       />
     </div>
     <span
@@ -45,7 +47,7 @@
         'is-disabled': isDisabled,
         'is-clearable': clearable && !isDisabled,
         'is-exceed': isExceed,
-        'is-error': hasError || !!props.error,
+        'is-error': isError,
         'is-shake': isShaking,
         'eb-ripple-off': ripple === false,
       },
@@ -54,7 +56,7 @@
   >
     <div
       class="eb-input__wrapper"
-      :class="{ 'is-focus': isFocused, 'is-disabled': isDisabled, 'is-error': hasError || field.error.value }"
+      :class="{ 'is-focus': isFocused, 'is-disabled': isDisabled, 'is-error': isError }"
     >
       <span v-if="prefixVisible" class="eb-input__prefix">
         <eb-icon v-if="prefixIconName" :name="prefixIconName" />
@@ -73,11 +75,13 @@
         :maxlength="maxlength"
         :name="name"
         :autocomplete="autocomplete"
+        :aria-invalid="isError ? 'true' : undefined"
         @input="handleInput"
         @blur="handleBlur"
         @focus="handleFocus"
         @change="handleChange"
         @keydown="handleKeydown"
+        @keyup="handleKeyup"
       />
       <span v-if="suffixVisible" class="eb-input__suffix">
         <span v-if="wordLimitVisible" class="eb-input__count" :class="{ 'is-exceed': isExceed }">
@@ -155,7 +159,10 @@ const emit = defineEmits([
   'clear',
   'input',
   'keydown',
+  'keyup',
 ])
+
+const SHAKE_DURATION_MS = 300
 
 const attrs = useAttrs()
 const slots = useSlots()
@@ -184,10 +191,12 @@ const inputAttrs = computed(() => {
     props.error || props.help ? localHintId : '',
   ].filter(Boolean)
   const result = { ...rest, ...field.ariaAttrs.value }
-  if (props.error) result['aria-invalid'] = 'true'
+  if (isError.value) result['aria-invalid'] = 'true'
   if (describedBy.length) result['aria-describedby'] = [...new Set(describedBy.join(' ').split(/\s+/).filter(Boolean))].join(' ')
   return result
 })
+
+const isError = computed(() => hasError.value || !!props.error || !!field.error.value || !!formItem?.invalid?.value)
 
 const sizeClass = computed(() => {
   const s = formSize.value
@@ -268,6 +277,10 @@ function handleChange(e) {
 
 function handleKeydown(e) {
   emit('keydown', e)
+}
+
+function handleKeyup(e) {
+  emit('keyup', e)
 }
 
 function handleClear() {

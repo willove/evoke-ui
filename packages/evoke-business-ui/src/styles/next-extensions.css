@@ -1,0 +1,36 @@
+/* Next exploration extra tokens & helpers (merged on top of upstream tokens) */
+:root {
+  --eb-action: var(--eb-text, #1a1a1c);
+  --eb-action-hover: #3a3a3f;
+  --eb-action-text: #ffffff;
+  --eb-radius-pill: 999px;
+  --eb-unknown-soft: #efece4;
+  --eb-primary-soft: var(--eb-primary-bg, #eef4ff);
+}
+.eb-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+.eb-numeric {
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum";
+}
+
+:root {
+  --eb-inspector-modal-blur: none;
+  --eb-table-header-bg-color: var(--eb-surface-subtle);
+  --eb-table-row-hover-bg-color: var(--eb-surface-hover);
+  --eb-table-font-size: var(--eb-font-body, 13px);
+}
+
+:root {
+  --eb-unknown-hatch: #b5b0a2;
+  --eb-series-1: var(--eb-color-primary, #5a5bdc);
+}

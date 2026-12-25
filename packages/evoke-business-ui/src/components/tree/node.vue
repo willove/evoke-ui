@@ -1,20 +1,25 @@
 <template>
   <div
+    :id="treeNodeDomId(node.key)"
     class="eb-tree-node"
     :class="{
       'is-expanded': isExpanded,
       'is-current': isCurrent,
+      'is-keyboard-focus': isFocusTarget,
       'is-focusable': !node.disabled,
       'is-checked': !node.disabled && isChecked,
       'is-disabled': !!node.disabled,
     }"
     role="treeitem"
     tabindex="-1"
+    :aria-level="node.level"
     :aria-expanded="node.expandable ? isExpanded : undefined"
     :aria-selected="isCurrent"
-    :aria-disabled="node.disabled"
+    :aria-disabled="node.disabled || undefined"
     :aria-checked="showCheckbox ? ariaChecked : undefined"
     :data-key="node.key"
+    :data-state="node.expandable ? (isExpanded ? 'open' : 'closed') : undefined"
+    :data-selected="isCurrent || undefined"
     @click.stop="handleClick"
     @contextmenu="handleContextmenu"
   >
@@ -34,6 +39,7 @@
       <span
         class="eb-tree-node__expand-icon"
         :class="{ 'is-leaf': node.isLeaf, expanded: !node.isLeaf && isExpanded }"
+        aria-hidden="true"
         @click.stop="handleIconClick"
       >
         <eb-icon v-if="!node.isLeaf" name="caret-right" :size="12" />
@@ -43,11 +49,12 @@
         :model-value="isChecked"
         :indeterminate="isIndeterminate"
         :disabled="!!node.disabled"
+        :aria-label="String(node.label ?? '')"
         class="eb-tree-node__checkbox"
         @click.stop
         @change="handleCheck"
       />
-      <span v-if="isLoading" class="eb-tree-node__loading-icon is-loading">
+      <span v-if="isLoading" class="eb-tree-node__loading-icon is-loading" aria-hidden="true">
         <eb-icon name="loading" :size="14" class="is-loading" />
       </span>
       <span class="eb-tree-node__label">
@@ -59,7 +66,6 @@
       v-show="childrenVisible"
       class="eb-tree-node__children"
       role="group"
-      :aria-expanded="isExpanded"
       @click.stop
     >
       <eb-tree-node
@@ -79,6 +85,7 @@
         :filter-mode="filterMode"
         :draggable="draggable"
         :drag-state="dragState"
+        :focus-key="focusKey"
         @toggle="$emit('toggle', $event)"
         @check="$emit('check', $event)"
         @node-click="$emit('node-click', $event)"
@@ -94,13 +101,14 @@
 
 <script setup>
 /**
- * EbTreeNode — 树节点（递归渲染，）
+ * EbTreeNode — 树节点（递归渲染）
  * 展开箭头 caret-right 旋转 / 复选级联状态由父级 Set 注入
  */
 import { computed } from 'vue'
 import EbTreeNode from './node.vue'
 import EbCheckbox from '../checkbox/index.vue'
 import EbIcon from '../icon/index.vue'
+import { treeNodeDomId } from './tree-model'
 
 defineOptions({ name: 'EbTreeNode' })
 
@@ -125,6 +133,8 @@ const props = defineProps({
   dragState: { type: Object, default: null },
   /** 扁平模式：只渲染本行，子级由 Tree 的虚拟列表统一输出 */
   flat: { type: Boolean, default: false },
+  /** 键盘游标所在节点 key */
+  focusKey: { type: [String, Number], default: undefined },
 })
 
 const emit = defineEmits(['toggle', 'check', 'node-click', 'node-contextmenu'])
@@ -136,6 +146,7 @@ const isLoading = computed(() => props.loadingSet.has(props.node.key))
 const isCurrent = computed(() =>
   props.currentKey !== undefined && props.currentKey !== null && props.currentKey === props.node.key
 )
+const isFocusTarget = computed(() => props.focusKey !== undefined && props.focusKey !== null && props.focusKey === props.node.key)
 const hasVisibleChildren = computed(() => props.visibleChildren.length > 0)
 /** 过滤模式：命中的子树直接展开展示 */
 const childrenVisible = computed(() => (props.filterMode ? true : isExpanded.value))

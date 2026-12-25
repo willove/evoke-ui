@@ -276,3 +276,196 @@ body.eb-drawer-resizing,
 body.eb-drawer-resizing * {
   user-select: none !important;
 }
+
+/* ─── Reka Drawer 结构适配（DrawerOverlay 与 DrawerContent 同级渲染） ─── */
+.eb-overlay.eb-overlay--drawer.eb-drawer__overlay {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  --eb-drawer-offset: 12px;
+  --eb-drawer-radius: 12px;
+  pointer-events: auto;
+}
+
+.eb-drawer.eb-drawer__content {
+  --eb-drawer-offset: 12px;
+  --eb-drawer-radius: 12px;
+  position: fixed;
+  z-index: 2001;
+  display: flex;
+  flex-direction: column;
+  background: var(--eb-bg-color);
+  box-shadow: var(--eb-shadow-4);
+  overflow: hidden;
+  box-sizing: border-box;
+  outline: none;
+  pointer-events: auto;
+  will-change: transform, opacity;
+}
+
+.eb-drawer.eb-drawer__content.eb-drawer--rtl {
+  left: auto;
+  right: 0;
+  top: 0;
+  bottom: 0;
+}
+.eb-drawer.eb-drawer__content.eb-drawer--ltr {
+  right: auto;
+  left: 0;
+  top: 0;
+  bottom: 0;
+}
+.eb-drawer.eb-drawer__content.eb-drawer--ttb {
+  bottom: auto;
+  top: 0;
+  left: 0;
+  right: 0;
+}
+.eb-drawer.eb-drawer__content.eb-drawer--btt {
+  top: auto;
+  bottom: 0;
+  left: 0;
+  right: 0;
+}
+
+.eb-drawer.eb-drawer__content.is-bordered {
+  border-radius: var(--eb-drawer-radius, 12px);
+  border: 1px solid var(--eb-drawer-frame-border, var(--eb-border-color-light));
+  box-shadow:
+    0 0 0 4px var(--eb-drawer-frame-ring, rgba(255, 255, 255, 0.48)),
+    var(--eb-shadow-4);
+}
+.eb-drawer.eb-drawer__content.eb-drawer--rtl.is-bordered {
+  top: var(--eb-drawer-offset);
+  bottom: var(--eb-drawer-offset);
+  right: var(--eb-drawer-offset);
+  max-width: calc(100% - var(--eb-drawer-offset) * 2);
+}
+.eb-drawer.eb-drawer__content.eb-drawer--ltr.is-bordered {
+  top: var(--eb-drawer-offset);
+  bottom: var(--eb-drawer-offset);
+  left: var(--eb-drawer-offset);
+  max-width: calc(100% - var(--eb-drawer-offset) * 2);
+}
+.eb-drawer.eb-drawer__content.eb-drawer--ttb.is-bordered {
+  top: var(--eb-drawer-offset);
+  left: var(--eb-drawer-offset);
+  right: var(--eb-drawer-offset);
+  max-height: calc(100% - var(--eb-drawer-offset) * 2);
+}
+.eb-drawer.eb-drawer__content.eb-drawer--btt.is-bordered {
+  bottom: var(--eb-drawer-offset);
+  left: var(--eb-drawer-offset);
+  right: var(--eb-drawer-offset);
+  max-height: calc(100% - var(--eb-drawer-offset) * 2);
+}
+
+.eb-drawer.eb-drawer__content .eb-drawer__header {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--eb-dialog-padding-primary, 20px);
+  padding-bottom: var(--eb-space-3);
+  margin-bottom: var(--eb-space-4);
+  color: var(--eb-text-color-primary);
+}
+.eb-drawer.eb-drawer__content .eb-drawer__titles {
+  display: flex;
+  flex-direction: column;
+  gap: var(--eb-space-1, 4px);
+  min-width: 0;
+}
+.eb-drawer.eb-drawer__content .eb-drawer__title {
+  margin: 0;
+  font-size: var(--eb-font-size-md);
+  font-weight: var(--eb-font-weight-semibold);
+  color: var(--eb-text-color-primary);
+}
+.eb-drawer.eb-drawer__content .eb-drawer__description {
+  margin: 0;
+  font-size: var(--eb-font-size-sm, 13px);
+  color: var(--eb-text-color-secondary, var(--eb-text-secondary));
+}
+.eb-drawer.eb-drawer__content .eb-drawer__close-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  color: var(--eb-text-color-secondary);
+  border-radius: var(--eb-radius-sm);
+  transition: color var(--eb-duration-fast) var(--eb-ease-out), background-color var(--eb-duration-fast) var(--eb-ease-out);
+}
+.eb-drawer.eb-drawer__content .eb-drawer__close-btn:hover {
+  color: var(--eb-color-primary);
+  background-color: var(--eb-fill-color-light);
+}
+.eb-drawer.eb-drawer__content .eb-drawer__body {
+  flex: 1 1 auto;
+  min-height: 0;
+  padding: 0 var(--eb-dialog-padding-primary, 20px);
+  overflow: auto;
+  color: var(--eb-text-color-regular);
+  font-size: var(--eb-font-size-base);
+  line-height: var(--eb-line-height-base);
+}
+.eb-drawer.eb-drawer__content .eb-drawer__footer {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--eb-space-2);
+  padding: var(--eb-space-4) var(--eb-dialog-padding-primary, 20px);
+  border-top: 1px solid var(--eb-border-color-lighter);
+}
+
+.eb-drawer.eb-drawer__content .eb-drawer__resize-handle {
+  position: absolute;
+  z-index: 3;
+  background: transparent;
+}
+.eb-drawer.eb-drawer__content.eb-drawer--rtl .eb-drawer__resize-handle {
+  left: 0; top: 0; bottom: 0; width: 6px; cursor: ew-resize;
+}
+.eb-drawer.eb-drawer__content.eb-drawer--ltr .eb-drawer__resize-handle {
+  right: 0; top: 0; bottom: 0; width: 6px; cursor: ew-resize;
+}
+.eb-drawer.eb-drawer__content.eb-drawer--ttb .eb-drawer__resize-handle {
+  left: 0; right: 0; bottom: 0; height: 6px; cursor: ns-resize;
+}
+.eb-drawer.eb-drawer__content.eb-drawer--btt .eb-drawer__resize-handle {
+  left: 0; right: 0; top: 0; height: 6px; cursor: ns-resize;
+}
+.eb-drawer.eb-drawer__content .eb-drawer__resize-handle:hover {
+  background: var(--eb-color-primary-light-7);
+}
+
+@media (max-width: 640px) {
+  .eb-drawer.eb-drawer__content {
+    --eb-drawer-offset: 8px;
+    --eb-drawer-radius: 10px;
+  }
+}
+
+/* 仅入场动画（关闭态不设 animation-name，使 Reka Presence 在关闭后立即卸载） */
+@keyframes eb-drawer-panel-in-rtl { from { opacity: 0; translate: calc(100% + 28px) 0; } to { opacity: 1; translate: 0 0; } }
+@keyframes eb-drawer-panel-in-ltr { from { opacity: 0; translate: calc(-100% - 28px) 0; } to { opacity: 1; translate: 0 0; } }
+@keyframes eb-drawer-panel-in-ttb { from { opacity: 0; translate: 0 calc(-100% - 28px); } to { opacity: 1; translate: 0 0; } }
+@keyframes eb-drawer-panel-in-btt { from { opacity: 0; translate: 0 calc(100% + 28px); } to { opacity: 1; translate: 0 0; } }
+
+.eb-drawer.eb-drawer__content[data-state='open'].eb-drawer--rtl { animation: eb-drawer-panel-in-rtl var(--eb-motion-duration, 0.25s) var(--eb-motion-ease-out, ease-out); }
+.eb-drawer.eb-drawer__content[data-state='open'].eb-drawer--ltr { animation: eb-drawer-panel-in-ltr var(--eb-motion-duration, 0.25s) var(--eb-motion-ease-out, ease-out); }
+.eb-drawer.eb-drawer__content[data-state='open'].eb-drawer--ttb { animation: eb-drawer-panel-in-ttb var(--eb-motion-duration, 0.25s) var(--eb-motion-ease-out, ease-out); }
+.eb-drawer.eb-drawer__content[data-state='open'].eb-drawer--btt { animation: eb-drawer-panel-in-btt var(--eb-motion-duration, 0.25s) var(--eb-motion-ease-out, ease-out); }
+
+.eb-drawer__overlay[data-state='open'] {
+  animation: eb-drawer-mask-in var(--eb-motion-duration, 0.2s) var(--eb-motion-ease-out, ease-out);
+}
+@keyframes eb-drawer-mask-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}

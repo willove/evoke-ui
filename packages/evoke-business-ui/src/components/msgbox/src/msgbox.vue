@@ -81,13 +81,14 @@
  * EbMsgbox 视图 — 命令式消息框渲染（由 msgbox/index.js vnode 管线挂载）
  * action 语义：confirm / cancel / close（distinguishCancelAndClose 区分后两者）
  */
-import { computed, onMounted, ref, watch } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import EbIcon from '../../icon/index.vue'
 import EbButton from '../../button/index.vue'
 import EbInput from '../../input/index.vue'
 import { useFocusTrap } from '../../../composables/useFocusTrap'
 import { useLockScroll } from '../../../composables/useLockScroll'
 import { useLocale } from '../../../composables/useLocale'
+import { registerOverlayLayer } from '../../../composables/usePopperStack'
 
 defineOptions({ name: 'EbMsgboxView' })
 
@@ -158,16 +159,45 @@ const iconName = computed(() => {
 
 const typeClass = computed(() => `eb-message-box--${props.type}`)
 
+// Tab 圈禁仍由 useFocusTrap 负责；Esc 统一交给 usePopperStack 的 capture 栈仲裁（D2）
 const { activate, deactivate } = useFocusTrap(boxRef, {
-  escapeDeactivates: true,
-  onEscape: () => {
-    if (props.closeOnPressEscape) {
-      handleAction(props.distinguishCancelAndClose ? 'close' : 'cancel')
-    }
-  },
+  escapeDeactivates: false,
+  initialFocus: true,
 })
 
 const { lock, unlock } = useLockScroll()
+
+let unregisterLayer = null
+function unregisterFromStack() {
+  if (unregisterLayer) {
+    unregisterLayer()
+    unregisterLayer = null
+  }
+}
+
+function syncLayerRegistration() {
+  if (visible.value && !unregisterLayer) {
+    unregisterLayer = registerOverlayLayer({
+      close: (reason) => {
+        if (!visible.value) return
+        if (reason === 'escape-key') {
+          if (props.closeOnPressEscape) {
+            handleAction(props.distinguishCancelAndClose ? 'close' : 'cancel')
+          }
+          return
+        }
+        finish('close', inputValue.value)
+        props.onDestroy?.()
+      },
+      isOpen: () => visible.value,
+      get closeOnEscape() {
+        return props.closeOnPressEscape
+      },
+    })
+  } else if (!visible.value) {
+    unregisterFromStack()
+  }
+}
 
 // prompt 模式校验
 function validateInput() {
@@ -215,11 +245,14 @@ function handleOverlayClick(e) {
 }
 
 function finish(action, value) {
+  if (!visible.value) return
   visible.value = false
+  unregisterFromStack()
   props.onDone?.(action, value)
 }
 
 function handleAfterLeave() {
+  unregisterFromStack()
   props.onDestroy?.()
 }
 
@@ -228,9 +261,20 @@ watch(
   (v) => (inputValue.value = v)
 )
 
+watch(visible, (v) => {
+  if (!v) unregisterFromStack()
+})
+
 onMounted(() => {
   if (props.lockScroll) lock()
   activate()
+  syncLayerRegistration()
+})
+
+onBeforeUnmount(() => {
+  unregisterFromStack()
+  deactivate()
+  unlock()
 })
 
 defineExpose({

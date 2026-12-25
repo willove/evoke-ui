@@ -1,0 +1,98 @@
+.eb-provenance {
+  display: flex;
+  flex-direction: column;
+  gap: var(--eb-space-2);
+  color: var(--eb-text);
+}
+
+.eb-provenance__label {
+  color: var(--eb-text-secondary);
+  font-size: var(--eb-font-small);
+  font-weight: 500;
+}
+
+.eb-provenance__main {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--eb-space-4);
+  flex-wrap: wrap;
+}
+
+.eb-provenance__figure {
+  display: inline-flex;
+  align-items: baseline;
+  gap: var(--eb-space-2);
+}
+
+.eb-provenance__value {
+  font-size: var(--eb-font-metric);
+  font-weight: 400;
+  line-height: var(--eb-font-metric-line);
+  letter-spacing: var(--eb-font-metric-track);
+}
+
+.eb-provenance__unit {
+  color: var(--eb-text-secondary);
+  font-size: var(--eb-font-body);
+}
+
+.eb-provenance__tag {
+  align-self: center;
+  padding: 2px var(--eb-space-2);
+  border-radius: var(--eb-radius-pill);
+  background: var(--eb-unknown-soft);
+  color: var(--eb-text-secondary);
+  font-size: var(--eb-font-micro);
+}
+
+.eb-provenance__delta {
+  font-size: var(--eb-font-small);
+  font-weight: 600;
+  padding: 2px var(--eb-space-2);
+  border-radius: var(--eb-radius-pill);
+  background: var(--eb-surface-subtle);
+  color: var(--eb-text-secondary);
+}
+
+.eb-provenance__delta[data-tone='good'] {
+  background: var(--eb-success-soft);
+  color: var(--eb-success);
+}
+
+.eb-provenance__delta[data-tone='bad'] {
+  background: var(--eb-danger-soft);
+  color: var(--eb-danger);
+}
+
+.eb-provenance__meta {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--eb-space-2);
+  color: var(--eb-text-muted);
+  font-size: var(--eb-font-small);
+}
+
+.eb-provenance__sep {
+  color: var(--eb-border-strong);
+}
+
+.eb-provenance__caveat {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--eb-space-2);
+  margin-top: var(--eb-space-1);
+  padding: var(--eb-space-2) var(--eb-space-3);
+  border-left: 2px solid var(--eb-warning);
+  border-radius: 0 var(--eb-radius-small) var(--eb-radius-small) 0;
+  background: var(--eb-warning-soft);
+  color: var(--eb-warning);
+  font-size: var(--eb-font-small);
+  line-height: 1.5;
+}
+
+.eb-provenance__caveat svg {
+  flex-shrink: 0;
+  margin-top: 2px;
+}

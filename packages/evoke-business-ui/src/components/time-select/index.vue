@@ -2,6 +2,7 @@
   <div
     class="eb-date-editor eb-time-select"
     :class="[sizeClass, { 'is-disabled': isDisabled, 'eb-ripple-off': ripple === false }]"
+    :data-state="dropdownVisible ? 'open' : 'closed'"
   >
     <div
       ref="referenceRef"
@@ -44,6 +45,7 @@
           ref="floatingRef"
           class="eb-time-select-dropdown eb-popper"
           :style="popperStyle"
+          role="listbox"
         >
           <div class="eb-time-select__wrap">
             <p
@@ -51,11 +53,14 @@
               :key="item.value"
               class="eb-time-select__item"
               :class="{ 'is-disabled': item.disabled, 'is-active': item.value === modelValue }"
+              role="option"
+              :aria-selected="item.value === modelValue"
+              :aria-disabled="item.disabled || undefined"
               @click="handlePick(item)"
             >
               {{ item.value }}
             </p>
-            <p v-if="options.length === 0" class="eb-time-select__item is-disabled">
+            <p v-if="options.length === 0" class="eb-time-select__item is-disabled" role="presentation">
               {{ t('select.noData') }}
             </p>
           </div>
@@ -79,6 +84,7 @@ import { useZIndex } from '../../composables/useZIndex'
 import { useClickOutside } from '../../composables/useClickOutside'
 import { useFormItem, triggerFormValidate } from '../../composables/useFormItem'
 import { useLocale } from '../../composables/useLocale'
+import { useSelfOverlayLayer } from '../popper/overlayLayer'
 
 defineOptions({ name: 'EbTimeSelect', inheritAttrs: false })
 
@@ -203,7 +209,7 @@ function handleWrapperClick() {
   dropdownVisible.value ? closeDropdown() : openDropdown()
 }
 
-// 触发器键盘：关闭态 Enter/Space/ArrowDown 打开面板（时间值不含空格，不与可编辑输入冲突）；Esc 关闭
+// 触发器键盘：关闭态 Enter/Space/ArrowDown 打开面板（时间值不含空格，不与可编辑输入冲突）；Esc 由层栈统一关闭
 function handleTriggerKeydown(e) {
   if (isDisabled.value) return
   if (!dropdownVisible.value) {
@@ -211,19 +217,26 @@ function handleTriggerKeydown(e) {
       e.preventDefault()
       openDropdown()
     }
-    return
-  }
-  if (e.key === 'Escape') {
-    e.preventDefault()
-    closeDropdown()
-    // 焦点保持在触发器输入框上
-    inputRef.value?.focus?.()
   }
 }
 
+const { shouldCloseOnOutsideClick } = useSelfOverlayLayer(dropdownVisible, {
+  isOpen: () => dropdownVisible.value,
+  close: () => {
+    closeDropdown()
+    // Esc 关闭后焦点保持在触发器输入框上
+    inputRef.value?.focus?.()
+  },
+  el: () => floatingRef.value,
+  extraEls: [() => referenceRef.value],
+  zIndex: () => zIndex.value,
+})
+
 const { stop: stopClickOutside } = useClickOutside(
   [referenceRef, floatingRef],
-  () => closeDropdown(),
+  (e) => {
+    if (shouldCloseOnOutsideClick(e)) closeDropdown()
+  },
   true
 )
 onBeforeUnmount(stopClickOutside)

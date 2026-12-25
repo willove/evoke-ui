@@ -1,5 +1,5 @@
 <template>
-  <div class="eb-upload">
+  <div class="eb-upload" :class="{ 'is-disabled': isDisabled }" :data-state="uploadState">
     <!-- 触发区（隐藏 input 覆盖其上：绝对定位 + opacity 0） -->
     <div
       ref="triggerRef"
@@ -7,19 +7,20 @@
       :class="{
         'eb-upload--text': !drag && listType !== 'picture-card',
         'eb-upload--picture-card': !drag && listType === 'picture-card',
-        'is-disabled': disabled,
+        'is-disabled': isDisabled,
       }"
-      tabindex="0"
+      :tabindex="isDisabled ? -1 : 0"
       role="button"
-      :aria-disabled="disabled || undefined"
-      @click="handleClick"
-      @keydown.enter="handleClick"
-      @dragover.prevent="dragActive = true"
+      :aria-disabled="isDisabled || undefined"
+      @click="handleTriggerClick"
+      @keydown.enter.prevent="handleTriggerKeydown"
+      @keydown.space.prevent="handleTriggerKeydown"
+      @dragover.prevent="!isDisabled && (dragActive = true)"
       @dragleave.prevent="dragActive = false"
       @drop.prevent="handleDrop"
     >
       <template v-if="drag">
-        <div class="eb-upload-dragger" :class="{ 'is-dragover': dragActive }">
+        <div class="eb-upload-dragger" :class="{ 'is-dragover': dragActive }" :data-state="dragActive ? 'dragging' : 'default'">
           <slot name="trigger">
             <eb-icon name="upload-filled" :size="40" />
             <div class="eb-upload__text">将文件拖到此处，或<em>点击上传</em></div>
@@ -39,7 +40,8 @@
         :name="name"
         :multiple="multiple"
         :accept="accept"
-        :disabled="disabled || undefined"
+        tabindex="-1"
+        :disabled="isDisabled || undefined"
         @change="handleInputChange"
       >
     </div>
@@ -51,24 +53,36 @@
         :key="file.uid"
         class="eb-upload-list__item"
         :class="[`is-${file.status}`, listType === 'picture-card' ? 'eb-upload-list__item--card' : '']"
+        :data-state="file.status === 'fail' ? 'error' : file.status"
       >
         <div class="eb-upload-list__item-info">
           <eb-icon :name="file.status === 'success' ? 'document-checked' : 'document'" :size="14" />
           <a
             class="eb-upload-list__item-name"
-            href="javascript:;"
-            @click="emit('preview', file)"
+            href="#"
+            @click.prevent="emit('preview', file)"
           >{{ file.name }}</a>
+          <span v-if="file.status === 'uploading'" class="eb-upload-list__item-status">{{ file.percentage ?? 0 }}%</span>
+          <span v-else-if="file.status === 'fail' && file.error?.message" class="eb-upload-list__item-status is-error">{{ file.error.message }}</span>
           <button
             type="button"
             class="eb-upload-list__item-close"
             aria-label="移除文件"
+            :title="`移除 ${file.name}`"
             @click="handleRemove(file)"
           >
             <eb-icon name="close" :size="12" />
           </button>
         </div>
-        <div v-if="file.status === 'uploading'" class="eb-upload-list__item-progress">
+        <div
+          v-if="file.status === 'uploading'"
+          class="eb-upload-list__item-progress"
+          role="progressbar"
+          :aria-label="file.name"
+          aria-valuemin="0"
+          aria-valuemax="100"
+          :aria-valuenow="file.percentage ?? 0"
+        >
           <div class="eb-upload-list__item-progress-inner" :style="{ width: `${file.percentage ?? 0}%` }" />
         </div>
       </li>
@@ -82,7 +96,7 @@
  * 隐藏 input 绝对定位 opacity:0 覆盖触发区；XHR 直传 action（FormData: name 字段）；
  * limit 超限发 exceed；autoUpload=false 时用 expose.submit 手动提交
  */
-import { ref, computed, toRef, reactive } from 'vue'
+import { ref, computed, toRef, reactive, onBeforeUnmount } from 'vue'
 import EbIcon from '../icon/index.vue'
 import { useFormItem } from '../../composables/useFormItem'
 
@@ -132,12 +146,24 @@ const isDisabled = computed(() => formDisabled.value || props.disabled)
 const inputRef = ref(null)
 const triggerRef = ref(null)
 const dragActive = ref(false)
+const uploadState = computed(() => {
+  if (isDisabled.value) return 'disabled'
+  if (dragActive.value) return 'dragging'
+  return 'default'
+})
 
 let uidSeed = 0
+let unmounted = false
 
 // 内部维护列表；受控 fileList prop 优先
 const innerFiles = ref(props.fileList ? [...props.fileList] : [])
 const fileList = computed(() => props.fileList ?? innerFiles.value)
+
+function nextUid() {
+  let id = ++uidSeed
+  while (fileList.value.some((f) => f?.uid === id)) id = ++uidSeed
+  return id
+}
 
 function syncFileList(next) {
   innerFiles.value = next
@@ -149,9 +175,20 @@ function handleClick() {
   inputRef.value?.click()
 }
 
+function handleTriggerClick(e) {
+  // 程序化 input.click() 派发的合成 click 会冒泡回触发区，忽略它避免重复打开文件选择器
+  if (e.target === inputRef.value) return
+  handleClick()
+}
+
+function handleTriggerKeydown(e) {
+  if (e.target !== e.currentTarget || e.isComposing) return
+  handleClick()
+}
+
 function handleDrop(e) {
-  if (isDisabled.value) return
   dragActive.value = false
+  if (isDisabled.value) return
   if (props.drag) {
     handleFiles(e.dataTransfer?.files)
   }
@@ -165,29 +202,40 @@ function handleInputChange(e) {
 
 function handleFiles(rawFiles) {
   if (isDisabled.value || !rawFiles?.length) return
-  let files = Array.from(rawFiles)
+  const files = Array.from(rawFiles)
   if (props.limit !== undefined && fileList.value.length + files.length > props.limit) {
     emit('exceed', files, fileList.value)
     return
   }
+  // 批量累积后再同步，避免受控 fileList 尚未回写时循环内互相覆盖只剩最后一个文件
+  const next = [...fileList.value]
+  const added = []
   for (const raw of files) {
     // reactive：上传过程直接改 status / percentage，列表要跟着重渲染
     const file = reactive({
-      uid: ++uidSeed,
+      uid: nextUid(),
       name: raw.name,
       size: raw.size,
       status: 'ready',
       percentage: 0,
       raw,
     })
-    const next = [...fileList.value, file]
-    syncFileList(next)
+    next.push(file)
+    added.push(file)
+  }
+  syncFileList(next)
+  for (const file of added) {
     emitChange(file, next)
     if (props.autoUpload) uploadFile(file)
   }
 }
 
+function isFileRemoved(file) {
+  return file._removed || unmounted
+}
+
 function reportProgress(file, percent, event) {
+  if (isFileRemoved(file)) return
   const value = Math.max(0, Math.min(100, Math.round(Number(percent) || 0)))
   file.percentage = value
   emit('progress', value, file, fileList.value, event)
@@ -220,25 +268,36 @@ async function uploadFile(file) {
     } catch {
       result = false
     }
-    if (result === false) return
+    if (isFileRemoved(file)) return
+    if (result === false) {
+      // beforeUpload 拒绝时撤回乐观加入的文件，避免留下永远 ready 的幽灵项
+      syncFileList(fileList.value.filter((f) => f.uid !== file.uid))
+      return
+    }
+    if (typeof Blob !== 'undefined' && result instanceof Blob) {
+      file.raw = result
+      file.name = result.name || file.name
+      file.size = result.size
+    }
   }
+  if (isFileRemoved(file)) return
   file.status = 'uploading'
   file.percentage = 0
   emitChange(file, fileList.value)
 
   let settled = false
   const onSuccess = (response) => {
-    if (settled) return
+    if (settled || isFileRemoved(file)) return
     settled = true
     finishSuccess(file, response)
   }
   const onError = (error) => {
-    if (settled) return
+    if (settled || isFileRemoved(file)) return
     settled = true
     finishError(file, error)
   }
   const onProgress = (percent, event) => {
-    if (!settled) reportProgress(file, percent, event)
+    if (!settled && !isFileRemoved(file)) reportProgress(file, percent, event)
   }
 
   // 自定义上传：OSS 直传 / 签名 URL / 分片等场景走这里
@@ -266,6 +325,11 @@ async function uploadFile(file) {
     return
   }
 
+  if (!props.action) {
+    onError(new Error('upload action is required'))
+    return
+  }
+
   const xhr = new XMLHttpRequest()
   const formData = new FormData()
   formData.append(props.name, file.raw)
@@ -273,8 +337,10 @@ async function uploadFile(file) {
     formData.append(k, v)
   }
 
-  xhr.upload.onprogress = (e) => {
-    if (e.lengthComputable) onProgress((e.loaded / e.total) * 100, e)
+  if (xhr.upload) {
+    xhr.upload.onprogress = (e) => {
+      if (e.lengthComputable) onProgress((e.loaded / e.total) * 100, e)
+    }
   }
   xhr.onload = () => {
     if (xhr.status >= 200 && xhr.status < 300) {
@@ -294,11 +360,21 @@ async function uploadFile(file) {
   file._xhr = xhr
 }
 
+onBeforeUnmount(() => {
+  unmounted = true
+  for (const f of innerFiles.value) {
+    if (f?._xhr) f._xhr.abort()
+    if (f?._request?.abort) f._request.abort()
+  }
+})
+
 function emitChange(file, list) {
   emit('change', file, list)
 }
 
 function handleRemove(file) {
+  file._removed = true
+  abort(file)
   const next = fileList.value.filter((f) => f.uid !== file.uid)
   syncFileList(next)
   emit('remove', file, next)

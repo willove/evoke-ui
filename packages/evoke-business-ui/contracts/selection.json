@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "id": "selection",
   "version": "1.0.0",
-  "updatedAt": "2026-12-24",
+  "updatedAt": "2026-12-25",
   "intent": "按任务意图横向对比组件，回答「这个场景该用哪个」；components.json 的 avoidWhen 是反向索引，本文件是正向索引。",
   "howToUse": [
     "先按 question 找到对应的一组，再按 options 的先后顺序逐条对照 when",
@@ -693,6 +693,30 @@
         {
           "component": "section-card",
           "when": "页面内的表单、详情或配置分组区块，而非看板指标挂件"
+        },
+        {
+          "component": "provenance",
+          "when": "指标数值需要同屏交代统计口径、分母、更新时间与数据口径风险（caveat），不能只展示裸数值"
+        },
+        {
+          "component": "composition-bar",
+          "when": "展示总量构成比例且必须显式保留未知/未上报占比，不能把未知摊入其他分类"
+        }
+      ]
+    },
+    {
+      "id": "pick-action",
+      "question": "执行普通动作，还是带前置解锁条件的门控动作？",
+      "rule": "先判断动作是否有前置条件需要向人交代：有且未满足条件需说明原因时优先 EbGateAction；无前置门控的普通按钮用 EbButton",
+      "misuse": "把有解锁条件的禁用按钮画成灰色却不给出解锁原因，或普通无门控提交滥用 EbGateAction",
+      "options": [
+        {
+          "component": "gate-action",
+          "when": "动作存在前置条件/人工确认门槛，禁用时需同排展示解锁原因并接 aria-describedby"
+        },
+        {
+          "component": "button",
+          "when": "常规操作、表单提交或导航动作，无需专门门控原因说明"
         }
       ]
     }

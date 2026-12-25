@@ -52,6 +52,7 @@ const INITIAL_TOP = 16
 const FALLBACK_HEIGHT = 44
 
 const instances: MessageInstance[] = []
+const destroyedSet = new WeakSet<MessageInstance>()
 let seed = 0
 
 function normalizeOptions(args: unknown[]): MessageOptions {
@@ -74,6 +75,8 @@ function updatePositions(): void {
 }
 
 function destroyInstance(instance: MessageInstance): void {
+  if (destroyedSet.has(instance)) return
+  destroyedSet.add(instance)
   // 自然到期路径也会走到这里：必须同步清出 instances，否则幽灵实例会让后续新消息的 top 累加偏移
   const idx = instances.indexOf(instance)
   if (idx >= 0) {
@@ -87,12 +90,15 @@ function destroyInstance(instance: MessageInstance): void {
 }
 
 function closeInstance(instance: MessageInstance): void {
+  if (destroyedSet.has(instance)) return
   const idx = instances.indexOf(instance)
   if (idx >= 0) {
     instances.splice(idx, 1)
   }
   instance.vm?.exposed?.close?.()
   updatePositions()
+  // 兜底回收：若外层 DOM 被路由切换/容器清空提前摘除导致 Transition after-leave 未触发，仍保证容器与 vnode 清理
+  setTimeout(() => destroyInstance(instance), 180)
 }
 
 interface MessageFn {

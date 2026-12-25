@@ -81,6 +81,7 @@ import EbIcon from '../icon/index.vue'
 import { useZIndex } from '../../composables/useZIndex'
 import { useLockScroll } from '../../composables/useLockScroll'
 import { on as onEvent } from '../../utils/events'
+import { useSelfOverlayLayer } from '../popper/overlayLayer'
 
 defineOptions({ name: 'EbImageViewer' })
 
@@ -160,12 +161,21 @@ function handleError(e) {
   e.target.style.opacity = '0.3'
 }
 
+// Esc 交由全局层栈统一仲裁；closeOnPressEscape=false 时栈仍会拦截 Esc 但不触发 close，避免误关底层 Dialog
+const wrapperRef = ref(null)
+useSelfOverlayLayer(visible, {
+  isOpen: () => visible.value,
+  close: () => {
+    if (props.closeOnPressEscape) close()
+  },
+  el: () => wrapperRef.value,
+  zIndex: () => zIndex.value,
+  closeOnEscape: true,
+})
+
 function onKeydown(e) {
   if (!visible.value) return
   switch (e.key) {
-    case 'Escape':
-      if (props.closeOnPressEscape) close()
-      break
     case 'ArrowLeft':
       prev()
       break
@@ -205,7 +215,6 @@ watch(
 )
 
 // ─── 焦点管理 + 滚动锁 ───
-const wrapperRef = ref(null)
 const { lock, unlock } = useLockScroll()
 let previouslyFocused = null
 

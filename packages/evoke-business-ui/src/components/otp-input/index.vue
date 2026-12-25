@@ -17,11 +17,12 @@
       :disabled="isDisabled"
       :autocomplete="i === 0 && type === 'number' ? 'one-time-code' : 'off'"
       :aria-label="boxLabel(i)"
+      :aria-invalid="isError ? 'true' : undefined"
       @input="onInput(i, $event)"
       @keydown="onKeydown(i, $event)"
       @paste="onPaste(i, $event)"
       @focus="focusedIndex = i"
-      @blur="focusedIndex = -1"
+      @blur="onBlur"
     />
   </div>
 </template>
@@ -68,15 +69,15 @@ const props = defineProps({
 
 const emit = defineEmits(['update:modelValue', 'change', 'complete'])
 
-const { formItem } = useFormItem({
+const { formItem, disabled: formDisabled } = useFormItem({
   size: toRef(props, 'size'),
   disabled: toRef(props, 'disabled'),
 })
 
 const { t } = useLocale()
 
-const isDisabled = computed(() => props.disabled)
-const isError = computed(() => props.status === 'error')
+const isDisabled = computed(() => formDisabled.value || props.disabled)
+const isError = computed(() => props.status === 'error' || !!formItem?.error?.value || !!formItem?.invalid?.value)
 
 const sizeClass = computed(() => {
   const s = props.size || 'default'
@@ -203,6 +204,11 @@ function onKeydown(i, e) {
     e.preventDefault()
     focus(props.length - 1)
   }
+}
+
+function onBlur() {
+  focusedIndex.value = -1
+  triggerFormValidate(formItem, 'blur')
 }
 
 function onPaste(i, e) {

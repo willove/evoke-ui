@@ -2,6 +2,7 @@
   <li
     class="eb-sub-menu"
     :class="{ 'is-active': isChildActive, 'is-opened': isOpen, 'is-disabled': disabled }"
+    :data-state="(usePopper ? popOpen : isOpen) ? 'open' : 'closed'"
     @mouseenter="handleEnter"
     @mouseleave="handleLeave"
   >
@@ -58,6 +59,7 @@ import { normalizeMenuLabel, MenuLabel } from './label'
 import { useIconSize } from './iconSize'
 import { useFloating } from '../../composables/useFloating'
 import { useZIndex } from '../../composables/useZIndex'
+import { useSelfOverlayLayer } from '../popper/overlayLayer'
 
 const props = defineProps({
   index: { type: [String, Number], required: true },
@@ -182,6 +184,18 @@ function closePopper() {
   popOpen.value = false
   activeFloat.value.hide()
 }
+
+// 浮出 submenu 按展开顺序进入全局 Esc 层栈：嵌套子菜单后注册先关闭
+useSelfOverlayLayer(
+  () => usePopper.value && popOpen.value,
+  {
+    isOpen: () => usePopper.value && popOpen.value,
+    close: () => closePopper(),
+    el: () => floatingRef.value,
+    extraEls: [() => titleRef.value],
+    zIndex: () => zIndex.value,
+  },
+)
 
 // 折叠切换瞬间若弹层开着：先在旧实例上 hide（停掉其 autoUpdate），再开时新实例按新方向定位
 watch(collapse, (collapsed) => {

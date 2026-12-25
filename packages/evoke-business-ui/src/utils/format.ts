@@ -38,7 +38,9 @@ export function formatNumber(value: number, options: FormatNumberOptions = {}): 
   }
   let [int, decimal] = String(value).split('.')
   if (precision != null) {
-    decimal = value.toFixed(precision).split('.')[1]
+    const parts = value.toFixed(precision).split('.')
+    int = parts[0]
+    decimal = parts[1]
   }
   if (separator) {
     int = int.replace(/\B(?=(\d{3})+(?!\d))/g, separator)
@@ -51,7 +53,7 @@ export function formatNumber(value: number, options: FormatNumberOptions = {}): 
  */
 export function formatFileSize(bytes: number, options: FormatFileSizeOptions = {}): string {
   const { precision = 1, base = 1024 } = options
-  if (typeof bytes !== 'number' || Number.isNaN(bytes) || bytes < 0) return ''
+  if (typeof bytes !== 'number' || !Number.isFinite(bytes) || bytes < 0) return ''
   if (bytes === 0) return '0 B'
   const units = ['B', 'KB', 'MB', 'GB', 'TB', 'PB']
   let idx = 0
@@ -114,7 +116,7 @@ export function formatRelativeTime(date: Date | number | string, now: Date | num
  */
 export function formatDuration(seconds: number, options: FormatDurationOptions = {}): string {
   const { forceHours = false } = options
-  if (typeof seconds !== 'number' || Number.isNaN(seconds) || seconds < 0) return ''
+  if (typeof seconds !== 'number' || !Number.isFinite(seconds) || seconds < 0) return ''
   const total = Math.round(seconds)
   const h = Math.floor(total / 3600)
   const m = Math.floor((total % 3600) / 60)

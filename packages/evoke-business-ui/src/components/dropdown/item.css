@@ -16,6 +16,7 @@
   transition: background-color var(--eb-duration-fast) var(--eb-ease-out), color var(--eb-duration-fast) var(--eb-ease-out);
 }
 
+.eb-dropdown-menu__item.eb-dropdown-item[data-highlighted]:not(.is-disabled),
 .eb-dropdown-menu__item.eb-dropdown-item:not(.is-disabled):hover,
 .eb-dropdown-menu__item.eb-dropdown-item:not(.is-disabled):focus-visible {
   background-color: var(--eb-fill-color-light);

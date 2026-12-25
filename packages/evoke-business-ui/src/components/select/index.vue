@@ -84,13 +84,14 @@
       </span>
     </div>
 
-    <Teleport to="body">
+    <Teleport to="body" :disabled="!teleported">
       <Transition name="eb-select-dropdown">
         <div
           v-if="popperMounted && !isMobilePlatform"
           v-show="dropdownVisible"
           ref="floatingRef"
           class="eb-select__popper eb-popper eb-select__dropdown"
+          :class="popperClass"
           :style="dropdownStyle"
         >
           <div class="eb-select-dropdown">
@@ -102,9 +103,6 @@
               <div v-else-if="allOptions.length === 0" class="eb-select-dropdown__empty">
                 {{ t('select.noData') }}
               </div>
-              <!-- 数据模式 + 虚拟滚动：万级选项只渲染可视窗口；
-                   与下方列表互斥。插槽模式首帧注册表为空（寄存区刚卸载），
-                   空 listbox 分支若切断列表渲染会饿死注册，故空态与列表可共存 -->
               <eb-virtual-list
                 v-if="isDataMode && virtual"
                 ref="virtualListRef"
@@ -143,8 +141,6 @@
                 </template>
               </div>
             </template>
-            <!-- popup-render 插槽：下拉底部自定义区块（对齐 antd dropdownRender）；
-                 点击 .stop 阻断冒泡，区块内元素默认不触发下拉关闭 -->
             <div v-if="$slots['popup-render']" class="eb-select-dropdown__footer" @click.stop>
               <slot name="popup-render" />
             </div>
@@ -152,13 +148,10 @@
         </div>
       </Transition>
     </Teleport>
-    <!-- 未展开过前（移动端为面板关闭态），选项寄存在隐藏容器内保持注册：
-         关闭状态下选中项也能显示 option label 而非原始 value -->
     <div v-if="isMobilePlatform ? !dropdownVisible : !popperMounted" class="eb-select__options-holder" aria-hidden="true">
       <slot />
     </div>
 
-    <!-- 移动端（platform=mobile）：底部弹出选择面板 -->
     <Teleport to="body" :disabled="!appendToBody">
       <Transition name="eb-select-sheet">
         <div
@@ -185,13 +178,6 @@
 </template>
 
 <script setup>
-/**
- * EbSelect — 选择器
- * 双模式：子组件注册模式（EbOption onMounted 注册，插槽承载）与数据模式（options 数组，
- * 下拉由本组件渲染，可叠加 virtual 虚拟滚动承接万级选项）；
- * 键盘导航（↑↓ Enter Esc）；filterable/remote/multiple/collapse-tags/allow-create/clearable；
- * label-in-value 对象值形态 / max-count 多选上限 / popup-render 下拉底部自定义区块
- */
 import { computed, nextTick, onBeforeUnmount, provide, ref, toRef, watch, useAttrs, useId } from 'vue'
 import EbIcon from '../icon/index.vue'
 import EbOption from './option.vue'
@@ -203,11 +189,11 @@ import { useFormItem, useFormField, triggerFormValidate } from '../../composable
 import { useLocale } from '../../composables/useLocale'
 import { usePlatform } from '../../composables/usePlatform'
 import { provideSelectContext } from './select-context'
+import { useSelfOverlayLayer } from '../popper/overlayLayer'
 import { on as onEvent } from '../../utils/events'
 
 defineOptions({ name: 'EbSelect', inheritAttrs: false })
 
-// 容器环境：mobile 下渲染底部弹出选择面板（而非浮动下拉）
 const { isMobile: isMobilePlatform } = usePlatform()
 
 const props = defineProps({
@@ -224,23 +210,17 @@ const props = defineProps({
   loading: { type: Boolean, default: false },
   allowCreate: { type: Boolean, default: false },
   collapseTags: { type: Boolean, default: false },
-  /** collapse-tags 时最多显示 tag 数 */
   maxCollapseTags: { type: Number, default: 1 },
-  /** 数据模式：选项数组 [{ value, label, disabled }]；传入后下拉由本组件渲染（插槽模式仍可用），字段名可用 field-names 重映射 */
   options: { type: Array, default: null },
-  /** 数据模式字段映射 { label, value, disabled }，默认取同名字段 */
   fieldNames: { type: Object, default: null },
-  /** 选中值形如 { value, label }（multiple 为对象数组）；回显兼容基础值与对象两种形态 */
   labelInValue: { type: Boolean, default: false },
-  /** 多选选中数上限，达上限后其余选项不可再选（0 表示不限） */
   maxCount: { type: Number, default: 0 },
-  /** 虚拟滚动（需配合 options）：万级选项只渲染可视窗口 */
   virtual: { type: Boolean, default: false },
   name: { type: String, default: undefined },
-  /** 激活涟漪动效开关（聚焦时实体色影向内收拢消散）；Form 上可批量关闭，全局见 setRipple */
   ripple: { type: Boolean, default: true },
-  /** 移动端底部弹层是否挂载至 body；放入手机演示壳内时可设为 false 以约束在屏内 */
   appendToBody: { type: Boolean, default: true },
+  teleported: { type: Boolean, default: true },
+  popperClass: { type: [String, Array, Object], default: undefined },
 })
 
 const emit = defineEmits([
@@ -270,18 +250,14 @@ const hovering = ref(false)
 const query = ref('')
 const hoveringOption = ref(null)
 
-// ─── combobox 无焦点跟随语义：listbox id + 键盘高亮项的 activedescendant ───
 const listboxId = useId()
 const activeDescendantId = computed(() => {
   if (!dropdownVisible.value) return undefined
   const target = hoveringOption.value
   if (!target) return undefined
-  // id 以已挂载 EbOption 的注册表为准（虚拟模式下滚动出窗的选项无 id，播报自然静默）
   return optionItems.value.find((o) => o.value === target.value)?.id || undefined
 })
-/** 子组件注册的 Option 描述符 [{ value, label, disabled, el, group }] */
 const optionItems = ref([])
-/** allow-create 的临时选项 */
 const createdOption = ref(null)
 
 const { size: formSize, disabled: formDisabled, formItem } = useFormItem({
@@ -292,7 +268,6 @@ const field = useFormField({
   id: computed(() => (attrs.id ? String(attrs.id) : undefined)),
 })
 
-// id / 表单错误描述落到 role=combobox 触发器上；根容器只保留 class/style/data 等容器属性
 const rootAttrs = computed(() => {
   const { id: _id, 'aria-invalid': _invalid, 'aria-describedby': _described, ...rest } = attrs
   return rest
@@ -322,13 +297,10 @@ const dropdownStyle = computed(() => ({
   minWidth: `${referenceRef.value?.offsetWidth ?? 0}px`,
 }))
 
-// ─── 全部选项（数据模式 / 插槽注册 + allow-create 虚拟项） ───
 const OPTION_HEIGHT = 34
 
-/** 数据模式：下拉选项由本组件按 options 渲染；插槽模式：来源 = 注册表 */
 const isDataMode = computed(() => Array.isArray(props.options))
 
-/** 数据模式字段映射（field-names 重映射，默认同名字段） */
 const dataFieldMap = computed(() => ({
   label: props.fieldNames?.label || 'label',
   value: props.fieldNames?.value || 'value',
@@ -338,6 +310,9 @@ const dataFieldMap = computed(() => ({
 const dataOptions = computed(() =>
   isDataMode.value
     ? props.options.map((o) => {
+        if (o === null || typeof o !== 'object') {
+          return { value: o, label: String(o ?? ''), disabled: false }
+        }
         const value = o[dataFieldMap.value.value]
         return {
           value,
@@ -365,8 +340,6 @@ const filteredOptions = computed(() => {
   return allOptions.value.filter((o) => String(o.label).toLowerCase().includes(q))
 })
 
-// ─── 选中态 ───
-/** 从外部值提取原始 value：兼容基础值与 label-in-value 的 { value, label } 对象 */
 function rawValueOf(v) {
   return v && typeof v === 'object' ? v.value : v
 }
@@ -382,7 +355,6 @@ const selectedValues = computed(() => {
 
 const hasSelection = computed(() => selectedValues.value.length > 0)
 
-/** label 解析：优先取注册表；label-in-value 回显回退到外部对象自带的 label */
 function displayLabelOf(v) {
   const opt = allOptions.value.find((o) => o.value === v)
   if (opt) return opt.label
@@ -423,17 +395,12 @@ const sizeClass = computed(() => {
 
 const tagDisabled = computed(() => false)
 
-// ─── max-count：多选选中数上限（0 不限）───
-/** 达上限后未选中项不可再选（选项呈禁用观感，已选项不受影响） */
 function isOptionCountLimited(value) {
   if (!props.multiple || !props.maxCount || props.maxCount <= 0) return false
   return !selectedValues.value.includes(value) && selectedValues.value.length >= props.maxCount
 }
 
-// ─── Option 注册（子组件调用） ───
 function registerOption(item) {
-  // 以 value 为键替换式注册：选项存在「隐藏寄存区 → popper」迁移，实例会重建，
-  // 必须收敛到当前 DOM 代，否则 hover/id 等引用指向已销毁的旧实例
   optionItems.value = optionItems.value.filter((o) => o.value !== item.value)
   optionItems.value.push(item)
 }
@@ -451,13 +418,18 @@ provideSelectContext({
   registerOption,
   unregisterOption,
   filteredOptions,
-  /** max-count 达上限后未选中项的禁用观感（Option 侧消费） */
   isOptionLimited: isOptionCountLimited,
 })
 
-// ─── 下拉开关 ───
-/** 首次展开后才挂载浮层 DOM；此前选项寄存在隐藏容器中保持注册 */
 const popperMounted = ref(false)
+
+const { shouldCloseOnOutsideClick } = useSelfOverlayLayer(dropdownVisible, {
+  isOpen: () => dropdownVisible.value,
+  close: () => closeDropdown(),
+  el: () => floatingRef.value,
+  extraEls: [() => referenceRef.value, () => sheetRef.value],
+  zIndex: () => zIndex.value,
+})
 
 async function openDropdown() {
   if (isDisabled.value || dropdownVisible.value) return
@@ -466,16 +438,13 @@ async function openDropdown() {
   await nextTick()
   dropdownVisible.value = true
   emit('visible-change', true)
-  // 移动端为底部弹层，无需浮层定位与输入聚焦
   if (isMobilePlatform.value) return
   await nextTick()
-  // activateFloating 内部 update + 启动 autoUpdate（页面滚动时浮层跟随）
   await activateFloating()
   await nextTick()
   if (props.filterable) {
     inputRef.value?.focus?.()
   } else {
-    // combobox 键盘语义：焦点保持在触发器上，activedescendant 变化才可被播报
     referenceRef.value?.focus?.()
   }
 }
@@ -487,23 +456,22 @@ function closeDropdown() {
   emit('visible-change', false)
   query.value = ''
   if (props.allowCreate) createdOption.value = null
-  // blur 改由触发器 focusout 语义负责：关下拉 ≠ 失焦（如 Esc 关闭后焦点仍在触发器）
   isFocused.value = false
 }
 
-// ─── 焦点事件（focusin/focusout 区分「真失焦」与「关下拉」） ───
 function handleFocusIn() {
   if (isDisabled.value) return
   isFocused.value = true
   emit('focus')
 }
 
-/** 焦点真离开组件（含传送浮层）才 emit blur；组件内部转移焦点不算 */
 function handleFocusOut(e) {
   const to = e.relatedTarget
   if (to && (referenceRef.value?.contains(to) || floatingRef.value?.contains(to))) return
+  if (isDisabled.value) return
   isFocused.value = false
   emit('blur')
+  triggerFormValidate(formItem, 'blur')
 }
 
 function toggleDropdown() {
@@ -515,9 +483,7 @@ function handleClick() {
   toggleDropdown()
 }
 
-// 关闭态触发器键盘：Enter/Space/ArrowDown 打开下拉（Space 防滚屏、Enter 防表单提交）
 function handleTriggerKeydown(e) {
-  // filter 输入框的 keydown 冒泡上来时不处理（交给其自身导航逻辑）
   if (e.target !== e.currentTarget) return
   if (isDisabled.value || dropdownVisible.value) return
   if (e.key === 'Enter' || e.key === ' ' || e.key === 'ArrowDown') {
@@ -526,15 +492,15 @@ function handleTriggerKeydown(e) {
   }
 }
 
-// 点击外部关闭（移动端底板一并纳入目标，避免点击选项/关闭钮时被 pointerdown 抢先关闭）
 const { stop: stopClickOutside } = useClickOutside(
   [referenceRef, floatingRef, sheetRef],
-  () => closeDropdown(),
+  (e) => {
+    if (shouldCloseOnOutsideClick(e)) closeDropdown()
+  },
   true
 )
 onBeforeUnmount(stopClickOutside)
 
-// 移动端底板展开时支持 Esc 关闭
 let offMobileEsc = null
 watch(
   () => dropdownVisible.value && isMobilePlatform.value,
@@ -557,14 +523,11 @@ onBeforeUnmount(() => {
   }
 })
 
-// ─── 选择逻辑 ───
-/** label-in-value 组包：原始 value 包成 { value, label } */
 function wrapValue(v) {
   const opt = allOptions.value.find((o) => o.value === v)
   return { value: v, label: opt ? opt.label : String(v ?? '') }
 }
 
-/** 按 label-in-value 形态组包原始数组 */
 function packList(list) {
   return props.labelInValue ? list.map(wrapValue) : list
 }
@@ -577,7 +540,6 @@ function emitValue(next) {
 
 function handleOptionClick(option) {
   if (option.disabled) return
-  // max-count 达上限：点击拦截（选项已呈禁用观感）
   if (isOptionCountLimited(option.value)) return
   if (props.multiple) {
     const list = [...selectedValues.value]
@@ -592,7 +554,6 @@ function handleOptionClick(option) {
     if (props.filterable) {
       query.value = ''
     }
-    // multiple 保持下拉打开
   } else {
     emitValue(props.labelInValue ? wrapValue(option.value) : option.value)
     closeDropdown()
@@ -606,13 +567,11 @@ function removeTag(value) {
 }
 
 function handleClear() {
-  // 清空回落空值哨兵：单选空串 / 多选空数组（label-in-value 下同样生效，回显端兼容两形态）
   emitValue(props.multiple ? [] : '')
   emit('clear')
   closeDropdown()
 }
 
-// ─── filterable/remote ───
 function handleQueryInput(e) {
   query.value = e.target.value
   if (props.allowCreate && query.value) {
@@ -627,15 +586,9 @@ function handleQueryInput(e) {
   if (!dropdownVisible.value) openDropdown()
 }
 
-function handleBlur() {
-  // blur 语义由触发器 focusout（handleFocusOut）承载，此处仅为输入框原生 blur 占位
-}
-
-// ─── 键盘导航 ───
 const keyboardIndex = ref(-1)
 
 function visibleOptionList() {
-  // max-count 达上限的未选中项与禁用项一致：键盘导航跳过
   return filteredOptions.value.filter((o) => !o.disabled && !isOptionCountLimited(o.value))
 }
 
@@ -649,7 +602,6 @@ function handleKeydown(e) {
         openDropdown()
         return
       }
-      // allow-create 且无 hover 项 → 创建
       if (props.allowCreate && query.value && keyboardIndex.value < 0) {
         handleOptionClick({ value: query.value, label: query.value })
         return
@@ -695,7 +647,6 @@ function handleKeydown(e) {
 
 function scrollToHovering() {
   nextTick(() => {
-    // 虚拟模式：把高亮项滚进可视窗口（已入窗则不动，避免逐键跳动）
     if (isDataMode.value && props.virtual && virtualListRef.value) {
       const idx = filteredOptions.value.findIndex((o) => o.value === hoveringOption.value?.value)
       if (idx < 0) return
@@ -714,15 +665,12 @@ watch(dropdownVisible, (val) => {
   if (val) {
     keyboardIndex.value = -1
     hoveringOption.value = null
-    // 定位当前选中项
     if (!props.multiple && hasSelection.value) {
       const list = visibleOptionList()
       const idx = list.findIndex((o) => o.value === selectedValues.value[0])
       if (idx >= 0) {
         keyboardIndex.value = idx
-        // 同步 hover 态，aria-activedescendant 随之指向已选项
         hoveringOption.value = list[idx] ?? null
-        // 虚拟模式把已选项滚进窗口
         if (isDataMode.value && props.virtual) {
           nextTick(() => virtualListRef.value?.scrollTo(idx))
         }
@@ -731,7 +679,6 @@ watch(dropdownVisible, (val) => {
   }
 })
 
-// 全局键盘（下拉打开时）
 let offKeydown = null
 watch(
   dropdownVisible,
@@ -753,14 +700,12 @@ onBeforeUnmount(() => {
 
 defineExpose({
   focus: () => (props.filterable ? inputRef.value?.focus?.() : openDropdown()),
-  // 程序化失焦：收起下拉并主动失焦触发器（DOM blur 走 focusout 语义发 blur）
   blur: () => {
     closeDropdown()
     referenceRef.value?.blur?.()
   },
   toggleDropdown,
   clearSelection: handleClear,
-  /** 手动刷新下拉定位 */
   updateDropdown: update,
 })
 </script>

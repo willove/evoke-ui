@@ -85,7 +85,7 @@
   justify-content: center;
   min-width: var(--eb-pagination-button-width);
   height: var(--eb-pagination-button-height);
-  padding: 0 6px;
+  padding: 0;
   background: transparent;
   color: var(--eb-text-color-regular);
   border-radius: var(--eb-radius-sm);
@@ -95,6 +95,32 @@
   line-height: inherit;
   transition: color var(--eb-duration-fast) var(--eb-ease-out), background-color var(--eb-duration-fast) var(--eb-ease-out);
   box-sizing: border-box;
+}
+.eb-pagination.eb-pagination .eb-pager .eb-pager__btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-width: var(--eb-pagination-button-width);
+  height: 100%;
+  padding: 0 6px;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  line-height: inherit;
+  cursor: pointer;
+  border-radius: inherit;
+  box-sizing: border-box;
+}
+.eb-pagination.eb-pagination .eb-pager .eb-pager__btn:disabled {
+  cursor: not-allowed;
+}
+.eb-pagination.eb-pagination .eb-pager .eb-pager__btn:focus-visible,
+.eb-pagination.eb-pagination .btn-prev:focus-visible,
+.eb-pagination.eb-pagination .btn-next:focus-visible {
+  outline: 2px solid var(--eb-color-primary);
+  outline-offset: 1px;
 }
 .eb-pagination.eb-pagination.is-background .eb-pager li.number,
 .eb-pagination.eb-pagination.is-background .eb-pager li.btn-quickprev,

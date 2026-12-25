@@ -129,6 +129,11 @@ export function findNode(roots, predicate) {
   return null
 }
 
+/** 节点 DOM id（aria-activedescendant 与 role=treeitem 共用，兼容数字/特殊字符 key） */
+export function treeNodeDomId(key) {
+  return `eb-tree-node-${encodeURIComponent(String(key))}`
+}
+
 /** 过滤：命中节点保留（含其祖先链）；返回 [{ node, visibleChildren }] 结构 */
 export function filterNodes(roots, filterMethod) {
   const walk = (list) => {

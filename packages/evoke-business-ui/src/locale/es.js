@@ -4,8 +4,18 @@
 export const es = {
   name: 'es',
   eb: {
+    drawer: {
+      label: 'Panel lateral',
+    },
+    provenance: {
+      updatedPrefix: 'Actualizado:',
+    },
     common: {
       close: 'Cerrar',
+      cancel: 'Cancelar',
+      confirm: 'Confirmar',
+      loading: 'Cargando',
+      drawer: 'Panel lateral',
       dialog: 'Diálogo',
       popover: 'Emergente',
       colorPicker: 'Selector de color',

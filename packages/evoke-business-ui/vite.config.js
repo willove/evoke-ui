@@ -42,6 +42,7 @@ export default defineConfig({
         /^@floating-ui\//,
         /^async-validator($|\/)/,
         /^dayjs($|\/)/,
+        /^reka-ui($|\/)/,
       ],
       output: {
         globals: {

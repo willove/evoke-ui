@@ -26,7 +26,7 @@
       />
     </template>
 
-    <ul :id="panelId" class="eb-autocomplete__menu" role="listbox">
+    <ul :id="panelId" class="eb-autocomplete__menu" role="listbox" :data-state="panelVisible ? 'open' : 'closed'">
       <li
         v-for="(item, i) in suggestions"
         :id="`${panelId}-option-${i}`"
@@ -201,8 +201,6 @@ function onKeydown(e) {
     if (panelVisible.value && highlightIndex.value >= 0) {
       select(suggestions.value[highlightIndex.value], highlightIndex.value)
     }
-  } else if (e.key === 'Escape') {
-    hidePanel()
   }
 }
 

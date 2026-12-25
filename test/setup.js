@@ -40,3 +40,23 @@ if (typeof window !== 'undefined' && !window.matchMedia) {
     dispatchEvent: () => {},
   })
 }
+
+
+// ── Reka UI jsdom polyfills（合入 evoke-business-ui Reka 原语后补充，幂等守卫）──
+if (typeof globalThis.ResizeObserver === 'undefined') {
+  globalThis.ResizeObserver = class { observe() {} unobserve() {} disconnect() {} }
+}
+if (typeof Element.prototype.scrollIntoView !== 'function') {
+  Element.prototype.scrollIntoView = () => {}
+}
+for (const method of ['hasPointerCapture', 'setPointerCapture', 'releasePointerCapture']) {
+  if (typeof Element.prototype[method] !== 'function') {
+    Object.defineProperty(Element.prototype, method, {
+      value: method === 'hasPointerCapture' ? () => false : () => {},
+      configurable: true,
+    })
+  }
+}
+if (typeof window !== 'undefined' && typeof window.PointerEvent === 'undefined') {
+  window.PointerEvent = MouseEvent
+}

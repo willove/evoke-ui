@@ -4,8 +4,18 @@
 export const ja = {
   name: 'ja',
   eb: {
+    drawer: {
+      label: 'ドロワー',
+    },
+    provenance: {
+      updatedPrefix: '更新:',
+    },
     common: {
       close: '閉じる',
+      cancel: 'キャンセル',
+      confirm: '確認',
+      loading: '読み込み中',
+      drawer: 'ドロワー',
       dialog: 'ダイアログ',
       popover: 'ポップオーバー',
       colorPicker: 'カラーピッカー',

@@ -1,0 +1,72 @@
+.eb-composition {
+  display: flex;
+  flex-direction: column;
+  gap: var(--eb-space-3);
+}
+
+.eb-composition__track {
+  display: flex;
+  width: 100%;
+  overflow: hidden;
+  border-radius: var(--eb-radius-small);
+  background: var(--eb-surface-subtle);
+}
+
+.eb-composition__segment {
+  position: relative;
+  display: block;
+  height: 100%;
+  transition: width var(--eb-duration-slow) var(--eb-ease);
+}
+
+.eb-composition__segment[data-segment-tone='positive'] { background-color: var(--eb-success); }
+.eb-composition__segment[data-segment-tone='warning'] { background-color: var(--eb-warning); }
+.eb-composition__segment[data-segment-tone='negative'] { background-color: var(--eb-danger); }
+.eb-composition__segment.is-unknown { background-color: var(--eb-unknown-soft); }
+
+.eb-composition__segment svg {
+  display: block;
+}
+
+.eb-composition__segment.has-divider {
+  border-right: 2px dashed var(--eb-surface);
+}
+
+.eb-composition__legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--eb-space-2) var(--eb-space-5);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.eb-composition__legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--eb-space-2);
+  font-size: var(--eb-font-small);
+  color: var(--eb-text-secondary);
+}
+
+.eb-composition__legend-value {
+  color: var(--eb-text);
+  font-weight: 600;
+}
+
+.eb-composition__swatch {
+  width: 12px;
+  height: 12px;
+  border-radius: var(--eb-radius-small);
+  overflow: hidden;
+  display: inline-block;
+  background: var(--eb-surface-subtle);
+}
+
+.eb-composition__legend-item[data-tone='positive'] .eb-composition__swatch { background: var(--eb-success); }
+.eb-composition__legend-item[data-tone='warning'] .eb-composition__swatch { background: var(--eb-warning); }
+.eb-composition__legend-item[data-tone='negative'] .eb-composition__swatch { background: var(--eb-danger); }
+.eb-composition__legend-item[data-tone='unknown'] .eb-composition__swatch {
+  background: var(--eb-unknown-soft);
+  border: 1px solid var(--eb-border-strong);
+}

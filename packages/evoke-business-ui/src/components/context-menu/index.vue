@@ -32,24 +32,17 @@
 </template>
 
 <script setup>
-/**
- * EbContextMenu — 右键菜单
- * 默认插槽包裹触发区域，区域内右键在光标处弹出；items 配置驱动
- * （icon/label/command/disabled/divided/danger/children 一级子菜单），
- * 亦可 ref.open(event | {x,y}, itemsOverride) 命令式调用、按目标切换菜单内容。
- */
 import { computed, nextTick, onBeforeUnmount, onMounted, ref } from 'vue'
 import EbContextMenuItem from './item.vue'
 import { useZIndex } from '../../composables/useZIndex'
+import { useSelfOverlayLayer } from '../popper/overlayLayer'
 import { on as onEvent } from '../../utils/events'
 import { inBrowser } from '../../utils/dom'
 
 defineOptions({ name: 'EbContextMenu' })
 
 const props = defineProps({
-  /** 菜单项配置：{ label, icon, command, disabled, divided, danger, children } */
   items: { type: Array, default: () => [] },
-  /** 禁用（区域右键与命令式 open 均不弹出） */
   disabled: { type: Boolean, default: false },
 })
 
@@ -64,6 +57,7 @@ const activeItems = ref([])
 const anchor = ref({ x: 0, y: 0 })
 const pos = ref({ x: 0, y: 0 })
 const placed = ref(false)
+let previouslyFocused = null
 
 const { zIndex, next: nextZIndex } = useZIndex()
 
@@ -87,6 +81,7 @@ function resolvePoint(target) {
 
 async function open(target, itemsOverride) {
   if (props.disabled) return
+  previouslyFocused = typeof document !== 'undefined' ? document.activeElement : null
   anchor.value = resolvePoint(target)
   pos.value = { ...anchor.value }
   activeItems.value = itemsOverride || props.items
@@ -108,7 +103,6 @@ async function place() {
   const vh = window.innerHeight || document.documentElement.clientHeight
   let x = anchor.value.x
   let y = anchor.value.y
-  // 光标处不够放则向反向弹出，再钳位进视口
   if (x + rect.width > vw - VIEWPORT_PADDING) x = anchor.value.x - rect.width
   if (y + rect.height > vh - VIEWPORT_PADDING) y = anchor.value.y - rect.height
   x = Math.min(Math.max(x, VIEWPORT_PADDING), Math.max(vw - rect.width - VIEWPORT_PADDING, VIEWPORT_PADDING))
@@ -124,6 +118,19 @@ function close() {
   emit('visible-change', false)
 }
 
+const { shouldCloseOnOutsideClick } = useSelfOverlayLayer(opened, {
+  isOpen: () => opened.value,
+  close: (reason) => {
+    close()
+    if (reason === 'escape-key' && previouslyFocused instanceof HTMLElement) {
+      previouslyFocused.focus?.()
+    }
+  },
+  el: () => floatingRef.value,
+  extraEls: [() => regionRef.value],
+  zIndex: () => zIndex.value,
+})
+
 function handleItemCommand(command) {
   emit('command', command)
   close()
@@ -135,9 +142,6 @@ function handleRegionContextMenu(e) {
   open(e)
 }
 
-// ─── 全局事件：ESC / 浮层外右键 / 点击外部 / 滚动意图 / 窗口缩放均收起 ───
-// 子菜单 Teleport 至 body 独立挂载，"层内/层外"按 data-eb-context-menu-layer
-// 标记判定（主浮层与子菜单同标记），不能按主浮层 contains 判
 const cleanups = []
 
 function insideMenuLayer(target) {
@@ -146,11 +150,6 @@ function insideMenuLayer(target) {
 
 function bindEvents() {
   if (!inBrowser()) return
-  cleanups.push(
-    onEvent(document, 'keydown', (e) => {
-      if (e.key === 'Escape') close()
-    })
-  )
   cleanups.push(
     onEvent(
       document,
@@ -168,7 +167,9 @@ function bindEvents() {
       'pointerdown',
       (e) => {
         if (!opened.value) return
-        if (!insideMenuLayer(e.target)) close()
+        if (!insideMenuLayer(e.target)) {
+          if (shouldCloseOnOutsideClick(e)) close()
+        }
       },
       { capture: true }
     )

@@ -2,6 +2,7 @@
   <div
     class="eb-cascader"
     :class="[sizeClass, { 'is-disabled': isDisabled, 'eb-ripple-off': ripple === false }]"
+    :data-state="dropdownVisible ? 'open' : 'closed'"
   >
     <div
       ref="referenceRef"
@@ -72,17 +73,19 @@
           :style="popperStyle"
         >
           <!-- 过滤建议 -->
-          <div v-if="filterActive" class="eb-cascader__suggestion-panel">
+          <div v-if="filterActive" class="eb-cascader__suggestion-panel" role="listbox">
             <div
               v-for="item in suggestions"
               :key="item.key"
               class="eb-cascader__suggestion-item"
               :class="{ 'is-checked': isPathChecked(item.path) }"
+              role="option"
+              :aria-selected="isPathChecked(item.path)"
               @click="handleSuggestionClick(item)"
             >
               {{ item.text }}
             </div>
-            <div v-if="suggestions.length === 0" class="eb-cascader__suggestion-item is-empty">
+            <div v-if="suggestions.length === 0" class="eb-cascader__suggestion-item is-empty" role="presentation">
               {{ t('select.noMatch') }}
             </div>
           </div>
@@ -90,7 +93,7 @@
           <div v-else class="eb-cascader-panel">
             <div v-for="(menu, mi) in menus" :key="mi" class="eb-cascader-menu">
               <div class="eb-cascader-menu__wrap">
-                <ul class="eb-cascader-menu__list">
+                <ul class="eb-cascader-menu__list" role="menu">
                   <li
                     v-for="(node, ri) in menu"
                     :key="String(node.value)"
@@ -102,6 +105,9 @@
                       'is-selectable': isNodeSelectable(node),
                       'is-keyboard-active': isKeyboardActive(mi, ri),
                     }"
+                    role="menuitem"
+                    :aria-selected="multiple ? isNodeChecked(node) : selected?.node === node"
+                    :aria-disabled="node.disabled || undefined"
                     @click="handleNodeClick(node)"
                     @mouseenter="handleNodeHover(node)"
                   >
@@ -120,7 +126,7 @@
                     </span>
                   </li>
                   <!-- lazy：待加载节点的子列为空，loading 期间展示加载态占位 -->
-                  <li v-if="menu.length === 0 && isLoadingColumn(mi)" class="eb-cascader-node is-loading-node">
+                  <li v-if="menu.length === 0 && isLoadingColumn(mi)" class="eb-cascader-node is-loading-node" role="presentation">
                     <eb-icon name="loading" :size="14" class="is-rotating" />
                     <span class="eb-cascader-node__label">{{ t('select.loading') }}</span>
                   </li>
@@ -152,7 +158,8 @@ import { useZIndex } from '../../composables/useZIndex'
 import { useClickOutside } from '../../composables/useClickOutside'
 import { useFormItem, triggerFormValidate } from '../../composables/useFormItem'
 import { useLocale } from '../../composables/useLocale'
-import { on as onEvent } from '../../utils/events'
+import { useSelfOverlayLayer } from '../popper/overlayLayer'
+import { on } from '../../utils/events'
 
 defineOptions({ name: 'EbCascader', inheritAttrs: false })
 
@@ -459,14 +466,10 @@ async function expandByKey(node) {
   }
 }
 
-/** 面板打开时的全局键盘：↑↓ 列内移动、→ 展开、← 回退、Enter 选中、Esc 关闭 */
+/** 面板打开时的全局键盘：↑↓ 列内移动、→ 展开、← 回退、Enter 选中；Esc 由层栈统一处理 */
 function handlePanelKeydown(e) {
   if (filterActive.value) {
-    // 过滤建议面板暂只支持 Esc 关闭（选择走点击/输入）
-    if (e.key === 'Escape') {
-      e.preventDefault()
-      closeDropdown()
-    }
+    // 过滤建议面板选择走点击/输入
     return
   }
   const node = (menus.value[keyboardCol.value] ?? [])[keyboardRow.value] ?? null
@@ -509,10 +512,6 @@ function handlePanelKeydown(e) {
       handleNodeClick(node)
       break
     }
-    case 'Escape':
-      e.preventDefault()
-      closeDropdown()
-      break
     default:
       break
   }
@@ -525,16 +524,26 @@ watch(dropdownVisible, (val) => {
     // 打开重置：高亮回到第一列（未定位到行，首次 ↓ 高亮首项）
     keyboardCol.value = 0
     keyboardRow.value = -1
-    if (!offPanelKeydown) offPanelKeydown = onEvent(document, 'keydown', handlePanelKeydown)
+    if (!offPanelKeydown) offPanelKeydown = on(document, 'keydown', handlePanelKeydown)
   } else if (offPanelKeydown) {
     offPanelKeydown()
     offPanelKeydown = null
   }
 })
 
+const { shouldCloseOnOutsideClick } = useSelfOverlayLayer(dropdownVisible, {
+  isOpen: () => dropdownVisible.value,
+  close: () => closeDropdown(),
+  el: () => floatingRef.value,
+  extraEls: [() => referenceRef.value],
+  zIndex: () => zIndex.value,
+})
+
 const { stop: stopClickOutside } = useClickOutside(
   [referenceRef, floatingRef],
-  () => closeDropdown(),
+  (e) => {
+    if (shouldCloseOnOutsideClick(e)) closeDropdown()
+  },
   true
 )
 onBeforeUnmount(() => {

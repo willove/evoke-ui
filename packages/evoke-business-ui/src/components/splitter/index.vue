@@ -1,5 +1,10 @@
 <template>
-  <div ref="containerRef" class="eb-splitter" :class="layout === 'horizontal' ? 'is-horizontal' : 'is-vertical'">
+  <div
+    ref="containerRef"
+    class="eb-splitter"
+    :class="layout === 'horizontal' ? 'is-horizontal' : 'is-vertical'"
+    :data-state="splitterState"
+  >
     <slot />
   </div>
 </template>
@@ -49,15 +54,24 @@ function unregisterPanel(uid) {
   if (idx >= 0) {
     panels.splice(idx, 1)
     sizes.value.splice(idx, 1)
-    recalculate()
+    collapsedSizes.delete(uid)
+    if (collapsedUids.value.has(uid)) {
+      const next = new Set(collapsedUids.value)
+      next.delete(uid)
+      collapsedUids.value = next
+    }
+    recalculate(containerSize.value > 0 ? containerSize.value : null)
   }
 }
 
 function updatePanel(uid, updates) {
   const panel = panels.find((p) => p.uid === uid)
   if (panel) {
+    const sizeChanged = updates.size !== panel.size || updates.defaultSize !== panel.defaultSize
     Object.assign(panel, updates)
-    recalculate()
+    if (sizeChanged) {
+      recalculate()
+    }
   }
 }
 
@@ -90,16 +104,37 @@ function keyboardResize(barIndex, action) {
   const startB = sizes.value[barIndex + 1]
   const totalAB = startA + startB
 
+  const minB = parseSizeValue(panelB.min, totalSize) ?? 0
+  const maxB = parseSizeValue(panelB.max, totalSize) ?? totalSize
+
   let newA = startA
   if (action.kind === 'step') newA = startA + action.delta
   else if (action.kind === 'min') newA = minA
   else if (action.kind === 'max') newA = maxA
   newA = Math.max(minA, Math.min(maxA, newA))
+  let newB = totalAB - newA
+  newB = Math.max(minB, Math.min(maxB, newB))
+  newA = totalAB - newB
 
   sizes.value[barIndex] = newA
-  sizes.value[barIndex + 1] = totalAB - newA
+  sizes.value[barIndex + 1] = newB
+  clearCollapsedFlag(barIndex)
+  clearCollapsedFlag(barIndex + 1)
   emitResize()
 }
+
+function isPanelCollapsed(index) {
+  const panel = panels[index]
+  return !!panel && collapsedUids.value.has(panel.uid)
+}
+
+const collapsedUids = ref(new Set())
+const collapsedSizes = new Map()
+
+const splitterState = computed(() => {
+  if (draggingIndex.value !== null) return 'dragging'
+  return collapsedUids.value.size ? 'collapsed' : 'default'
+})
 
 provide('evSplitter', {
   layout: computed(() => props.layout),
@@ -111,12 +146,22 @@ provide('evSplitter', {
   allocateUid: () => nextUid++,
   getPanelIndex,
   getPanelCount,
+  isPanelCollapsed,
   isPanelResizable: (index) => panels[index]?.resizable !== false && panels[index + 1]?.resizable !== false,
   startDrag,
   keyboardResize,
   collapsePanel,
   draggingIndex: computed(() => draggingIndex.value),
 })
+
+function clearCollapsedFlag(index) {
+  const panel = panels[index]
+  if (!panel || !collapsedUids.value.has(panel.uid)) return
+  if (sizes.value[index] <= 0) return
+  const next = new Set(collapsedUids.value)
+  next.delete(panel.uid)
+  collapsedUids.value = next
+}
 
 // ─── 尺寸解析 ───
 function parseSizeValue(value, containerPx) {
@@ -128,7 +173,7 @@ function parseSizeValue(value, containerPx) {
   return parseFloat(value)
 }
 
-function recalculate() {
+function recalculate(prevTotalSize = null) {
   const container = containerRef.value
   if (!container) return
 
@@ -136,6 +181,13 @@ function recalculate() {
   containerSize.value = totalSize
 
   if (panels.length === 0 || totalSize === 0) return
+
+  // 容器尺寸变化时按比例分摊现有尺寸，保留用户拖拽结果而非退回初始声明
+  if (prevTotalSize && prevTotalSize > 0 && sizes.value.length === panels.length && sizes.value.some((v) => v > 0)) {
+    const ratio = totalSize / prevTotalSize
+    sizes.value = sizes.value.map((s) => s * ratio)
+    return
+  }
 
   const result = []
   let remaining = totalSize
@@ -155,7 +207,7 @@ function recalculate() {
   }
 
   if (unassignedCount > 0) {
-    const share = remaining / unassignedCount
+    const share = Math.max(0, remaining) / unassignedCount
     for (let i = 0; i < result.length; i++) {
       if (result[i] === -1) result[i] = share
     }
@@ -170,10 +222,10 @@ const dragStartPos = ref(0)
 const dragStartSizes = ref([])
 
 function startDrag(barIndex, e) {
-  e.preventDefault()
   const panelA = panels[barIndex]
   const panelB = panels[barIndex + 1]
-  if (panelA.resizable === false || panelB.resizable === false) return
+  if (!panelA || !panelB || panelA.resizable === false || panelB.resizable === false) return
+  e.preventDefault()
 
   draggingIndex.value = barIndex
   dragStartPos.value = props.layout === 'horizontal' ? e.clientX : e.clientY
@@ -215,6 +267,8 @@ function onMouseMove(e) {
 
   sizes.value[idx] = newA
   sizes.value[idx + 1] = newB
+  clearCollapsedFlag(idx)
+  clearCollapsedFlag(idx + 1)
 
   emitResize()
 }
@@ -227,15 +281,41 @@ function onMouseUp() {
   document.body.style.userSelect = ''
 }
 
-// ─── 折叠 ───
+// ─── 折叠（再次触发恢复折叠前尺寸） ───
 function collapsePanel(panelIndex, direction) {
-  if (direction === 'start' && panelIndex > 0) {
-    sizes.value[panelIndex - 1] += sizes.value[panelIndex]
+  const panel = panels[panelIndex]
+  if (!panel) return
+  const neighborIndex =
+    direction === 'start' && panelIndex > 0
+      ? panelIndex - 1
+      : direction === 'end' && panelIndex < panels.length - 1
+        ? panelIndex + 1
+        : -1
+  if (neighborIndex < 0) return
+
+  const nextCollapsed = new Set(collapsedUids.value)
+  if (collapsedUids.value.has(panel.uid)) {
+    const neighborSize = Math.max(0, sizes.value[neighborIndex] ?? 0)
+    const saved = collapsedSizes.get(panel.uid) ?? 0
+    const fallback = saved || (containerSize.value / Math.max(1, panels.length))
+    const restore = neighborSize > 0 ? Math.min(fallback, neighborSize) : fallback
+    sizes.value[neighborIndex] = Math.max(0, neighborSize - restore)
+    sizes.value[panelIndex] = restore
+    nextCollapsed.delete(panel.uid)
+    collapsedSizes.delete(panel.uid)
+  } else {
+    const current = sizes.value[panelIndex] ?? 0
+    const saved =
+      current > 0
+        ? current
+        : parseSizeValue(panel.size ?? panel.defaultSize, containerSize.value) ||
+          containerSize.value / Math.max(1, panels.length)
+    collapsedSizes.set(panel.uid, saved)
+    sizes.value[neighborIndex] = (sizes.value[neighborIndex] ?? 0) + (current > 0 ? current : saved)
     sizes.value[panelIndex] = 0
-  } else if (direction === 'end' && panelIndex < panels.length - 1) {
-    sizes.value[panelIndex + 1] += sizes.value[panelIndex]
-    sizes.value[panelIndex] = 0
+    nextCollapsed.add(panel.uid)
   }
+  collapsedUids.value = nextCollapsed
   emitResize()
 }
 
@@ -261,8 +341,7 @@ onMounted(() => {
       if (!container) return
       const newSize = props.layout === 'horizontal' ? container.clientWidth : container.clientHeight
       if (newSize !== containerSize.value) {
-        containerSize.value = newSize
-        recalculate()
+        recalculate(containerSize.value)
         emitResize('system')
       }
     })
@@ -276,6 +355,7 @@ onMounted(() => {
 
 onBeforeUnmount(() => {
   resizeObserver?.disconnect()
+  if (draggingIndex.value !== null) onMouseUp()
   document.removeEventListener('mousemove', onMouseMove)
   document.removeEventListener('mouseup', onMouseUp)
 })

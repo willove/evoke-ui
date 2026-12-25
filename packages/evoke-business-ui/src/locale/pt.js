@@ -4,8 +4,18 @@
 export const pt = {
   name: 'pt',
   eb: {
+    drawer: {
+      label: 'Painel lateral',
+    },
+    provenance: {
+      updatedPrefix: 'Atualizado em:',
+    },
     common: {
       close: 'Fechar',
+      cancel: 'Cancelar',
+      confirm: 'Confirmar',
+      loading: 'Carregando',
+      drawer: 'Painel lateral',
       dialog: 'Diálogo',
       popover: 'Popover',
       colorPicker: 'Seletor de cores',

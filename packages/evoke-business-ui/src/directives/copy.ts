@@ -24,7 +24,7 @@ function attach(el: CopyEl, binding: DirectiveBinding<CopyValue>): void {
   const { copy } = useClipboard()
   const opts = typeof binding.value === 'object' && binding.value !== null ? binding.value : null
   const getValue = (): string => {
-    if (opts) return String(opts.value)
+    if (opts) return opts.value !== undefined ? String(opts.value) : (el.textContent?.trim() ?? '')
     if (binding.value != null && typeof binding.value !== 'object') return String(binding.value)
     return el.textContent?.trim() ?? ''
   }

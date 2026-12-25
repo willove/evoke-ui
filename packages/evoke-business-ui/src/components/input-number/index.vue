@@ -41,6 +41,7 @@
         :readonly="readonly"
         :name="name"
         :step="step"
+        :aria-invalid="isError ? 'true' : undefined"
         @input="handleInput"
         @change="handleChange"
         @blur="handleBlur"
@@ -142,7 +143,7 @@ const addonBeforeVisible = computed(() => !!props.addonBefore || !!slots['addon-
 const addonAfterVisible = computed(() => !!props.addonAfter || !!slots['addon-after'])
 
 const attrs = useAttrs()
-const { size: formSize, disabled: formDisabled, formItem } = useFormItem({
+const { form, size: formSize, disabled: formDisabled, formItem } = useFormItem({
   size: computed(() => props.size),
   disabled: computed(() => props.disabled),
 })
@@ -156,9 +157,13 @@ const inputAttrs = computed(() => {
   const { class: _c, style: _s, ...rest } = attrs
   const describedBy = [rest['aria-describedby'], field.ariaAttrs.value['aria-describedby']].filter(Boolean)
   const result = { ...rest, ...field.ariaAttrs.value }
-  if (describedBy.length) result['aria-describedby'] = describedBy.join(' ')
+  if (describedBy.length) {
+    result['aria-describedby'] = [...new Set(describedBy.join(' ').split(/\s+/).filter(Boolean))].join(' ')
+  }
   return result
 })
+
+const isError = computed(() => !!field.error.value || !!formItem?.invalid?.value)
 
 const isDisabled = computed(() => formDisabled.value || props.disabled)
 
@@ -234,6 +239,19 @@ function handleDecrease() {
 
 function handleInput(e) {
   userInput.value = e.target.value
+  formItem?.clearServerError?.()
+  const mode = form?.validationMode?.value
+  if (mode === 'onChange' && props.modelValue === undefined) {
+    const parsed = parseInput(userInput.value)
+    if (!Number.isNaN(parsed)) {
+      const next = clamp(parsed)
+      if (next !== props.modelValue) {
+        emit('update:modelValue', next)
+        emit('change', next)
+        triggerFormValidate(formItem, 'change')
+      }
+    }
+  }
 }
 
 /** 输入文本解析回数值：优先 parser，缺省去千分位逗号 */

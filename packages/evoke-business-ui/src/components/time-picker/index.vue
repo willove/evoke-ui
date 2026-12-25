@@ -9,6 +9,7 @@
         'eb-ripple-off': ripple === false,
       },
     ]"
+    :data-state="pickerVisible ? 'open' : 'closed'"
   >
     <!-- 单值编辑器 -->
     <div
@@ -165,6 +166,7 @@ import { useZIndex } from '../../composables/useZIndex'
 import { useClickOutside } from '../../composables/useClickOutside'
 import { useFormItem, triggerFormValidate } from '../../composables/useFormItem'
 import { useLocale } from '../../composables/useLocale'
+import { useSelfOverlayLayer } from '../popper/overlayLayer'
 
 defineOptions({ name: 'EbTimePicker', inheritAttrs: false })
 
@@ -296,9 +298,19 @@ function handleWrapperClick() {
   pickerVisible.value ? closePanel() : openPanel()
 }
 
+const { shouldCloseOnOutsideClick } = useSelfOverlayLayer(pickerVisible, {
+  isOpen: () => pickerVisible.value,
+  close: () => closePanel(),
+  el: () => floatingRef.value,
+  extraEls: [() => referenceRef.value],
+  zIndex: () => zIndex.value,
+})
+
 const { stop: stopClickOutside } = useClickOutside(
   [referenceRef, floatingRef],
-  () => closePanel(),
+  (e) => {
+    if (shouldCloseOnOutsideClick(e)) closePanel()
+  },
   true
 )
 onBeforeUnmount(stopClickOutside)

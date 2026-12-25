@@ -22,7 +22,7 @@
         v-if="closable"
         type="button"
         class="eb-alert__close-btn"
-        aria-label="Close"
+        :aria-label="t('common.close')"
         @click="handleClose"
       >
         <slot name="close"><eb-icon name="close" :size="14" /></slot>
@@ -32,6 +32,8 @@
 </template>
 
 <script setup>
+import { useLocale } from '../../composables/useLocale'
+const { t } = useLocale()
 /**
  * EbAlert — 警告提示
  */

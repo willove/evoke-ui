@@ -4,8 +4,18 @@
 export const ko = {
   name: 'ko',
   eb: {
+    drawer: {
+      label: '드로어',
+    },
+    provenance: {
+      updatedPrefix: '업데이트:',
+    },
     common: {
       close: '닫기',
+      cancel: '취소',
+      confirm: '확인',
+      loading: '로딩 중',
+      drawer: '드로어',
       dialog: '대화상자',
       popover: '팝오버',
       colorPicker: '색상 선택기',

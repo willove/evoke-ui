@@ -1,5 +1,8 @@
 # @wil-works/evoke-business-ui
 
+> **3.0.0 升级说明**：核心交互原语（Dialog/Drawer/Tabs/Checkbox/Radio/Switch/Slider/ConfigProvider）升级至 Reka UI 2.12 原语底座，Select/Dropdown/Popover/Tooltip/ContextMenu 保留上游自绘契约并统一接入全局 Esc 层栈（`registerOverlayLayer`），保留 `Eb*` API、`eb-*` 类名与 `EbChart` 别名桥接。要求宿主 `vue >= 3.5.22`，新增运行时依赖 `reka-ui`。新增 `EbGateAction`、`EbProvenance`、`EbCompositionBar` 三个组件（组件契约共 158 项），`EbForm` 支持服务端 `errors` 自动清除、首错聚焦与失败后变更复验，并修复 D1–D8 层栈/非模态/焦点/语言包继承问题。详见仓库根 `CHANGELOG.md` 与 `docs/guide/changelog.md`。
+
+
 面向中后台管理界面的 Vue 3 组件库：120+ 基础与业务组件（含应用壳、任务工作区、分列看板、上下文面板、筛选表单、数据表格、状态标签、双行单元格、详情描述、导入导出面板、审计时间线、列设置等），内置图标与明暗双主题。图表能力由独立包 `@wil-works/evoke-charts` 提供，两库样式已打通主题适配。
 
 [![npm](https://img.shields.io/npm/v/@wil-works/evoke-business-ui.svg)](https://www.npmjs.com/package/@wil-works/evoke-business-ui) · **在线文档**：[evoke-business-ui.wil-works.com](https://evoke-business-ui.wil-works.com)

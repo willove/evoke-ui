@@ -26,4 +26,6 @@
 @import './tokens.css';
 
 /* 组件外观规则 */
+@import './next-extensions.css';
 @import './appearance.css';
+

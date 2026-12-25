@@ -3,7 +3,7 @@
     <template v-if="active && currentTargetRect">
       <!-- 聚光高亮：挖洞靠超大 box-shadow 外扩遮罩 -->
       <div class="eb-tour__mask" :style="maskStyle" @click.self="onMaskClick" />
-      <div class="eb-tour__card" :style="cardStyle" role="dialog" aria-modal="true">
+      <div ref="cardRef" class="eb-tour__card" :style="cardStyle" role="dialog" aria-modal="true">
         <div class="eb-tour__header">
           <span class="eb-tour__title">
             <slot name="title" :step="currentStep" :index="current">{{ currentStep.title }}</slot>
@@ -38,11 +38,13 @@
  * steps: [{ target: selector|Element, title, description, placement? }]
  * 聚光遮罩 = 高亮框超大 box-shadow；滚动/resize 自动跟随重算
  */
-import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { inBrowser } from '../../utils/dom'
 import EbIcon from '../icon/index.vue'
 import EbButton from '../button/index.vue'
 import { useLocale } from '../../composables/useLocale'
+import { useFocusTrap } from '../../composables/useFocusTrap'
+import { registerOverlayLayer } from '../../composables/usePopperStack'
 
 defineOptions({ name: 'EbTour' })
 
@@ -156,11 +158,50 @@ function onMaskClick() {
 }
 
 function onKeydown(e) {
-  if (!active.value || !props.keyboard) return
-  if (e.key === 'Escape') skip()
-  else if (e.key === 'ArrowRight') next()
+  if (!active.value || !props.keyboard || e.defaultPrevented) return
+  if (e.key === 'ArrowRight') next()
   else if (e.key === 'ArrowLeft') prev()
 }
+
+const cardRef = ref(null)
+const { activate: activateTrap, deactivate: deactivateTrap } = useFocusTrap(cardRef, {
+  escapeDeactivates: false,
+  initialFocus: false,
+})
+
+let unregisterLayer = null
+function unregisterFromStack() {
+  if (unregisterLayer) {
+    unregisterLayer()
+    unregisterLayer = null
+  }
+}
+
+watch(
+  () => active.value && Boolean(currentTargetRect.value),
+  async (showing) => {
+    if (showing) {
+      if (!unregisterLayer) {
+        unregisterLayer = registerOverlayLayer({
+          close: (reason) => {
+            if (!active.value) return
+            if (reason !== 'escape-key' || props.keyboard) skip()
+          },
+          isOpen: () => active.value,
+          get closeOnEscape() {
+            return props.keyboard
+          },
+        })
+      }
+      await nextTick()
+      activateTrap()
+    } else {
+      deactivateTrap()
+      unregisterFromStack()
+    }
+  },
+  { immediate: true },
+)
 
 let rafId = 0
 function scheduleMeasure() {
@@ -175,6 +216,8 @@ onMounted(() => {
   window.addEventListener('scroll', scheduleMeasure, { passive: true, capture: true })
 })
 onBeforeUnmount(() => {
+  deactivateTrap()
+  unregisterFromStack()
   if (!inBrowser()) return
   document.removeEventListener('keydown', onKeydown)
   window.removeEventListener('resize', scheduleMeasure)

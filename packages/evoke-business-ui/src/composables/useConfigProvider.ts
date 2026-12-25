@@ -2,10 +2,10 @@
  * ConfigProvider 上下文 — size / locale / zIndex / namespace / platform 全局默认值
  */
 import { inject, provide, ref, computed } from 'vue'
-import type { ComputedRef, Ref } from 'vue'
+import type { ComputedRef, InjectionKey, Ref } from 'vue'
 import { zhCN } from '../locale'
 
-export const configProviderContextKey = Symbol('ebConfigProviderContext')
+export const configProviderContextKey: InjectionKey<ConfigProviderContext> = Symbol('ebConfigProviderContext')
 
 /**
  * 文案树：嵌套对象，叶子为字符串 / 字符串数组，或带参文案函数（如 `chat.markdown.citation(n)`）。
@@ -23,6 +23,8 @@ export type PlatformMode = 'auto' | 'desktop' | 'mobile'
 /** ConfigProvider 注入的上下文形态（provide / inject 双方共用） */
 export interface ConfigProviderContext {
   size: Ref<Size>
+  density?: Ref<string>
+  dir?: Ref<string>
   locale: Ref<LocaleMessages>
   namespace: Ref<string>
   platform: Ref<PlatformMode>

@@ -216,3 +216,114 @@ body.eb-dialog-dragging * {
   cursor: move !important;
   user-select: none !important;
 }
+
+/* ─── Reka Dialog 结构适配（DialogOverlay 与 DialogContent 同级渲染） ─── */
+.eb-overlay.eb-dialog__overlay {
+  position: fixed;
+  inset: 0;
+  height: 100%;
+  pointer-events: auto;
+}
+
+.eb-overlay.eb-overlay.is-no-modal {
+  background-color: transparent;
+  pointer-events: none;
+}
+
+.eb-overlay.eb-overlay.is-no-modal .eb-dialog {
+  pointer-events: auto;
+}
+
+.eb-dialog.eb-dialog__content {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: auto;
+  z-index: 2001;
+  margin: 0 auto;
+  margin-top: var(--eb-dialog-margin-top, 15vh);
+  margin-bottom: 50px;
+  max-height: calc(100vh - var(--eb-dialog-margin-top, 15vh) - 50px);
+  max-height: calc(100dvh - var(--eb-dialog-margin-top, 15vh) - 50px);
+  pointer-events: auto;
+  outline: none;
+}
+
+.eb-dialog.eb-dialog__content.is-align-center {
+  top: 0;
+  bottom: 0;
+  margin-top: auto;
+  margin-bottom: auto;
+  max-height: calc(100vh - 32px);
+  max-height: calc(100dvh - 32px);
+}
+
+.eb-dialog.eb-dialog__content.is-fullscreen {
+  position: fixed;
+  inset: 0;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  border-radius: 0;
+}
+
+.eb-dialog.eb-dialog__content .eb-dialog__titles {
+  display: flex;
+  flex-direction: column;
+  gap: var(--eb-space-1, 4px);
+  min-width: 0;
+  padding-right: 32px;
+}
+
+.eb-dialog.eb-dialog__content .eb-dialog__title {
+  margin: 0;
+}
+
+.eb-dialog.eb-dialog__content .eb-dialog__description {
+  margin: 0;
+  font-size: var(--eb-font-size-sm, 13px);
+  line-height: 20px;
+  color: var(--eb-text-color-secondary, var(--eb-text-secondary));
+}
+
+@keyframes eb-dialog-panel-in {
+  from { opacity: 0; scale: 0.97; }
+  to { opacity: 1; scale: 1; }
+}
+
+.eb-dialog.eb-dialog__content[data-state='open'] {
+  animation: eb-dialog-panel-in var(--eb-motion-duration, 0.2s) var(--eb-motion-ease-out, ease-out);
+}
+
+.eb-overlay.eb-dialog__overlay[data-state='open'] {
+  animation: eb-dialog-mask-in var(--eb-motion-duration, 0.2s) var(--eb-motion-ease-out, ease-out);
+}
+
+@keyframes eb-dialog-mask-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@media (max-width: 640px) {
+  .eb-dialog.eb-dialog__content:not(.is-fullscreen) {
+    width: calc(100% - 32px) !important;
+    max-width: calc(100% - 32px);
+  }
+}
+
+/* 上游 eb-overlay-dialog 定位容器类保留：作为不拦截外部指针事件的透明层叠容器 */
+.eb-overlay-dialog.eb-dialog__positioner {
+  position: fixed;
+  inset: 0;
+  height: auto;
+  display: block;
+  padding: 0;
+  pointer-events: none;
+}

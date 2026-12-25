@@ -163,7 +163,7 @@ const effectiveOffset = computed(() => {
 })
 
 const totalItems = computed(() => items.value.length)
-const axis = computed(() => DIRECTION_AXIS[props.direction])
+const axis = computed(() => DIRECTION_AXIS[props.direction] || DIRECTION_AXIS.bottom)
 
 /** 这摞卡片沿堆叠方向摊开的距离：顶卡在最前，其余每张退后一个 offset */
 const stackSpan = computed(() => Math.max(0, totalItems.value - 1) * effectiveOffset.value)

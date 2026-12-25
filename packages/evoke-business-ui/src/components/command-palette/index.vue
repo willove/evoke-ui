@@ -70,6 +70,7 @@ import { ref, computed, watch, nextTick, onMounted, onBeforeUnmount } from 'vue'
 import EbIcon from '../icon/index.vue'
 import { useLockScroll } from '../../composables/useLockScroll'
 import { useZIndex } from '../../composables/useZIndex'
+import { registerOverlayLayer } from '../../composables/usePopperStack'
 import { isImeComposing } from '../../utils/events'
 
 const props = defineProps({
@@ -106,14 +107,24 @@ function onGlobalKeydown(event) {
 function restoreFocus() {
   const target = previouslyFocused
   previouslyFocused = null
-  if (!target) return
+  if (!target || !document.contains(target) || target.disabled) return
   const active = document.activeElement
   if (active === document.body || active?.closest?.('.eb-command-palette')) target.focus?.()
+}
+
+let unregisterLayer = null
+function unregisterFromStack() {
+  if (unregisterLayer) {
+    unregisterLayer()
+    unregisterLayer = null
+  }
 }
 
 onMounted(() => document.addEventListener('keydown', onGlobalKeydown))
 onBeforeUnmount(() => {
   document.removeEventListener('keydown', onGlobalKeydown)
+  unregisterFromStack()
+  unlock()
   restoreFocus()
 })
 
@@ -152,19 +163,28 @@ watch(
   () => props.modelValue,
   async (open) => {
     if (open) {
-      // 走全局层级队列：面板此前写死 2400，把自己钉在整个动态区间（2000 起）之上——
-      // 于是面板打开期间的消息提示、以及从面板里打开的对话框都落在它下面，看不见
       nextZIndex()
-      previouslyFocused = document.activeElement
+      if (!previouslyFocused) previouslyFocused = document.activeElement
       query.value = ''
       activeIndex.value = 0
+      lock()
+      if (!unregisterLayer) {
+        unregisterLayer = registerOverlayLayer({
+          close: () => close(),
+          isOpen: () => Boolean(props.modelValue),
+          closeOnEscape: true,
+        })
+      }
       await nextTick()
       inputRef.value?.focus()
-      lock()
     } else {
       unlock()
+      unregisterFromStack()
+      // Transition after-leave 时恢复焦点；立即同步一次以兼容无过渡环境
+      nextTick(restoreFocus)
     }
   },
+  { immediate: true },
 )
 
 function close() {
@@ -200,9 +220,6 @@ function onKeydown(e) {
     e.preventDefault()
     const item = flat.value[activeIndex.value]
     if (item) run(item)
-  } else if (e.key === 'Escape') {
-    e.preventDefault()
-    close()
   }
 }
 

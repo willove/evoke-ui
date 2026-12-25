@@ -3,7 +3,7 @@
   "package": "@wil-works/evoke-business-ui",
   "contractVersion": "ng-0.3",
   "status": "stable",
-  "updatedAt": "2026-12-14",
+  "updatedAt": "2026-12-25",
   "coverage": {
     "scope": "全量组件",
     "note": "覆盖全部对外导出的组件，含结构性子件；每条 useWhen / avoidWhen 指向具体替代，供选型判断。"
@@ -161,7 +161,8 @@
         "--eb-content-pad",
         "--eb-topbar",
         "--eb-control-h",
-        "--eb-shell-gap", "--eb-sidebar-border"
+        "--eb-shell-gap",
+        "--eb-sidebar-border"
       ],
       "a11y": [
         "窄屏导航可关闭",
@@ -603,7 +604,8 @@
         "--eb-control-h"
       ],
       "a11y": [
-        "语言切换后朗读文本同步更新"
+        "语言切换后朗读文本同步更新",
+        "支持 locale / messages 键级深度合并、dir 与全局 Teleport 目标（底层 Reka ConfigProvider）"
       ],
       "forbidden": [
         "在一个页面里嵌套多个配置源导致取值不可预测",
@@ -2452,7 +2454,8 @@
       ],
       "tokens": [
         "--eb-surface",
-        "--eb-surface-subtle", "--eb-segmented-bg",
+        "--eb-surface-subtle",
+        "--eb-segmented-bg",
         "--eb-border"
       ],
       "a11y": [
@@ -2762,7 +2765,8 @@
       "a11y": [
         "标签列表带 tablist 语义",
         "左右键在标签间移动",
-        "当前标签带 aria-selected"
+        "当前标签带 aria-selected",
+        "基于 Reka Tabs；支持键盘方向键切换与 data-state 状态外显"
       ],
       "forbidden": [
         "用标签页承载必须对照的数据",
@@ -3427,7 +3431,8 @@
         "selected"
       ],
       "tokens": [
-        "--eb-space-1", "--eb-table-header-bg-color",
+        "--eb-space-1",
+        "--eb-table-header-bg-color",
         "--eb-table-row-hover-bg-color",
         "--eb-table-font-size",
         "--eb-row-h",
@@ -4817,7 +4822,8 @@
       ],
       "a11y": [
         "点击文案可切换",
-        "不只靠颜色表达选中"
+        "不只靠颜色表达选中",
+        "基于 Reka Checkbox 原语并保留 eb-checkbox 类契约"
       ],
       "forbidden": [
         "一行塞下超过六个选项而不分组",
@@ -5103,7 +5109,8 @@
       "a11y": [
         "每个字段有可见标签并与输入框关联",
         "错误提示与字段建立描述关系",
-        "提交失败时焦点移到第一个错误字段"
+        "提交失败时焦点移到第一个错误字段",
+        "支持服务端 errors 按键注入并在字段编辑后自动清除、提交失败自动聚焦首个无效字段与失败后变更复验"
       ],
       "forbidden": [
         "同屏出现两个以上并列表单",
@@ -5564,7 +5571,8 @@
       ],
       "a11y": [
         "点击文案可切换",
-        "选中不只靠颜色"
+        "选中不只靠颜色",
+        "基于 Reka RadioGroup 原语并保留 eb-radio 类契约"
       ],
       "forbidden": [
         "用单选表达可多选的需求",
@@ -5810,7 +5818,9 @@
       ],
       "a11y": [
         "有可见标签",
-        "展开与收起状态可感知"
+        "展开与收起状态可感知",
+        "基于 Reka 选择原语；兼容 options 与 EbOption 插槽、表单校验联动",
+        "保留上游完整选项/虚拟滚动/activedescendant 契约，接入全局 Esc 层栈避免嵌套误关"
       ],
       "forbidden": [
         "仅用 placeholder 代替标签",
@@ -5857,7 +5867,8 @@
       "a11y": [
         "滑块可用方向键调整",
         "当前值可被朗读",
-        "有可访问名称"
+        "有可访问名称",
+        "基于 Reka Slider 原语并保留 eb-slider 类契约"
       ],
       "forbidden": [
         "用滑块承载需要输入精确数值的字段",
@@ -5926,7 +5937,8 @@
       ],
       "a11y": [
         "开关带 role=switch 与当前状态",
-        "有可访问名称说明控制的是什么"
+        "有可访问名称说明控制的是什么",
+        "基于 Reka Switch 原语并保留 eb-switch 类契约"
       ],
       "forbidden": [
         "把开关用在需要点保存才生效的表单里而不说明",
@@ -6378,7 +6390,8 @@
       "a11y": [
         "打开后聚焦首个字段",
         "Esc 关闭",
-        "焦点圈禁"
+        "焦点圈禁",
+        "基于 Reka Dialog；非模态不输出 aria-modal，不圈禁 Tab；兼容 modelValue 与 open"
       ],
       "forbidden": [
         "对话框内再开对话框",
@@ -6448,7 +6461,8 @@
         "抽屉带 dialog 语义并管理焦点",
         "Esc 关闭",
         "关闭后焦点回到触发元素",
-        "背景内容不可聚焦"
+        "背景内容不可聚焦",
+        "基于 Reka Drawer；支持 modal=true|false|trap-focus、snapPoints、reason/cancel 关闭拦截"
       ],
       "forbidden": [
         "抽屉里再开抽屉",
@@ -6510,7 +6524,8 @@
       ],
       "a11y": [
         "触发元素有 aria-haspopup 与 aria-expanded",
-        "Esc 关闭并把焦点还给触发元素"
+        "Esc 关闭并把焦点还给触发元素",
+        "保留上游键盘 roving 与触发器 ARIA 契约，接入全局 Esc 层栈与外部点击仲裁"
       ],
       "forbidden": [
         "把主操作藏进下拉",
@@ -6718,7 +6733,8 @@
       ],
       "a11y": [
         "触发元素带 aria-expanded",
-        "Esc 关闭并把焦点还给触发元素"
+        "Esc 关闭并把焦点还给触发元素",
+        "保留上游 reference 触发与遮罩透传契约，基座 Popper 接入全局 Esc 层栈，支持 v-model:open 扩展"
       ],
       "forbidden": [
         "把主操作放进气泡",
@@ -7418,6 +7434,115 @@
       "forbidden": [
         "包裹整页内容导致所有交互失效",
         "加载无任何文字说明"
+      ]
+    },
+    {
+      "id": "gate-action",
+      "name": "EbGateAction",
+      "category": "action",
+      "status": "proposed",
+      "purpose": "带行动前提与解锁条件的门控按钮，把未满足的原因与当前状态同屏交代清楚，而不是只给一个禁用态。",
+      "useWhen": [
+        "高风险操作需要前置条件、人工确认或证据齐备后才可执行",
+        "需要向用户与 AI Agent 解释按钮当前为何不可执行"
+      ],
+      "avoidWhen": [
+        "普通无门控提交按钮，改用 EbButton"
+      ],
+      "slots": [
+        {
+          "name": "default",
+          "purpose": "门控按钮文字与内容（透传给内部 EbButton）"
+        },
+        {
+          "name": "icon",
+          "purpose": "按钮图标（透传给内部 EbButton icon 插槽）"
+        },
+        {
+          "name": "reason",
+          "purpose": "禁用/门控原因说明文本（默认取 disabledReason）"
+        }
+      ],
+      "events": [
+        {
+          "name": "click",
+          "payload": "MouseEvent（仅在未禁用且未 loading 时触发）"
+        }
+      ],
+      "states": [
+        "locked",
+        "unlocked",
+        "loading",
+        "done"
+      ],
+      "tokens": [
+        "--eb-action",
+        "--eb-border-strong",
+        "--eb-warning-soft"
+      ],
+      "a11y": [
+        "按钮禁用时保留可访问的原因说明文本"
+      ],
+      "forbidden": [
+        "只禁用按钮却不在界面说明解锁条件"
+      ]
+    },
+    {
+      "id": "provenance",
+      "name": "EbProvenance",
+      "category": "data",
+      "status": "proposed",
+      "purpose": "口径与可信来源展示：同屏呈现数值、分母、同比/变化、更新时间与风险口径 caveat。",
+      "useWhen": [
+        "指标数值依赖统计口径、数据新鲜度或未知数据占比，需要交代判断依据"
+      ],
+      "avoidWhen": [
+        "无需交代口径的简单装饰文本，改用 EbText 或 EbStatistic"
+      ],
+      "slots": [],
+      "events": [],
+      "states": [
+        "default"
+      ],
+      "tokens": [
+        "--eb-unknown-soft",
+        "--eb-text-secondary"
+      ],
+      "a11y": [
+        "口径与 caveat 以正文呈现，不仅依赖颜色区分"
+      ],
+      "forbidden": [
+        "把关键口径或风险 caveat 只藏进 tooltip"
+      ]
+    },
+    {
+      "id": "composition-bar",
+      "name": "EbCompositionBar",
+      "category": "data",
+      "status": "proposed",
+      "purpose": "构成条：展示总量各分段占比，并可单独标出未知/未上报占比与 hatch 纹理。",
+      "useWhen": [
+        "需要展示构成比例且存在未知占比，不能把未知部分静默摊给其他分类"
+      ],
+      "avoidWhen": [
+        "精确单值趋势对比，改用图表组件"
+      ],
+      "slots": [],
+      "events": [],
+      "states": [
+        "default",
+        "loading",
+        "empty"
+      ],
+      "tokens": [
+        "--eb-unknown-soft",
+        "--eb-series-1"
+      ],
+      "a11y": [
+        "分段同时以图例文本与数值呈现"
+      ],
+      "forbidden": [
+        "用 100% 堆叠掩盖未知数据缺口"
       ]
     }
   ]

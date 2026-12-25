@@ -60,7 +60,7 @@ import { computed, nextTick, onBeforeUnmount, onMounted, ref, useSlots, watch } 
 import EbIcon from '../icon/index.vue'
 import { useFocusTrap } from '../../composables/useFocusTrap'
 import { useLockScroll } from '../../composables/useLockScroll'
-import { registerOpenPopper } from '../../composables/usePopperStack'
+import { registerOpenPopper, registerOverlayLayer } from '../../composables/usePopperStack'
 import { hasSlotContent } from '../../utils/slots'
 
 const props = defineProps({
@@ -184,43 +184,66 @@ function syncMobile() {
   isMobile.value = Boolean(mediaQuery?.matches)
 }
 
-function onKeydown(event) {
-  if (event.key !== 'Escape' || event.defaultPrevented) return
-  // 对话框 / 命令面板等上层浮层先消费 Esc，底层 Inspector 不再跟随关闭
-  if (document.querySelector('.eb-overlay, .eb-command-palette')) return
-  close()
-}
+let closeEmittedForCycle = false
 
 function close() {
-  if (!props.modelValue) return
+  if (!props.modelValue || closeEmittedForCycle) return
+  closeEmittedForCycle = true
   emit('update:modelValue', false)
   emit('close')
 }
 
+/** 统一浮起层栈的 Esc 仲裁入口（不再在 document 上自挂 Escape 监听） */
+function handleLayerClose(reason) {
+  if (
+    reason === 'escape-key' &&
+    typeof document !== 'undefined' &&
+    document.querySelector('.eb-overlay, .eb-command-palette')
+  ) return
+  close()
+}
+
 /** 登记到统一浮起层栈的注销函数（显示时挂上，隐藏/卸载时摘掉） */
 let unregisterFromStack = null
+let unregisterOverlayLayer = null
+
+function unregisterAllStacks() {
+  if (unregisterFromStack) {
+    unregisterFromStack()
+    unregisterFromStack = null
+  }
+  if (unregisterOverlayLayer) {
+    unregisterOverlayLayer()
+    unregisterOverlayLayer = null
+  }
+}
 
 let openCycle = 0
 watch(
   isOpen,
   async (open) => {
     const cycle = ++openCycle
-    // 与 popper 同一条栈：页面/视图切换时 closeAllPoppers() 一次收起，
-    // 不必依赖业务方同时记得清理「数据」和「开合」两个状态
     if (open) {
+      closeEmittedForCycle = false
       if (!unregisterFromStack) unregisterFromStack = registerOpenPopper(close)
-    } else if (unregisterFromStack) {
-      unregisterFromStack()
-      unregisterFromStack = null
+      if (!unregisterOverlayLayer) {
+        unregisterOverlayLayer = registerOverlayLayer({
+          close: handleLayerClose,
+          isOpen: () => isOpen.value,
+          closeOnEscape: true,
+        })
+      }
+    } else {
+      closeEmittedForCycle = false
+      unregisterAllStacks()
     }
     if (typeof document === 'undefined') return
     if (open) {
       previouslyFocused = document.activeElement
       syncScrollLock()
       await nextTick()
-      // 快速 开→关 时，过期的打开回调不得在关闭后重新激活焦点圈禁或挂回 keydown
+      // 快速 开→关 时，过期的打开回调不得在关闭后重新激活焦点圈禁
       if (cycle !== openCycle || !contentVisible.value || !props.modelValue) return
-      // 有遮罩就是模态：整页被压暗，键盘焦点也该留在面板里（窄屏一直如此）
       if (isMobile.value || isModal.value) {
         usingTrap.value = true
         activate()
@@ -228,9 +251,7 @@ watch(
       } else {
         rootRef.value?.focus({ preventScroll: true })
       }
-      document.addEventListener('keydown', onKeydown)
     } else {
-      document.removeEventListener('keydown', onKeydown)
       syncScrollLock()
       if (usingTrap.value) {
         usingTrap.value = false
@@ -257,17 +278,13 @@ onMounted(() => {
 
 onBeforeUnmount(() => {
   openCycle += 1
-  if (typeof document !== 'undefined') document.removeEventListener('keydown', onKeydown)
   mediaQuery?.removeEventListener?.('change', syncMobile)
   if (usingTrap.value) deactivate()
   if (scrollLocked) {
     scrollLocked = false
     unlock()
   }
-  if (unregisterFromStack) {
-    unregisterFromStack()
-    unregisterFromStack = null
-  }
+  unregisterAllStacks()
 })
 </script>
 

@@ -10,7 +10,7 @@
         'is-soft': variant === 'soft',
         'is-subtle': variant === 'subtle',
         'is-outline': variant === 'outline',
-        'is-round': round,
+        'is-round': round || pill,
         'is-circle': circle,
         'is-text': text,
         'is-link': link || variant === 'link',
@@ -23,6 +23,7 @@
       },
     ]"
     :type="nativeType"
+    :aria-busy="loading || undefined"
     :disabled="disabled || loading"
     :autofocus="autofocus"
     :aria-disabled="disabled || loading"
@@ -126,9 +127,10 @@ const props = defineProps({
   variant: {
     type: String,
     default: '',
-    validator: (v) => ['', 'solid', 'soft', 'subtle', 'outline', 'ghost', 'link'].includes(v),
+    validator: (v) => ['', 'solid', 'soft', 'subtle', 'outline', 'ghost', 'link', 'primary', 'danger', 'default'].includes(v),
   },
   round: { type: Boolean, default: false },
+  pill: { type: Boolean, default: false },
   circle: { type: Boolean, default: false },
   text: { type: Boolean, default: false },
   link: { type: Boolean, default: false },
@@ -167,9 +169,10 @@ const buttonSizeClass = computed(() =>
   resolvedSize.value === 'large' ? 'eb-button--large' : resolvedSize.value === 'small' ? 'eb-button--small' : ''
 )
 
-const typeClass = computed(() =>
-  props.type && props.type !== 'default' ? `eb-button--${props.type}` : ''
-)
+const typeClass = computed(() => {
+  const t = props.variant === 'primary' || props.variant === 'danger' ? props.variant : props.type
+  return t && t !== 'default' ? `eb-button--${t}` : ''
+})
 
 const iconName = computed(() =>
   typeof props.icon === 'string' ? props.icon : null

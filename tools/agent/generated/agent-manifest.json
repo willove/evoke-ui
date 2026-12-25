@@ -11,9 +11,9 @@
       "registry": "components.json",
       "selection": "selection.json",
       "counts": {
-        "registryItems": 155,
+        "registryItems": 158,
         "recipes": 12,
-        "selectionGroups": 17
+        "selectionGroups": 18
       },
       "recipes": [
         {

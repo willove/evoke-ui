@@ -1,43 +1,66 @@
-/* EbPopconfirm —气泡确认框 */
+/* EbPopconfirm — 气泡确认框 */
 
-.eb-popper.eb-popconfirm.eb-popconfirm {
+.eb-popconfirm-popper.eb-popconfirm-popper {
   min-width: 200px;
   padding: 12px;
+  background: var(--eb-bg-color-overlay, #fff);
+  border: 1px solid var(--eb-border-color-light);
+  border-radius: var(--eb-radius-md);
+  box-shadow: var(--eb-shadow-3);
+  outline: none;
+  box-sizing: border-box;
 }
 
-.eb-popper.eb-popconfirm.eb-popconfirm .eb-popconfirm__main {
+.eb-popconfirm {
+  min-width: 176px;
+}
+
+.eb-popconfirm__popper,
+.eb-popper.eb-popconfirm-popper {
+  z-index: 2100;
+}
+
+.eb-popconfirm .eb-popconfirm__main {
   display: flex;
   align-items: center;
   gap: var(--eb-space-2);
   margin-bottom: var(--eb-space-3);
 }
 
-.eb-popper.eb-popconfirm.eb-popconfirm .eb-popconfirm__icon {
+.eb-popconfirm .eb-popconfirm__icon {
   flex-shrink: 0;
 }
-.eb-popper.eb-popconfirm.eb-popconfirm .eb-popconfirm__icon.is-warning {
+
+.eb-popconfirm .eb-popconfirm__icon.is-warning {
   color: var(--eb-color-warning);
 }
-.eb-popper.eb-popconfirm.eb-popconfirm .eb-popconfirm__icon.is-primary {
+.eb-popconfirm .eb-popconfirm__icon.is-primary {
   color: var(--eb-color-primary);
 }
-.eb-popper.eb-popconfirm.eb-popconfirm .eb-popconfirm__icon.is-success {
+.eb-popconfirm .eb-popconfirm__icon.is-success {
   color: var(--eb-color-success);
 }
-.eb-popper.eb-popconfirm.eb-popconfirm .eb-popconfirm__icon.is-danger {
+.eb-popconfirm .eb-popconfirm__icon.is-danger {
   color: var(--eb-color-danger);
 }
-.eb-popper.eb-popconfirm.eb-popconfirm .eb-popconfirm__icon.is-info {
+.eb-popconfirm .eb-popconfirm__icon.is-info {
   color: var(--eb-color-info);
 }
 
-.eb-popper.eb-popconfirm.eb-popconfirm .eb-popconfirm__title {
+.eb-popconfirm .eb-popconfirm__title {
   font-size: var(--eb-font-size-base);
   color: var(--eb-text-color-primary);
   line-height: 1.4;
 }
 
-.eb-popper.eb-popconfirm.eb-popconfirm .eb-popconfirm__action {
+.eb-popconfirm .eb-popconfirm__description {
+  margin-bottom: var(--eb-space-3);
+  font-size: var(--eb-font-size-xs);
+  color: var(--eb-text-color-secondary);
+  line-height: 1.5;
+}
+
+.eb-popconfirm .eb-popconfirm__action {
   display: flex;
   justify-content: flex-end;
   gap: var(--eb-space-2);

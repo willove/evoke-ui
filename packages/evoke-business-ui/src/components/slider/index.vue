@@ -1,8 +1,19 @@
 <template>
-  <div
+  <SliderRoot
+    ref="sliderRootRef"
+    as="div"
     class="eb-slider"
     :class="{ 'is-vertical': vertical, 'is-dragging': draggingIndex !== -1, 'eb-slider--with-input': showInput && !range && !vertical }"
+    :model-value="rekaModelValue"
+    :min="min"
+    :max="max"
+    :step="step"
+    :disabled="isDisabled"
+    :orientation="vertical ? 'vertical' : 'horizontal'"
+    thumb-alignment="overflow"
     :aria-label="label || ariaLabel || undefined"
+    @update:model-value="handleRekaUpdate"
+    @value-commit="handleRekaCommit"
   >
     <!-- 数值输入（仅水平单值模式） -->
     <eb-input-number
@@ -12,20 +23,23 @@
       :step="step"
       :min="min"
       :max="max"
-      :disabled="disabled"
+      :disabled="isDisabled"
       :controls="showInputControls"
       :size="inputSize === 'default' ? 'default' : inputSize"
+      @pointerdown.stop
       @change="commitSingle"
     />
 
-    <div
+    <SliderTrack
       ref="runwayRef"
+      as="div"
       class="eb-slider__runway"
-      :class="{ 'show-input': showInput && !range && !vertical, 'is-disabled': disabled }"
+      :class="{ 'show-input': showInput && !range && !vertical, 'is-disabled': isDisabled }"
       :style="runwayStyle"
+      @pointerdown.stop
       @mousedown="handleRunwayMousedown"
     >
-      <div class="eb-slider__bar" :style="barStyle" />
+      <SliderRange as="div" class="eb-slider__bar" :style="barCssVars" />
       <!-- 步进挡点 -->
       <template v-if="showStops">
         <div
@@ -46,42 +60,49 @@
           <span class="eb-slider__mark-text" :style="mk.style">{{ mk.label }}</span>
         </div>
       </div>
-      <!-- 拖拽手柄 -->
-      <div
+      <!-- 拖拽手柄（Reka SliderThumb） -->
+      <SliderThumb
         v-for="(btn, bi) in thumbValues"
         :key="bi"
+        as="div"
         class="eb-slider__button-wrapper"
         :class="{ 'is-dragging': draggingIndex === bi, hovering: hoveringIndex === bi }"
-        :style="thumbStyle(bi)"
-        role="slider"
+        :style="thumbCssVars(bi)"
+        v-thumb-position="{ pct: percentOf(thumbValues[bi]) }"
         :aria-valuenow="btn"
         :aria-valuemin="min"
         :aria-valuemax="max"
         :aria-orientation="vertical ? 'vertical' : 'horizontal'"
-        :tabindex="disabled ? -1 : 0"
+        :tabindex="isDisabled ? -1 : 0"
+        @pointerdown.stop
         @mousedown="startDrag(bi, $event)"
         @mouseenter="hoveringIndex = bi"
         @mouseleave="hoveringIndex = -1"
         @focus="activeIndex = bi"
-        @keydown="handleKeydown(bi, $event)"
+        @blur="handleThumbBlur"
+        @keydown.stop="handleKeydown(bi, $event)"
       >
         <div v-if="tooltipVisibleFor(bi)" class="eb-slider__tooltip">
           <span class="eb-slider__tooltip-text">{{ formatTooltipValue(btn) }}</span>
         </div>
         <div class="eb-slider__button" />
-      </div>
-    </div>
-  </div>
+      </SliderThumb>
+    </SliderTrack>
+  </SliderRoot>
 </template>
 
 <script setup>
 /**
- * EbSlider — 滑块
+ * EbSlider — 滑块（Reka SliderRoot/SliderTrack/SliderRange/SliderThumb + 上游外观与交互）
  * 单值/区间双手柄、垂直模式、步进吸附、marks/show-stops、format-tooltip、show-input
- * 拖拽用 window 级 pointer 监听（事件上下文内挂载，Electron 安全）
+ * 拖拽用 window 级 pointer 监听（mousedown/mousemove/mouseup，兼容 jsdom 与 Electron）
  */
 import { ref, computed, watch, onBeforeUnmount } from 'vue'
+import { SliderRoot, SliderTrack, SliderRange, SliderThumb } from 'reka-ui'
 import EbInputNumber from '../input-number/index.vue'
+import { useFormItem, triggerFormValidate } from '../../composables/useFormItem'
+
+defineOptions({ name: 'EbSlider' })
 
 const props = defineProps({
   modelValue: { type: [Number, Array], default: 0 },
@@ -92,6 +113,7 @@ const props = defineProps({
   vertical: { type: Boolean, default: false },
   height: { type: String, default: '' },
   disabled: { type: Boolean, default: false },
+  size: { type: String, default: '' },
   showTooltip: { type: Boolean, default: true },
   formatTooltip: { type: Function, default: undefined },
   showInput: { type: Boolean, default: false },
@@ -102,14 +124,29 @@ const props = defineProps({
   label: { type: String, default: '' },
   ariaLabel: { type: String, default: '' },
   debounce: { type: Number, default: 300 },
+  validateEvent: { type: Boolean, default: true },
 })
 
 const emit = defineEmits(['update:modelValue', 'input', 'change'])
 
+const sliderRootRef = ref(null)
 const runwayRef = ref(null)
 const draggingIndex = ref(-1)
 const hoveringIndex = ref(-1)
 const activeIndex = ref(0)
+
+const { formItem, disabled: formDisabled } = useFormItem({
+  size: computed(() => props.size),
+  disabled: computed(() => props.disabled),
+})
+const isDisabled = computed(() => props.disabled || formDisabled.value)
+
+function resolveEl(r) {
+  if (!r) return null
+  if (r instanceof Element) return r
+  if (r.$el instanceof Element) return r.$el
+  return null
+}
 
 // 内部受控值（range 时 [first, second]）
 const firstValue = ref(props.range ? (props.modelValue?.[0] ?? props.min) : (props.modelValue ?? props.min))
@@ -118,17 +155,18 @@ const secondValue = ref(props.range ? (props.modelValue?.[1] ?? props.max) : pro
 watch(
   () => props.modelValue,
   (val) => {
-    if (draggingIndex.value !== -1) return // 拖拽中不受控回写
+    if (draggingIndex.value !== -1) return
     if (props.range) {
       firstValue.value = val?.[0] ?? props.min
       secondValue.value = val?.[1] ?? props.max
     } else {
-      firstValue.value = val ?? props.min
+      firstValue.value = typeof val === 'number' ? val : props.min
     }
   },
 )
 
 const thumbValues = computed(() => (props.range ? [firstValue.value, secondValue.value] : [firstValue.value]))
+const rekaModelValue = computed(() => [firstValue.value, ...(props.range ? [secondValue.value] : [])])
 
 // ─── 位置计算 ───
 function percentOf(value) {
@@ -137,22 +175,27 @@ function percentOf(value) {
   return ((value - props.min) / span) * 100
 }
 
-const barStyle = computed(() => {
-  if (props.range) {
-    const start = percentOf(firstValue.value)
-    const end = percentOf(secondValue.value)
-    return props.vertical
-      ? { bottom: `${start}%`, height: `${end - start}%` }
-      : { left: `${start}%`, width: `${end - start}%` }
-  }
+const barCssVars = computed(() => {
+  const start = props.range ? percentOf(firstValue.value) : 0
+  const end = props.range ? percentOf(secondValue.value) : percentOf(firstValue.value)
+  const size = Math.max(0, end - start)
   return props.vertical
-    ? { bottom: '0%', height: `${percentOf(firstValue.value)}%` }
-    : { left: '0%', width: `${percentOf(firstValue.value)}%` }
+    ? { bottom: `${start}%`, height: `${size}%`, '--eb-slider-bar-start': `${start}%`, '--eb-slider-bar-size': `${size}%` }
+    : { left: `${start}%`, width: `${size}%`, '--eb-slider-bar-start': `${start}%`, '--eb-slider-bar-size': `${size}%` }
 })
 
-function thumbStyle(index) {
-  const p = percentOf(thumbValues.value[index])
-  return props.vertical ? { bottom: `${p}%` } : { left: `${p}%` }
+function thumbCssVars(index) {
+  return { '--eb-slider-thumb-pct': `${percentOf(thumbValues.value[index])}%` }
+}
+
+// Reka 会写入 bottom: calc(...) 内联定位；在 patch 后覆写为百分比以保持上游 style 契约
+function applyThumbPosition(el, styleObj) {
+  if (props.vertical) el.style.bottom = `${styleObj.pct}%`
+  else el.style.left = `${styleObj.pct}%`
+}
+const vThumbPosition = {
+  mounted(el, binding) { applyThumbPosition(el, binding.value) },
+  updated(el, binding) { applyThumbPosition(el, binding.value) },
 }
 
 const runwayStyle = computed(() => (props.vertical && props.height ? { height: props.height } : {}))
@@ -162,7 +205,6 @@ function stopStyle(stop) {
   return props.vertical ? { bottom: `${p}%` } : { left: `${p}%` }
 }
 
-// 步进挡点（不含首尾）
 const stops = computed(() => {
   if (props.step <= 0) return []
   const list = []
@@ -191,7 +233,7 @@ function snap(value) {
 }
 
 function eventToValue(e) {
-  const rect = runwayRef.value?.getBoundingClientRect()
+  const rect = resolveEl(runwayRef.value)?.getBoundingClientRect()
   if (!rect) return null
   let percent
   if (props.vertical) {
@@ -204,7 +246,6 @@ function eventToValue(e) {
 
 function setThumb(index, value) {
   if (props.range) {
-    // 区间模式：两手柄互相不越过
     if (index === 0) firstValue.value = Math.min(value, secondValue.value)
     else secondValue.value = Math.max(value, firstValue.value)
   } else {
@@ -218,18 +259,39 @@ function commit() {
     : firstValue.value
   emit('update:modelValue', next)
   emit('change', next)
+  if (props.validateEvent) triggerFormValidate(formItem, 'change')
 }
 
 function emitInput() {
   emit('input', props.range ? [firstValue.value, secondValue.value] : firstValue.value)
 }
 
+// ─── Reka 原语主动更新（如外部键盘/指针回调）收口 ───
+function handleRekaUpdate(arr) {
+  if (!Array.isArray(arr) || !arr.length || arr.some((v) => typeof v !== 'number' || Number.isNaN(v))) return
+  if (props.range) {
+    firstValue.value = arr[0] ?? props.min
+    secondValue.value = arr[1] ?? props.max
+  } else {
+    firstValue.value = arr[0]
+  }
+  const next = props.range ? [firstValue.value, secondValue.value] : firstValue.value
+  emit('update:modelValue', next)
+  emit('input', next)
+}
+
+function handleRekaCommit(arr) {
+  if (!Array.isArray(arr) || !arr.length || arr.some((v) => typeof v !== 'number' || Number.isNaN(v))) return
+  const next = props.range ? [arr[0], arr[1]] : arr[0]
+  emit('change', next)
+  if (props.validateEvent) triggerFormValidate(formItem, 'change')
+}
+
 // ─── 交互 ───
 function handleRunwayMousedown(e) {
-  if (props.disabled || e.button !== 0) return
+  if (isDisabled.value || e.button !== 0) return
   const value = eventToValue(e)
   if (value === null) return
-  // 点击轨道：无 range 时单手柄；range 时选最近手柄
   let index = 0
   if (props.range) {
     const d0 = Math.abs(value - firstValue.value)
@@ -247,8 +309,7 @@ let onMove = null
 let onUp = null
 
 function startDrag(index, e) {
-  if (props.disabled) return
-  // 阻断冒泡到 runway 的点击落点逻辑（手柄拖拽不是轨道点击）
+  if (isDisabled.value) return
   e.stopPropagation()
   draggingIndex.value = index
   activeIndex.value = index
@@ -276,7 +337,7 @@ onBeforeUnmount(() => {
 })
 
 function handleKeydown(index, e) {
-  if (props.disabled) return
+  if (isDisabled.value) return
   let delta = 0
   const big = (props.max - props.min) / 10
   switch (e.key) {
@@ -316,13 +377,17 @@ function handleKeydown(index, e) {
 }
 
 function commitSingle(val) {
-  if (val === undefined || val === null) return
-  setThumb(0, snap(Number(val)))
+  const num = typeof val === 'object' && val !== null && 'value' in val ? Number(val.value) : Number(val)
+  if (num === undefined || Number.isNaN(num)) return
+  setThumb(0, snap(num))
   commit()
   emitInput()
 }
 
-// tooltip：拖拽/悬停时显示
+function handleThumbBlur() {
+  if (props.validateEvent) triggerFormValidate(formItem, 'blur')
+}
+
 function tooltipVisibleFor(index) {
   if (!props.showTooltip) return false
   return draggingIndex.value === index || hoveringIndex.value === index
@@ -331,14 +396,13 @@ function formatTooltipValue(value) {
   return props.formatTooltip ? props.formatTooltip(value) : String(value)
 }
 
-// 实例方法：focus / blur 聚焦激活手柄
 function focus() {
-  runwayRef.value
+  resolveEl(sliderRootRef.value)
     ?.querySelectorAll('.eb-slider__button-wrapper')
     ?.[activeIndex.value]?.focus?.()
 }
 function blur() {
-  runwayRef.value
+  resolveEl(sliderRootRef.value)
     ?.querySelectorAll('.eb-slider__button-wrapper')
     ?.[activeIndex.value]?.blur?.()
 }

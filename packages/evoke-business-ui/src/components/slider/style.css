@@ -164,3 +164,33 @@
   top: 50%;
   transform: translateY(-50%);
 }
+
+/* Reka 原语内联定位收口：通过 CSS 变量驱动，保证上游外观位置不受内联样式覆盖 */
+.eb-slider.eb-slider .eb-slider__bar {
+  left: var(--eb-slider-bar-start, 0%) !important;
+  right: auto !important;
+  width: var(--eb-slider-bar-size, 0%) !important;
+  top: 0 !important;
+  height: 100% !important;
+}
+.eb-slider.eb-slider.is-vertical .eb-slider__bar {
+  left: 0 !important;
+  bottom: var(--eb-slider-bar-start, 0%) !important;
+  top: auto !important;
+  width: 100% !important;
+  height: var(--eb-slider-bar-size, 100%) !important;
+}
+.eb-slider.eb-slider .eb-slider__button-wrapper {
+  left: var(--eb-slider-thumb-pct, 0%) !important;
+  right: auto !important;
+  top: 50% !important;
+  bottom: auto !important;
+  transform: translate(-50%, -50%) !important;
+}
+.eb-slider.eb-slider.is-vertical .eb-slider__button-wrapper {
+  left: 50% !important;
+  right: auto !important;
+  bottom: var(--eb-slider-thumb-pct, 0%) !important;
+  top: auto !important;
+  transform: translate(-50%, 50%) !important;
+}

@@ -1,16 +1,18 @@
 <template>
   <div
     class="eb-rate"
-    :class="[sizeClass, { 'is-disabled': disabled, 'is-readonly': readonly }]"
+    :class="[sizeClass, { 'is-disabled': isDisabled, 'is-readonly': readonly }]"
     role="slider"
     :aria-valuenow="modelValue"
     :aria-valuetext="ariaText"
     :aria-valuemin="0"
     :aria-valuemax="max"
     :aria-label="label"
+    :aria-invalid="formItem?.invalid?.value ? 'true' : undefined"
     :tabindex="interactive ? 0 : undefined"
     @keydown="handleKeydown"
     @mouseleave="hoverValue = -1"
+    @blur="handleBlur"
   >
     <span
       v-for="i in max"
@@ -46,6 +48,7 @@
  */
 import { ref, computed } from 'vue'
 import EbIcon from '../icon/index.vue'
+import { useFormItem, triggerFormValidate } from '../../composables/useFormItem'
 
 const props = defineProps({
   modelValue: { type: Number, default: 0 },
@@ -73,9 +76,14 @@ const props = defineProps({
 
 const emit = defineEmits(['update:modelValue', 'change'])
 
-const hoverValue = ref(-1)
+const { formItem, disabled: formDisabled } = useFormItem({
+  size: computed(() => props.size),
+  disabled: computed(() => props.disabled),
+})
 
-const interactive = computed(() => !props.disabled && !props.readonly)
+const hoverValue = ref(-1)
+const isDisabled = computed(() => props.disabled || formDisabled.value)
+const interactive = computed(() => !isDisabled.value && !props.readonly)
 
 // 展示值：hover 优先（预览），否则受控值
 const displayValue = computed(() => {
@@ -97,7 +105,7 @@ function isHalf(i) {
 const currentColor = computed(() => {
   const colors = props.colors
   const value = displayValue.value
-  const disabledColor = props.disabled ? props.disabledColor : undefined
+  const disabledColor = isDisabled.value ? props.disabledColor : undefined
   if (Array.isArray(colors)) {
     const idx = value <= props.lowThreshold ? 0 : value <= props.highThreshold ? 1 : 2
     return disabledColor ?? colors[idx] ?? colors[colors.length - 1]
@@ -135,6 +143,11 @@ function handleClick(i) {
 function commit(value) {
   emit('update:modelValue', value)
   emit('change', value)
+  triggerFormValidate(formItem, 'change')
+}
+
+function handleBlur() {
+  triggerFormValidate(formItem, 'blur')
 }
 
 function handleKeydown(e) {

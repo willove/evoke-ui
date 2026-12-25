@@ -1,6 +1,13 @@
 /* EbTooltip — tooltip 样式 */
 
 .eb-popper.eb-tooltip {
+  z-index: 2100;
+  max-width: min(360px, calc(100vw - 24px));
+  outline: none;
+  word-break: break-word;
+}
+
+.eb-popper.eb-tooltip {
   padding: 6px 10px;
   font-size: var(--eb-font-size-xs);
   line-height: 1.4;

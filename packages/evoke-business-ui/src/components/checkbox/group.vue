@@ -1,21 +1,29 @@
 <template>
-  <div
+  <CheckboxGroupRoot
+    as="div"
     class="eb-checkbox-group"
     :class="sizeClass"
     role="group"
+    :model-value="props.modelValue"
+    :disabled="isDisabled"
+    :max="props.max ?? null"
     :aria-disabled="isDisabled"
+    @update:model-value="handleGroupChange"
   >
     <slot />
-  </div>
+  </CheckboxGroupRoot>
 </template>
 
 <script setup>
 /**
- * EbCheckboxGroup — 多选组
- * provide checkboxGroupContextKey，子 Checkbox inject 共享 modelValue（数组）
+ * EbCheckboxGroup — 多选组（Reka CheckboxGroupRoot + 上游 provide/inject 契约）
  */
 import { computed, provide, toRef } from 'vue'
+import { CheckboxGroupRoot } from 'reka-ui'
 import { checkboxGroupContextKey } from '../radio/group-context'
+import { useFormItem, triggerFormValidate } from '../../composables/useFormItem'
+
+defineOptions({ name: 'EbCheckboxGroup' })
 
 const props = defineProps({
   modelValue: { type: Array, default: () => [] },
@@ -31,13 +39,25 @@ const props = defineProps({
 
 const emit = defineEmits(['update:modelValue', 'change'])
 
-const isDisabled = computed(() => props.disabled)
+const { size: formSize, disabled: formDisabled, formItem } = useFormItem({
+  size: computed(() => props.size),
+  disabled: computed(() => props.disabled),
+})
+
+const isDisabled = computed(() => props.disabled || formDisabled.value)
 
 const sizeClass = computed(() => {
-  if (props.size === 'large') return 'eb-checkbox-group--large'
-  if (props.size === 'small') return 'eb-checkbox-group--small'
+  const s = props.size || formSize.value
+  if (s === 'large') return 'eb-checkbox-group--large'
+  if (s === 'small') return 'eb-checkbox-group--small'
   return ''
 })
+
+function handleGroupChange(value) {
+  emit('update:modelValue', value)
+  emit('change', value)
+  triggerFormValidate(formItem, 'change')
+}
 
 provide(
   checkboxGroupContextKey,
@@ -49,10 +69,7 @@ provide(
     textColor: toRef(props, 'textColor'),
     max: toRef(props, 'max'),
     min: toRef(props, 'min'),
-    change: (value) => {
-      emit('update:modelValue', value)
-      emit('change', value)
-    },
+    change: handleGroupChange,
   }
 )
 </script>

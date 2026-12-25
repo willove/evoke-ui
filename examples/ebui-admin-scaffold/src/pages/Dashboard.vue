@@ -1,178 +1,275 @@
 <template>
-  <div class="page dash">
-    <div class="page-head">
-      <div class="page-head__main">
-        <h2 class="page-head__title">{{ t('pages.dashboard') }}</h2>
-        <p class="page-head__desc">{{ t('dash.subtitle') }}</p>
-      </div>
+  <div class="ov-page">
+    <!-- recipe: dashboard-overview -->
+    <!-- deviation: widget | Precept 可信口径 hero 替代四个等大 KPI 挂件 -->
+    <!-- deviation: data-workspace | 脚手架已嵌入 AdminLayout 应用壳，直接组合面板避免重复套壳 -->
+    <!-- deviation: section-card | 首屏以自定义口径面板、注意力队列与归因面板组合，细分隔线替代卡片容器 -->
+    <!-- deviation: data-table | 注意力队列按 Glide 案例改为带唯一动作的清单行，订单明细在订单页处理 -->
+    <!-- deviation: input | 首屏聚焦处理队列与口径构成，不放置搜索过滤框 -->
+
+    <div v-if="viewState === 'loading'" class="ov-state-panel" :aria-busy="true">
+      <p role="status" class="ov-state-text">{{ t('dash.loadingText') }}</p>
     </div>
 
-    <!-- 第一行：统一形态 KPI（同一主色图标块 + 数值 + 趋势小标签） -->
-    <div class="stat-grid">
-      <eb-stat-card
-        v-for="item in kpis"
-        :key="item.label"
-        type="primary"
-        :label="item.label"
-        :value="item.value"
-        :icon="item.icon"
-        :trend="item.trend"
+    <div v-else-if="viewState === 'empty'" class="ov-state-panel" data-testid="ov-empty-panel">
+      <eb-empty-state
+        icon="inbox"
+        :title="t('dash.emptyTitle')"
+        :description="t('dash.emptyDesc')"
       >
-        <template #trend="{ trend }">
-          <span class="kpi-trend" :class="trend >= 0 ? 'is-up' : 'is-down'">
-            {{ trend >= 0 ? '+' : '' }}{{ trend }}%
-          </span>
-          <span class="kpi-compare">{{ t('dash.vsLastWeek') }}</span>
-        </template>
-      </eb-stat-card>
-    </div>
-
-    <!-- 第二行：主趋势图（约 2/3）+ 渠道占比排行（约 1/3） -->
-    <div class="dash-mid">
-      <eb-card
-        :title="t('dash.trendTitle')"
-        :description="t('dash.trendDesc')"
-        :hoverable="false"
-        class="dash-trend-card"
-      >
-        <eb-chart :options="chartOptions" :height="272" />
-      </eb-card>
-
-      <eb-card
-        :title="t('dash.channelTitle')"
-        :description="t('dash.channelDesc')"
-        :hoverable="false"
-        class="dash-channel-card"
-      >
-        <div class="channel-list">
-          <div v-for="(item, idx) in channels" :key="item.name" class="channel-item">
-            <div class="channel-item__top">
-              <span class="channel-item__name">
-                <span class="channel-item__rank">{{ idx + 1 }}</span>
-                {{ item.name }}
-              </span>
-              <span class="channel-item__value">{{ item.percent }}%</span>
-            </div>
-            <div class="channel-item__track">
-              <div
-                class="channel-item__bar"
-                :style="{ width: `${item.percent}%`, opacity: 1 - idx * 0.15 }"
-              />
-            </div>
-          </div>
-        </div>
-      </eb-card>
-    </div>
-
-    <!-- 第三行：近期订单（真实数据 + 状态标签 + CSV 导出 + 详情弹窗） -->
-    <eb-card :hoverable="false" class="dash-recent-card">
-      <template #header>
-        <div class="card-head-row">
-          <div class="card-head-row__main">
-            <div class="card-head-row__title">{{ t('dash.recentTitle') }}</div>
-            <div class="card-head-row__desc">{{ t('dash.recentDesc') }}</div>
-          </div>
-          <div class="card-head-row__actions">
-            <eb-button size="small" class="dash-export-btn" @click="exportRecent">
-              <eb-icon name="download" :size="14" />
-              <span>{{ t('list.export') }}</span>
-            </eb-button>
-            <eb-button size="small" type="primary" text @click="router.push('/list/orders')">
-              {{ t('dash.viewAll') }}
-            </eb-button>
-          </div>
-        </div>
-      </template>
-
-      <eb-data-table
-        :key="`recent-table-${locale}`"
-        :data="recentOrders"
-        :columns="orderColumns"
-        :show-pagination="false"
-        :show-total="false"
-        :operations-label="t('list.operations')"
-        :operations-width="90"
-        :operations-fixed="false"
-      >
-        <template #amount="{ row }">
-          <span class="num-cell">¥{{ formatMoney(row.amount) }}</span>
-        </template>
-        <template #state="{ row }">
-          <eb-status-tag :value="row.state" :statuses="orderStatuses" />
-        </template>
-        <template #operations="{ row }">
-          <eb-button text type="primary" size="small" @click="openDetail(row)">
-            {{ t('list.detail') }}
+        <template #actions>
+          <eb-button type="primary" data-testid="ov-empty-action" @click="router.push('/list/orders')">
+            {{ t('dash.openOrdersAll') }}
           </eb-button>
         </template>
-      </eb-data-table>
-    </eb-card>
+      </eb-empty-state>
+    </div>
 
-    <!-- 订单详情弹窗 -->
-    <eb-dialog v-model="detailOpen" :title="t('dash.detailTitle')" width="480px">
-      <div v-if="activeOrder" class="order-detail">
-        <div class="order-detail__row">
-          <span class="order-detail__label">{{ t('orders.colNo') }}</span>
-          <span class="order-detail__value">{{ activeOrder.no }}</span>
+    <div v-else-if="viewState === 'error'" class="ov-state-panel" data-testid="ov-error-panel">
+      <eb-empty-state
+        icon="warning"
+        :title="t('dash.errorTitle')"
+        :description="t('dash.errorDesc')"
+      >
+        <template #actions>
+          <eb-button type="primary" data-testid="ov-retry-btn" @click="router.replace({ query: {} })">
+            {{ t('dash.retry') }}
+          </eb-button>
+        </template>
+      </eb-empty-state>
+    </div>
+
+    <template v-else>
+      <!-- 顶部问候行 -->
+      <header class="ov-head">
+        <div class="ov-head-main">
+          <h2 class="ov-title">{{ t('dash.greeting') }}</h2>
+          <p class="ov-subtitle">{{ t('dash.subtitle') }}</p>
         </div>
-        <div class="order-detail__row">
-          <span class="order-detail__label">{{ t('orders.colBuyer') }}</span>
-          <span class="order-detail__value">{{ activeOrder.buyer }}</span>
+        <div class="ov-head-actions">
+          <eb-segmented v-model="range" :options="rangeOptions" size="small" />
+          <eb-button class="ov-ledger-btn" @click="router.push('/list/orders')">
+            {{ t('dash.ledgerCta') }}
+          </eb-button>
         </div>
-        <div class="order-detail__row">
-          <span class="order-detail__label">{{ t('dash.colProduct') }}</span>
-          <span class="order-detail__value">{{ activeOrder.plan }}</span>
+      </header>
+
+      <!-- Precept 风可信口径面板 -->
+      <section class="ov-provenance-panel">
+        <div class="ov-prov-top">
+          <eb-provenance
+            :label="t('dash.provLabel')"
+            :value="provValue"
+            :denominator="provDenom"
+            :delta="t('dash.provDeltaDown')"
+            delta-tone="down"
+            :as-of="t('dash.provAsOf')"
+          />
+          <eb-button type="primary" class="ov-prov-cta" @click="router.push('/list/orders')">
+            {{ t('dash.ledgerCta') }}
+          </eb-button>
         </div>
-        <div class="order-detail__row">
-          <span class="order-detail__label">{{ t('orders.colAmount') }}</span>
-          <span class="order-detail__value num-cell">¥{{ formatMoney(activeOrder.amount) }}</span>
+        <div class="ov-prov-bar">
+          <eb-composition-bar :segments="compSegments" height="16px" />
         </div>
-        <div class="order-detail__row">
-          <span class="order-detail__label">{{ t('dash.channelLabel') }}</span>
-          <span class="order-detail__value">{{ t('dash.channels')[activeOrder.channelIdx] || '-' }}</span>
+        <div class="ov-caveat" role="note">
+          <eb-icon name="warning" :size="13" />
+          <span>{{ t('dash.caveat') }}</span>
         </div>
-        <div class="order-detail__row">
-          <span class="order-detail__label">{{ t('orders.colTime') }}</span>
-          <span class="order-detail__value num-cell">{{ activeOrder.time }}</span>
+      </section>
+
+      <!-- 次要紧凑 KPI 窄条 -->
+      <section class="ov-kpi-strip">
+        <div v-for="item in kpiItems" :key="item.label" class="ov-kpi-item">
+          <div class="ov-kpi-label">{{ item.label }}</div>
+          <div class="ov-kpi-value">{{ item.value }}</div>
+          <div class="ov-kpi-delta">{{ item.delta }} · {{ t('dash.vsLastWeek') }}</div>
         </div>
-        <div class="order-detail__row">
-          <span class="order-detail__label">{{ t('orders.colState') }}</span>
-          <eb-status-tag :value="activeOrder.state" :statuses="orderStatuses" />
-        </div>
+      </section>
+
+      <!-- 主体两栏非等宽网格 -->
+      <div class="ov-main-grid">
+        <section class="ov-attention" data-testid="ov-attention">
+          <div class="ov-panel-head">
+            <h3 class="ov-panel-title">{{ t('dash.attentionTitle') }}</h3>
+            <span class="ov-panel-meta">
+              {{ openCount }} {{ t('dash.attentionOpenUnit') }} · {{ t('dash.attentionSort') }}
+            </span>
+          </div>
+          <div
+            v-for="(item, idx) in attentionItems"
+            :key="item.key"
+            class="ov-attention-row"
+            :data-testid="'ov-attention-row-' + idx"
+          >
+            <span class="ov-row-index">{{ idx + 1 }}</span>
+            <eb-icon :name="attentionIcon(item)" :size="16" class="ov-row-icon" />
+            <div class="ov-attention-body">
+              <div class="ov-attention-line">
+                <span class="ov-attention-title">{{ item.title }}</span>
+                <eb-tag size="small" :type="item.tagType">{{ item.tag }}</eb-tag>
+              </div>
+              <div class="ov-attention-meta">{{ item.meta }}</div>
+            </div>
+            <eb-button
+              :type="idx === 0 ? 'primary' : 'default'"
+              size="small"
+              class="ov-attention-action"
+              :data-testid="'ov-attention-action-' + idx"
+              @click="runAttention(item)"
+            >
+              {{ item.action }}
+            </eb-button>
+          </div>
+        </section>
+
+        <aside class="ov-pipeline">
+          <div class="ov-panel-head">
+            <h3 class="ov-panel-title">{{ t('dash.pipelineTitle') }}</h3>
+          </div>
+          <div v-for="group in pipelineGroups" :key="group.title" class="ov-pipeline-group">
+            <div class="ov-pipeline-group-title">{{ group.title }}</div>
+            <div
+              v-for="item in group.items"
+              :key="item.label"
+              class="ov-pipeline-row"
+              role="button"
+              tabindex="0"
+              @click="openState(item.state)"
+              @keydown.enter="openState(item.state)"
+            >
+              <span class="ov-pipeline-label">{{ item.label }}</span>
+              <span class="ov-pipeline-side">
+                <span class="ov-dot" :class="'ov-dot--' + item.dot" />
+                <strong class="ov-pipeline-count">{{ item.count }}</strong>
+              </span>
+            </div>
+          </div>
+          <div class="ov-pipeline-legend">
+            <span class="ov-legend-item">
+              <span class="ov-dot ov-dot--danger" />
+              {{ t('dash.legendAct') }}
+            </span>
+            <span class="ov-legend-item">
+              <span class="ov-dot ov-dot--watch" />
+              {{ t('dash.legendWatch') }}
+            </span>
+          </div>
+        </aside>
       </div>
-      <template #footer>
-        <eb-button @click="detailOpen = false">{{ t('list.close') }}</eb-button>
-        <eb-button
-          v-if="activeOrder && activeOrder.state === 'pending'"
-          type="primary"
-          @click="markOrderPaid"
-        >
-          {{ t('dash.markPaid') }}
-        </eb-button>
-      </template>
-    </eb-dialog>
+
+      <!-- Shortfalls 缺口与归因区 -->
+      <section class="ov-shortfalls">
+        <h3 class="ov-panel-title ov-shortfalls-title">{{ t('dash.shortfallTitle') }}</h3>
+        <div class="ov-shortfall-grid">
+          <div v-for="(item, idx) in shortfallItems" :key="item.key" class="ov-shortfall-item">
+            <div class="ov-shortfall-top">
+              <span class="ov-shortfall-badge" :class="idx === 0 ? 'is-danger' : 'is-warning'">
+                {{ item.count }}
+              </span>
+              <span class="ov-shortfall-item-title">{{ item.title }}</span>
+            </div>
+            <p class="ov-shortfall-reason">{{ item.reason }}</p>
+            <span class="ov-shortfall-due">{{ item.due }}</span>
+            <eb-button size="small" class="ov-shortfall-fix" @click="openState(item.state)">
+              {{ t('dash.shortfallFix') }}
+            </eb-button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 次级趋势图 -->
+      <eb-card :title="t('dash.trendTitle')" :hoverable="false" class="ov-trend-card">
+        <eb-chart :options="chartOptions" :height="220" />
+      </eb-card>
+    </template>
   </div>
 </template>
 
 <script setup>
 import { computed, nextTick, ref, watch } from 'vue'
-import { useRouter } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
 import { useSettings } from '../settings'
-import { orders, updateOrder } from '../data/orders'
-import { downloadCsv } from '../utils/csv'
+import { orders } from '../data/orders'
 import { readTokenColor } from '../utils/themeColor'
 
+const route = useRoute()
 const router = useRouter()
-const { t, locale, isDark, primary, notify } = useSettings()
+const { t, isDark, primary } = useSettings()
 
-const kpis = computed(() => [
-  { label: t('dash.kpiGmv'), value: '¥1,284,650', icon: 'money-cny', trend: 16.8 },
-  { label: t('dash.kpiOrders'), value: 8617, icon: 'file-list', trend: 8.1 },
-  { label: t('dash.kpiVisitors'), value: 48920, icon: 'team', trend: 12.4 },
-  { label: t('dash.kpiSla'), value: '99.97%', icon: 'line-chart', trend: 0.4 },
+const viewState = computed(() => String(route.query.state || 'default'))
+const range = ref('week')
+
+const rangeOptions = computed(() => [
+  { label: t('dash.rangeWeek'), value: 'week' },
+  { label: t('dash.rangeMonth'), value: 'month' },
 ])
 
-// 图表颜色读取真实计算后的主色令牌，换主色 / 明暗切换后在 nextTick 重新取色
+const provValue = computed(() => (range.value === 'week' ? '82%' : '84%'))
+const provDenom = computed(() => {
+  const confirmed = range.value === 'week' ? 41 : 42
+  return `${t('dash.provConfirmed')} ${confirmed} / 50 ${t('dash.provOrdersUnit')}`
+})
+
+const compSegments = computed(() => {
+  const done = range.value === 'week' ? 82 : 84
+  const short = range.value === 'week' ? 8 : 6
+  return [
+    { key: 'done', label: t('dash.compDone'), value: done, tone: 'positive' },
+    { key: 'short', label: t('dash.compShort'), value: short, tone: 'warning' },
+    { key: 'unknown', label: t('dash.compUnknown'), value: 10, tone: 'unknown' },
+  ]
+})
+
+const kpiItems = computed(() => {
+  const month = range.value === 'month'
+  return [
+    { label: t('dash.kpiQuote'), value: month ? '2h 54m' : '3h 10m', delta: month ? '-1h 26m' : '-1h 10m' },
+    { label: t('dash.kpiActive'), value: month ? 112 : 28, delta: month ? '+18' : '+4' },
+    { label: t('dash.kpiStock'), value: month ? '92%' : '94%', delta: month ? '+1%' : '+2%' },
+    { label: t('dash.kpiCrew'), value: month ? '89%' : '86%', delta: month ? '+5%' : '+3%' },
+  ]
+})
+
+const attentionItems = computed(() => t('dash.attentionItems'))
+const openCount = computed(() => attentionItems.value.length)
+const pipelineGroups = computed(() => t('dash.pipelineGroups'))
+const shortfallItems = computed(() => t('dash.shortfallItems'))
+
+const ATTENTION_ICON_MAP = {
+  pay: 'warning',
+  ship: 'time',
+  create: 'file-add',
+  expiry: 'check',
+}
+
+function attentionIcon(item) {
+  return ATTENTION_ICON_MAP[item.key] || 'file-list'
+}
+
+function openState(state) {
+  router.push({ path: '/list/orders', query: { state } })
+}
+
+function runAttention(item) {
+  if (item.actionType === 'create') {
+    router.push({ path: '/list/orders', query: { create: '1' } })
+    return
+  }
+  const stateMap = {
+    'open-pending': 'pending',
+    'open-paid': 'paid',
+    'open-shipped': 'shipped',
+  }
+  const state = stateMap[item.actionType] || 'pending'
+  const target = orders.find((o) => o.state === state)
+  if (target) {
+    router.push({ path: '/list/orders', query: { openId: String(target.id) } })
+  } else {
+    router.push({ path: '/list/orders', query: { state } })
+  }
+}
+
 const chartColors = ref({
   primary: readTokenColor('--eb-color-primary'),
   secondary: readTokenColor('--eb-color-primary-light-5'),
@@ -195,243 +292,333 @@ const chartOptions = computed(() => ({
   labels: [...t('dash.weekdays')],
   series: [
     {
-      name: t('dash.seriesPv'),
-      data: [420, 568, 512, 690, 648, 785, 836],
+      name: t('dash.provLabel'),
+      data: range.value === 'week' ? [84, 86, 83, 85, 82, 84, 82] : [79, 81, 83, 82, 85, 84, 84],
       color: chartColors.value.primary,
       area: true,
-      areaOpacity: 0.14,
-      smooth: true,
-      lineWidth: 2.5,
-    },
-    {
-      name: t('dash.seriesUv'),
-      data: [286, 392, 355, 470, 438, 526, 580],
-      color: chartColors.value.secondary,
-      area: false,
+      areaOpacity: 0.12,
       smooth: true,
       lineWidth: 2,
     },
   ],
-  legend: { show: true, position: 'top' },
-  yAxis: { min: 0, grid: { style: 'dashed' } },
+  legend: { show: false },
+  yAxis: { min: 60, max: 100, grid: { style: 'dashed' } },
 }))
-
-const channels = computed(() => {
-  const percents = [38.4, 26.2, 18.6, 10.4, 6.4]
-  return t('dash.channels').map((name, idx) => ({ name, percent: percents[idx] }))
-})
-
-const orderStatuses = computed(() => [
-  { value: 'paid', label: t('orders.statePaid'), type: 'success' },
-  { value: 'pending', label: t('orders.statePending'), type: 'warning' },
-  { value: 'shipped', label: t('orders.stateShipped'), type: 'primary' },
-])
-
-const orderColumns = computed(() => [
-  { prop: 'no', label: t('orders.colNo'), width: 140 },
-  { prop: 'buyer', label: t('orders.colBuyer'), minWidth: 140 },
-  { prop: 'amount', label: t('orders.colAmount'), align: 'right', slot: 'amount', width: 120 },
-  { prop: 'state', label: t('orders.colState'), slot: 'state', width: 110 },
-  { prop: 'time', label: t('orders.colTime'), width: 140 },
-])
-
-const recentOrders = computed(() => orders.slice(0, 7))
-
-function formatMoney(value) {
-  return Number(value).toLocaleString('en-US')
-}
-
-const detailOpen = ref(false)
-const activeOrder = ref(null)
-
-function openDetail(row) {
-  activeOrder.value = row
-  detailOpen.value = true
-}
-
-function markOrderPaid() {
-  if (!activeOrder.value) return
-  updateOrder(activeOrder.value.id, { state: 'paid' })
-  notify({ type: 'success', title: t('dash.paidDone') })
-}
-
-function exportRecent() {
-  downloadCsv(
-    'recent-orders.csv',
-    [
-      t('orders.colNo'),
-      t('orders.colBuyer'),
-      t('dash.colProduct'),
-      t('orders.colAmount'),
-      t('orders.colState'),
-      t('dash.channelLabel'),
-      t('orders.colTime'),
-    ],
-    orders.slice(0, 7).map((row) => [
-      row.no,
-      row.buyer,
-      row.plan,
-      row.amount,
-      orderStatuses.value.find((s) => s.value === row.state)?.label || row.state,
-      t('dash.channels')[row.channelIdx] || '',
-      row.time,
-    ]),
-  )
-  notify({ type: 'success', title: t('list.exported') })
-}
 </script>
 
 <style scoped>
-.page-head {
-  margin-bottom: var(--eb-space-4);
-}
-.page-head__title {
-  margin: 0;
-  font-size: var(--eb-font-size-lg);
-  font-weight: var(--eb-font-weight-semibold);
-  color: var(--eb-text-color-primary);
-}
-.page-head__desc {
-  margin: var(--eb-space-1) 0 0;
-  font-size: var(--eb-font-size-sm);
-  color: var(--eb-text-color-secondary);
-}
-
-.stat-grid {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: var(--eb-column-gap);
-  margin-bottom: var(--eb-space-4);
-}
-.kpi-trend {
-  font-weight: var(--eb-font-weight-medium);
-  font-variant-numeric: tabular-nums;
-}
-.kpi-trend.is-up {
-  color: var(--eb-color-success);
-}
-.kpi-trend.is-down {
-  color: var(--eb-color-danger);
-}
-.kpi-compare {
-  margin-left: var(--eb-space-2);
-  color: var(--eb-text-color-secondary);
-  font-weight: normal;
-}
-
-.dash-mid {
-  display: grid;
-  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
-  gap: var(--eb-column-gap);
-  margin-bottom: var(--eb-space-4);
-}
-.channel-list {
+.ov-page {
   display: flex;
   flex-direction: column;
   gap: var(--eb-space-4);
-  padding-top: var(--eb-space-1);
-}
-.channel-item__top {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin-bottom: var(--eb-space-2);
-  font-size: var(--eb-font-size-sm);
-}
-.channel-item__name {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--eb-space-2);
-  color: var(--eb-text-color-primary);
-}
-.channel-item__rank {
-  width: 20px;
-  height: 20px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  border-radius: var(--eb-radius-control);
-  background-color: var(--eb-surface-subtle);
-  color: var(--eb-text-color-secondary);
-  font-size: var(--eb-font-size-xs);
-  font-variant-numeric: tabular-nums;
-}
-.channel-item__value {
-  color: var(--eb-text-color-primary);
-  font-weight: var(--eb-font-weight-medium);
-  font-variant-numeric: tabular-nums;
-}
-.channel-item__track {
-  height: 6px;
-  border-radius: var(--eb-radius-control);
-  background-color: var(--eb-surface-subtle);
-  overflow: hidden;
-}
-.channel-item__bar {
-  height: 100%;
-  border-radius: var(--eb-radius-control);
-  background-color: var(--eb-color-primary);
-  transition: width 0.3s ease;
+  color: var(--eb-text);
 }
 
-.card-head-row {
+.ov-head {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: var(--eb-space-3);
   flex-wrap: wrap;
+  gap: var(--eb-space-4);
 }
-.card-head-row__title {
-  font-size: 14px;
+.ov-title {
+  margin: 0;
+  font-size: var(--eb-font-title);
+  font-weight: 600;
+  line-height: 1.3;
+  color: var(--eb-text);
+}
+.ov-subtitle {
+  margin: var(--eb-space-1) 0 0;
+  font-size: var(--eb-font-small);
+  line-height: 1.5;
+  color: var(--eb-text-secondary);
+}
+.ov-head-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--eb-space-3);
+}
+
+.ov-provenance-panel,
+.ov-attention,
+.ov-pipeline,
+.ov-shortfalls,
+.ov-state-panel {
+  background-color: var(--eb-surface);
+  border: 1px solid var(--eb-border-container);
+  border-radius: var(--eb-radius-panel);
+  padding: var(--eb-space-5);
+}
+.ov-prov-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--eb-space-4);
+}
+.ov-prov-bar {
+  margin-top: var(--eb-space-4);
+}
+.ov-caveat {
+  margin-top: var(--eb-space-3);
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--eb-space-1);
+  font-size: var(--eb-font-small);
+  line-height: 1.5;
+  color: var(--eb-text-secondary);
+}
+
+.ov-kpi-strip {
+  display: grid;
+  grid-template-columns: 1.4fr 1fr 1fr 1fr;
+  background-color: var(--eb-surface);
+  border: 1px solid var(--eb-border-container);
+  border-radius: var(--eb-radius-panel);
+  padding: var(--eb-space-4) var(--eb-space-5);
+}
+.ov-kpi-item {
+  display: flex;
+  flex-direction: column;
+  gap: var(--eb-space-1);
+  padding-right: var(--eb-space-4);
+}
+.ov-kpi-item + .ov-kpi-item {
+  border-left: 1px solid var(--eb-border);
+  padding-left: var(--eb-space-4);
+}
+.ov-kpi-label {
+  font-size: var(--eb-font-small);
+  color: var(--eb-text-secondary);
+  line-height: 1.4;
+}
+.ov-kpi-value {
+  font-size: var(--eb-font-number);
+  font-weight: 600;
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+  color: var(--eb-text);
+}
+.ov-kpi-delta {
+  font-size: var(--eb-font-small);
+  color: var(--eb-text-muted);
+  line-height: 1.4;
+}
+
+.ov-main-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.9fr) minmax(0, 1fr);
+  gap: var(--eb-space-4);
+}
+.ov-panel-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--eb-space-2);
+  margin-bottom: var(--eb-space-3);
+}
+.ov-panel-title {
+  margin: 0;
+  font-size: var(--eb-font-body);
   font-weight: 600;
   line-height: 1.4;
-  color: var(--eb-text-color-primary);
+  color: var(--eb-text);
 }
-.card-head-row__desc {
-  margin-top: var(--eb-space-1);
-  font-size: var(--eb-font-size-xs);
-  font-weight: normal;
-  color: var(--eb-text-color-secondary);
+.ov-panel-meta {
+  font-size: var(--eb-font-small);
+  color: var(--eb-text-muted);
 }
-.card-head-row__actions {
+
+.ov-attention-row {
   display: flex;
+  align-items: center;
+  gap: var(--eb-space-3);
+  padding: var(--eb-space-4) 0;
+  border-bottom: 1px solid var(--eb-border);
+}
+.ov-attention-row:last-child {
+  border-bottom: none;
+  padding-bottom: 0;
+}
+.ov-row-index {
+  font-size: var(--eb-font-small);
+  color: var(--eb-text-muted);
+  font-variant-numeric: tabular-nums;
+  width: var(--eb-space-4);
+  flex-shrink: 0;
+}
+.ov-row-icon {
+  color: var(--eb-text-secondary);
+  flex-shrink: 0;
+}
+.ov-attention-body {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--eb-space-1);
+}
+.ov-attention-line {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--eb-space-2);
+}
+.ov-attention-title {
+  font-size: var(--eb-font-body);
+  font-weight: 500;
+  line-height: 1.4;
+  color: var(--eb-text);
+}
+.ov-attention-meta {
+  font-size: var(--eb-font-small);
+  color: var(--eb-text-muted);
+  line-height: 1.4;
+}
+.ov-attention-action {
+  flex-shrink: 0;
+}
+
+.ov-pipeline-group + .ov-pipeline-group {
+  margin-top: var(--eb-space-3);
+}
+.ov-pipeline-group-title {
+  font-size: var(--eb-font-micro);
+  font-weight: 500;
+  color: var(--eb-text-muted);
+  line-height: 1.4;
+  margin-bottom: var(--eb-space-1);
+}
+.ov-pipeline-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--eb-space-2) 0;
+  border-bottom: 1px solid var(--eb-border);
+  cursor: pointer;
+}
+.ov-pipeline-row:last-child {
+  border-bottom: none;
+}
+.ov-pipeline-label {
+  font-size: var(--eb-font-body);
+  color: var(--eb-text-secondary);
+  line-height: 1.4;
+}
+.ov-pipeline-side {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--eb-space-2);
+}
+.ov-pipeline-count {
+  font-size: var(--eb-font-body);
+  font-weight: 600;
+  color: var(--eb-text);
+  font-variant-numeric: tabular-nums;
+}
+.ov-dot {
+  display: inline-block;
+  width: var(--eb-space-2);
+  height: var(--eb-space-2);
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+.ov-dot--danger {
+  background-color: var(--eb-danger);
+}
+.ov-dot--watch {
+  background-color: var(--eb-warning);
+}
+.ov-dot--ok {
+  background-color: var(--eb-success);
+}
+.ov-pipeline-legend {
+  margin-top: var(--eb-space-4);
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--eb-space-4);
+  font-size: var(--eb-font-micro);
+  color: var(--eb-text-muted);
+}
+.ov-legend-item {
+  display: inline-flex;
   align-items: center;
   gap: var(--eb-space-2);
 }
 
-.num-cell {
-  font-variant-numeric: tabular-nums;
+.ov-shortfalls-title {
+  margin-bottom: var(--eb-space-4);
 }
-.order-detail {
+.ov-shortfall-grid {
+  display: grid;
+  grid-template-columns: 1.2fr 1fr 1fr;
+  gap: var(--eb-space-4);
+}
+.ov-shortfall-item {
   display: flex;
   flex-direction: column;
-  gap: var(--eb-space-3);
+  align-items: flex-start;
+  gap: var(--eb-space-2);
 }
-.order-detail__row {
+.ov-shortfall-item + .ov-shortfall-item {
+  border-left: 1px solid var(--eb-border);
+  padding-left: var(--eb-space-4);
+}
+.ov-shortfall-top {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: var(--eb-space-4);
-  font-size: var(--eb-font-size-sm);
+  gap: var(--eb-space-2);
 }
-.order-detail__label {
-  color: var(--eb-text-color-secondary);
+.ov-shortfall-badge {
+  display: inline-block;
+  padding: var(--eb-space-1) var(--eb-space-2);
+  border-radius: var(--eb-radius-small);
+  font-size: var(--eb-font-small);
+  font-weight: 600;
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
 }
-.order-detail__value {
-  color: var(--eb-text-color-primary);
+.ov-shortfall-badge.is-danger {
+  background-color: var(--eb-danger-soft);
+  color: var(--eb-danger);
+}
+.ov-shortfall-badge.is-warning {
+  background-color: var(--eb-warning-soft);
+  color: var(--eb-warning);
+}
+.ov-shortfall-item-title {
+  font-size: var(--eb-font-body);
+  font-weight: 600;
+  line-height: 1.4;
+  color: var(--eb-text);
+}
+.ov-shortfall-reason {
+  margin: 0;
+  font-size: var(--eb-font-small);
+  color: var(--eb-text-secondary);
+  line-height: 1.5;
+}
+.ov-shortfall-due {
+  font-size: var(--eb-font-micro);
+  color: var(--eb-text-muted);
+  line-height: 1.4;
 }
 
-@media (max-width: 1180px) {
-  .stat-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-  .dash-mid {
-    grid-template-columns: minmax(0, 1fr);
-  }
+.ov-trend-card {
+  width: 100%;
 }
-@media (max-width: 520px) {
-  .stat-grid {
-    grid-template-columns: minmax(0, 1fr);
-  }
+.ov-state-panel {
+  min-height: var(--eb-space-8);
+}
+.ov-state-text {
+  margin: 0;
+  font-size: var(--eb-font-body);
+  color: var(--eb-text-secondary);
+  text-align: center;
+  line-height: 1.5;
 }
 </style>

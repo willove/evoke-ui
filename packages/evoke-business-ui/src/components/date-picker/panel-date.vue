@@ -2,9 +2,9 @@
   <div
     class="eb-picker-panel eb-date-picker"
     role="dialog"
+    :aria-modal="undefined"
     :aria-label="t('datepicker.selectDate')"
     :class="{ 'has-sidebar': !!shortcuts?.length, 'has-time': showTime }"
-    @keydown.esc.stop.prevent="emit('esc')"
   >
     <!-- 快捷选项 -->
     <div v-if="shortcuts?.length" class="eb-picker-panel__sidebar">

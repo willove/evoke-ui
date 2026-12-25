@@ -5,6 +5,7 @@
     role="checkbox"
     :aria-checked="isChecked"
     :aria-disabled="isDisabled"
+    @click="handleLabelClick"
   >
     <input
       ref="checkboxRef"
@@ -15,20 +16,34 @@
       :checked="isChecked"
       :disabled="isDisabled"
       tabindex="-1"
-      @change="handleChange"
+      @click.stop.prevent="applyNextValue"
+      @change="handleNativeChange"
+      @blur="handleBlur"
     />
-    <span class="eb-checkbox-button__inner">
-      <slot>{{ label }}</slot>
-    </span>
+    <CheckboxRoot
+      as-child
+      :model-value="isChecked"
+      :value="label"
+      :disabled="isDisabled"
+      @update:model-value="handleRootUpdate"
+    >
+      <span
+        class="eb-checkbox-button__inner"
+        @click.stop
+        @keydown.space.prevent="handleSpaceToggle"
+      >
+        <slot>{{ label }}</slot>
+      </span>
+    </CheckboxRoot>
   </label>
 </template>
 
 <script setup>
 /**
- * EbCheckboxButton — 按钮风格多选
- * group 内 inject 共享 modelValue（数组）
+ * EbCheckboxButton — 按钮风格多选（Reka CheckboxRoot + 上游类名与 group 协议）
  */
 import { computed, ref } from 'vue'
+import { CheckboxRoot } from 'reka-ui'
 import { useCheckboxGroup } from '../radio/group-context'
 import { useFormItem, triggerFormValidate } from '../../composables/useFormItem'
 
@@ -72,7 +87,7 @@ const sizeClass = computed(() => {
   return ''
 })
 
-function handleChange() {
+function applyNextValue() {
   if (isDisabled.value) return
   let next
   if (group) {
@@ -85,23 +100,46 @@ function handleChange() {
     }
     next = list
     group.change(next)
-  } else {
-    if (Array.isArray(props.modelValue)) {
-      const list = [...props.modelValue]
-      const idx = list.indexOf(props.label)
-      if (idx >= 0) {
-        list.splice(idx, 1)
-      } else {
-        list.push(props.label)
-      }
-      next = list
-    } else {
-      next = !isChecked.value
-    }
-    emit('update:modelValue', next)
-    emit('change', next)
+    triggerFormValidate(formItem, 'change')
+    return
   }
+  if (Array.isArray(props.modelValue)) {
+    const list = [...props.modelValue]
+    const idx = list.indexOf(props.label)
+    if (idx >= 0) {
+      list.splice(idx, 1)
+    } else {
+      list.push(props.label)
+    }
+    next = list
+  } else {
+    next = !isChecked.value
+  }
+  emit('update:modelValue', next)
+  emit('change', next)
   triggerFormValidate(formItem, 'change')
+}
+
+function handleRootUpdate() {
+  if (group) return
+  applyNextValue()
+}
+
+function handleNativeChange() {
+  applyNextValue()
+}
+
+function handleSpaceToggle() {
+  applyNextValue()
+}
+
+function handleLabelClick(e) {
+  e.preventDefault()
+  applyNextValue()
+}
+
+function handleBlur() {
+  triggerFormValidate(formItem, 'blur')
 }
 
 defineExpose({

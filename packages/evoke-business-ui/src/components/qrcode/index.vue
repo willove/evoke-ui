@@ -51,6 +51,7 @@ function draw() {
   canvas.width = props.size * dpr
   canvas.height = props.size * dpr
   const ctx = canvas.getContext('2d')
+  if (!ctx) return
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
   ctx.fillStyle = props.background
   ctx.fillRect(0, 0, props.size, props.size)

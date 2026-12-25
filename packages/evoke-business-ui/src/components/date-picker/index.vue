@@ -6,6 +6,7 @@
       { 'is-disabled': isDisabled, 'is-focus': pickerVisible, 'eb-ripple-off': ripple === false },
       `eb-date-editor--${type}`,
     ]"
+    :data-state="pickerVisible ? 'open' : 'closed'"
   >
     <!-- 单值编辑器 -->
     <div
@@ -211,7 +212,7 @@
  * type：date / dates / datetime / daterange / datetimerange / month / monthrange / quarter / week / year
  * value-format 控制对外值格式（缺省 Date 对象；dates 为 Date[]）；shortcuts / disabled-date / default-time
  */
-import { computed, nextTick, onBeforeUnmount, ref, toRef, watch } from 'vue'
+import { computed, nextTick, onBeforeUnmount, ref, toRef } from 'vue'
 import EbIcon from '../icon/index.vue'
 import PanelDate from './panel-date.vue'
 import PanelDateRange from './panel-date-range.vue'
@@ -225,7 +226,7 @@ import { useZIndex } from '../../composables/useZIndex'
 import { useClickOutside } from '../../composables/useClickOutside'
 import { useFormItem, triggerFormValidate } from '../../composables/useFormItem'
 import { useLocale } from '../../composables/useLocale'
-import { on as onEvent } from '../../utils/events'
+import { useSelfOverlayLayer } from '../popper/overlayLayer'
 
 defineOptions({ name: 'EbDatePicker', inheritAttrs: false })
 
@@ -409,7 +410,7 @@ function focusTrigger() {
   referenceRef.value?.querySelector?.('input')?.focus?.()
 }
 
-/** 触发器键盘：Enter/↓ 打开并把焦点送进网格，Esc 关闭 */
+/** 触发器键盘：Enter/↓ 打开并把焦点送进网格；Esc 由层栈统一关闭并还原焦点 */
 function handleTriggerKeydown(e) {
   if (isDisabled.value) return
   if (e.key === 'ArrowDown' || e.key === 'Enter') {
@@ -417,9 +418,6 @@ function handleTriggerKeydown(e) {
       e.preventDefault()
       openPanel().then(() => panelRef.value?.focusGrid?.())
     }
-  } else if (e.key === 'Escape' && pickerVisible.value) {
-    e.preventDefault()
-    closePanel()
   }
 }
 
@@ -428,35 +426,22 @@ function handleWrapperClick() {
   pickerVisible.value ? closePanel() : openPanel()
 }
 
+const { shouldCloseOnOutsideClick } = useSelfOverlayLayer(pickerVisible, {
+  isOpen: () => pickerVisible.value,
+  close: () => closePanel(!isMobilePlatform.value),
+  el: () => (isMobilePlatform.value ? sheetRef.value : floatingRef.value),
+  extraEls: [() => referenceRef.value],
+  zIndex: () => zIndex.value,
+})
+
 const { stop: stopClickOutside } = useClickOutside(
   [referenceRef, floatingRef, sheetRef],
-  () => closePanel(),
+  (e) => {
+    if (shouldCloseOnOutsideClick(e)) closePanel()
+  },
   true
 )
 onBeforeUnmount(stopClickOutside)
-
-// 移动端底板展开时支持 Esc 关闭
-let offMobileEsc = null
-watch(
-  () => pickerVisible.value && isMobilePlatform.value,
-  (open) => {
-    if (offMobileEsc) {
-      offMobileEsc()
-      offMobileEsc = null
-    }
-    if (open && typeof document !== 'undefined') {
-      offMobileEsc = onEvent(document, 'keydown', (e) => {
-        if (e.key === 'Escape') closePanel()
-      })
-    }
-  },
-)
-onBeforeUnmount(() => {
-  if (offMobileEsc) {
-    offMobileEsc()
-    offMobileEsc = null
-  }
-})
 
 function handleFocus() {
   emit('focus')

@@ -14,7 +14,8 @@
     :aria-checked="isChecked"
     :aria-disabled="isDisabled"
     :aria-label="label || undefined"
-    @click.prevent="handleToggle"
+    @click="handleOuterClick"
+    @keydown.space.prevent="handleSpaceToggle"
   >
     <input
       ref="inputRef"
@@ -24,20 +25,33 @@
       :checked="isChecked"
       :disabled="isDisabled"
       tabindex="-1"
-      @change="handleToggle"
-      @keydown.enter.prevent="handleToggle"
+      @click.stop.prevent="handleSpaceToggle"
+      @change="handleNativeChange"
+      @keydown.enter.prevent="handleSpaceToggle"
+      @blur="handleBlur"
     />
     <!-- 非 inline：文案在开关外侧两侧，core 内只保留圆点 -->
     <span v-if="!inlinePrompt && inactiveText" class="eb-switch__label">{{ inactiveText }}</span>
-    <span class="eb-switch__core" :style="coreStyle">
-      <span class="eb-switch__action">
-        <eb-icon v-if="loading" name="loading" class="is-rotating" :size="12" />
+    <SwitchRoot
+      as-child
+      role="presentation"
+      :model-value="props.modelValue"
+      :true-value="props.activeValue"
+      :false-value="props.inactiveValue"
+      :disabled="isDisabled"
+      :aria-checked="isChecked"
+      @update:model-value="handleRootUpdate"
+    >
+      <span class="eb-switch__core" :style="coreStyle" @click.stop>
+        <SwitchThumb as="span" class="eb-switch__action" role="presentation">
+          <eb-icon v-if="loading" name="loading" class="is-rotating" :size="12" />
+        </SwitchThumb>
+        <span v-if="inlinePrompt && (activeText || inactiveText)" class="eb-switch__inner">
+          <span class="eb-switch__inner-left">{{ inactiveText }}</span>
+          <span class="eb-switch__inner-right">{{ activeText }}</span>
+        </span>
       </span>
-      <span v-if="inlinePrompt && (activeText || inactiveText)" class="eb-switch__inner">
-        <span class="eb-switch__inner-left">{{ inactiveText }}</span>
-        <span class="eb-switch__inner-right">{{ activeText }}</span>
-      </span>
-    </span>
+    </SwitchRoot>
     <span v-if="!inlinePrompt && hasRichText" class="eb-switch__text">
       <span v-if="label || activeText" class="eb-switch__label eb-switch__label--active">{{ label || activeText }}</span>
       <span v-if="description || $slots.description" class="eb-switch__desc">
@@ -50,10 +64,11 @@
 
 <script setup>
 /**
- * EbSwitch — 开关
+ * EbSwitch — 开关（Reka SwitchRoot + SwitchThumb，保留上游单根 div、类名与 API）
  * 兼容 active-value/inactive-value/active-text/inactive-text/inline-prompt
  */
 import { computed, ref, useSlots } from 'vue'
+import { SwitchRoot, SwitchThumb } from 'reka-ui'
 import EbIcon from '../icon/index.vue'
 import { useFormItem, triggerFormValidate } from '../../composables/useFormItem'
 
@@ -106,18 +121,36 @@ const sizeClass = computed(() => {
 const coreStyle = computed(() => {
   const w = props.width === undefined ? undefined : (typeof props.width === 'number' ? `${props.width}px` : props.width)
   if (!w) return undefined
-  // 同步暴露变量供 action 位移的 translateX(calc(...)) 消费
   return { width: w, '--eb-switch-core-width': w }
 })
 
-function handleToggle() {
+function commitNext(next) {
   if (isDisabled.value || props.loading) return
-  const next = isChecked.value ? props.inactiveValue : props.activeValue
   if (next !== props.modelValue) {
     emit('update:modelValue', next)
     emit('change', next)
     triggerFormValidate(formItem, 'change')
   }
+}
+
+function handleRootUpdate(next) {
+  commitNext(next)
+}
+
+function handleOuterClick() {
+  commitNext(isChecked.value ? props.inactiveValue : props.activeValue)
+}
+
+function handleSpaceToggle() {
+  commitNext(isChecked.value ? props.inactiveValue : props.activeValue)
+}
+
+function handleNativeChange(e) {
+  commitNext(e.target.checked ? props.activeValue : props.inactiveValue)
+}
+
+function handleBlur() {
+  triggerFormValidate(formItem, 'blur')
 }
 
 defineExpose({

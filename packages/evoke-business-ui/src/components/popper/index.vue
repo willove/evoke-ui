@@ -4,6 +4,7 @@
     ref="referenceRef"
     class="eb-popper-trigger"
     style="display: inline-flex"
+    :data-state="show ? 'open' : 'closed'"
     v-bind="triggerAttrs"
   >
     <TriggerAria
@@ -54,6 +55,7 @@ import { useFloating } from '../../composables/useFloating'
 import { useZIndex } from '../../composables/useZIndex'
 import { useLockScroll } from '../../composables/useLockScroll'
 import { registerOpenPopper } from '../../composables/usePopperStack'
+import { useSelfOverlayLayer } from './overlayLayer'
 import { on as onEvent } from '../../utils/events'
 import { contains, inBrowser } from '../../utils/dom'
 
@@ -294,6 +296,14 @@ function doClose() {
   }
 }
 
+// Esc 由全局自绘弹层栈统一仲裁（capture 阶段只关栈顶并阻断冒泡，不误关底层 Reka Dialog）
+const { shouldCloseOnOutsideClick } = useSelfOverlayLayer(show, {
+  isOpen: () => show.value,
+  close: () => doClose(),
+  el: () => floatingRef.value,
+  zIndex: () => zIndex.value,
+})
+
 function toggle() {
   show.value ? close() : open()
 }
@@ -355,22 +365,18 @@ watch(floatingRef, (el) => {
   else floatingHoverCleanup.splice(0).forEach((off) => off())
 })
 
-// 全局点击关闭（click/contextmenu trigger）+ ESC
+// 全局点击关闭（click/contextmenu trigger）；Esc 由 registerOverlayLayer 层栈统一处理
 function onGlobalPointerDown(e) {
   if (!show.value) return
   const ref = effectiveReference.value
   if (contains(ref, e.target) || contains(floatingRef.value, e.target)) return
+  if (!shouldCloseOnOutsideClick(e)) return
   doClose()
-}
-
-function onGlobalKeydown(e) {
-  if (e.key === 'Escape' && show.value) doClose()
 }
 
 function bindGlobal() {
   if (!inBrowser()) return
   cleanups.push(onEvent(document, 'pointerdown', onGlobalPointerDown, { capture: true }))
-  cleanups.push(onEvent(document, 'keydown', onGlobalKeydown))
 }
 
 // 挂载后同步绑定（referenceRef 此时已填充，事件立即可用）

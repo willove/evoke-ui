@@ -12,8 +12,18 @@
     role="radio"
     :aria-checked="isChecked"
     :aria-disabled="isDisabled"
+    @click="handleLabelClick"
   >
-    <span class="eb-radio__input" :class="{ 'is-checked': isChecked, 'is-disabled': isDisabled }">
+    <RadioGroupItem
+      v-if="group"
+      as="span"
+      role="presentation"
+      class="eb-radio__input"
+      :class="{ 'is-checked': isChecked, 'is-disabled': isDisabled }"
+      :value="label"
+      :disabled="isDisabled"
+      @click.stop
+    >
       <span class="eb-radio__inner" :style="checkedStyle" />
       <input
         ref="radioRef"
@@ -24,9 +34,33 @@
         :checked="isChecked"
         :disabled="isDisabled"
         tabindex="-1"
-        @change="handleChange"
+        @click.stop.prevent="handleNativeInputClick"
+        @change="handleNativeChange"
+        @blur="handleBlur"
+      />
+    </RadioGroupItem>
+
+    <span
+      v-else
+      class="eb-radio__input"
+      :class="{ 'is-checked': isChecked, 'is-disabled': isDisabled }"
+    >
+      <span class="eb-radio__inner" :style="checkedStyle" />
+      <input
+        ref="radioRef"
+        type="radio"
+        class="eb-radio__original"
+        :value="label"
+        :name="radioName"
+        :checked="isChecked"
+        :disabled="isDisabled"
+        tabindex="-1"
+        @click.stop.prevent="handleNativeInputClick"
+        @change="handleNativeChange"
+        @blur="handleBlur"
       />
     </span>
+
     <span class="eb-radio__label">
       <slot>{{ label }}</slot>
     </span>
@@ -35,10 +69,10 @@
 
 <script setup>
 /**
- * EbRadio — 单选框
- * group 内 inject 共享 modelValue；label 即选项值
+ * EbRadio — 单选框（group 内基于 Reka RadioGroupItem，保留上游 label 与 BEM 类名、label 值语义）
  */
 import { computed, ref } from 'vue'
+import { RadioGroupItem } from 'reka-ui'
 import { useRadioGroup } from './group-context'
 import { useFormItem, triggerFormValidate } from '../../composables/useFormItem'
 
@@ -71,8 +105,8 @@ const actualValue = computed(() =>
 )
 const isChecked = computed(() => actualValue.value === props.label)
 
-const isDisabled = computed(() =>
-  group?.disabled?.value || formDisabled.value || props.disabled
+const isDisabled = computed(
+  () => !!(group?.disabled?.value || formDisabled.value || props.disabled)
 )
 
 const radioName = computed(() => props.name ?? group?.name?.value)
@@ -84,21 +118,37 @@ const sizeClass = computed(() => {
   return ''
 })
 
-// border 模式激活态边框色
 const checkedStyle = computed(() => {
   if (!isChecked.value || !props.border) return undefined
   return { borderColor: group?.fill?.value ?? 'var(--eb-color-primary)' }
 })
 
-function handleChange() {
+function selectCurrent() {
   if (isDisabled.value) return
   if (isGroup.value) {
     if (groupValue.value !== props.label) group.change(props.label)
   } else if (props.modelValue !== props.label) {
     emit('update:modelValue', props.label)
     emit('change', props.label)
+    triggerFormValidate(formItem, 'change')
   }
-  triggerFormValidate(formItem, 'change')
+}
+
+function handleNativeInputClick() {
+  selectCurrent()
+}
+
+function handleLabelClick(e) {
+  e.preventDefault()
+  selectCurrent()
+}
+
+function handleNativeChange() {
+  selectCurrent()
+}
+
+function handleBlur() {
+  triggerFormValidate(formItem, 'blur')
 }
 
 defineExpose({

@@ -18,6 +18,10 @@
   transition: background-color var(--eb-duration-fast) var(--eb-ease-out), color var(--eb-duration-fast) var(--eb-ease-out);
 }
 
+.eb-select-dropdown__item.eb-select-option:focus-visible {
+  outline: none;
+}
+
 .eb-select-dropdown__item.eb-select-option.is-hovering {
   background-color: var(--eb-fill-color-light);
 }

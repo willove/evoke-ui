@@ -197,6 +197,26 @@
   border-top: 2px solid var(--eb-color-primary);
 }
 
+.eb-tabs .eb-tabs__add-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 40px;
+  padding: 0 12px;
+  border: none;
+  background: transparent;
+  color: var(--eb-text-color-regular);
+  cursor: pointer;
+}
+
+.eb-tabs .eb-tab-pane[hidden] {
+  display: none !important;
+}
+
+.eb-tabs .eb-tabs__item[data-state='active'] {
+  color: var(--eb-color-primary);
+}
+
 /* ─── content ─── */
 .eb-tabs.eb-tabs .eb-tabs__content {
   flex: 1;

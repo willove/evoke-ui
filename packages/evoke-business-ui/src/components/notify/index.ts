@@ -49,6 +49,7 @@ const GAP = 16
 const INITIAL_OFFSET = 16
 const FALLBACK_HEIGHT = 88
 
+const destroyedSet = new WeakSet<NotifyInstance>()
 const columns: Record<string, NotifyInstance[]> = {
   'top-right': [],
   'top-left': [],
@@ -92,6 +93,8 @@ function updateColumn(position: string): void {
 }
 
 function destroyInstance(instance: NotifyInstance): void {
+  if (destroyedSet.has(instance)) return
+  destroyedSet.add(instance)
   const list = columns[instance.position]
   const idx = list.indexOf(instance)
   if (idx >= 0) {
@@ -103,7 +106,9 @@ function destroyInstance(instance: NotifyInstance): void {
 }
 
 function closeInstance(instance: NotifyInstance): void {
+  if (destroyedSet.has(instance)) return
   instance.vm?.exposed?.close?.()
+  setTimeout(() => destroyInstance(instance), 180)
 }
 
 interface NotifyFn {

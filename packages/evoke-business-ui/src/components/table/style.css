@@ -231,6 +231,15 @@ body.eb-table-resizing * {
 .eb-table.eb-table th.is-sortable {
   cursor: pointer;
 }
+.eb-table.eb-table .eb-table__sort-wrapper:focus-visible,
+.eb-table.eb-table .eb-table__expand-icon:focus-visible,
+.eb-table.eb-table .eb-table__column-filter-trigger:focus-visible {
+  outline: 2px solid var(--eb-color-primary);
+  outline-offset: 1px;
+}
+.eb-table.eb-table .cell.is-selection .eb-table__selection-radio .eb-radio__label {
+  display: none;
+}
 
 /* ─── 筛选 ─── */
 .eb-table.eb-table .eb-table__column-filter-trigger {
@@ -245,6 +254,7 @@ body.eb-table-resizing * {
   line-height: 1;
 }
 .eb-table.eb-table .eb-table__column-filter-trigger.is-open,
+.eb-table.eb-table .eb-table__column-filter-trigger.is-active,
 .eb-table.eb-table .eb-table__column-filter-trigger:hover {
   color: var(--eb-color-primary);
 }
@@ -292,6 +302,11 @@ body.eb-table-resizing * {
   width: 20px;
   height: 20px;
   /* 无边框：描边会把图标挤出单元格而被裁掉右缘 */
+  border: 0;
+  background: transparent;
+  padding: 0;
+  font: inherit;
+  vertical-align: middle;
   flex-shrink: 0;
   margin-right: 4px;
   border-radius: var(--eb-radius-sm);

@@ -2,6 +2,18 @@
 
 本库遵循 [Semantic Versioning](https://semver.org/)。
 
+## [business-ui 3.0.0 / ui 1.3.0 / charts 2.6.1 / agent 0.3.0] — 2026-12-25
+
+> major：business-ui 核心交互原语升级至 Reka UI 2.12 并内化 D1–D8 契约增强，保留 Eb* API 与 eb-* 类名契约，组件契约扩展至 158 项。
+
+### business-ui 3.0.0
+
+- 核心交互原语（Dialog/Drawer/Select/Dropdown/Tabs/Popover/Tooltip/Popconfirm/ContextMenu/Segmented/Checkbox/Radio/Switch/Slider/ConfigProvider）底层升级至 Reka UI 2.12，保留 Eb* API 与 eb-* 样式类契约；`peerDependencies.vue` 更新为 `>=3.5.22`，新增运行时依赖 `reka-ui`。
+- 层栈与无障碍：非模态不再误标 `aria-modal` 或圈禁 Tab（D1）；自绘选择器弹层统一接入 `registerOverlayLayer` 全局层栈，Esc 只关闭栈顶并支持 Reka/自绘混合层序（D2）；修复 `useFocusTrap` 对 fixed 子元素可见性误判（D3）；`EbConfigProvider` 嵌套语言包按键级深度合并（D6）。
+- 表单增强：`EbForm` 新增 `errors` 服务端错误注入与编辑自动清除、提交失败自动聚焦首个无效字段、`validationMode` 与失败后复验（D5）；`EbFormItem` 支持 `name` 别名与 `description`；`EbDrawer` 支持三态 modal、snapPoints 与带 reason/cancel 的关闭拦截（D7）。
+- 新增组件与 Agent 能力：`EbGateAction`、`EbProvenance`、`EbCompositionBar`（契约登记 status: proposed，总数达 158 项）；导出 `createEvokeAgent` / `confirmMark` / `secretMark` / `hiddenMark` 等 Agent Bridge 接口（D8）。
+- 缺陷修复：Table 列更新死循环/列序/单选显示、Pagination 尺寸继承与页码按钮可达性、Tree 数据刷新保留展开勾选与禁用级联、Upload 多文件累积与 abort、Transfer 嵌套 label、Scrollbar/Splitter 边界，以及 formatNumber 进位、v-copy 回退文本、Qrcode 空 context 保护。
+
 ## [business-ui 2.3.0 / ui 1.3.0 / charts 2.6.1 / agent 0.3.0] — 2026-12-25
 
 > minor / patch：组件 API 与默认外观秩序修整（柔色变体、标题说明层级、Widget 边框与高度自适应、侧栏白壳与收起态、Segmented 轨道、表格分页边距），12 个业务配方骨架、9 个场景模板与中后台脚手架统一重构；Agent CLI 补齐浏览器运行时验收内核；evoke-ui 官网组件补齐 ARIA 键盘模式与标题层级；evoke-charts 渲染容错补丁；随版发布 Linux 固定镜像视觉基线 CI 与图表性能基准工具。

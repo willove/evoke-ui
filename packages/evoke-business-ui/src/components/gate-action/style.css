@@ -1,0 +1,32 @@
+.eb-gate-action {
+  display: flex;
+  flex-direction: row-reverse;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--eb-space-4);
+  width: 100%;
+  max-width: 100%;
+}
+
+.eb-gate-action > .eb-button {
+  flex-shrink: 0;
+}
+
+.eb-gate-action__reason {
+  flex: 1;
+  min-width: 0;
+  display: inline-flex;
+  align-items: flex-start;
+  justify-content: flex-start;
+  gap: var(--eb-space-1);
+  color: var(--eb-text-secondary);
+  font-size: var(--eb-font-small);
+  line-height: 1.45;
+  text-align: left;
+}
+
+.eb-gate-action__reason svg {
+  flex-shrink: 0;
+  margin-top: 2px;
+  color: var(--eb-text-muted);
+}

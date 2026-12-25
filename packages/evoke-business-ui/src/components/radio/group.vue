@@ -1,21 +1,28 @@
 <template>
-  <div
+  <RadioGroupRoot
+    as="div"
     class="eb-radio-group"
     :class="sizeClass"
     role="radiogroup"
+    :model-value="props.modelValue"
+    :disabled="isDisabled"
     :aria-disabled="isDisabled"
+    @update:model-value="handleRootUpdate"
   >
     <slot />
-  </div>
+  </RadioGroupRoot>
 </template>
 
 <script setup>
 /**
- * EbRadioGroup — 单选组
- * provide radioGroupContextKey，子 Radio/Button inject 共享 modelValue
+ * EbRadioGroup — 单选组（Reka RadioGroupRoot + 上游 provide/inject 契约）
  */
 import { computed, provide, toRef } from 'vue'
+import { RadioGroupRoot } from 'reka-ui'
 import { radioGroupContextKey } from './group-context'
+import { useFormItem, triggerFormValidate } from '../../composables/useFormItem'
+
+defineOptions({ name: 'EbRadioGroup' })
 
 const props = defineProps({
   modelValue: { type: [String, Number, Boolean], default: '' },
@@ -30,13 +37,30 @@ const props = defineProps({
 
 const emit = defineEmits(['update:modelValue', 'change'])
 
+const { size: formSize, disabled: formDisabled, formItem } = useFormItem({
+  size: computed(() => props.size),
+  disabled: computed(() => props.disabled),
+})
+
 const sizeClass = computed(() => {
-  if (props.size === 'large') return 'eb-radio-group--large'
-  if (props.size === 'small') return 'eb-radio-group--small'
+  const s = props.size || formSize.value
+  if (s === 'large') return 'eb-radio-group--large'
+  if (s === 'small') return 'eb-radio-group--small'
   return ''
 })
 
-const isDisabled = computed(() => props.disabled)
+const isDisabled = computed(() => props.disabled || formDisabled.value)
+
+function emitChange(value) {
+  emit('update:modelValue', value)
+  emit('change', value)
+  triggerFormValidate(formItem, 'change')
+}
+
+function handleRootUpdate(value) {
+  if (value === undefined || value === props.modelValue) return
+  emitChange(value)
+}
 
 provide(
   radioGroupContextKey,
@@ -47,16 +71,11 @@ provide(
     name: toRef(props, 'name'),
     textColor: toRef(props, 'textColor'),
     fill: toRef(props, 'fill'),
-    change: (value) => {
-      emit('update:modelValue', value)
-      emit('change', value)
-    },
+    change: emitChange,
   }
 )
 
-defineExpose({
-  /** 组内所有 Radio 实例（扩展位） */
-})
+defineExpose({})
 </script>
 
 <style src="./group.css"></style>

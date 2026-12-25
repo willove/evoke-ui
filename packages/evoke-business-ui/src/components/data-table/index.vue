@@ -1,5 +1,11 @@
 <template>
-  <div ref="rootRef" class="eb-data-table" :class="{ 'is-fit': fit }">
+  <div
+    ref="rootRef"
+    class="eb-data-table"
+    :class="{ 'is-fit': fit }"
+    :data-state="loading ? 'loading' : (data.length === 0 ? 'empty' : (selectedCount > 0 ? 'selected' : 'default'))"
+    :aria-busy="loading || undefined"
+  >
     <!-- 工具栏：标题 + 计数角标 + 已选徽标 + 右侧操作 -->
     <div v-if="title || $slots.toolbar || $slots.actions || (showTotal && total > 0) || (selectable && selectedCount > 0)" class="eb-data-table__toolbar">
       <div class="eb-data-table__toolbar-left">
@@ -25,9 +31,8 @@
     <div ref="tableWrapperRef" class="eb-data-table__table-wrapper" :class="{ 'is-loading': loading }">
       <eb-table
         ref="tableRef"
-        v-bind="tableAttrs"
+        v-bind="mergedTableAttrs"
         :data="data"
-        :height="fitHeight || undefined"
         @selection-change="handleSelectionChange"
         @sort-change="emit('sort-change', $event)"
         @filter-change="emit('filter-change', $event)"
@@ -38,24 +43,34 @@
         <eb-table-column v-if="selectable" type="selection" :width="44" />
         <eb-table-column v-if="showIndex" type="index" label="#" :width="indexWidth" />
         <eb-table-column
-          v-for="col in columns"
-          :key="col.prop"
+          v-for="(col, colIdx) in columns"
+          :key="col.key || col.columnKey || col.prop || col.label || colIdx"
           :prop="col.prop"
           :label="col.label"
           :width="col.width"
           :min-width="col.minWidth"
           :fixed="col.fixed"
           :sortable="col.sortable"
-          :filters="col.filters"
+          :sort-method="col.sortMethod"
+          :sort-by="col.sortBy"
+          :sort-orders="col.sortOrders || undefined"
+          :filters="col.filters || undefined"
           :filter-method="col.filterMethod"
-          :align="col.align"
+          :filter-multiple="col.filterMultiple !== false"
+          :column-key="col.columnKey"
+          :align="col.align || 'left'"
+          :header-align="col.headerAlign"
+          :class-name="col.className || ''"
+          :label-class-name="col.labelClassName || ''"
+          :formatter="col.formatter"
           :show-overflow-tooltip="col.showOverflowTooltip !== false"
+          :selectable="col.selectable"
           :editable="col.editable"
         >
           <!-- 仅在有自定义单元格需求时挂 default 插槽；否则 editable 列走表格内建编辑 -->
-          <template v-if="col.slot || col.stack || $slots[col.prop]" #default="scope">
+          <template v-if="col.slot || col.stack || $slots[col.slot || col.prop]" #default="scope">
             <slot :name="col.slot || col.prop" v-bind="scope">
-              <eb-cell-stack v-if="col.stack" :main="scope.row[col.prop]" :sub="col.stack(scope.row)" />
+              <eb-cell-stack v-if="typeof col.stack === 'function'" :main="scope.row[col.prop]" :sub="col.stack(scope.row)" />
               <template v-else>{{ scope.row[col.prop] }}</template>
             </slot>
           </template>
@@ -75,7 +90,7 @@
         <template v-if="$slots.empty" #empty><slot name="empty" /></template>
       </eb-table>
       <Transition name="eb-fade">
-        <div v-if="loading" class="eb-data-table__loading-mask eb-mask-blurred" aria-label="加载中">
+        <div v-if="loading" class="eb-data-table__loading-mask eb-mask-blurred" role="status" aria-label="加载中">
           <eb-spin size="default" />
         </div>
       </Transition>
@@ -113,6 +128,12 @@ import EbTable from '../table/index.vue'
 import EbTableColumn from '../table/column.vue'
 
 const slots = useSlots()
+
+// fit 时由实测高度优先；非 fit 时保留 tableAttrs.height，避免被 :height="undefined" 覆盖
+const mergedTableAttrs = computed(() => {
+  if (!props.fit) return props.tableAttrs
+  return { ...props.tableAttrs, height: fitHeight.value || undefined }
+})
 
 /**
  * 操作列宽度推算。

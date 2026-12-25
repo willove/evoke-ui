@@ -2,7 +2,7 @@
   <div class="eb-cascader-panel" :class="{ 'is-bordered': border }">
     <div v-for="(menu, mi) in menus" :key="mi" class="eb-cascader-menu">
       <div class="eb-cascader-menu__wrap">
-        <ul class="eb-cascader-menu__list">
+        <ul class="eb-cascader-menu__list" role="menu">
           <li
             v-for="node in menu"
             :key="String(node.value)"
@@ -13,6 +13,9 @@
               'is-disabled': node.disabled,
               'is-selectable': isNodeSelectable(node),
             }"
+            role="menuitem"
+            :aria-selected="multiple ? isNodeChecked(node) : isNodeSelected(node)"
+            :aria-disabled="node.disabled || undefined"
             @click="handleNodeClick(node)"
             @mouseenter="handleNodeHover(node)"
           >
@@ -137,6 +140,12 @@ function collectCheckedPaths() {
   return multiple.value && Array.isArray(props.modelValue)
     ? props.modelValue.map((item) => (Array.isArray(item) ? item : [item]))
     : []
+}
+
+function isNodeSelected(node) {
+  if (props.modelValue == null) return false
+  if (Array.isArray(props.modelValue)) return arrayEqual(props.modelValue, nodeToPath(node))
+  return props.modelValue === node.value
 }
 
 function isNodeChecked(node) {

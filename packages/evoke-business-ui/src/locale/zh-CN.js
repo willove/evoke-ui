@@ -4,8 +4,18 @@
 export const zhCN = {
   name: 'zh-cn',
   eb: {
+    drawer: {
+      label: '抽屉面板',
+    },
+    provenance: {
+      updatedPrefix: '更新于',
+    },
     common: {
       close: '关闭',
+      cancel: '取消',
+      confirm: '确认',
+      loading: '加载中',
+      drawer: '抽屉面板',
       dialog: '对话框',
       popover: '气泡卡片',
       colorPicker: '颜色选择器',

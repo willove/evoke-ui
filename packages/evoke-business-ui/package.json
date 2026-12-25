@@ -1,7 +1,7 @@
 {
   "name": "@wil-works/evoke-business-ui",
-  "version": "2.3.0",
-  "description": "Evoke Business UI — 纯 JS Vue3 中后台组件库，内置 Remix Icon 图标体系（图表能力由 @wil-works/evoke-charts 提供）",
+  "version": "3.0.0",
+  "description": "Evoke Business UI — Vue3 中后台组件库（核心原语基于 Reka UI 并保留 Eb 契约，内置 Remix Icon 图标体系，图表由 @wil-works/evoke-charts 提供）",
   "type": "module",
   "main": "./dist/index.mjs",
   "module": "./dist/index.mjs",
@@ -61,10 +61,11 @@
     "@floating-ui/dom": "^1.8.0",
     "@wil-works/evoke-charts": "workspace:^",
     "async-validator": "^4.2.5",
-    "dayjs": "^1.11.13"
+    "dayjs": "^1.11.13",
+    "reka-ui": "^2.12.0"
   },
   "peerDependencies": {
-    "vue": "^3.5.0"
+    "vue": ">=3.5.22"
   },
   "devDependencies": {
     "@vitejs/plugin-vue": "^6.0.8",

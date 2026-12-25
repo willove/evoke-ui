@@ -40,6 +40,21 @@
   transition: background-color var(--eb-duration-fast) var(--eb-ease-out), color var(--eb-duration-fast) var(--eb-ease-out);
 }
 
+.eb-context-menu__popper.eb-context-menu__popper {
+  position: relative;
+  outline: none;
+}
+
+.eb-context-menu__submenu.eb-context-menu__submenu {
+  position: relative;
+  outline: none;
+}
+
+.eb-context-menu__item[data-highlighted]:not(.is-disabled) {
+  background-color: var(--eb-fill-color-light);
+  color: var(--eb-color-primary);
+}
+
 .eb-context-menu__item.eb-context-menu__item:not(.is-disabled):hover,
 .eb-context-menu__item.eb-context-menu__item:not(.is-disabled):focus-visible,
 .eb-context-menu__item.eb-context-menu__item.is-open {

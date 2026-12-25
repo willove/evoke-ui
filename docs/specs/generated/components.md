@@ -1,6 +1,6 @@
 # 组件注册表
 
-契约版本：`ng-0.3` · 组件：155 个 · 状态：`stable`
+契约版本：`ng-0.3` · 组件：158 个 · 状态：`stable`
 
 覆盖全部对外导出的组件，含结构性子件；每条 useWhen / avoidWhen 指向具体替代，供选型判断。
 
@@ -161,6 +161,9 @@
 | `EbSkeletonInput` | feedback | stable | 输入框形态的骨架占位：用于自定义骨架里预留表单控件尺寸。 |
 | `EbSkeletonItem` | feedback | stable | 骨架屏的单个占位块：按形态渲染文本行、图片或按钮轮廓。 |
 | `EbSpin` | feedback | stable | 加载指示器：独立指示、包裹内容并加半透明遮罩、或全屏遮罩三种形态，支持延迟显示与进度百分比。 |
+| `EbGateAction` | action | proposed | 带行动前提与解锁条件的门控按钮，把未满足的原因与当前状态同屏交代清楚，而不是只给一个禁用态。 |
+| `EbProvenance` | data | proposed | 口径与可信来源展示：同屏呈现数值、分母、同比/变化、更新时间与风险口径 caveat。 |
+| `EbCompositionBar` | data | proposed | 构成条：展示总量各分段占比，并可单独标出未知/未上报占比与 hatch 纹理。 |
 
 ## 槽位、状态与约束
 
@@ -1713,3 +1716,33 @@
 - 状态：default、wrapped、fullscreen、delayed
 - 令牌：`--eb-primary`、`--eb-bg-color-overlay`
 - 禁止：包裹整页内容导致所有交互失效；加载无任何文字说明
+
+### EbGateAction
+
+- 用途：带行动前提与解锁条件的门控按钮，把未满足的原因与当前状态同屏交代清楚，而不是只给一个禁用态。
+- 适用：高风险操作需要前置条件、人工确认或证据齐备后才可执行；需要向用户与 AI Agent 解释按钮当前为何不可执行
+- 不适用：普通无门控提交按钮，改用 EbButton
+- 槽位：`default`、`icon`、`reason`
+- 状态：locked、unlocked、loading、done
+- 令牌：`--eb-action`、`--eb-border-strong`、`--eb-warning-soft`
+- 禁止：只禁用按钮却不在界面说明解锁条件
+
+### EbProvenance
+
+- 用途：口径与可信来源展示：同屏呈现数值、分母、同比/变化、更新时间与风险口径 caveat。
+- 适用：指标数值依赖统计口径、数据新鲜度或未知数据占比，需要交代判断依据
+- 不适用：无需交代口径的简单装饰文本，改用 EbText 或 EbStatistic
+- 槽位：无
+- 状态：default
+- 令牌：`--eb-unknown-soft`、`--eb-text-secondary`
+- 禁止：把关键口径或风险 caveat 只藏进 tooltip
+
+### EbCompositionBar
+
+- 用途：构成条：展示总量各分段占比，并可单独标出未知/未上报占比与 hatch 纹理。
+- 适用：需要展示构成比例且存在未知占比，不能把未知部分静默摊给其他分类
+- 不适用：精确单值趋势对比，改用图表组件
+- 槽位：无
+- 状态：default、loading、empty
+- 令牌：`--eb-unknown-soft`、`--eb-series-1`
+- 禁止：用 100% 堆叠掩盖未知数据缺口

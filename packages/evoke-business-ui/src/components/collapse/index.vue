@@ -1,5 +1,5 @@
 <template>
-  <div class="eb-collapse" role="presentation">
+  <div class="eb-collapse" :data-accordion="accordion ? 'true' : undefined">
     <slot />
   </div>
 </template>
@@ -46,9 +46,18 @@ function toggle(name) {
   }
 }
 
+watch(
+  () => props.accordion,
+  (on) => {
+    if (on && activeNames.value.length > 1) setActive([activeNames.value[0]])
+  },
+)
+
 provide('collapseContext', {
   accordion: toRef(props, 'accordion'),
   activeNames,
   toggle,
 })
 </script>
+
+<style src="./style.css"></style>

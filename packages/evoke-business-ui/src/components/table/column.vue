@@ -6,12 +6,15 @@
  * type：selection / expand / index / 默认数据列
  * 作用域插槽：default({ row, $index, column }) / header({ column, $index })
  */
-import { onBeforeUnmount, onMounted, useSlots, watch } from 'vue'
+import { getCurrentInstance, onBeforeUnmount, onMounted, shallowReactive, useSlots, watch } from 'vue'
 import { useTableContext } from './table-context'
 
-// 不产出 DOM：显式给出空渲染函数，服务端与客户端都落成一个注释占位。
-// 只写一个注释的模板在生产构建里服务端什么都不输出、客户端却渲染出注释节点，水合会对不上。
-defineOptions({ name: 'EbTableColumn', render: () => null })
+// 不产出 DOM 元素：渲染 null 在服务端与客户端均落成一个 Comment 节点，
+// 同时提供稳定的 Comment 锚点供 Table 按 compareDocumentPosition 排列条件/异步列。
+defineOptions({
+  name: 'EbTableColumn',
+  render: () => null,
+})
 
 const props = defineProps({
   type: {
@@ -50,16 +53,42 @@ const props = defineProps({
 
 const ctx = useTableContext()
 const slots = useSlots()
+const instance = getCurrentInstance()
 
 /**
- * 列快照 — 普通对象（非 reactive）
- * 关键：Table 的 render 直接读取快照属性。若快照为响应式且值来自子组件 props
- * （如 inline 数组每次渲染都是新引用），会形成「父 render → 子 props 更新 →
- * watch 写回快照 → 父 render」的无限递归。普通对象让父 render 不追踪这些属性，
- * 响应性仅保留在 columns 注册表（增删列）层面。
+ * 列快照 — 原语 shallowReactive + 函数/数组引用非响应式槽位。
+ * 注意：Table 每次 render 都会重新执行插槽函数，内联的 formatter、filters 等会生成全新引用；
+ * 若把函数/数组引用直接写回被 render 追踪的响应式字段，会形成「Table render → 子 props 更新 →
+ * 写快照 → Table render」的无限循环。因此：
+ * - label/width 等原语字段用 shallowReactive（值不变 set 不触发）；
+ * - 函数与插槽放非响应式 latest，通过 getter 读取最新值，绝不反向触发 render；
+ * - filters / sortOrders / sortBy 仅在序列化内容真实变化时递增 _metaRev 触发一次重渲染（一次收敛）。
  */
-const column = {
-  uid: '',
+const latest = {
+  sortMethod: props.sortMethod,
+  sortBy: props.sortBy,
+  sortOrders: props.sortOrders,
+  filters: props.filters,
+  filterMethod: props.filterMethod,
+  formatter: props.formatter,
+  selectable: props.selectable,
+  index: props.index,
+}
+
+const serialize = (v) => {
+  try {
+    return JSON.stringify(v ?? null)
+  } catch {
+    return ''
+  }
+}
+let lastFiltersJson = serialize(props.filters)
+let lastOrdersJson = serialize(props.sortOrders)
+let lastSortByJson = serialize(Array.isArray(props.sortBy) ? props.sortBy : null)
+
+const column = shallowReactive({
+  uid: `col-${instance?.uid ?? Math.random().toString(36).slice(2, 8)}`,
+  _metaRev: 0,
   type: props.type,
   prop: props.prop,
   label: props.label,
@@ -67,31 +96,34 @@ const column = {
   minWidth: props.minWidth,
   fixed: props.fixed,
   sortable: props.sortable,
-  sortMethod: props.sortMethod,
-  sortBy: props.sortBy,
-  sortOrders: props.sortOrders,
-  filters: props.filters,
-  filterMethod: props.filterMethod,
   filterMultiple: props.filterMultiple,
   columnKey: props.columnKey,
   align: props.align,
   headerAlign: props.headerAlign,
   showOverflowTooltip: props.showOverflowTooltip,
-  formatter: props.formatter,
   className: props.className,
   labelClassName: props.labelClassName,
-  selectable: props.selectable,
-  index: props.index,
   editable: props.editable,
+  get sortMethod() { return latest.sortMethod },
+  get sortBy() { return latest.sortBy },
+  get sortOrders() { return latest.sortOrders },
+  get filters() { return latest.filters },
+  get filterMethod() { return latest.filterMethod },
+  get formatter() { return latest.formatter },
+  get selectable() { return latest.selectable },
+  get index() { return latest.index },
   get id() {
     return this.columnKey || this.prop || this.type || this.label
   },
   get slots() {
     return slots
   },
-}
+  getAnchorEl() {
+    return instance?.vnode?.el ?? null
+  },
+})
 
-// props → 快照单向同步（Table render 不追踪子 props）
+// props → 快照单向同步
 watch(
   () => [
     props.type, props.prop, props.label, props.width, props.minWidth, props.fixed,
@@ -101,6 +133,32 @@ watch(
     props.labelClassName, props.selectable, props.index, props.editable,
   ],
   () => {
+    latest.sortMethod = props.sortMethod
+    latest.sortBy = props.sortBy
+    latest.sortOrders = props.sortOrders
+    latest.filters = props.filters
+    latest.filterMethod = props.filterMethod
+    latest.formatter = props.formatter
+    latest.selectable = props.selectable
+    latest.index = props.index
+
+    let metaChanged = false
+    const filtersJson = serialize(props.filters)
+    const ordersJson = serialize(props.sortOrders)
+    const sortByJson = serialize(Array.isArray(props.sortBy) ? props.sortBy : null)
+    if (filtersJson !== lastFiltersJson) {
+      lastFiltersJson = filtersJson
+      metaChanged = true
+    }
+    if (ordersJson !== lastOrdersJson) {
+      lastOrdersJson = ordersJson
+      metaChanged = true
+    }
+    if (sortByJson !== lastSortByJson) {
+      lastSortByJson = sortByJson
+      metaChanged = true
+    }
+
     Object.assign(column, {
       type: props.type,
       prop: props.prop,
@@ -109,23 +167,16 @@ watch(
       minWidth: props.minWidth,
       fixed: props.fixed,
       sortable: props.sortable,
-      sortMethod: props.sortMethod,
-      sortBy: props.sortBy,
-      sortOrders: props.sortOrders,
-      filters: props.filters,
-      filterMethod: props.filterMethod,
       filterMultiple: props.filterMultiple,
       columnKey: props.columnKey,
       align: props.align,
       headerAlign: props.headerAlign,
       showOverflowTooltip: props.showOverflowTooltip,
-      formatter: props.formatter,
       className: props.className,
       labelClassName: props.labelClassName,
-      selectable: props.selectable,
-      index: props.index,
       editable: props.editable,
     })
+    if (metaChanged) column._metaRev++
   }
 )
 

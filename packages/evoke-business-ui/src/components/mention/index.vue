@@ -1,5 +1,9 @@
 <template>
-  <div class="eb-mention" :class="{ 'is-disabled': disabled, 'is-focus': isFocused, 'eb-ripple-off': !ripple }">
+  <div
+    class="eb-mention"
+    :class="{ 'is-disabled': disabled, 'is-focus': isFocused, 'eb-ripple-off': !ripple }"
+    :data-state="panelVisible && filteredOptions.length ? 'open' : 'closed'"
+  >
     <textarea
       ref="textareaRef"
       class="eb-mention__inner"
@@ -14,6 +18,7 @@
     />
     <div
       v-if="panelVisible && filteredOptions.length"
+      ref="panelRef"
       class="eb-mention__panel"
       :style="panelStyle"
       role="listbox"
@@ -43,6 +48,7 @@
 import { computed, ref } from 'vue'
 import { inBrowser } from '../../utils/dom'
 import { isImeComposing } from '../../utils/events'
+import { useSelfOverlayLayer } from '../popper/overlayLayer'
 
 defineOptions({ name: 'EbMention' })
 
@@ -64,6 +70,7 @@ const props = defineProps({
 const emit = defineEmits(['update:modelValue', 'search', 'select'])
 
 const textareaRef = ref(null)
+const panelRef = ref(null)
 const panelVisible = ref(false)
 const highlightIndex = ref(0)
 const caretPos = ref({ x: 0, y: 0 })
@@ -139,8 +146,20 @@ function onInput(e) {
   if (hit) highlightIndex.value = 0
 }
 
+const mentionOverlayOpen = computed(() => panelVisible.value && filteredOptions.value.length > 0)
+
+useSelfOverlayLayer(mentionOverlayOpen, {
+  isOpen: () => panelVisible.value && filteredOptions.value.length > 0,
+  close: () => {
+    panelVisible.value = false
+    triggerStart = -1
+  },
+  el: () => panelRef.value,
+  extraEls: [() => textareaRef.value],
+})
+
 function onKeydown(e) {
-  // 组字中的 Enter/方向键属于输入法，不能当成选中候选项
+  // 组字中的 Enter/方向键属于输入法，不能当成选中候选项；Esc 由层栈统一关闭
   if (isImeComposing(e)) return
   if (!panelVisible.value || !filteredOptions.value.length) return
   if (e.key === 'ArrowDown') {
@@ -153,8 +172,6 @@ function onKeydown(e) {
   } else if (e.key === 'Enter') {
     e.preventDefault()
     select(filteredOptions.value[highlightIndex.value])
-  } else if (e.key === 'Escape') {
-    panelVisible.value = false
   }
 }
 

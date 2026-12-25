@@ -1,12 +1,15 @@
 <template>
   <div
+    v-if="!isHidden"
     class="eb-pagination"
     :class="[`eb-pagination--${computedSize}`, { 'is-background': background, 'is-disabled': disabled }]"
     role="navigation"
     :aria-label="t('pagination.ariaLabel', total)"
+    :aria-disabled="disabled || undefined"
+    :data-state="disabled ? 'disabled' : 'default'"
   >
     <template v-for="(part, i) in layoutParts" :key="i">
-      <span v-if="part === 'total'" class="eb-pagination__total">
+      <span v-if="part === 'total'" class="eb-pagination__total" aria-live="polite">
         {{ t('pagination.total', total) }}
       </span>
       <span v-else-if="part === 'sizes'" class="eb-pagination__sizes">
@@ -32,7 +35,7 @@
         :class="{ 'is-disabled': prevDisabled }"
         :disabled="prevDisabled"
         :aria-label="t('pagination.prevPage')"
-        @click="go(currentPage - 1)"
+        @click="handlePrevClick"
       >
         <eb-icon name="arrow-left" />
       </button>
@@ -49,9 +52,16 @@
           :aria-current="page.type === 'page' && page.value === currentPage ? 'page' : undefined"
           @click="handlePagerClick(page)"
         >
-          <template v-if="page.type === 'page'">{{ page.value }}</template>
-          <eb-icon v-else-if="page.type === 'prev-more'" name="more-filled" />
-          <eb-icon v-else name="more-filled" />
+          <button
+            type="button"
+            class="eb-pager__btn"
+            :class="{ 'is-active': page.type === 'page' && page.value === currentPage }"
+            :aria-label="page.type === 'prev-more' ? t('pagination.prevPage') : page.type === 'next-more' ? t('pagination.nextPage') : undefined"
+            :disabled="disabled || undefined"
+          >
+            <template v-if="page.type === 'page'">{{ page.value }}</template>
+            <eb-icon v-else name="more-filled" />
+          </button>
         </li>
       </ul>
       <button
@@ -61,7 +71,7 @@
         :class="{ 'is-disabled': nextDisabled }"
         :disabled="nextDisabled"
         :aria-label="t('pagination.nextPage')"
-        @click="go(currentPage + 1)"
+        @click="handleNextClick"
       >
         <eb-icon name="arrow-right" />
       </button>
@@ -71,6 +81,9 @@
           class="eb-pagination__editor"
           type="number"
           :value="jumpValue"
+          :min="1"
+          :max="pageCount"
+          :aria-label="t('pagination.goto')"
           :disabled="disabled"
           @change="handleJump"
           @input="jumpValue = $event.target.value"
@@ -107,8 +120,8 @@ const props = defineProps({
   pageSizes: { type: Array, default: () => [10, 20, 50, 100] },
   size: {
     type: String,
-    default: 'default',
-    validator: (v) => ['large', 'default', 'small'].includes(v),
+    default: '',
+    validator: (v) => ['', 'large', 'default', 'small'].includes(v),
   },
   background: { type: Boolean, default: true },
   disabled: { type: Boolean, default: false },
@@ -147,13 +160,17 @@ const computedCurrentPage = computed(() => {
   return 1
 })
 
-const computedPageSize = computed(() => (typeof props.pageSize === 'number' ? props.pageSize : 20))
+const computedPageSize = computed(() =>
+  typeof props.pageSize === 'number' && props.pageSize > 0 ? props.pageSize : 20
+)
 
 const pageCount = computed(() =>
   Math.max(1, Math.ceil((props.total || 0) / computedPageSize.value))
 )
 
-const currentPage = computed(() => Math.min(computedCurrentPage.value, pageCount.value))
+const currentPage = computed(() => Math.max(1, Math.min(computedCurrentPage.value || 1, pageCount.value)))
+
+const isHidden = computed(() => props.hideOnSinglePage && pageCount.value <= 1)
 
 const prevDisabled = computed(() => props.disabled || currentPage.value <= 1)
 const nextDisabled = computed(() => props.disabled || currentPage.value >= pageCount.value)
@@ -214,35 +231,41 @@ function emitCurrent(page, type) {
   if (type === 'next') emit('next-click', page)
 }
 
-function emitSize(size) {
-  emit('update:pageSize', size)
-  emit('size-change', size)
-  emit('change', { current: currentPage.value, pageSize: size })
+function go(page, type) {
+  if (props.disabled) return
+  emitCurrent(page, type)
 }
 
-function go(page) {
-  if (props.disabled) return
-  emitCurrent(page)
+function handlePrevClick() {
+  if (prevDisabled.value) return
+  go(currentPage.value - 1, 'prev')
+}
+
+function handleNextClick() {
+  if (nextDisabled.value) return
+  go(currentPage.value + 1, 'next')
 }
 
 function handlePagerClick(page) {
   if (props.disabled) return
-  if (page.type === 'page') {
-    go(page.value)
-  } else if (page.type === 'prev-more') {
-    go(page.value)
-  } else {
-    go(page.value)
-  }
+  go(page.value)
 }
 
 function handleSizeChange(size) {
-  emitSize(size)
-  // 页大小变化后修正页码越界
+  if (props.disabled || !size || size === computedPageSize.value) return
+  emit('update:pageSize', size)
+  emit('size-change', size)
+  // 页大小变化后修正页码越界，合并为一次 change 通知
   const maxPage = Math.max(1, Math.ceil((props.total || 0) / size))
-  if (currentPage.value > maxPage) {
-    emitCurrent(maxPage)
+  const nextPage = Math.min(currentPage.value, maxPage)
+  if (nextPage !== currentPage.value) {
+    emit('update:currentPage', nextPage)
+    if (typeof props.modelValue === 'number') {
+      emit('update:modelValue', nextPage)
+    }
+    emit('current-change', nextPage)
   }
+  emit('change', { current: nextPage, pageSize: size })
 }
 
 // ─── jumper ───
@@ -255,7 +278,7 @@ watch(currentPage, (val) => {
 function handleJump(e) {
   const page = parseInt(e.target.value, 10)
   if (!Number.isNaN(page)) {
-    go(page)
+    go(page, 'jump')
   }
   jumpValue.value = String(currentPage.value)
   e.target.value = jumpValue.value

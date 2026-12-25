@@ -28,6 +28,7 @@ function makeOrder(index) {
     plan: PLANS[index % PLANS.length],
     amount: 1280 + ((index * 1730) % 8600),
     state: stateCycle[index % stateCycle.length],
+    remindedAt: '',
     channelIdx: index % 5,
     time: `12-${String(24 - (index % 18)).padStart(2, '0')} ${String(9 + (index % 10)).padStart(2, '0')}:${String((index * 11) % 60).padStart(2, '0')}`,
   }
@@ -45,6 +46,7 @@ export function addOrder(payload) {
     plan: payload.plan || 'Growth',
     amount: Number(payload.amount) || 0,
     state: payload.state || 'pending',
+    remindedAt: '',
     channelIdx: payload.channelIdx ?? 1,
     time: `${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')} ${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`,
   }

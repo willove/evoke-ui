@@ -13,14 +13,25 @@
     role="checkbox"
     :aria-checked="indeterminate ? 'mixed' : isChecked"
     :aria-disabled="isDisabled"
+    @click="handleLabelClick"
   >
-    <span
+    <CheckboxRoot
+      as="span"
       class="eb-checkbox__input"
       :class="{
         'is-checked': isChecked,
         'is-disabled': isDisabled,
         'is-indeterminate': indeterminate,
       }"
+      :model-value="rootModelValue"
+      :true-value="rootTrueValue"
+      :false-value="rootFalseValue"
+      :value="label"
+      :disabled="isDisabled"
+      tabindex="-1"
+      @click.stop
+      @keydown.space.prevent="handleSpaceToggle"
+      @update:model-value="handleRootUpdate"
     >
       <span class="eb-checkbox__inner" />
       <input
@@ -33,9 +44,11 @@
         :indeterminate="indeterminate"
         :disabled="isDisabled"
         tabindex="-1"
-        @change="handleChange"
+        @click.stop.prevent="applyNextValue"
+        @change="handleNativeChange"
+        @blur="handleBlur"
       />
-    </span>
+    </CheckboxRoot>
     <span v-if="hasLabel" class="eb-checkbox__label">
       <slot>{{ label }}</slot>
     </span>
@@ -44,10 +57,11 @@
 
 <script setup>
 /**
- * EbCheckbox — 多选框
+ * EbCheckbox — 多选框（Reka CheckboxRoot 驱动方框交互 + 上游 label/BEM 外观与 group 协议）
  * 值语义：group 内操作数组；独立支持 boolean / true-value / false-value / array
  */
 import { computed, ref, useSlots } from 'vue'
+import { CheckboxRoot } from 'reka-ui'
 import { useCheckboxGroup } from '../radio/group-context'
 import { useFormItem, triggerFormValidate } from '../../composables/useFormItem'
 
@@ -114,6 +128,10 @@ const isChecked = computed(() => {
   return !!props.modelValue
 })
 
+const rootTrueValue = computed(() => (props.trueValue !== undefined ? props.trueValue : true))
+const rootFalseValue = computed(() => (props.falseValue !== undefined ? props.falseValue : false))
+const rootModelValue = computed(() => (isChecked.value ? rootTrueValue.value : rootFalseValue.value))
+
 const sizeClass = computed(() => {
   const s = props.size || group?.size?.value || formSize.value
   if (s === 'large') return 'eb-checkbox--large'
@@ -149,16 +167,41 @@ function computeNextValue() {
   return !props.modelValue
 }
 
-function handleChange() {
+function applyNextValue() {
   if (isDisabled.value) return
-  const next = computeNextValue()
   if (isGroup.value) {
-    group.change(next)
+    group.change(computeNextValue())
   } else {
+    const next = computeNextValue()
     emit('update:modelValue', next)
     emit('change', next)
+    triggerFormValidate(formItem, 'change')
   }
+}
+
+function handleRootUpdate() {
+  if (isGroup.value || isDisabled.value) return
+  const next = computeNextValue()
+  emit('update:modelValue', next)
+  emit('change', next)
   triggerFormValidate(formItem, 'change')
+}
+
+function handleNativeChange() {
+  applyNextValue()
+}
+
+function handleSpaceToggle() {
+  applyNextValue()
+}
+
+function handleLabelClick(e) {
+  e.preventDefault()
+  applyNextValue()
+}
+
+function handleBlur() {
+  triggerFormValidate(formItem, 'blur')
 }
 
 defineExpose({

@@ -1,5 +1,9 @@
 <template>
-  <div class="eb-table-page" :class="{ 'is-fit': fit }">
+  <div
+    class="eb-table-page"
+    :class="{ 'is-fit': fit }"
+    :data-state="loading ? 'loading' : error ? 'error' : (data.length === 0 ? 'empty' : 'default')"
+  >
     <!-- 页头区：标题 / 描述 / 右侧动作 -->
     <div v-if="title || description || $slots.header || $slots.extra" class="eb-table-page__header">
       <div class="eb-table-page__header-main">
@@ -140,12 +144,14 @@ const emit = defineEmits([
 ])
 
 const dataTableRef = ref(null)
+const slots = useSlots()
 
 // ─── 数据代理 ───
 const {
   data,
   total,
   loading,
+  error,
   params,
   pagination,
   search,
@@ -171,14 +177,15 @@ const searchModel = ref({})
 // 避免与 useTable.reset 双重请求
 let resetting = false
 
-const searchContext = {
+// computed 解包 ref，保证作用域插槽拿到 boolean loading 而不是 Ref 实例
+const searchContext = computed(() => ({
   params,
+  loading: loading.value,
   /** 合并筛选并回第 1 页重查 */
   search: (filters) => search(filters),
   /** 恢复 defaultParams 回第 1 页重查（不清自定义表单自身状态） */
   reset: () => reset(),
-  loading,
-}
+}))
 
 function handleSearch(values) {
   if (resetting) return
@@ -198,11 +205,11 @@ function handleReset() {
 // ─── 表格联动 ───
 const selection = ref([])
 
-function handlePageChange(e) {
+function handlePageChange(e = {}) {
   // 只传变化的字段；页码以分页组件给的为准（useTable 同传 page+pageSize 不再冲回第 1 页）
   const patch = {}
-  if (e.page !== pagination.page) patch.page = e.page
-  if (e.pageSize !== pagination.pageSize) patch.pageSize = e.pageSize
+  if (e.page !== undefined && e.page !== pagination.page) patch.page = e.page
+  if (e.pageSize !== undefined && e.pageSize !== pagination.pageSize) patch.pageSize = e.pageSize
   setPagination(patch)
   emit('page-change', e)
 }
@@ -212,19 +219,20 @@ function handleSelectionChange(rows) {
   emit('selection-change', rows)
 }
 
-function handleSortChange(e) {
+function handleSortChange(e = {}) {
   emit('sort-change', e)
   if (!props.remoteSort) return
   params[props.sortPropKey] = e.order ? e.prop : ''
   params[props.sortOrderKey] = e.order === 'ascending' ? 'asc' : e.order === 'descending' ? 'desc' : ''
-  run()
+  // reset 流程自身已触发一次 run，clearSort 冒出的 sort-change 不再重复请求
+  if (!resetting) run()
 }
 
 function handleFilterChange(filters) {
   emit('filter-change', filters)
   if (!props.remoteFilter) return
   params[props.filterParamKey] = filters
-  search()
+  if (!resetting) search()
 }
 
 // ─── 插槽上下文 ───
@@ -235,9 +243,11 @@ const toolbarContext = computed(() => ({
   clearSelection: () => clearSelection(),
 }))
 
-// 列自定义单元格等具名插槽原样透传给 EbDataTable
+// 列自定义单元格等具名插槽原样透传给 EbDataTable（动态插槽增删时同步更新）
 const RESERVED_SLOTS = new Set(['header', 'extra', 'search', 'toolbar', 'operations', 'empty'])
-const forwardedSlots = Object.keys(useSlots()).filter((n) => !RESERVED_SLOTS.has(n))
+const forwardedSlots = computed(() =>
+  Object.keys(slots).filter((n) => !RESERVED_SLOTS.has(n))
+)
 
 // ─── 实例方法 ───
 function clearSelection() {
@@ -269,6 +279,7 @@ defineExpose({
   data,
   total,
   loading,
+  error,
   pagination,
   selection,
   clearSelection,

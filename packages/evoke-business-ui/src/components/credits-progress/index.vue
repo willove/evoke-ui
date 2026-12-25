@@ -37,8 +37,8 @@
 import { ref, computed, onMounted, onBeforeUnmount } from 'vue'
 
 const props = defineProps({
-  used: { type: Number, required: true },
-  total: { type: Number, required: true },
+  used: { type: Number, default: 0 },
+  total: { type: Number, default: 100 },
   refreshDate: { type: String, default: '' },
   refreshLabel: { type: String, default: '套餐内 Credits' },
   maxBars: { type: Number, default: 200 },
@@ -79,7 +79,7 @@ const remainPercent = computed(() => (props.total <= 0 ? 100 : (remaining.value 
 const isOver = computed(() => props.used > props.total)
 
 function formatNum(n) {
-  return n.toLocaleString()
+  return Number(n ?? 0).toLocaleString()
 }
 
 const fenceStyle = computed(() => {

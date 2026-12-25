@@ -4,8 +4,18 @@
 export const en = {
   name: 'en',
   eb: {
+    drawer: {
+      label: 'Drawer panel',
+    },
+    provenance: {
+      updatedPrefix: 'Updated at',
+    },
     common: {
       close: 'Close',
+      cancel: 'Cancel',
+      confirm: 'Confirm',
+      loading: 'Loading',
+      drawer: 'Drawer panel',
       dialog: 'Dialog',
       popover: 'Popover',
       colorPicker: 'Color picker',

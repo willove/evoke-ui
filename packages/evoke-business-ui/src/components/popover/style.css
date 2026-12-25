@@ -1,21 +1,65 @@
-/* EbPopover —气泡卡片 */
+/* EbPopover — 气泡卡片（同时兼容上游 .eb-popper.eb-popover 与 next .eb-popover__content 面板类） */
 
-.eb-popper.eb-popover.eb-popover {
+.eb-popper.eb-popover.eb-popover,
+.eb-popover__content.eb-popover {
   min-width: 150px;
   padding: 12px;
-  border-radius: var(--eb-radius-md);
+  border-radius: var(--eb-radius-md, var(--eb-radius-panel, 8px));
+  background: var(--eb-bg-color-overlay, var(--eb-surface, #fff));
+  border: 1px solid var(--eb-border-color-light, var(--eb-border-container, #dcdfe6));
+  box-shadow: var(--eb-shadow-3, var(--eb-shadow-panel, 0 4px 16px rgba(0, 0, 0, 0.12)));
+  color: var(--eb-text-color-regular);
+  outline: none;
+  z-index: 2020;
+  box-sizing: border-box;
+  max-width: var(--reka-popover-content-available-width, calc(100vw - 24px));
 }
 
-.eb-popper.eb-popover.eb-popover .eb-popover__title {
-  font-size: var(--eb-font-size-base);
-  font-weight: var(--eb-font-weight-semibold);
+.eb-popover .eb-popover__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--eb-space-3, 12px);
+  margin-bottom: var(--eb-space-2, 8px);
+}
+
+.eb-popover .eb-popover__title {
+  font-size: var(--eb-font-size-base, 14px);
+  font-weight: var(--eb-font-weight-semibold, 600);
   color: var(--eb-text-color-primary);
   line-height: 1.4;
-  margin-bottom: var(--eb-space-2);
 }
 
-.eb-popper.eb-popover.eb-popover .eb-popover__content {
-  font-size: var(--eb-font-size-xs);
+.eb-popover .eb-popover__close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border: none;
+  border-radius: var(--eb-radius-sm, 4px);
+  background: transparent;
+  color: var(--eb-text-color-secondary);
+  cursor: pointer;
+}
+
+.eb-popover .eb-popover__close:hover {
+  background: var(--eb-fill-color-light);
+  color: var(--eb-text-color-primary);
+}
+
+.eb-popover .eb-popover__body {
+  box-sizing: border-box;
+  max-width: 100%;
+}
+
+.eb-popper.eb-popover.eb-popover .eb-popover__body-text {
+  font-size: var(--eb-font-size-xs, 12px);
   color: var(--eb-text-color-regular);
   line-height: 1.6;
+}
+
+.eb-popover__arrow {
+  fill: var(--eb-bg-color-overlay, #fff);
 }

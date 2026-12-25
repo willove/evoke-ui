@@ -36,7 +36,7 @@
       </eb-button>
     </eb-button-group>
 
-    <Teleport to="body">
+    <Teleport to="body" :disabled="!teleported">
       <Transition name="eb-dropdown-fade">
         <div
           v-if="open"
@@ -57,12 +57,7 @@
 </template>
 
 <script setup>
-/**
- * EbDropdown — 下拉菜单
- * trigger 语义 hover/click/contextmenu；split-button 模式；
- * 键盘可达：触发器 Enter/Space/ArrowDown 打开，↑↓ roving focus 移动菜单项，Enter 选中，Esc 关闭还焦点
- */
-import { computed, nextTick, onBeforeUnmount, onMounted, onUpdated, provide, ref, toRef, watch } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, onUpdated, ref, watch } from 'vue'
 import EbIcon from '../icon/index.vue'
 import EbButton from '../button/index.vue'
 import EbButtonGroup from '../button/group.vue'
@@ -71,6 +66,7 @@ import { useFloating } from '../../composables/useFloating'
 import { useZIndex } from '../../composables/useZIndex'
 import { useClickOutside } from '../../composables/useClickOutside'
 import { provideDropdownContext } from './dropdown-context'
+import { useSelfOverlayLayer } from '../popper/overlayLayer'
 import { on as onEvent } from '../../utils/events'
 import { inBrowser } from '../../utils/dom'
 
@@ -88,13 +84,12 @@ const props = defineProps({
   disabled: { type: Boolean, default: false },
   splitButton: { type: Boolean, default: false },
   text: { type: String, default: '' },
-  /** 打开延时（hover 触发） */
   showTimeout: { type: Number, default: 250 },
-  /** 关闭延时（hover 触发） */
   hideTimeout: { type: Number, default: 150 },
+  teleported: { type: Boolean, default: true },
 })
 
-const emit = defineEmits(['visible-change', 'command', 'click'])
+const emit = defineEmits(['visible-change', 'command', 'click', 'update:open'])
 
 const rootRef = ref(null)
 const floatingRef = ref(null)
@@ -148,6 +143,7 @@ async function openDropdown() {
   nextZIndex()
   open.value = true
   emit('visible-change', true)
+  emit('update:open', true)
   await nextTick()
   await activateFloating()
 }
@@ -158,19 +154,16 @@ function closeDropdown() {
   open.value = false
   deactivateFloating()
   emit('visible-change', false)
+  emit('update:open', false)
 }
 
 function toggle() {
   open.value ? closeDropdown() : openDropdown()
 }
 
-// ─── 键盘可达（roving focus：高亮 = 菜单项真实 DOM 焦点，高亮样式走 item.css :focus-visible） ───
-// 触发内容可聚焦性探测：slot 内有原生可聚焦元素（如 button）或回退 span（自带 tabindex）时，
-// root 不设 tabindex 不抢焦点，键盘依赖原生焦点 + 按键冒泡；纯文本触发则由 root 承接 tab 与键盘
 const FOCUSABLE_SEL = 'a[href], button, input, select, textarea, [tabindex]:not([tabindex="-1"])'
 const slotFocusable = ref(false)
 function updateTriggerFocusable() {
-  // split-button 模式由原生按钮组承接键盘，root 不参与
   if (props.splitButton) {
     slotFocusable.value = true
     return
@@ -194,10 +187,18 @@ function focusTrigger() {
   else rootRef.value?.focus()
 }
 
-// 挂在 root 上冒泡承接两种触发内容。关闭态：Enter/Space/ArrowDown 打开；
-// 打开态：↑↓ 把焦点移入菜单首/末项，Esc 关闭并把焦点还给触发器
+const { shouldCloseOnOutsideClick } = useSelfOverlayLayer(open, {
+  isOpen: () => open.value,
+  close: (reason) => {
+    closeDropdown()
+    if (reason === 'escape-key') focusTrigger()
+  },
+  el: () => floatingRef.value,
+  extraEls: [() => rootRef.value],
+  zIndex: () => zIndex.value,
+})
+
 function handleTriggerKeydown(e) {
-  // split-button：主按钮 Enter 走自身 click 语义，箭头按钮原生激活已可开合
   if (props.splitButton || props.disabled) return
   if (!open.value) {
     if (e.key === 'Enter' || e.key === ' ' || e.key === 'ArrowDown') {
@@ -212,12 +213,13 @@ function handleTriggerKeydown(e) {
     const target = e.key === 'ArrowDown' ? items[0] : items[items.length - 1]
     target?.focus()
   } else if (e.key === 'Escape') {
+    e.preventDefault()
+    e.stopPropagation()
     closeDropdown()
     focusTrigger()
   }
 }
 
-// 菜单内键盘：↑↓ 循环移动，Enter/Space 选中当前项（click → handleCommand → 自动关闭），Esc 关闭还焦点
 function handleMenuKeydown(e) {
   const items = getEnabledItems()
   const idx = items.indexOf(document.activeElement)
@@ -231,6 +233,7 @@ function handleMenuKeydown(e) {
     document.activeElement.click()
   } else if (e.key === 'Escape') {
     e.preventDefault()
+    e.stopPropagation()
     closeDropdown()
     focusTrigger()
   }
@@ -240,7 +243,6 @@ function handleMainClick(e) {
   emit('click', e)
 }
 
-// ─── 事件绑定 ───
 const cleanups = []
 
 function bindEvents() {
@@ -266,7 +268,6 @@ function bindEvents() {
     cleanups.push(
       onEvent(el, 'click', (e) => {
         if (props.disabled) return
-        // split-button 模式：仅箭头按钮 toggle（已绑定）；否则整体 toggle
         if (!props.splitButton || e.target.closest?.('.eb-dropdown__caret-button')) toggle()
       })
     )
@@ -279,16 +280,8 @@ function bindEvents() {
     )
   }
   bindFloatingHover()
-  // ESC
-  cleanups.push(
-    onEvent(document, 'keydown', (e) => {
-      if (e.key === 'Escape') closeDropdown()
-    })
-  )
 }
 
-// 浮层 hover 保活：floating 元素 v-if 惰性渲染，须在 DOM 就绪后绑定
-// （onEvent 只接受真实 EventTarget，传 Vue ref 会静默失败）
 let floatingHoverCleanup = []
 function bindFloatingHover() {
   floatingHoverCleanup.splice(0).forEach((off) => off())
@@ -307,12 +300,13 @@ watch(floatingRef, (el) => {
   else floatingHoverCleanup.splice(0).forEach((off) => off())
 })
 
-// 挂载后同步绑定（rootRef 已填充，事件立即可用）
 onMounted(bindEvents)
 
 const { stop: stopClickOutside } = useClickOutside(
   [rootRef, floatingRef],
-  () => closeDropdown(),
+  (e) => {
+    if (shouldCloseOnOutsideClick(e)) closeDropdown()
+  },
   true
 )
 
@@ -327,6 +321,9 @@ defineExpose({
   open: openDropdown,
   close: closeDropdown,
   visible: open,
+  handleOpen: openDropdown,
+  handleClose: closeDropdown,
+  toggle,
 })
 </script>
 

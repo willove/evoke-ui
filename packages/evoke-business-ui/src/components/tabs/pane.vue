@@ -1,54 +1,64 @@
 <template>
-  <div
-    v-show="active"
-    :id="ids.panel"
-    :aria-labelledby="ids.tab"
+  <TabsContent
+    v-if="ctx"
+    :value="paneName"
     class="eb-tab-pane"
-    role="tabpanel"
-    :aria-hidden="!active"
+    :class="{ 'is-active': active }"
+    :data-name="String(paneName)"
+    :style="active ? undefined : { display: 'none' }"
   >
     <slot v-if="shouldRender" />
+  </TabsContent>
+  <div v-else class="eb-tab-pane" role="tabpanel">
+    <slot />
   </div>
 </template>
 
-<script setup>
-/**
- * EbTabPane — 标签页项（onMounted 向 EbTabs 注册，）
- */
-import { computed, onMounted, onBeforeUnmount, ref, useSlots, watch } from 'vue'
+<script setup lang="ts">
+import { computed, onBeforeUnmount, ref, useId, useSlots, watch } from 'vue'
+import { TabsContent } from 'reka-ui'
 import { useTabsContext } from './tabs-context'
 
 defineOptions({ name: 'EbTabPane' })
 
-const props = defineProps({
-  label: { type: String, default: '' },
-  name: { type: [String, Number], default: '' },
-  disabled: { type: Boolean, default: false },
-  closable: { type: Boolean, default: undefined },
-  lazy: { type: Boolean, default: false },
-})
+const props = withDefaults(
+  defineProps<{
+    label?: string
+    name?: string | number
+    disabled?: boolean
+    closable?: boolean
+    lazy?: boolean
+  }>(),
+  {
+    label: '',
+    name: '',
+    disabled: false,
+    closable: undefined,
+    lazy: false,
+  },
+)
 
-const ctx = useTabsContext()
+const ctx = useTabsContext() as any
 const slots = useSlots()
-/** lazy 模式：激活过才渲染（保持挂载） */
 const loaded = ref(false)
 
 const paneName = computed(() => (props.name !== '' ? props.name : props.label))
-
-const active = computed(() => ctx?.currentName.value === paneName.value)
+const active = computed(() =>
+  ctx ? ctx.currentName.value === paneName.value : true,
+)
 
 const shouldRender = computed(() => {
   if (props.lazy || ctx?.lazy?.value) return loaded.value
   return true
 })
 
-// active 首次 true 时标记 loaded（lazy 渲染）
 if (active.value) loaded.value = true
 watch(active, (val) => {
   if (val) loaded.value = true
 })
 
 const pane = {
+  uid: `eb-tab-pane-${useId()}`,
   get paneName() {
     return paneName.value
   },
@@ -59,19 +69,14 @@ const pane = {
     return props.disabled
   },
   get closable() {
-    return props.closable ?? false
+    return props.closable
   },
   get slots() {
     return slots
   },
 }
 
-// tab / panel 的 id 由 EbTabs 统一分配（两侧读同一份缓存，aria-controls 与 aria-labelledby 才能对上）
-const ids = computed(() => ctx?.idsOf?.(pane) ?? { tab: undefined, panel: undefined })
-
-onMounted(() => {
-  ctx?.registerPane?.(pane)
-})
+ctx?.registerPane?.(pane)
 
 onBeforeUnmount(() => {
   ctx?.unregisterPane?.(pane)

@@ -1,10 +1,11 @@
 <template>
-  <div class="eb-scrollbar">
+  <div class="eb-scrollbar" :data-state="native ? 'native' : 'default'">
     <div
       ref="wrapRef"
       class="eb-scrollbar__wrap"
-      :class="{ 'eb-scrollbar__wrap--hidden-default': native }"
+      :class="[{ 'eb-scrollbar__wrap--hidden-default': native }, wrapClass]"
       :style="wrapStyleComputed"
+      tabindex="0"
       @scroll="handleScroll"
     >
       <component :is="tag" class="eb-scrollbar__view" :class="viewClass" :style="viewStyle">
@@ -13,16 +14,18 @@
     </div>
     <!-- 自绘滚动条（native 时隐藏，走系统滚动条样式；对应轴向无溢出时不显示，避免 hover 出现"假滚动条"） -->
     <template v-if="!native">
-      <div v-show="hasHorizontalScroll" class="eb-scrollbar__bar is-horizontal" :class="{ 'is-always': always }">
+      <div v-show="hasHorizontalScroll" class="eb-scrollbar__bar is-horizontal" :class="{ 'is-always': always }" aria-hidden="true">
         <div
           class="eb-scrollbar__thumb"
           :style="thumbStyleX"
+          @mousedown="startThumbDrag('horizontal', $event)"
         />
       </div>
-      <div v-show="hasVerticalScroll" class="eb-scrollbar__bar is-vertical" :class="{ 'is-always': always }">
+      <div v-show="hasVerticalScroll" class="eb-scrollbar__bar is-vertical" :class="{ 'is-always': always }" aria-hidden="true">
         <div
           class="eb-scrollbar__thumb"
           :style="thumbStyleY"
+          @mousedown="startThumbDrag('vertical', $event)"
         />
       </div>
     </template>
@@ -32,9 +35,9 @@
 <script setup>
 /**
  * EbScrollbar — 滚动条
- * 自绘双向 thumb（滚动比例换算）；native 时走系统滚动条
+ * 自绘双向 thumb（滚动比例换算 + 拖拽）；native 时走系统滚动条
  */
-import { ref, computed, onMounted, onBeforeUnmount, nextTick } from 'vue'
+import { ref, computed, onMounted, onBeforeUnmount, nextTick, watch } from 'vue'
 
 const props = defineProps({
   height: { type: [String, Number], default: undefined },
@@ -62,14 +65,14 @@ const clientWidth = ref(0)
 const px = (v) => (typeof v === 'number' ? `${v}px` : v)
 
 const wrapStyleComputed = computed(() => {
-  const style = { ...(typeof props.wrapStyle === 'object' ? props.wrapStyle : {}) }
+  const style = { ...(typeof props.wrapStyle === 'object' && props.wrapStyle ? props.wrapStyle : {}) }
   if (props.height) style.height = px(props.height)
   if (props.maxHeight) style.maxHeight = px(props.maxHeight)
-  return style
+  return typeof props.wrapStyle === 'string' && props.wrapStyle ? [props.wrapStyle, style] : style
 })
 
 // ─── 滚动状态采集 ───
-function handleScroll() {
+function updateMetrics() {
   const el = wrapRef.value
   if (!el) return
   scrollTop.value = el.scrollTop
@@ -78,6 +81,12 @@ function handleScroll() {
   clientWidth.value = el.clientWidth
   scrollHeight.value = el.scrollHeight
   scrollWidth.value = el.scrollWidth
+}
+
+function handleScroll() {
+  const el = wrapRef.value
+  if (!el) return
+  updateMetrics()
   emit('scroll', {
     scrollTop: el.scrollTop,
     scrollLeft: el.scrollLeft,
@@ -107,7 +116,44 @@ const thumbStyleX = computed(() => {
 })
 
 function update() {
-  handleScroll()
+  updateMetrics()
+}
+
+// ─── 自绘 thumb 拖拽 ───
+let stopThumbDrag = null
+
+function startThumbDrag(axis, e) {
+  const el = wrapRef.value
+  if (!el || e.button !== 0) return
+  e.preventDefault()
+  e.stopPropagation()
+  stopThumbDrag?.()
+
+  const startPos = axis === 'vertical' ? e.clientY : e.clientX
+  const startScroll = axis === 'vertical' ? el.scrollTop : el.scrollLeft
+  const track = axis === 'vertical' ? el.clientHeight : el.clientWidth
+  const content = axis === 'vertical' ? el.scrollHeight : el.scrollWidth
+  const thumbSize = Math.max((track / (content || 1)) * track, props.minSize)
+  const trackRange = Math.max(1, track - thumbSize)
+  const maxScroll = Math.max(0, content - track)
+
+  const onMove = (ev) => {
+    const pos = axis === 'vertical' ? ev.clientY : ev.clientX
+    const nextScroll = startScroll + ((pos - startPos) / trackRange) * maxScroll
+    if (axis === 'vertical') el.scrollTop = nextScroll
+    else el.scrollLeft = nextScroll
+    updateMetrics()
+  }
+  const cleanup = () => {
+    document.removeEventListener('mousemove', onMove)
+    document.removeEventListener('mouseup', onUp)
+    stopThumbDrag = null
+  }
+  const onUp = () => cleanup()
+
+  stopThumbDrag = cleanup
+  document.addEventListener('mousemove', onMove)
+  document.addEventListener('mouseup', onUp)
 }
 
 // ─── 实例方法 ───
@@ -117,10 +163,12 @@ function scrollTo(options) {
 function setScrollTop(value) {
   if (!wrapRef.value) return
   wrapRef.value.scrollTop = value
+  updateMetrics()
 }
 function setScrollLeft(value) {
   if (!wrapRef.value) return
   wrapRef.value.scrollLeft = value
+  updateMetrics()
 }
 
 // resize 后重算 thumb（原生 resize 事件即可覆盖绝大多数场景）
@@ -133,9 +181,14 @@ onMounted(() => {
     resizeObserver.observe(el)
   }
 })
+watch(
+  () => [props.native, props.height, props.maxHeight],
+  () => nextTick(update),
+)
 onBeforeUnmount(() => {
   resizeObserver?.disconnect()
   resizeObserver = null
+  stopThumbDrag?.()
 })
 
 defineExpose({ scrollTo, setScrollTop, setScrollLeft, update, wrapRef })

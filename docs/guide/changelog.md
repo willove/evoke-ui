@@ -20,10 +20,22 @@ evoke-business-ui 的版本演进，最新在上。完整的变更明细（含�
 <script setup>
 const releases = [
   {
+    version: 'v3.0.0',
+    date: '2026-12-25',
+    title: '核心原语升级至 Reka UI · 浮层栈 Esc 仲裁 · 表单服务端错误与首错聚焦 · 新增行动门控/口径/构成条组件',
+    latest: true,
+    bullets: [
+      'Dialog/Drawer/Select/Dropdown/Tabs/Popover/Tooltip/Popconfirm/ContextMenu/Segmented/Checkbox/Radio/Switch/Slider/ConfigProvider 底层升级至 Reka UI 2.12，保留 Eb* API 与 eb-* 类名契约；peerDependencies.vue 调整为 >=3.5.22，新增运行时依赖 reka-ui',
+      '修复非模态 Dialog/Drawer 误标 aria-modal=true 与圈禁 Tab（D1）、嵌套浮层一次 Esc 关闭多层（D2，自绘选择器面板统一接入全局层栈 registerOverlayLayer）、焦点可见性误判（D3）、嵌套语言包局部覆盖掉回中文（D6）',
+      'EbForm 新增服务端 errors 按字段注入并在编辑后自动清除、提交失败默认聚焦首个无效字段、validationMode 与失败后变更复验；EbFormItem 兼容 name 别名与 description 描述区；Drawer 支持 modal=trap-focus、snapPoints 与带 reason 的关闭拦截',
+      '新增 EbGateAction（行动门控与解锁原因）、EbProvenance（口径与可信来源）、EbCompositionBar（未知占比独立编码构成条）三个组件；Agent Bridge 导出 confirmMark/secretMark/hiddenMark/createEvokeAgent 等',
+      '契约 components.json 扩展至 158 项（155 stable + 3 proposed），同步 selection、class-owners 与生成文档；Table/Pagination/Tree/Upload/Transfer/formatNumber/v-copy/Qrcode 等实测缺陷一并修复',
+    ],
+  },
+  {
     version: 'v2.3.0',
     date: '2026-12-25',
     title: '按钮柔色变体与表单富标签 · 壳层白底灰突出与收起态 · Widget 边框与智能高度 · 12 配方与模板重构',
-    latest: true,
     bullets: [
       'EbButton 新增 variant（soft/subtle/outline 等柔色与线框族），Card/Widget 新增 description、Switch 新增 label/description 富标签，输入框聚焦 3px 柔光环、进度环双行等宽数字',
       '浅色画布 #f6f7f9 与白卡明度分层（Card/SectionCard/StatCard 默认无外框，Widget 保留默认外框），Widget 纯文字内容自适应高度、带迷你图自动伸展贴底（新增 min-height prop）',

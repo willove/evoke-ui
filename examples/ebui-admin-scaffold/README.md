@@ -13,6 +13,17 @@
 - **Toast 消息通知**：统一 `notify()` 出口（基于 EbNotify），顶栏铃铛含历史记录中心
 - **Monorepo 工程**：pnpm workspace，组件库源码级联调（改动即时 HMR）
 
+## 案例驱动的业务母版设计
+
+业务页面参考 Precept / Glide / Pathline 设计案例升级，基于 `@wil-works/evoke-business-ui`（3.0.0+）落地：
+
+- **Dashboard（可信口径 + 注意力队列）**：`EbProvenance`（分母、变化、更新时刻）+ `EbCompositionBar`（已回款 / 缺口 / 未知三段，未知斜纹）+ 风险 caveat；Glide 式编号注意力队列（按紧迫度排序、仅首行强调主按钮）+ Pipeline 计数与颜色图例；下方 Shortfalls 缺口归因与次级趋势。支持 URL `?state=loading|empty|error` 查看一等状态页。
+- **Orders（可解释行动抽屉）**：状态计数筛选胶囊、单主操作工具栏与「更多」下拉；处理抽屉内置 NEXT STEP 前后对照、`EbGateAction` 门控（未回款同排展示解锁条件）、催款消息条数与正文预览、登记回款结果预演；支持 `?openId` / `?create=1` / `?state=` 跨路由直达。
+- **ProfileForm（脏检查设置页）**：由 `settings-form` 配方骨架生成，快照比对脏态、吸底保存条、本地持久化，路由守卫（侧栏/多标签/页头返回）与 `beforeunload` 双重离开拦截。
+- **侧栏任务挂件**：`SidebarFooter` 在账户行上方提供可导出真实 CSV 的本周履约周报入口（折叠态自动收起）。
+
+改造页均通过官方 `tools/agent/cli.mjs verify --plan` 与 `verify --runtime`（浏览器四态与交互断言）验收；Dashboard / Orders 因采用案例驱动的结构，按 AGENTS.md 规范在 `plan.deviations` 与模板注释中显式声明对默认 KPI 阵列/套壳配方的偏离原因。
+
 ## 快速开始
 
 ```bash

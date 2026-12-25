@@ -14,8 +14,18 @@
 // ══════ CSS — 设计变量 + 暗色模式 + 全局基础样式 ══════
 import './styles/index.css'
 
+// ─── Next upgrade shared exports ───
+import { zhCN, en as enUS, ja, zhTW, ko, es, pt, mergeMessages } from './locale'
+import { useConfigProvider, provideConfigProvider, configProviderContextKey } from './composables/useConfigProvider'
+import { useConfig, createConfigState, configKey } from './composables/config'
+import { registerOverlayLayer } from './composables/usePopperStack'
+import { agentAttributes, confirmMark, secretMark, hiddenMark, createEvokeAgent, AgentPlugin, agentTools, registerTools } from './agent'
+
 // ─── Components ───
 import EbButton from './components/button/index.vue'
+import EbGateAction from './components/gate-action/index.vue'
+import EbProvenance from './components/provenance/index.vue'
+import EbCompositionBar from './components/composition-bar/index.vue'
 import EbButtonGroup from './components/button/group.vue'
 import EbIcon from './components/icon/index.vue'
 import EbConfigProvider from './components/config-provider/index.vue'
@@ -263,6 +273,9 @@ import { BREAKPOINTS } from './constants'
 
 // ─── Component Registry ───
 const components = {
+  EbGateAction,
+  EbProvenance,
+  EbCompositionBar,
   // 基础
   EbButton,
   EbButtonGroup,
@@ -459,6 +472,9 @@ function install(app) {
 
 // ─── Exports ───
 export {
+  EbGateAction,
+  EbProvenance,
+  EbCompositionBar,
   // 基础
   EbButton,
   EbButtonGroup,
@@ -717,6 +733,29 @@ export {
   formatPercent,
   // Constants
   BREAKPOINTS,
+  mergeMessages,
+  zhCN,
+  enUS,
+  ja,
+  zhTW,
+  ko,
+  es,
+  pt,
+  useConfigProvider,
+  provideConfigProvider,
+  configProviderContextKey,
+  useConfig,
+  createConfigState,
+  configKey,
+  registerOverlayLayer,
+  agentAttributes,
+  confirmMark,
+  secretMark,
+  hiddenMark,
+  createEvokeAgent,
+  AgentPlugin,
+  agentTools,
+  registerTools,
   // Install
   install,
   components,

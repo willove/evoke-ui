@@ -6,6 +6,7 @@
     role="menuitem"
     :tabindex="disabled ? -1 : 0"
     :aria-disabled="disabled || undefined"
+    :aria-current="isActive ? 'page' : undefined"
     @click="handleClick"
   >
     <MenuLabel :nodes="labelNodes()" />

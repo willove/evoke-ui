@@ -92,6 +92,16 @@
   gap: 0;
 }
 
+/* ─── 补充说明 ─── */
+.eb-form-item.eb-form-item .eb-form-item__description {
+  flex-basis: 100%;
+  width: 100%;
+  font-size: var(--eb-font-size-xs);
+  color: var(--eb-text-color-secondary);
+  line-height: 18px;
+  padding-top: 2px;
+}
+
 /* ─── 错误提示 ─── */
 .eb-form-item.eb-form-item .eb-form-item__error {
   position: absolute;

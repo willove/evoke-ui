@@ -3,6 +3,7 @@
     ref="referenceRef"
     class="eb-color-picker"
     :class="[sizeClass, { 'is-disabled': isDisabled }]"
+    :data-state="panelVisible ? 'open' : 'closed'"
   >
     <button
       type="button"
@@ -10,6 +11,7 @@
       :aria-label="`颜色选择器${modelValue ? '，当前 ' + modelValue : ''}`"
       aria-haspopup="dialog"
       :aria-expanded="panelVisible"
+      :data-state="panelVisible ? 'open' : 'closed'"
       :disabled="isDisabled || undefined"
       @click="togglePanel"
     >
@@ -31,6 +33,7 @@
           :class="popperClass"
           :style="panelStyle"
           role="dialog"
+          :aria-modal="undefined"
           :aria-label="t('common.colorPicker')"
           tabindex="-1"
           @keydown.esc.stop="closePanel"
@@ -65,6 +68,7 @@ import { useZIndex } from '../../composables/useZIndex'
 import { useClickOutside } from '../../composables/useClickOutside'
 import { useFormItem } from '../../composables/useFormItem'
 import { useLocale } from '../../composables/useLocale'
+import { useSelfOverlayLayer } from '../popper/overlayLayer'
 
 const props = defineProps({
   modelValue: { type: String, default: '' },
@@ -149,8 +153,22 @@ function togglePanel() {
   panelVisible.value ? closePanel() : openPanel()
 }
 
+const { shouldCloseOnOutsideClick } = useSelfOverlayLayer(panelVisible, {
+  isOpen: () => panelVisible.value,
+  close: () => closePanel(),
+  el: () => floatingRef.value,
+  extraEls: [() => referenceRef.value],
+  zIndex: () => zIndex.value,
+})
+
 // 点击外部关闭
-const { stop: stopClickOutside } = useClickOutside([referenceRef, floatingRef], () => closePanel(), true)
+const { stop: stopClickOutside } = useClickOutside(
+  [referenceRef, floatingRef],
+  (e) => {
+    if (shouldCloseOnOutsideClick(e)) closePanel()
+  },
+  true,
+)
 onBeforeUnmount(stopClickOutside)
 
 function handleChange(color) {

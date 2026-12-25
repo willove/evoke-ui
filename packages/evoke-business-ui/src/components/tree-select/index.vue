@@ -2,6 +2,7 @@
   <div
     class="eb-select eb-tree-select"
     :class="[sizeClass, { 'is-disabled': isDisabled, 'is-multiple': multiple, 'is-filterable': filterable, 'eb-ripple-off': ripple === false }]"
+    :data-state="dropdownVisible ? 'open' : 'closed'"
     @mouseenter="hovering = true"
     @mouseleave="hovering = false"
   >
@@ -140,6 +141,7 @@ import { useZIndex } from '../../composables/useZIndex'
 import { useClickOutside } from '../../composables/useClickOutside'
 import { useFormItem, triggerFormValidate } from '../../composables/useFormItem'
 import { useLocale } from '../../composables/useLocale'
+import { useSelfOverlayLayer } from '../popper/overlayLayer'
 
 defineOptions({ name: 'EbTreeSelect', inheritAttrs: false })
 
@@ -485,9 +487,19 @@ function handleTriggerKeydown(e) {
   }
 }
 
+const { shouldCloseOnOutsideClick } = useSelfOverlayLayer(dropdownVisible, {
+  isOpen: () => dropdownVisible.value,
+  close: () => closeDropdown(),
+  el: () => floatingRef.value,
+  extraEls: [() => referenceRef.value],
+  zIndex: () => zIndex.value,
+})
+
 const { stop: stopClickOutside } = useClickOutside(
   [referenceRef, floatingRef],
-  () => closeDropdown(),
+  (e) => {
+    if (shouldCloseOnOutsideClick(e)) closeDropdown()
+  },
   true
 )
 onBeforeUnmount(stopClickOutside)

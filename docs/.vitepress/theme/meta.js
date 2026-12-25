@@ -18,6 +18,7 @@ export const CATEGORIES = [
     components: [
       { name: 'ConfigProvider', zh: '全局配置', path: '/components/config-provider' },
       { name: 'Button', zh: '按钮', path: '/components/button' },
+      { name: 'GateAction', zh: '门控按钮', path: '/components/gate-action' },
       { name: 'Icon', zh: '图标', path: '/components/icon' },
       { name: 'IconGallery', zh: '图标总览', path: '/components/icon-gallery' },
       { name: 'Tag', zh: '标签', path: '/components/tag' },
@@ -97,6 +98,8 @@ export const CATEGORIES = [
       { name: 'Countdown', zh: '倒计时', path: '/components/countdown' },
       { name: 'StatCard', zh: '指标卡', path: '/components/stat-card' },
       { name: 'StatRow', zh: '指标卡行', path: '/components/stat-row' },
+      { name: 'Provenance', zh: '口径来源', path: '/components/provenance' },
+      { name: 'CompositionBar', zh: '构成条', path: '/components/composition-bar' },
       { name: 'Table', zh: '表格', path: '/components/table' },
       { name: 'Descriptions', zh: '描述列表', path: '/components/descriptions' },
       { name: 'Timeline', zh: '时间轴', path: '/components/timeline' },

@@ -5,6 +5,7 @@
     role="radio"
     :aria-checked="isChecked"
     :aria-disabled="isDisabled"
+    @click="handleLabelClick"
   >
     <input
       ref="radioRef"
@@ -15,9 +16,24 @@
       :checked="isChecked"
       :disabled="isDisabled"
       tabindex="-1"
-      @change="handleChange"
+      @click.stop.prevent="handleNativeInputClick"
+      @change="handleNativeChange"
+      @blur="handleBlur"
     />
-    <span class="eb-radio-button__inner">
+    <RadioGroupItem
+      v-if="group"
+      as-child
+      as="span"
+      role="presentation"
+      :value="label"
+      :disabled="isDisabled"
+      @click.stop
+    >
+      <span class="eb-radio-button__inner">
+        <slot>{{ label }}</slot>
+      </span>
+    </RadioGroupItem>
+    <span v-else class="eb-radio-button__inner">
       <slot>{{ label }}</slot>
     </span>
   </label>
@@ -25,10 +41,10 @@
 
 <script setup>
 /**
- * EbRadioButton — 按钮风格单选
- * group 内 inject 共享 modelValue
+ * EbRadioButton — 按钮风格单选（group 内基于 Reka RadioGroupItem）
  */
 import { computed, ref } from 'vue'
+import { RadioGroupItem } from 'reka-ui'
 import { useRadioGroup } from './group-context'
 import { useFormItem, triggerFormValidate } from '../../composables/useFormItem'
 
@@ -54,7 +70,7 @@ const { size: formSize, disabled: formDisabled, formItem } = useFormItem({
 const actualValue = computed(() => group?.modelValue?.value ?? props.modelValue)
 const isChecked = computed(() => actualValue.value === props.label)
 const isDisabled = computed(
-  () => group?.disabled?.value || formDisabled.value || props.disabled
+  () => !!(group?.disabled?.value || formDisabled.value || props.disabled)
 )
 const radioName = computed(() => props.name ?? group?.name?.value)
 
@@ -65,15 +81,32 @@ const sizeClass = computed(() => {
   return ''
 })
 
-function handleChange() {
+function selectCurrent() {
   if (isDisabled.value) return
   if (group && group.modelValue.value !== props.label) {
     group.change(props.label)
   } else if (!group && props.modelValue !== props.label) {
     emit('update:modelValue', props.label)
     emit('change', props.label)
+    triggerFormValidate(formItem, 'change')
   }
-  triggerFormValidate(formItem, 'change')
+}
+
+function handleNativeInputClick() {
+  selectCurrent()
+}
+
+function handleNativeChange() {
+  selectCurrent()
+}
+
+function handleLabelClick(e) {
+  e.preventDefault()
+  selectCurrent()
+}
+
+function handleBlur() {
+  triggerFormValidate(formItem, 'blur')
 }
 
 defineExpose({

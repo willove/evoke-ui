@@ -11,9 +11,34 @@ import type { ConfigProviderContext } from './useConfigProvider'
 export const formContextKey = Symbol('ebFormContext')
 export const formItemContextKey = Symbol('ebFormItemContext')
 
+export type FormValidationMode = 'onBlur' | 'onChange' | 'onSubmit'
+
 export interface FormContext {
   size: Ref<string>
   disabled?: Ref<boolean>
+  model?: Ref<Record<string, any>>
+  rules?: Ref<Record<string, any>>
+  labelWidth?: Ref<string | number>
+  labelPosition?: Ref<string>
+  inline?: Ref<boolean>
+  showMessage?: Ref<boolean>
+  inlineMessage?: Ref<boolean>
+  statusIcon?: Ref<boolean>
+  hideRequiredAsterisk?: Ref<boolean>
+  errors?: Ref<Record<string, string | string[]>>
+  serverErrors?: Ref<Record<string, string | string[]>>
+  submitFailed?: Ref<boolean>
+  validationMode?: Ref<FormValidationMode | string>
+  focusFirstError?: Ref<boolean>
+  addField?: (field: any) => void
+  removeField?: (field: any) => void
+  validate?: (callback?: (isValid: boolean, invalidFields?: Record<string, unknown>) => void) => Promise<any>
+  validateField?: (props: string | string[], callback?: (isValid: boolean, invalidFields?: Record<string, unknown>) => void) => Promise<any>
+  resetFields?: () => void
+  clearValidate?: (props?: string | string[]) => void
+  scrollToField?: (prop: string) => void
+  clearServerError?: (prop: string | string[]) => void
+  valuesChange?: (changedValues: Record<string, unknown>, allValues: Record<string, unknown>) => void
 }
 
 export interface FormItemContext {
@@ -27,6 +52,14 @@ export interface FormItemContext {
   /** 当前可见错误节点 id 列表（用于 aria-describedby） */
   describedBy?: ComputedRef<string | undefined>
   validate?: (trigger: 'blur' | 'change') => Promise<unknown> | undefined
+  /** 字段有效路径（prop 或 name） */
+  prop?: string
+  validateState?: Ref<string>
+  invalid?: ComputedRef<boolean>
+  /** 控件输入/变更通知：清除服务端错误并按表单策略触发复验 */
+  notifyChange?: (value?: unknown) => void
+  /** 仅清除该字段的服务端错误与展示态 */
+  clearServerError?: () => void
 }
 
 /** 通用 size prop 声明（display 类组件也可消费 useFormItem 继承） */
@@ -99,7 +132,7 @@ export function useFormField(options: UseFormFieldOptions = {}): {
   const ariaAttrs = computed<Record<string, string | boolean>>(() => {
     const attrs: Record<string, string | boolean> = {}
     if (id.value) attrs.id = id.value
-    if (error.value) attrs['aria-invalid'] = 'true'
+    if (error.value || formItem?.invalid?.value) attrs['aria-invalid'] = 'true'
     if (formItem?.describedBy?.value) attrs['aria-describedby'] = formItem.describedBy.value
     return attrs
   })

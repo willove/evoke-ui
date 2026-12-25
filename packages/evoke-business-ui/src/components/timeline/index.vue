@@ -2,6 +2,7 @@
   <div
     class="eb-timeline"
     :class="[`is-mode-${mode}`, { 'is-reverse': reverse }, `is-variant-${variant}`]"
+    ref="rootRef"
     role="list"
   >
     <eb-timeline-item
@@ -26,7 +27,7 @@
  * mode: left/right/alternate；pending 幽灵节点；variant 节点变体。
  * 竖线为容器 ::before 一条贯穿伪元素，dot 浮于线上（不断裂）。
  */
-import { computed, provide, ref, watch, useSlots, Fragment, Comment, Text } from 'vue'
+import { computed, provide, ref, onMounted, onUpdated } from 'vue'
 import EbTimelineItem from './item.vue'
 
 // 挂载顺序登记：供 item 在未传 index 时推算 alternate 奇偶
@@ -58,37 +59,19 @@ const props = defineProps({
   },
 })
 
-const slots = useSlots()
-
-// 真实节点数量（供 item 计算 alternate 模式奇偶判断）
+const rootRef = ref(null)
 const itemsCount = ref(0)
 
-function countItems() {
-  let count = 0
-  const walk = (nodes) => {
-    for (const child of nodes ?? []) {
-      if (!child || child.type === Comment) continue
-      if (child.type === Text && typeof child.children === 'string' && child.children.trim() === '') continue
-      if (child.type === Fragment) {
-        walk(child.children)
-        continue
-      }
-      count++
-    }
-  }
-  walk(slots.default?.())
-  return count
+function syncItemsCount() {
+  const root = rootRef.value
+  if (!root) return
+  const total = root.querySelectorAll('.eb-timeline-item').length
+  itemsCount.value = Math.max(0, total - (hasPending.value ? 1 : 0))
 }
 
-watch(
-  () => slots.default?.(),
-  () => {
-    itemsCount.value = countItems()
-  },
-  { immediate: true, deep: true },
-)
-
 const hasPending = computed(() => !!props.pending)
+onMounted(syncItemsCount)
+onUpdated(syncItemsCount)
 
 provide('evTimeline', {
   mode: computed(() => props.mode),

@@ -1,6 +1,7 @@
 <template>
-  <div
+  <ToggleGroupRoot
     ref="rootRef"
+    type="single"
     class="eb-segmented"
     :class="[
       `eb-segmented--${size}`,
@@ -12,7 +13,12 @@
         'is-label-vertical': labelPlacement === 'vertical',
       },
     ]"
-    role="tablist"
+    :model-value="rekaModelValue"
+    :disabled="disabled"
+    :orientation="vertical ? 'vertical' : 'horizontal'"
+    :aria-orientation="vertical ? 'vertical' : 'horizontal'"
+    @update:model-value="onToggleGroupUpdate"
+    @keydown.capture="handleKeydown"
   >
     <div
       v-if="thumbVisible"
@@ -22,70 +28,82 @@
       aria-hidden="true"
     />
     <div class="eb-segmented__items">
-      <button
+      <ToggleGroupItem
         v-for="(item, i) in normalized"
         :key="item.value ?? i"
-        type="button"
+        :value="item.value"
+        :disabled="item.disabled || disabled"
         class="eb-segmented__item"
         :class="{ 'is-selected': isSelected(item), 'is-disabled': item.disabled || disabled }"
-        role="tab"
-        :aria-selected="isSelected(item)"
-        :disabled="(item.disabled || disabled) || undefined"
-        @click="handleSelect(item)"
+        :aria-pressed="isSelected(item)"
       >
-        <eb-icon v-if="resolveIcon(item)" :name="resolveIcon(item)" :size="iconSize" />
+        <EbIcon v-if="resolveIcon(item)" :name="resolveIcon(item)" :size="iconSize" />
         <span v-if="item.label !== undefined" class="eb-segmented__label">{{ item.label }}</span>
-      </button>
+      </ToggleGroupItem>
     </div>
-  </div>
+  </ToggleGroupRoot>
 </template>
 
-<script setup>
-/**
- * EbSegmented — 分段控制器
- * options 支持纯值/对象；滑块 thumb 实测定位 + 过渡动画；
- * size(middle/large/small) / shape(round) / vertical / labelPlacement / block / disabled
- */
+<script setup lang="ts">
 import { ref, computed, watch, onMounted, onBeforeUnmount, nextTick } from 'vue'
+import { ToggleGroupRoot, ToggleGroupItem } from 'reka-ui'
 import EbIcon from '../icon/index.vue'
 
-const props = defineProps({
-  modelValue: { type: [String, Number], default: undefined },
-  options: { type: Array, default: () => [] },
-  size: {
-    type: String,
-    default: 'middle',
-    validator: (v) => ['large', 'middle', 'small'].includes(v),
-  },
-  shape: {
-    type: String,
-    default: 'default',
-    validator: (v) => ['default', 'round'].includes(v),
-  },
-  vertical: { type: Boolean, default: false },
-  labelPlacement: {
-    type: String,
-    default: 'horizontal',
-    validator: (v) => ['horizontal', 'vertical'].includes(v),
-  },
-  disabled: { type: Boolean, default: false },
-  block: { type: Boolean, default: false },
-})
+defineOptions({ name: 'EbSegmented' })
 
-const emit = defineEmits(['update:modelValue', 'change'])
+interface NormalizedOption {
+  label?: string
+  value: string | number
+  icon?: string | Record<string, unknown> | (() => unknown)
+  disabled?: boolean
+}
 
-// 非受控内态：不传 v-model 时组件内部自行维护选中值（传了则完全受控）
-const innerValue = ref(undefined)
-const currentValue = computed(() => (props.modelValue !== undefined ? props.modelValue : innerValue.value))
+const EMPTY_TOGGLE_VALUE = '__eb_segmented_empty__'
 
-const rootRef = ref(null)
+const props = withDefaults(
+  defineProps<{
+    modelValue?: string | number
+    options?: Array<string | number | Record<string, any>>
+    size?: 'large' | 'middle' | 'small'
+    shape?: 'default' | 'round'
+    vertical?: boolean
+    labelPlacement?: 'horizontal' | 'vertical'
+    disabled?: boolean
+    block?: boolean
+  }>(),
+  {
+    modelValue: undefined,
+    options: () => [],
+    size: 'middle',
+    shape: 'default',
+    vertical: false,
+    labelPlacement: 'horizontal',
+    disabled: false,
+    block: false,
+  },
+)
+
+const emit = defineEmits<{
+  'update:modelValue': [value: string | number]
+  change: [value: string | number]
+}>()
+
+const innerValue = ref<string | number | undefined>(props.modelValue)
+const currentValue = computed(() =>
+  props.modelValue !== undefined ? props.modelValue : innerValue.value,
+)
+const rekaModelValue = computed(() => currentValue.value ?? EMPTY_TOGGLE_VALUE)
+
+const rootRef = ref<HTMLElement | null>(null)
 const thumbLeft = ref(0)
 const thumbWidth = ref(0)
 const thumbTop = ref(0)
 const thumbHeight = ref(0)
 const animating = ref(false)
 
-const thumbVisible = computed(() => (props.vertical ? thumbHeight.value > 0 : thumbWidth.value > 0))
+const thumbVisible = computed(() =>
+  props.vertical ? thumbHeight.value > 0 : thumbWidth.value > 0,
+)
 
 const thumbStyle = computed(() => {
   if (props.vertical) {
@@ -96,38 +114,75 @@ const thumbStyle = computed(() => {
 
 const iconSize = computed(() => (props.size === 'large' ? 18 : props.size === 'small' ? 12 : 14))
 
-const normalized = computed(() =>
+const normalized = computed<NormalizedOption[]>(() =>
   props.options.map((opt) => {
     if (typeof opt === 'string' || typeof opt === 'number') {
       return { label: String(opt), value: opt }
     }
-    return { label: opt.label, value: opt.value, icon: opt.icon, disabled: opt.disabled }
+    return {
+      label: opt.label,
+      value: opt.value,
+      icon: opt.icon,
+      disabled: opt.disabled,
+    }
   }),
 )
 
-function isSelected(item) {
+function isSelected(item: NormalizedOption) {
   return currentValue.value !== undefined && item.value === currentValue.value
 }
 
-function resolveIcon(item) {
+function resolveIcon(item: NormalizedOption) {
   const icon = item.icon
   if (!icon) return ''
   return typeof icon === 'string' ? icon : ''
 }
 
-function handleSelect(item) {
-  if (item.disabled || props.disabled) return
-  if (item.value === currentValue.value) return
-  innerValue.value = item.value
-  emit('update:modelValue', item.value)
-  emit('change', item.value)
+function commitValue(value: string | number) {
+  if (props.disabled || value === undefined) return
+  if (value === currentValue.value) return
+  innerValue.value = value
+  emit('update:modelValue', value)
+  emit('change', value)
 }
 
-// ─── thumb 定位：实测选中项几何 ───
+function onToggleGroupUpdate(value: unknown) {
+  if (value === undefined || value === null || value === EMPTY_TOGGLE_VALUE || Array.isArray(value)) return
+  if (typeof value === 'string' || typeof value === 'number') commitValue(value)
+}
+
+function getItemElements(): HTMLElement[] {
+  const rootEl = (rootRef.value as unknown as { $el?: HTMLElement })?.$el ?? (rootRef.value as unknown as HTMLElement)
+  if (!rootEl?.querySelectorAll) return []
+  return Array.from(rootEl.querySelectorAll<HTMLElement>('.eb-segmented__item'))
+}
+
+function handleKeydown(e: KeyboardEvent) {
+  if (props.disabled) return
+  const keys = ['ArrowRight', 'ArrowDown', 'ArrowLeft', 'ArrowUp', 'Home', 'End']
+  if (!keys.includes(e.key)) return
+  const enabled = normalized.value.filter((it) => !it.disabled)
+  if (!enabled.length) return
+  e.preventDefault()
+  e.stopPropagation()
+
+  const curIdx = enabled.findIndex((it) => it.value === currentValue.value)
+  let nextIdx = Math.max(curIdx, 0)
+  if (e.key === 'Home') nextIdx = 0
+  else if (e.key === 'End') nextIdx = enabled.length - 1
+  else {
+    const forward = e.key === 'ArrowRight' || e.key === 'ArrowDown'
+    nextIdx = (Math.max(curIdx, 0) + (forward ? 1 : -1) + enabled.length) % enabled.length
+  }
+  const target = enabled[nextIdx]
+  commitValue(target.value)
+  const allItems = getItemElements()
+  const domIdx = normalized.value.findIndex((it) => it.value === target.value)
+  allItems[domIdx]?.focus?.()
+}
+
 function updateThumb() {
-  const root = rootRef.value
-  if (!root) return
-  const items = root.querySelectorAll('.eb-segmented__item')
+  const items = getItemElements()
   const idx = normalized.value.findIndex((it) => isSelected(it))
   const el = idx >= 0 ? items[idx] : null
   animating.value = false
@@ -145,13 +200,12 @@ function updateThumb() {
   }
 }
 
-// 选中变化时先量测目标位置再开启过渡
 watch(
   () => currentValue.value,
   () => {
-    const root = rootRef.value
+    const items = getItemElements()
     const idx = normalized.value.findIndex((it) => isSelected(it))
-    const el = idx >= 0 && root ? root.querySelectorAll('.eb-segmented__item')[idx] : null
+    const el = idx >= 0 ? items[idx] : null
     if (!el) {
       updateThumb()
       return
@@ -167,14 +221,16 @@ watch(
   },
 )
 
-let resizeObserver = null
+let resizeObserver: ResizeObserver | null = null
 onMounted(() => {
   nextTick(updateThumb)
-  if (rootRef.value && typeof ResizeObserver !== 'undefined') {
+  const rootEl = (rootRef.value as unknown as { $el?: HTMLElement })?.$el ?? (rootRef.value as unknown as HTMLElement)
+  if (rootEl && typeof ResizeObserver !== 'undefined') {
     resizeObserver = new ResizeObserver(() => updateThumb())
-    resizeObserver.observe(rootRef.value)
+    resizeObserver.observe(rootEl)
   }
 })
+
 onBeforeUnmount(() => {
   resizeObserver?.disconnect()
   resizeObserver = null

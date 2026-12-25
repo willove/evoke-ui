@@ -3,6 +3,8 @@
     class="eb-step"
     :class="[`is-${direction}`, { 'is-center': alignCenter, 'is-simple': simple }, `is-${currentStatus}`]"
     :style="stepStyle"
+    :aria-current="currentStatus === 'process' ? 'step' : undefined"
+    :data-state="currentStatus"
   >
     <div class="eb-step__head" :class="`is-${currentStatus}`">
       <div v-if="!simple" class="eb-step__line"><i class="eb-step__line-inner" /></div>

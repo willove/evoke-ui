@@ -1,12 +1,13 @@
 <template>
-  <div class="eb-transfer" :class="{ 'is-disabled': disabled }">
+  <div class="eb-transfer" :class="{ 'is-disabled': disabled }" :data-state="transferState">
     <!-- 左面板：待选 -->
-    <div class="eb-transfer-panel">
+    <div class="eb-transfer-panel" role="group" :aria-label="leftTitle">
       <div class="eb-transfer-panel__header">
         <eb-checkbox
           :model-value="isAllLeftChecked"
           :indeterminate="isLeftIndeterminate"
           :disabled="disabled"
+          :aria-label="leftTitle"
           @change="toggleAllLeft"
         />
         <span class="eb-transfer-panel__header-title">{{ leftTitle }}</span>
@@ -24,22 +25,27 @@
           />
         </div>
         <div class="eb-transfer-panel__list">
-          <label
+          <!-- 外层用 div 而非 label：EbCheckbox 内部已是 label，嵌套 label 会导致点击重复切换 -->
+          <div
             v-for="item in filteredLeft"
             :key="item.key"
             class="eb-transfer-panel__item"
-            :class="{ 'is-disabled': item.disabled }"
+            :class="{ 'is-disabled': disabled || item.disabled }"
+            :data-state="leftChecked.includes(item.key) ? 'checked' : 'unchecked'"
+            @click="handleItemRowClick(item, 'left')"
           >
             <eb-checkbox
               :model-value="leftChecked.includes(item.key)"
               :disabled="disabled || item.disabled"
+              :aria-label="String(item.label ?? '')"
+              @click.stop
               @change="toggleLeftItem(item.key)"
             />
             <span class="eb-transfer-panel__item-label">
               <!-- 行内容作用域插槽：两栏共用，direction 区分来源面板；item 为规范化项，raw 为原始数据 -->
               <slot name="item" :item="item" :raw="item.raw" direction="left">{{ item.label }}</slot>
             </span>
-          </label>
+          </div>
           <div v-if="filteredLeft.length === 0" class="eb-transfer-panel__empty">
             {{ leftQuery ? noMatchText : noDataText }}
           </div>
@@ -73,13 +79,14 @@
     </div>
 
     <!-- 右面板：已选 -->
-    <div class="eb-transfer-panel">
+    <div class="eb-transfer-panel" role="group" :aria-label="rightTitle">
       <div class="eb-transfer-panel__header">
         <eb-checkbox
           v-if="!oneWay"
           :model-value="isAllRightChecked"
           :indeterminate="isRightIndeterminate"
           :disabled="disabled"
+          :aria-label="rightTitle"
           @change="toggleAllRight"
         />
         <span class="eb-transfer-panel__header-title">{{ rightTitle }}</span>
@@ -97,22 +104,26 @@
           />
         </div>
         <div class="eb-transfer-panel__list">
-          <label
+          <div
             v-for="item in filteredRight"
             :key="item.key"
             class="eb-transfer-panel__item"
-            :class="{ 'is-disabled': item.disabled }"
+            :class="{ 'is-disabled': disabled || item.disabled }"
+            :data-state="rightChecked.includes(item.key) ? 'checked' : 'unchecked'"
+            @click="handleItemRowClick(item, 'right')"
           >
             <eb-checkbox
               v-if="!oneWay"
               :model-value="rightChecked.includes(item.key)"
               :disabled="disabled || item.disabled"
+              :aria-label="String(item.label ?? '')"
+              @click.stop
               @change="toggleRightItem(item.key)"
             />
             <span class="eb-transfer-panel__item-label">
               <slot name="item" :item="item" :raw="item.raw" direction="right">{{ item.label }}</slot>
             </span>
-          </label>
+          </div>
           <div v-if="filteredRight.length === 0" class="eb-transfer-panel__empty">
             {{ rightQuery ? noMatchText : noDataText }}
           </div>
@@ -144,6 +155,8 @@ const props = defineProps({
   titles: { type: Array, default: undefined },
   filterable: { type: Boolean, default: false },
   filterPlaceholder: { type: String, default: '' },
+  /** 自定义过滤：(query, rawItem) => boolean */
+  filterMethod: { type: Function, default: undefined },
   disabled: { type: Boolean, default: false },
   /** 单向模式：隐藏右→左回移按钮与已选区勾选入口，数据只从左向右移动 */
   oneWay: { type: Boolean, default: false },
@@ -206,11 +219,19 @@ const rightList = computed(() => {
 
 const filteredLeft = computed(() => filterList(leftList.value, leftQuery.value))
 const filteredRight = computed(() => filterList(rightList.value, rightQuery.value))
+const transferState = computed(() => {
+  if (props.disabled) return 'disabled'
+  return leftQuery.value.trim() || rightQuery.value.trim() ? 'filtered' : 'default'
+})
 
 function filterList(list, query) {
-  const q = query.trim().toLowerCase()
+  const q = query.trim()
   if (!q) return list
-  return list.filter((d) => String(d.label).toLowerCase().includes(q))
+  if (typeof props.filterMethod === 'function') {
+    return list.filter((d) => !!props.filterMethod(q, d.raw ?? d))
+  }
+  const lower = q.toLowerCase()
+  return list.filter((d) => String(d.label ?? '').toLowerCase().includes(lower))
 }
 
 // ─── 全选（仅可选中的项）───
@@ -230,11 +251,19 @@ const isRightIndeterminate = computed(() =>
   !isAllRightChecked.value && checkableRight.value.some((d) => rightChecked.value.includes(d.key)),
 )
 
+function handleItemRowClick(item, side) {
+  if (props.disabled || item.disabled) return
+  if (side === 'left') toggleLeftItem(item.key)
+  else if (!props.oneWay) toggleRightItem(item.key)
+}
+
 function toggleLeftItem(key) {
+  if (props.disabled) return
   toggleItem(leftChecked, key)
   emit('left-check-change', [...leftChecked.value], [key])
 }
 function toggleRightItem(key) {
+  if (props.disabled || props.oneWay) return
   toggleItem(rightChecked, key)
   emit('right-check-change', [...rightChecked.value], [key])
 }
@@ -245,33 +274,46 @@ function toggleItem(listRef, key) {
   else listRef.value = listRef.value.filter((k) => k !== key)
 }
 
+// 第二参为本次实际变更的 key（取消全选时不能传清空后的空数组）
+function changedKeys(before, after) {
+  const beforeSet = new Set(before)
+  const afterSet = new Set(after)
+  return [...new Set([...before, ...after])].filter((k) => beforeSet.has(k) !== afterSet.has(k))
+}
+
 function toggleAllLeft(checked) {
+  if (props.disabled) return
+  const before = [...leftChecked.value]
   leftChecked.value = checked ? checkableLeft.value.map((d) => d.key) : []
-  emit('left-check-change', [...leftChecked.value], [...leftChecked.value])
+  emit('left-check-change', [...leftChecked.value], changedKeys(before, leftChecked.value))
 }
 function toggleAllRight(checked) {
+  if (props.disabled || props.oneWay) return
+  const before = [...rightChecked.value]
   rightChecked.value = checked ? checkableRight.value.map((d) => d.key) : []
-  emit('right-check-change', [...rightChecked.value], [...rightChecked.value])
+  emit('right-check-change', [...rightChecked.value], changedKeys(before, rightChecked.value))
 }
 
 // ─── 移动 ───
 function moveTo(direction) {
-  if (props.disabled) return
+  if (props.disabled || (direction === 'left' && props.oneWay)) return
   const disabledKeys = new Set(normalized.value.filter((d) => d.disabled).map((d) => d.key))
   if (direction === 'right') {
     if (!leftChecked.value.length) return
-    const moved = leftChecked.value.filter((k) => !disabledKeys.has(k))
+    const leftKeys = new Set(leftList.value.map((d) => d.key))
+    const moved = leftChecked.value.filter((k) => leftKeys.has(k) && !disabledKeys.has(k))
     if (!moved.length) return
     // unshift 时新移入项排到已选最前，其余情况追加
     const next = props.targetOrder === 'unshift'
       ? [...moved, ...props.modelValue]
-      : [...props.modelValue, ...moved]
+      : [...props.modelValue, ...moved.filter((k) => !props.modelValue.includes(k))]
     emit('update:modelValue', next)
     emit('change', next, 'right', moved)
     leftChecked.value = leftChecked.value.filter((k) => !moved.includes(k))
   } else {
     if (!rightChecked.value.length) return
-    const moved = rightChecked.value.filter((k) => !disabledKeys.has(k))
+    const rightKeys = new Set(rightList.value.map((d) => d.key))
+    const moved = rightChecked.value.filter((k) => rightKeys.has(k) && !disabledKeys.has(k))
     if (!moved.length) return
     const next = props.modelValue.filter((k) => !moved.includes(k))
     emit('update:modelValue', next)

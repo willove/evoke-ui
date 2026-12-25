@@ -37,6 +37,14 @@
   border-color: var(--eb-color-primary);
   color: var(--eb-color-primary);
 }
+.eb-upload.eb-upload .eb-upload--text.is-disabled:hover {
+  border-color: var(--eb-border-color);
+  color: var(--eb-text-color-regular);
+}
+.eb-upload.eb-upload .eb-upload__trigger:focus-visible {
+  outline: 2px solid var(--eb-color-primary);
+  outline-offset: 2px;
+}
 /* 默认插槽套了 eb-button 时：去掉触发区自身的框与内边距，避免"按钮套按钮" */
 .eb-upload.eb-upload .eb-upload--text:has(> .eb-button),
 .eb-upload.eb-upload .eb-upload--text:has(> .eb-button) {
@@ -165,6 +173,15 @@
   white-space: nowrap;
   flex: 1;
   min-width: 0;
+  cursor: pointer;
+}
+.eb-upload.eb-upload .eb-upload-list__item-status {
+  flex-shrink: 0;
+  font-size: var(--eb-font-size-xs);
+  color: var(--eb-text-color-secondary);
+}
+.eb-upload.eb-upload .eb-upload-list__item-status.is-error {
+  color: var(--eb-color-danger);
 }
 .eb-upload.eb-upload .eb-upload-list__item.is-success .eb-upload-list__item-name {
   color: var(--eb-text-color-regular);

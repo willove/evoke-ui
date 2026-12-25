@@ -49,10 +49,12 @@
  * 替代桌面上依赖 hover 的 Dropdown / Popconfirm。
  * 动作项 { name, subname, color, disabled }；破坏性动作用 color 标红并排在最末。
  */
-import { computed, nextTick, ref, watch } from 'vue'
+import { computed, nextTick, onBeforeUnmount, ref, watch } from 'vue'
 import { useFocusTrap } from '../../composables/useFocusTrap'
 import { useLockScroll } from '../../composables/useLockScroll'
 import { useZIndex } from '../../composables/useZIndex'
+import { registerOverlayLayer } from '../../composables/usePopperStack'
+import { runCloseGate } from '../dialog/beforeClose'
 
 defineOptions({ name: 'EbActionSheet' })
 
@@ -91,43 +93,67 @@ const { lock, unlock } = useLockScroll()
 
 const visible = computed(() => props.modelValue)
 
+// Tab 圈禁由 useFocusTrap 负责；Esc 统一由 usePopperStack 仲裁（D2）
 const { activate, deactivate } = useFocusTrap(panelRef, {
-  escapeDeactivates: true,
-  onEscape: () => {
-    if (props.closeOnPressEscape) handleClose()
-  },
+  escapeDeactivates: false,
 })
+
+let unregisterLayer = null
+function unregisterFromStack() {
+  if (unregisterLayer) {
+    unregisterLayer()
+    unregisterLayer = null
+  }
+}
 
 watch(
   () => props.modelValue,
   (val) => {
     if (val) {
-      // 每次打开从全局队列取号：后打开的浮层必须压住此前打开的一切（抽屉/对话框/动作面板
-      // 此前只在 setup 取一次号，挂载早、打开晚就会被后来的浮层盖住）
       nextZIndex()
       emit('open')
       rendered.value = true
       if (props.lockScroll) lock()
       nextTick(() => activate())
+      if (!unregisterLayer) {
+        unregisterLayer = registerOverlayLayer({
+          close: () => {
+            if (visible.value && props.closeOnPressEscape) handleClose()
+          },
+          isOpen: () => visible.value,
+          get closeOnEscape() {
+            return props.closeOnPressEscape
+          },
+        })
+      }
     } else {
       if (props.lockScroll) unlock()
       deactivate()
+      unregisterFromStack()
     }
   },
   { immediate: true }
 )
 
+onBeforeUnmount(() => {
+  unregisterFromStack()
+  deactivate()
+  if (props.lockScroll) unlock()
+})
+
 function hide() {
+  if (!visible.value) return
   emit('close')
   emit('update:modelValue', false)
 }
 
 function handleClose() {
-  if (props.beforeClose) {
-    props.beforeClose(hide)
-    return
-  }
-  hide()
+  if (!visible.value) return
+  runCloseGate({
+    beforeClose: props.beforeClose,
+    reason: 'programmatic',
+    commit: hide,
+  })
 }
 
 function onOverlayClick(e) {

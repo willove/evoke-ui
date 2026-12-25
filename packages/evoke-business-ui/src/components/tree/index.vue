@@ -7,6 +7,8 @@
     }"
     role="tree"
     tabindex="0"
+    :aria-activedescendant="navKey != null ? treeNodeDomId(navKey) : undefined"
+    :aria-multiselectable="showCheckbox ? 'true' : undefined"
     @keydown="handleTreeKeydown"
     @dragstart="handleDragStart"
     @dragover="handleDragOver"
@@ -41,6 +43,7 @@
           :filter-mode="filterActive"
           :draggable="draggable"
           :drag-state="dragState"
+          :focus-key="navKey"
           :style="{ top: `${item.top}px` }"
           @toggle="handleToggle"
           @check="handleCheck"
@@ -72,6 +75,7 @@
         :filter-mode="filterActive"
         :draggable="draggable"
         :drag-state="dragState"
+        :focus-key="navKey"
         @toggle="handleToggle"
         @check="handleCheck"
         @node-click="handleNodeClick"
@@ -99,7 +103,7 @@
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import EbTreeNode from './node.vue'
 import {
-  buildNodes, cascadeCheck, descendantsOf, filterNodes,
+  buildNodes, cascadeCheck, descendantsOf, filterNodes, treeNodeDomId,
 } from './tree-model'
 import { useLocale } from '../../composables/useLocale'
 
@@ -188,37 +192,50 @@ function registerMap(list) {
   }
 }
 
+let modelInitialized = false
+
 function rebuild() {
   autoId = 0
   nodeMap.clear()
+  const prevExpanded = expandedSet.value
+  const prevChecked = rawCheckedKeys.value
   roots.value = buildNodes(props.data, fieldMap.value, null, 1, { lazy: props.lazy })
   assignKeys(roots.value)
   registerMap(roots.value)
 
-  // 展开初始化
-  const expanded = new Set()
-  if (props.defaultExpandAll) {
-    const walk = (list) => list.forEach((n) => {
-      if (!n.isLeaf) expanded.add(n.key)
-      walk(n.childNodes)
-    })
-    walk(roots.value)
-  } else if (props.defaultExpandedKeys?.length) {
-    props.defaultExpandedKeys.forEach((k) => expanded.add(k))
-  }
-  expandedSet.value = expanded
-
-  // 勾选初始化
-  if (props.defaultCheckedKeys?.length) {
-    const keys = new Set(props.defaultCheckedKeys)
-    if (!props.checkStrictly) {
-      // 非严格模式：勾选节点自动级联全部后代
-      props.defaultCheckedKeys.forEach((k) => {
-        const n = nodeMap.get(k)
-        if (n) descendantsOf(n).forEach((d) => keys.add(d.key))
+  // 首次按 default* 初始化；后续数据替换保留仍然存在的展开与勾选，避免刷新即收起/丢勾选
+  if (!modelInitialized) {
+    const expanded = new Set()
+    if (props.defaultExpandAll) {
+      const walk = (list) => list.forEach((n) => {
+        if (!n.isLeaf) expanded.add(n.key)
+        walk(n.childNodes)
       })
+      walk(roots.value)
+    } else if (props.defaultExpandedKeys?.length) {
+      props.defaultExpandedKeys.forEach((k) => expanded.add(k))
     }
-    rawCheckedKeys.value = keys
+    expandedSet.value = expanded
+
+    if (props.defaultCheckedKeys?.length) {
+      const keys = new Set(props.defaultCheckedKeys)
+      if (!props.checkStrictly) {
+        // 非严格模式：勾选节点自动级联后代（不含禁用项）
+        props.defaultCheckedKeys.forEach((k) => {
+          const n = nodeMap.get(k)
+          if (n) checkableDescendants(n).forEach((d) => keys.add(d.key))
+        })
+      }
+      rawCheckedKeys.value = keys
+    }
+    modelInitialized = true
+  } else {
+    expandedSet.value = new Set([...prevExpanded].filter((k) => nodeMap.has(k)))
+    rawCheckedKeys.value = new Set([...prevChecked].filter((k) => nodeMap.has(k)))
+    if (navKey.value != null && !nodeMap.has(navKey.value)) navKey.value = null
+  }
+  if (currentKey.value != null && !nodeMap.has(currentKey.value)) {
+    currentKey.value = undefined
   }
 }
 
@@ -236,7 +253,7 @@ const checkedSet = computed(() => checkState.value.checked)
 const halfSet = computed(() => checkState.value.half)
 
 // ─── 过滤 ───
-const filterActive = computed(() => filterValue.value !== '' && !!props.filterNodeMethod)
+const filterActive = computed(() => filterValue.value !== '' && typeof props.filterNodeMethod === 'function')
 
 const visibleRoots = computed(() => {
   if (!filterActive.value) {
@@ -246,6 +263,10 @@ const visibleRoots = computed(() => {
     props.filterNodeMethod(filterValue.value, data)
   )
 })
+
+function checkableDescendants(node) {
+  return descendantsOf(node).filter((d) => !d.disabled)
+}
 
 function collectAll(node) {
   return node.childNodes.map((c) => ({ node: c, visibleChildren: collectAll(c) }))
@@ -371,6 +392,8 @@ async function loadNodeChildren(node) {
       props.load(node, (data) => resolve(data))
     })
     appendChildren(node, children)
+  } catch {
+    // load 失败保持未加载态，允许下次展开重试，避免未捕获 rejection
   } finally {
     setLoading(node.key, false)
   }
@@ -424,12 +447,12 @@ function handleCheck(node) {
     if (isChecked) keys.delete(node.key)
     else keys.add(node.key)
   } else {
-    const affected = [node.key, ...descendantsOf(node).map((d) => d.key)]
+    const affected = [node.key, ...checkableDescendants(node).map((d) => d.key)]
     if (isChecked) affected.forEach((k) => keys.delete(k))
     else affected.forEach((k) => keys.add(k))
   }
   rawCheckedKeys.value = keys
-  const checkedNow = !isChecked
+  const checkedNow = checkedSet.value.has(node.key)
   emit('check', node.raw, {
     checkedKeys: getCheckedKeys(),
     checkedNodes: getCheckedNodes(),
@@ -440,6 +463,7 @@ function handleCheck(node) {
 }
 
 function handleNodeClick(node) {
+  navKey.value = node.key
   if (props.highlightCurrent) {
     const prev = currentKey.value
     currentKey.value = node.key
@@ -497,6 +521,9 @@ function moveCursor(offset) {
 }
 
 function handleTreeKeydown(e) {
+  if (e.isComposing || e.keyCode === 229) return
+  // 焦点在内部 checkbox / button 等交互子元素上时交给原生控件，避免 Space 触发两次勾选
+  if (e.target !== e.currentTarget && e.target?.closest?.('input, button, select, textarea, a')) return
   const key = cursorKey()
   const node = key != null ? nodeMap.get(key) : null
   switch (e.key) {
@@ -510,13 +537,22 @@ function handleTreeKeydown(e) {
       break
     case 'ArrowRight':
       e.preventDefault()
-      // 展开：仅对可展开且当前收起的节点生效
-      if (node && node.expandable && !expandedSet.value.has(node.key)) handleToggle(node)
+      // 展开：仅对可展开且当前收起的节点生效；已展开则进入首个子节点
+      if (node && node.expandable && !expandedSet.value.has(node.key)) {
+        handleToggle(node)
+      } else if (node && expandedSet.value.has(node.key) && node.childNodes.length) {
+        const firstChild = node.childNodes.find((c) => !c.disabled)
+        if (firstChild) setNavCursor(firstChild.key)
+      }
       break
     case 'ArrowLeft':
       e.preventDefault()
-      // 收起：仅对当前展开的节点生效
-      if (node && expandedSet.value.has(node.key)) handleToggle(node)
+      // 收起：仅对当前展开的节点生效；已收起则回到父节点
+      if (node && expandedSet.value.has(node.key)) {
+        handleToggle(node)
+      } else if (node?.parent && nodeMap.get(node.parent.key)) {
+        setNavCursor(node.parent.key)
+      }
       break
     case 'Enter':
       e.preventDefault()
@@ -741,6 +777,7 @@ onMounted(() => {
       .then((children) => {
         appendChildren(null, children)
       })
+      .catch(() => {})
       .finally(() => {
         setLoading(root.key, false)
       })
@@ -796,7 +833,7 @@ function setChecked(keyOrNode, checked) {
     if (checked) keys.add(node.key)
     else keys.delete(node.key)
   } else {
-    const affected = [node.key, ...descendantsOf(node).map((d) => d.key)]
+    const affected = [node.key, ...checkableDescendants(node).map((d) => d.key)]
     if (checked) affected.forEach((k) => keys.add(k))
     else affected.forEach((k) => keys.delete(k))
   }
@@ -809,11 +846,19 @@ function filter(value) {
 
 function setCurrentKey(key) {
   currentKey.value = key
+  if (key != null && nodeMap.has(key)) navKey.value = key
   if (props.highlightCurrent && key != null) {
     const n = nodeMap.get(key)
     if (n) emit('current-change', n.raw, n)
   }
 }
+
+watch(
+  () => props.currentNodeKey,
+  (key) => {
+    currentKey.value = key
+  },
+)
 
 function getCurrentKey() {
   return currentKey.value ?? null
