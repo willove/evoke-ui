@@ -4,7 +4,7 @@ title: 在线案例：产品落地页
 ---
 
 <script setup>
-import ProductLandingSite from '../../../packages/evoke-ui/contracts/skeletons/product-landing.vue'
+import ProductLandingSite from '../../.vitepress/theme/case-sites/ProductLandingCase.vue'
 </script>
 
 <ProductLandingSite />

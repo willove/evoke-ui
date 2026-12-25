@@ -3,7 +3,8 @@
  * AiFirstScreen — 案例「AI 产品首屏」：官网首屏的 AI 入口台
  * EvAiPromptBox 作为首屏主交互（即问即答式），演示营销站如何组合
  * 展示体排版 + 渐变高亮 + AI 输入台 + 就地作答面板。
- * 同一份源码用于案例舞台（CaseStage）与独立全屏窗口（传 sticky 吸顶导航）。
+ * 同一份源码用于主题工作台预览视图与独立全屏窗口（传 sticky 吸顶导航）。
+ * 主色与明暗由工作台统一驱动，文字渐变只引用主色阶令牌。
  */
 import { computed, onBeforeUnmount, ref } from 'vue'
 
@@ -15,7 +16,7 @@ const props = defineProps({
 const nav = [
   { label: '能力', href: '#skills' },
   { label: '场景', href: '#scenes' },
-  { label: '定价', href: '#' },
+  { label: '额度', href: '#quota' },
 ]
 
 const scenes = [
@@ -100,13 +101,13 @@ onBeforeUnmount(() => timer && clearInterval(timer))
   <div class="ai-landing">
     <EvNavbar :items="nav" :sticky="sticky" logo-text="积云数合 AI">
       <template #actions>
-        <EvButton size="small" variant="soft">登录</EvButton>
-        <EvButton size="small" pill icon-right="arrow-right" href="#">免费试用</EvButton>
+        <EvButton size="small" variant="soft" href="#skills">能力介绍</EvButton>
+        <EvButton size="small" icon-right="arrow-right" href="#ai-prompt">免费试用</EvButton>
       </template>
     </EvNavbar>
 
     <!-- 首屏：标题 + AI 输入台 + 就地作答 -->
-    <section class="ai-landing__hero">
+    <section id="ai-prompt" class="ai-landing__hero">
       <span class="ai-landing__badge">Cumubase AI · 全新上线</span>
       <h1 class="ai-landing__title">
         把 <span class="ai-landing__grad">大模型能力</span> 装进你的产品
@@ -129,7 +130,7 @@ onBeforeUnmount(() => timer && clearInterval(timer))
         />
       </div>
 
-      <div class="ai-landing__examples">
+      <div id="scenes" class="ai-landing__examples">
         <button
           v-for="text in examples"
           :key="text"
@@ -154,6 +155,7 @@ onBeforeUnmount(() => timer && clearInterval(timer))
 
     <!-- 能力带 -->
     <section id="skills" class="ai-landing__band">
+      <span id="quota" class="ai-landing__anchor" aria-hidden="true"></span>
       <div class="ai-landing__skill">
         <strong>即问即答</strong>
         <span>输入台发出去的是完整上下文，回来的是流式答案</span>
@@ -219,10 +221,10 @@ onBeforeUnmount(() => timer && clearInterval(timer))
   text-wrap: balance;
 }
 
-/* 文字专用渐变：主色 → 紫（--ev-gradient-hero 是区块背景用的近白渐变，禁用于文字） */
+/* 文字专用渐变：同一主色阶的明度过渡，换肤时始终跟随主色 */
 .ai-landing__grad {
   font-weight: 500;
-  background: linear-gradient(120deg, var(--ev-color-primary) 20%, #7c5cff 90%);
+  background: linear-gradient(120deg, var(--ev-color-primary) 15%, var(--ev-color-primary-dark-2) 90%);
   -webkit-background-clip: text;
   background-clip: text;
   -webkit-text-fill-color: transparent;
@@ -318,6 +320,7 @@ onBeforeUnmount(() => timer && clearInterval(timer))
 
 /* ─── 能力带 ─── */
 .ai-landing__band {
+  position: relative;
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 24px;

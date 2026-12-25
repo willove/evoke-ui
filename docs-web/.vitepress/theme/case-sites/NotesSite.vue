@@ -1,8 +1,9 @@
 <script setup>
 /**
  * NotesSite — 案例「cumubase 云笔记」工作台的站点内容
- * 同一份源码用于案例文档页的缩放舞台（CaseStage 内）
- * 与独立全屏窗口（/cases/live/notes，传 sticky 开启导航吸顶）
+ * 同一份源码用于主题工作台预览视图与独立全屏窗口
+ * （/cases/live/notes，传 sticky 开启导航吸顶）。
+ * 主题明暗/主色/圆角由工作台底栏统一驱动，工具栏只保留业务操作。
  */
 import { ref, computed } from 'vue'
 
@@ -65,6 +66,20 @@ function toggleArchive(note) {
   note.updated = '刚刚'
 }
 
+const savedTip = ref(false)
+function saveNote() {
+  if (!selected.value) return
+  selected.value.updated = '刚刚'
+  savedTip.value = true
+  setTimeout(() => { savedTip.value = false }, 1600)
+}
+
+const candidateTags = ['灵感', '待办', '重点']
+function addTag(note) {
+  const next = candidateTags.find((t) => !note.tags.includes(t))
+  if (next) note.tags.push(next)
+}
+
 const activities = [
   { date: '今天 14:20', title: '阿岚 更新了《Q4 产品评审纪要》' },
   { date: '今天 13:05', tag: '收藏', tagTone: 'orange', title: '阿岚 收藏了《离职同事的交接笔记》' },
@@ -76,20 +91,20 @@ const activities = [
   <div class="case-site">
     <EvNavbar :sticky="sticky" logo-text="cumubase 笔记">
       <template #actions>
-        <EvInput
-          v-model="query"
-          size="small"
-          icon="search"
-          clearable
-          placeholder="搜索标题、正文或标签…"
-          style="width:220px;"
-        />
-        <EvThemeToggle />
+        <div class="cn-nav-search">
+          <EvInput
+            v-model="query"
+            size="small"
+            icon="search"
+            clearable
+            placeholder="搜索笔记…"
+          />
+        </div>
         <EvAvatar name="阿岚" size="small" />
       </template>
     </EvNavbar>
 
-    <div class="cn-workbench">
+    <div id="notes-workbench" class="cn-workbench">
       <div class="cn-list">
         <div class="cn-list__head">
           <EvTabs v-model="tab" :items="tabs" />
@@ -139,12 +154,12 @@ const activities = [
           </EvField>
           <EvField label="标签">
             <div class="cn-tags">
-              <EvTag v-for="t in selected.tags" :key="t" size="small" closable>{{ t }}</EvTag>
-              <EvTag size="small" variant="outline" icon="plus">添加标签</EvTag>
+              <EvTag v-for="t in selected.tags" :key="t" size="small" closable @close="selected.tags = selected.tags.filter((x) => x !== t)">{{ t }}</EvTag>
+              <EvTag size="small" variant="outline" icon="plus" class="cn-tag-add" @click="addTag(selected)">添加标签</EvTag>
             </div>
           </EvField>
           <div class="cn-editor__actions">
-            <EvButton size="small" icon="check">保存</EvButton>
+            <EvButton size="small" icon="check" @click="saveNote">{{ savedTip ? '已保存' : '保存' }}</EvButton>
             <EvButton
               size="small"
               variant="outline"
@@ -167,14 +182,25 @@ const activities = [
       slogan="轻盈优雅的云端笔记。"
       copyright="© 2026 积云数合"
       :columns="[
-        { title: '产品', links: [{ label: '下载客户端', href: '#' }, { label: '网页版', href: '#' }, { label: '更新日志', href: '#' }] },
-        { title: '支持', links: [{ label: '帮助中心', href: '#' }, { label: '快捷键一览', href: '#' }, { label: '联系我们', href: '#' }] },
+        { title: '工作台', links: [{ label: '全部笔记', href: '#notes-workbench' }, { label: '最近动态', href: '#notes-workbench' }, { label: '笔记编辑器', href: '#notes-workbench' }] },
+        { title: '快捷入口', links: [{ label: '进行中', href: '#notes-workbench' }, { label: '已归档', href: '#notes-workbench' }, { label: '搜索笔记', href: '#notes-workbench' }] },
       ]"
     />
   </div>
 </template>
 
 <style scoped>
+.cn-nav-search {
+  width: 200px;
+}
+@media (max-width: 640px) {
+  .cn-nav-search {
+    width: 132px;
+  }
+}
+.cn-tag-add {
+  cursor: pointer;
+}
 .cn-workbench {
   display: grid;
   grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
@@ -184,7 +210,7 @@ const activities = [
   margin-inline: auto;
   padding: 32px 24px 56px;
 }
-@media (max-width: 880px) {
+@media (max-width: 760px) {
   .cn-workbench {
     grid-template-columns: minmax(0, 1fr);
   }

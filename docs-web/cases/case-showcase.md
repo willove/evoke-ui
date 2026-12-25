@@ -1,35 +1,38 @@
+---
+aside: false
+---
+
 # 案例：客户案例页
 
-用真实客户故事、量化结果与客户引言建立信任的案例库页面：首屏说明价值、品牌墙建立覆盖面、精选案例卡片（首个 `featured` 为主案例）、三步交付路径、客户原话与收口预约。本页直接渲染 `evoke-ui` 配方 `case-showcase@1.1.0` 的骨架源码，用来验证案例页配方在真实数据下的版式与密度。
+用真实客户故事、量化结果与客户引言建立信任的案例库页面：首屏说明价值、品牌墙建立覆盖面、精选案例卡片（首个 `featured` 为主案例）、三步交付路径、客户原话与收口预约。本页案例 `CaseShowcaseCase.vue` 由 `case-showcase@1.1.0` 配方 scaffold 生成，保留原骨架结构并接入主题工作台实时换肤。
 
 **用到的组件**：[EvNavbar](/components/navbar) · [EvTag](/components/tag) · [EvButton](/components/button) · [EvHero](/components/hero) · [EvLogoCloud](/components/logo-cloud) · [EvSection](/components/section) · [EvCard](/components/card) · [EvStatistic](/components/statistic) · [EvBento](/components/bento) · [EvQuote](/components/quote) · [EvCta](/components/cta) · [EvFooter](/components/footer)
 
 <script setup>
-import CaseStage from '../.vitepress/theme/CaseStage.vue'
-import CaseShowcaseSite from '../../packages/evoke-ui/contracts/skeletons/case-showcase.vue'
+import ThemeStudio from '../.vitepress/theme/ThemeStudio.vue'
 </script>
 
-<CaseStage url="www.cumubase.cn/customers" live-url="/cases/live/case-showcase">
-  <CaseShowcaseSite />
-</CaseStage>
+<div class="theme-studio-doc">
+  <ThemeStudio initial-view="case-showcase" />
+</div>
 
 ## 搭建要点
 
-- **首个案例承担主案例**：第一张 EvCard 用 `featured` 强调，其余两张保持普通形态，避免三张等大卡片没有主次。
-- **每个案例只说一个结果**：标题写「栖云智造：产线数据从隔夜报表到分钟级预警」，卡片内用两枚 EvStatistic 给可核对数字（18min / 4h→18min），不堆指标。
-- **交付路径用 Bento 三步**：三步分别跨列或带色调，和上方案例网格拉开节奏；文案写「客户要做什么」而不是功能名。
-- **引言带姓名与角色**：EvQuote 带 `sticker` 强调，署名写清公司与岗位，不匿名。
-- **CTA 与落地页同源**：主按钮仍是「免费开始」，次按钮「预约演示」，全页只有一个强调主按钮。
+- **首个案例承担主案例**：第一张 `EvCard` 用 `featured` 强调，其余保持普通形态，避免等大卡片没有主次。
+- **每个案例只说一个结果**：标题写具体业务改变，卡片内用两枚 `EvStatistic` 给可核对数字（如 18min / 4h→18min），不堆指标。
+- **交付路径用 Bento 三步**：文案写「客户要做什么」而不是功能名，和上方案例网格拉开节奏。
+- **引言带姓名与角色**：`EvQuote` 带 `sticker` 强调，署名写清公司与岗位。
+- **与工作台的分工（已声明 deviation）**：去掉骨架默认的 `EvThemeToggle`、`pill` 与 `reveal`，导航与页脚链接全部指向本页真实锚点；主色、圆角、明暗由工作台底栏统一驱动。
 
 ## 配方信息
 
-- 配方：`packages/evoke-ui/contracts/recipes/case-showcase.json`
-- 骨架：`packages/evoke-ui/contracts/skeletons/case-showcase.vue`
+- 配方：`packages/evoke-ui/contracts/recipes/case-showcase.json`（`case-showcase@1.1.0`）
+- 原始骨架：`packages/evoke-ui/contracts/skeletons/case-showcase.vue`
+- 工作台案例组件：`docs-web/.vitepress/theme/case-sites/CaseShowcaseCase.vue`（scaffold 后经 `verify --plan` 通过，`ok: true`、0 错误 0 警告）
 - 数据形态：`brand / nav / hero / clients / cases / deliverySteps / testimonial / footer`
-- 状态矩阵：`default / loading / empty / error`（骨架通过可选 `initialState` 驱动：loading 保留区块顺序显示占位，empty 隐藏案例列表保留引导与「刷新内容」，error 保留页头页脚并提供「重新加载」）
+- 状态矩阵：`default / loading / empty / error`（`initialState` 驱动方式与 `product-landing` 一致）
 
-## 怎么验证
+## 预览链接
 
-1. 缩小浏览器到 760px 以下，观察案例卡片从两列自动回落为单列，指标区仍保持两列；
-2. 切换暗色主题，卡片、文字与标签颜色应全部跟随 `--ev-*` 令牌；
-3. 点卡片查看 hover 反馈；打开「查看源码」对照 `cases` 与 `deliverySteps` 两个数据数组。
+- 工作台全屏（预选本案例）：[打开](/cases/live/theme-studio?view=case-showcase)
+- 原生独立页面（含工作台适配）：[打开](/cases/live/case-showcase)

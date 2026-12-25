@@ -86,6 +86,7 @@ const PAGES = [
   ['case-blog', '/cases/blog'],
   ['case-corporate', '/cases/corporate'],
   ['case-notes', '/cases/notes'],
+  ['case-theme-studio', '/cases/theme-studio'],
   ['case-index', '/cases/'],
 ]
 for (const [name, path] of PAGES) {
@@ -148,7 +149,7 @@ for (const [name, path] of PAGES) {
  * 审 live 全屏版而非案例文档页的缩放舞台：舞台带 zoom，会把档位宽度一起缩放，量不准。
  */
 // 笔记案例整页是 div 栅格（无 EvSection），不纳入守卫
-const GUARD_PAGES = ['/', '/cases/live/corporate', '/cases/live/blog', '/components/section']
+const GUARD_PAGES = ['/', '/cases/live/corporate', '/cases/live/blog', '/cases/live/observability-landing', '/components/section']
 const TIERS = ['920px', '1152px', '1360px']
 
 for (const path of GUARD_PAGES) {

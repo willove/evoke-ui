@@ -1,8 +1,9 @@
 <script setup>
 /**
  * BlogSite — 案例「山月札记」个人博客的站点内容
- * 同一份源码用于案例文档页的缩放舞台（CaseStage 内）
- * 与独立全屏窗口（/cases/live/blog，传 sticky 开启导航吸顶）
+ * 同一份源码用于主题工作台预览视图与独立全屏窗口
+ * （/cases/live/blog，传 sticky 开启导航吸顶）。
+ * 主题明暗/主色/圆角由工作台底栏统一驱动；热榜改为手动切换，避免定时重排。
  */
 import { ref, computed } from 'vue'
 
@@ -30,9 +31,28 @@ const posts = [
   { title: '咖啡馆写作工具清单（2026 版）', excerpt: '从离线编辑器到噪音耳机，十件让我在咖啡馆写完这本书的东西。', date: '2026-05-11', tags: ['效率'], category: '随想', icon: 'cup-line' },
 ]
 
-const filtered = computed(() =>
-  active.value === '全部' ? posts : posts.filter((p) => p.category === active.value)
-)
+const searchOpen = ref(false)
+const keyword = ref('')
+const filtered = computed(() => {
+  const q = keyword.value.trim()
+  return posts.filter((p) => {
+    const byCategory = active.value === '全部' || p.category === active.value
+    const byKeyword = !q || `${p.title} ${p.excerpt} ${p.tags.join(' ')}`.includes(q)
+    return byCategory && byKeyword
+  })
+})
+
+const activePost = ref(null)
+const articleVisible = ref(false)
+function openPost(post) {
+  activePost.value = post
+  articleVisible.value = true
+}
+
+const socialTip = ref('')
+function showSocial(label, handle) {
+  socialTip.value = `${label}：${handle}（演示入口）`
+}
 
 const hot = [
   { quote: '组件文档写得像散文一样克制，抄完首页我就把公司的官网重构了。', author: '一位不愿透露姓名的前端', role: '来自读者来信' },
@@ -51,8 +71,7 @@ const updates = [
   <div class="case-site">
     <EvNavbar :items="nav" :sticky="sticky" logo-text="山月札记">
       <template #actions>
-        <EvThemeToggle />
-        <EvIconButton icon="search" aria-label="搜索" />
+        <EvIconButton icon="search" aria-label="搜索文章" :variant="searchOpen ? 'soft' : 'ghost'" @click="searchOpen = !searchOpen" />
         <EvButton size="small" variant="soft" icon="mail" href="#about">订阅</EvButton>
       </template>
     </EvNavbar>
@@ -67,20 +86,27 @@ const updates = [
     </EvSection>
 
     <EvSection id="articles" gap="0">
+      <div v-if="searchOpen" class="cb-search">
+        <EvInput v-model="keyword" icon="search" clearable placeholder="搜索标题、摘要或标签…" />
+      </div>
       <div class="cb-grid">
         <EvArticleCard
           v-for="p in filtered"
           :key="p.title"
           tag="a"
-          href="#"
+          :href="`#post-${p.date}`"
           :title="p.title"
           :excerpt="p.excerpt"
           :date="p.date"
           :tags="p.tags"
           :icon="p.icon"
+          @click.prevent="openPost(p)"
         />
       </div>
-      <p v-if="!filtered.length" class="cb-empty">这个分类下还没有文章。</p>
+      <p v-if="!filtered.length" class="cb-empty">没有找到匹配的文章，换个关键词试试。</p>
+      <div v-if="!filtered.length" style="text-align:center;padding-bottom:24px;">
+        <EvButton size="small" variant="soft" @click="keyword = ''; active = '全部'">清空筛选</EvButton>
+      </div>
     </EvSection>
 
     <EvSection id="featured" eyebrow="本期长文" title="把一个官网拆成 49 个组件的取舍" align="center">
@@ -105,7 +131,7 @@ const updates = [
     <div class="case-band">
       <EvSection id="hot" eyebrow="热榜" title="读者转得最多的三段话" align="center" width="narrow">
         <div class="cb-hot">
-          <EvCarousel :items="hot" :autoplay="5000">
+          <EvCarousel :items="hot">
             <template #item="{ item }">
               <EvQuote :quote="item.quote" :author="item.author" :role="item.role" />
             </template>
@@ -129,9 +155,10 @@ const updates = [
             </div>
           </template>
           <template #social>
-            <EvIconButton icon="github" aria-label="GitHub" />
-            <EvIconButton icon="x" aria-label="X" />
-            <EvIconButton icon="mail" aria-label="邮箱" />
+            <EvIconButton icon="github" aria-label="GitHub" @click="showSocial('GitHub', '@chenshanyue')" />
+            <EvIconButton icon="x" aria-label="X" @click="showSocial('X', '@shanyue_notes')" />
+            <EvIconButton icon="mail" aria-label="邮箱" @click="showSocial('邮箱', 'hi@shanyue.example')" />
+            <p v-if="socialTip" style="width:100%;margin:8px 0 0;font-size:12px;color:var(--ev-text-secondary);text-align:center;">{{ socialTip }}</p>
           </template>
         </EvProfileCard>
         <EvCard tone="soft" class="cb-updates">
@@ -145,15 +172,27 @@ const updates = [
       </div>
     </EvSection>
 
+    <EvModal v-model="articleVisible" :title="activePost?.title" width="560px">
+      <p style="margin:0 0 12px;color:var(--ev-text-secondary);font-size:13px;">{{ activePost?.date }} · {{ activePost?.category }}</p>
+      <p style="margin:0 0 14px;line-height:1.7;">{{ activePost?.excerpt }}</p>
+      <div style="display:flex;gap:8px;">
+        <EvTag v-for="t in activePost?.tags || []" :key="t" size="small">{{ t }}</EvTag>
+      </div>
+      <template #footer>
+        <EvButton size="small" variant="soft" @click="articleVisible = false">收起</EvButton>
+        <EvButton size="small" href="#featured" @click="articleVisible = false">阅读本期长文</EvButton>
+      </template>
+    </EvModal>
+
     <EvFooter
       soft
       logo-text="山月札记"
       slogan="写下来，才算想清楚。"
       copyright="© 2026 陈山月"
       :columns="[
-        { title: '内容', links: [{ label: '全部文章', href: '#articles' }, { label: '热榜', href: '#hot' }, { label: '关于作者', href: '#about' }] },
-        { title: '订阅', links: [{ label: '邮件订阅', href: '#about' }, { label: 'RSS', href: '#' }] },
-        { title: '友链', links: [{ label: 'Evoke UI', href: '/' }, { label: '拾贝科技', href: '#' }] },
+        { title: '内容', links: [{ label: '全部文章', href: '#articles' }, { label: '本期长文', href: '#featured' }, { label: '热榜', href: '#hot' }] },
+        { title: '订阅', links: [{ label: '邮件订阅', href: '#about' }, { label: '最近更新', href: '#about' }] },
+        { title: '关于', links: [{ label: '关于作者', href: '#about' }, { label: 'Evoke UI', href: '/' }] },
       ]"
     />
   </div>
@@ -182,6 +221,10 @@ const updates = [
 .cb-count {
   font-size: 13px;
   color: var(--ev-text-secondary);
+}
+.cb-search {
+  max-width: 360px;
+  margin: 0 auto 20px;
 }
 .cb-grid {
   display: grid;

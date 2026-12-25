@@ -687,3 +687,73 @@
 }
 
 
+
+/* ══════ 主题工作台统一承载案例后的文档页与总览版式 ══════ */
+/* 嵌入 ThemeStudio 的文档页放宽正文栏（aside: false），集中在此处维护，各 md 不再重复写 <style> */
+.VPDoc:has(.theme-studio-doc) .content {
+  flex: 1;
+  max-width: none;
+}
+.VPDoc:has(.theme-studio-doc) .content-container {
+  max-width: 1152px;
+}
+
+.case-hero-card {
+  display: block;
+  margin: 20px 0 28px;
+  padding: 24px 26px;
+  border: 1px solid var(--ev-color-primary-light-7);
+  border-radius: var(--ev-radius-xl);
+  background: linear-gradient(135deg, var(--ev-color-primary-light-9), var(--ev-bg-container) 65%);
+  text-decoration: none !important;
+  color: inherit !important;
+  transition: border-color var(--ev-duration-base) var(--ev-ease-in-out),
+    box-shadow var(--ev-duration-base) var(--ev-ease-in-out);
+}
+.case-hero-card:hover {
+  border-color: var(--ev-color-primary);
+  box-shadow: var(--ev-shadow-2);
+}
+.case-hero-card__top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  font-size: 19px;
+  font-weight: 600;
+  color: var(--ev-text-primary);
+}
+.case-hero-card__desc {
+  margin: 8px 0 14px;
+  font-size: 14px;
+  line-height: 1.7;
+  color: var(--ev-text-secondary);
+}
+.case-hero-card__actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--ev-color-primary);
+}
+
+.case-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin: 12px 0 24px;
+}
+.case-grid a.case-card {
+  align-items: flex-start;
+  margin: 0;
+  padding: 16px 18px;
+}
+.case-grid .case-card__title {
+  flex-wrap: wrap;
+}
+@media (max-width: 860px) {
+  .case-grid {
+    grid-template-columns: 1fr;
+  }
+}

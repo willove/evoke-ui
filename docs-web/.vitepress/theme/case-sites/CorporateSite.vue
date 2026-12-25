@@ -1,8 +1,9 @@
 <script setup>
 /**
  * CorporateSite — 案例「积云数合」企业官网的站点内容
- * 同一份源码用于两处：案例文档页的缩放舞台（CaseStage 内）
- * 与独立全屏窗口（/cases/live/corporate，传 sticky 开启导航吸顶）
+ * 同一份源码用于主题工作台预览视图与企业官网原生全屏窗口
+ * （/cases/live/corporate，传 sticky 开启导航吸顶）。
+ * 主题明暗/主色/圆角统一由工作台底栏令牌驱动，组件内不放独立主题开关。
  */
 import { ref } from 'vue'
 
@@ -15,7 +16,7 @@ const nav = [
   { label: '产品', href: '#features' },
   { label: '定价', href: '#pricing' },
   { label: '常见问题', href: '#faq' },
-  { label: '博客', href: '#' },
+  { label: '客户评价', href: '#testimonial' },
 ]
 
 const features = [
@@ -134,14 +135,12 @@ function submitDemo() {
 
     <EvNavbar :items="nav" :sticky="sticky" logo-text="积云数合">
       <template #actions>
-        <EvThemeToggle />
-        <EvButton size="small" variant="soft">登录</EvButton>
-        <EvButton size="small" pill icon-right="arrow-right" href="#pricing">免费试用</EvButton>
+        <EvButton size="small" variant="soft" href="#pricing">登录</EvButton>
+        <EvButton size="small" icon-right="arrow-right" href="#pricing">免费试用</EvButton>
       </template>
     </EvNavbar>
 
     <EvHero
-      reveal
       title="让数据安静地工作"
       description="cumubase 数据云把采集、同步与分析装进同一个工作台：连接数据源只要五分钟，剩下的时间留给业务判断。"
     >
@@ -154,7 +153,7 @@ function submitDemo() {
         </EvAlert>
       </template>
       <template #actions>
-        <EvButton size="large" pill icon-right="arrow-right" href="#pricing">免费试用</EvButton>
+        <EvButton size="large" icon-right="arrow-right" href="#pricing">免费试用</EvButton>
         <EvButton size="large" variant="outline" href="#features">了解产品</EvButton>
       </template>
       <template #aside>
@@ -221,10 +220,10 @@ function submitDemo() {
 
     <div class="case-band">
       <div class="ev-container cs-stats">
-        <EvStatistic value="99.99%" label="服务可用性" align="center" animated />
-        <EvStatistic value="2,000+" label="付费团队" align="center" animated />
-        <EvStatistic value="12ms" label="平均查询延迟" align="center" animated />
-        <EvStatistic value="40+" label="地域节点" align="center" animated />
+        <EvStatistic value="99.99%" label="服务可用性" align="center" />
+        <EvStatistic value="2,000+" label="付费团队" align="center" />
+        <EvStatistic value="12ms" label="平均查询延迟" align="center" />
+        <EvStatistic value="40+" label="地域节点" align="center" />
       </div>
     </div>
 
@@ -252,7 +251,7 @@ function submitDemo() {
       <EvFaq :items="faqs" :default-open="0" />
     </EvSection>
 
-    <EvSection eyebrow="客户评价" title="他们已经在用 cumubase 开会了" align="center" width="narrow">
+    <EvSection id="testimonial" eyebrow="客户评价" title="他们已经在用 cumubase 开会了" align="center" width="narrow">
       <div class="cs-quote">
         <EvQuote
           quote="把三张内部报表搬上 cumubase 只花了一个下午，第二天早会大家第一次看到同一份实时数据——争论数字的会议少了一半。"
@@ -263,7 +262,7 @@ function submitDemo() {
       </div>
     </EvSection>
 
-    <EvSection eyebrow="核心团队" title="一群把数据当产品做的人" description="小而专注的团队，一半时间在写代码，另一半在听客户怎么用。" align="center" width="narrow">
+    <EvSection id="team" eyebrow="核心团队" title="一群把数据当产品做的人" description="小而专注的团队，一半时间在写代码，另一半在听客户怎么用。" align="center" width="narrow">
       <div class="cs-team">
         <EvExecCard
           v-for="m in team"
@@ -279,8 +278,8 @@ function submitDemo() {
       description="14 天全功能试用，免费版永久可用。"
     >
       <template #actions>
-        <EvButton size="large" pill icon="download">免费开始</EvButton>
-        <EvButton size="large" pill variant="dark" icon="chat-3-line" @click="demoVisible = true">预约演示</EvButton>
+        <EvButton size="large" icon="download" href="#pricing">免费开始</EvButton>
+        <EvButton size="large" variant="dark" icon="chat-3-line" @click="demoVisible = true">预约演示</EvButton>
       </template>
     </EvCta>
 
@@ -305,8 +304,8 @@ function submitDemo() {
       copyright="© 2026 积云数合"
       :columns="[
         { title: '产品', links: [{ label: '产品能力', href: '#features' }, { label: '定价', href: '#pricing' }, { label: '常见问题', href: '#faq' }] },
-        { title: '资源', links: [{ label: '帮助中心', href: '#' }, { label: '开发者 API', href: '#' }, { label: '博客', href: '#' }] },
-        { title: '公司', links: [{ label: '关于我们', href: '#' }, { label: '加入我们', href: '#' }, { label: '联系我们', href: '#' }] },
+        { title: '资源', links: [{ label: '功能对比', href: '#pricing' }, { label: '常见问题', href: '#faq' }, { label: '产品能力', href: '#features' }] },
+        { title: '公司', links: [{ label: '客户评价', href: '#testimonial' }, { label: '核心团队', href: '#team' }, { label: '预约演示', href: '#pricing' }] },
       ]"
     />
   </div>

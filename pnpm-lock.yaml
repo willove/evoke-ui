@@ -82,6 +82,15 @@ importers:
 
   docs-web:
     dependencies:
+      '@wil-works/evoke-business-ui':
+        specifier: workspace:*
+        version: link:../packages/evoke-business-ui
+      '@wil-works/evoke-charts':
+        specifier: workspace:*
+        version: link:../packages/evoke-charts
+      '@wil-works/evoke-chat':
+        specifier: workspace:*
+        version: link:../packages/evoke-chat
       '@wil-works/evoke-ui':
         specifier: workspace:*
         version: link:../packages/evoke-ui

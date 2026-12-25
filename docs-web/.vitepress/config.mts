@@ -1,10 +1,49 @@
 import { defineConfig } from 'vitepress'
 import { resolve, dirname } from 'node:path'
+import { copyFileSync, existsSync, mkdirSync, readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import llmstxt from 'vitepress-plugin-llms'
 
 const __dirname = dirname(fileURLToPath(import.meta.url))
 const pkgRoot = resolve(__dirname, '../../packages/evoke-ui')
+const workspaceRoot = resolve(__dirname, '../..')
+
+/**
+ * Theme Studio 跨包预览样式：作为独立静态 CSS 原样伺服 / 拷贝到 dist/studio-assets/。
+ * 刻意不走 Vite 的 CSS 打包管线——VitePress 固定 cssCodeSplit:false，
+ * 任何经 CSS 插件的业务样式都会污染全站唯一的主样式表或抢占入口 CSS 清单。
+ */
+const studioCssFiles = {
+  'evoke-business-ui.css': resolve(workspaceRoot, 'packages/evoke-business-ui/dist/evoke-business-ui.css'),
+  'evoke-chat.css': resolve(workspaceRoot, 'packages/evoke-chat/dist/evoke-chat.css'),
+  'evoke-charts.css': resolve(workspaceRoot, 'packages/evoke-charts/dist/evoke-charts.css'),
+}
+
+function studioCssAssetsPlugin() {
+  let outDir = resolve(__dirname, 'dist')
+  return {
+    name: 'studio-css-assets',
+    configResolved(config: { build?: { outDir?: string } }) {
+      if (config.build?.outDir) outDir = config.build.outDir
+    },
+    configureServer(server: { middlewares: { use: (path: string, fn: (req: { url?: string }, res: { setHeader: (k: string, v: string) => void; end: (body: Buffer) => void }, next: () => void) => void) => void } }) {
+      server.middlewares.use('/studio-assets', (req, res, next) => {
+        const name = (req.url || '').split('?')[0].replace(/^\//, '')
+        const file = studioCssFiles[name as keyof typeof studioCssFiles]
+        if (!file || !existsSync(file)) return next()
+        res.setHeader('Content-Type', 'text/css; charset=utf-8')
+        res.end(readFileSync(file))
+      })
+    },
+    closeBundle() {
+      const dir = resolve(outDir, 'studio-assets')
+      mkdirSync(dir, { recursive: true })
+      for (const [name, src] of Object.entries(studioCssFiles)) {
+        if (existsSync(src)) copyFileSync(src, resolve(dir, name))
+      }
+    },
+  }
+}
 
 /**
  * Evoke UI 文档站：单站，挂在根路径 `/`（dist）。
@@ -25,7 +64,7 @@ export default defineConfig({
   srcExclude: ['specs/**'],
 
   vite: {
-    plugins: [llmstxt()],
+    plugins: [llmstxt(), studioCssAssetsPlugin()],
     resolve: {
       alias: [
         {
@@ -39,7 +78,11 @@ export default defineConfig({
       ],
       dedupe: ['vue'],
     },
-    server: { fs: { allow: [pkgRoot, resolve(__dirname)] } },
+    server: {
+      fs: {
+        allow: [pkgRoot, workspaceRoot, resolve(__dirname)],
+      },
+    },
   },
 
   themeConfig: {
@@ -104,6 +147,7 @@ export default defineConfig({
           text: '案例',
           items: [
             { text: '案例总览', link: '/cases/' },
+            { text: '主题工作台', link: '/cases/theme-studio' },
             { text: '企业官网', link: '/cases/corporate' },
             { text: '个人博客', link: '/cases/blog' },
             { text: '云笔记工作台', link: '/cases/notes' },
